@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W3C / WCAG 2.2 AAA Audit Scanner, Unit Tests &amp; Bugtracker (Solid POD Ready)</title>
+  <style>
+    /* =========================================================================
+       WCAG 2.2 LEVEL AAA HOOG-CONTRAST ONTWERPSYSTEEM (ZERO DEPENDENCIES)
+       - Achtergrond: #FFFFFF | Tekst: #111111 (Contrast > 18.8:1)
+       - Accent: Zeeuws meekrabrood #A31C1C (Contrast > 7.4:1 op #FFFFFF)
+       ========================================================================= */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-panel: #F7F7F7;
+      --bg-code: #F2F2F2;
+      --text-main: #111111;
+      --text-muted: #2B2B2B;
+      --accent: #A31C1C;
+      --accent-hover: #7A1212;
+      --border-subtle: #D0D0D0;
+      --border-strong: #111111;
+
+      /* Statuskleuren met > 7:1 contrastverhouding */
+      --pass-bg: #EAF6ED;
+      --pass-text: #0A4D1A;
+      --fail-bg: #FDECEC;
+      --fail-text: #851111;
+      --warn-bg: #FDF5E6;
+      --warn-text: #633D00;
+      --neutral-bg: #EFEFEF;
+      --neutral-text: #111111;
+
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 19px;
+      line-height: 1.6;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Strikte WCAG 2.2 SC 2.4.13 Focus Appearance (AAA) */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Skip-to-content link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+      border-radius: 0 0 var(--radius) 0;
+    }
+    .skip-link:focus {
+      left: 0;
+    }
+
+    /* Layout containers */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header & Navigatie */
+    header {
+      background-color: var(--bg-page);
+      border-bottom: 3px solid var(--border-strong);
+      padding: 1.5rem 0 1.25rem 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    h2 {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.35rem;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    h3 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.15rem;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    p {
+      margin: 0 0 0.75rem 0;
+    }
+
+    .subtitle {
+      margin: 0.35rem 0 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Samenvattende KPI-balk */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 0.75rem;
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-pass { color: var(--pass-text); }
+    .stat-fail { color: var(--fail-text); }
+    .stat-accent { color: var(--accent); }
+
+    /* Tabbladen navigatie */
+    nav[role="tablist"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+
+    .tab-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-panel);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    /* Hoofdinhoud */
+    main {
+      flex: 1 0 auto;
+      padding: 1.75rem 0 2.5rem 0;
+    }
+
+    .tab-panel {
+      display: block;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* Panelen & Kaarten */
+    .panel {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Knoppen */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background-color: var(--bg-page);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-danger:hover {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      font-size: 0.85rem;
+      padding: 0.4rem 0.75rem;
+    }
+
+    /* Formulieren */
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      padding: 0.6rem 0.8rem;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    textarea.code-input,
+    pre.code-block,
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    pre.code-block {
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      overflow-x: auto;
+      margin: 0.5rem 0 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    /* Tabellen */
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      background-color: var(--bg-page);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    thead th {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-pass {
+      background-color: var(--pass-bg);
+      color: var(--pass-text);
+      border-color: var(--pass-text);
+    }
+
+    .badge-fail {
+      background-color: var(--fail-bg);
+      color: var(--fail-text);
+      border-color: var(--fail-text);
+    }
+
+    .badge-warn {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-text);
+    }
+
+    .badge-neutral {
+      background-color: var(--neutral-bg);
+      color: var(--neutral-text);
+      border-color: var(--border-strong);
+    }
+
+    .badge-module {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      border-color: var(--text-main);
+    }
+
+    /* Testkaart layout */
+    .test-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .test-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .error-box {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      background-color: var(--fail-bg);
+      border: 2px solid var(--fail-text);
+      border-radius: var(--radius);
+      color: var(--fail-text);
+    }
+
+    /* Live statusmeldingen (vervangt alert/confirm) */
+    #status-region {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 900;
+      max-width: 440px;
+      width: calc(100% - 2rem);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-top: 0.5rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+    }
+
+    .toast-pass {
+      background-color: var(--pass-bg);
+      color: var(--pass-text);
+      border-color: var(--pass-text);
+    }
+
+    .toast-fail {
+      background-color: var(--fail-bg);
+      color: var(--fail-text);
+      border-color: var(--fail-text);
+    }
+
+    /* Hash weergave */
+    .hash-box {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.65rem 0.85rem;
+      word-break: break-all;
+      font-weight: 700;
+    }
+
+    /* Details / Summary */
+    details {
+      margin-top: 0.75rem;
+    }
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-main);
+      padding: 0.25rem 0;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 3px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      padding: 1.25rem 0;
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* Responsief */
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+      }
+      html {
+        font-size: 17px;
+      }
+    }
+
+    /* Geldige W3C Forced Colors ondersteuning (vervangt -ms-high-contrast) */
+    @media (forced-colors: active) {
+      .btn-primary,
+      .tab-btn[aria-selected="true"],
+      .brand-tag,
+      .badge-module,
+      thead th {
+        forced-color-adjust: auto;
+        border: 2px solid ButtonText;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip-to-content link -->
+  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <!-- Live regio voor toegankelijke statusupdates -->
+  <div id="status-region" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Hoofdkop -->
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <span class="brand-tag">W3C • WCAG 2.2 AAA • Solid POD Ready • Zero Dependencies</span>
+          <h1>Audit Scanner, Unit Tests &amp; Bugtracker</h1>
+          <p class="subtitle">100% lokale kwaliteitsomgeving voor W3C CSS/HTML-validatie, WCAG 2.2 AAA en Solid Linked Data (EARL/Turtle).</p>
+        </div>
+
+        <!-- Live samenvatting -->
+        <section aria-label="Overzicht kwaliteitsstatus" class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Scan Hits</span>
+            <span id="kpi-scan-hits" class="stat-value stat-accent">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Tests Geslaagd</span>
+            <span id="kpi-tests-pass" class="stat-value stat-pass">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Tests Gefaald</span>
+            <span id="kpi-tests-fail" class="stat-value stat-fail">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Open Bugs</span>
+            <span id="kpi-bugs-open" class="stat-value stat-accent">0</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4 Tabbladen -->
+      <nav aria-label="Hoofdnavigatie" role="tablist">
+        <button id="tab-scanner" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-scanner" onclick="switchTab('scanner')">
+          1. Log &amp; CSS Scanner
+        </button>
+        <button id="tab-tests" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tests" onclick="switchTab('tests')">
+          2. Unit Tests (<span id="count-tab-tests">8</span>)
+        </button>
+        <button id="tab-bugs" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bugs" onclick="switchTab('bugs')">
+          3. Bugtracker (<span id="count-tab-bugs">4</span>)
+        </button>
+        <button id="tab-export" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-export" onclick="switchTab('export')">
+          4. EARL / Turtle &amp; JSON Export
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hoofdinhoud -->
+  <main id="main-content" class="container">
+
+    <!-- ===================================================================
+         TAB 1: LOG & CSS SCANNER (W3C & WCAG 2.2 AAA)
+         =================================================================== -->
+    <section id="panel-scanner" class="tab-panel" role="tabpanel" aria-labelledby="tab-scanner">
+      <div class="panel">
+        <h2>Log &amp; CSS Scanner (W3C &amp; WCAG 2.2 AAA)</h2>
+        <p>Plak hieronder Firefox/Chrome DevTools console-logs of ruwe CSS. De scanner detecteert direct verouderde contrast-queries, ongeldige CSS-waarden, ongecompileerde tokens en toegankelijkheidsrisico's.</p>
+
+        <div class="form-group">
+          <label for="scanner-input">Console-log of CSS invoer:</label>
+          <textarea id="scanner-input" class="code-input" rows="10" spellcheck="false"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="runScanner()">
+            Scan op W3C &amp; WCAG AAA fouten
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="clearScanner()">
+            Leegmaken
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="loadSampleLog()">
+            Laad voorbeeld-log
+          </button>
+          <button type="button" id="btn-push-all-findings" class="btn btn-danger" onclick="pushAllFindingsToBugtracker()" hidden>
+            Zet alle bevindingen door naar Bugtracker
+          </button>
+        </div>
+      </div>
+
+      <!-- Resultaten van de scan -->
+      <div id="scanner-results-area" aria-live="polite">
+        <!-- Wordt dynamisch gevuld -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: UNIT TEST OMGEVING (WCAG AAA, W3C & SOLID)
+         =================================================================== -->
+    <section id="panel-tests" class="tab-panel" role="tabpanel" aria-labelledby="tab-tests" hidden>
+      <div class="panel">
+        <div class="test-header">
+          <div>
+            <h2>Unit Test Omgeving (WCAG AAA, W3C &amp; Solid)</h2>
+            <p id="test-run-summary">8 standaardtests gereed. De 5 W3C/WCAG-tests draaien direct tegen de actuele inhoud van de Log &amp; CSS Scanner.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="runAllTests()">
+              Voer alle tests uit
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="toggleCustomTestForm()">
+              + Eigen unit test toevoegen
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulier voor eigen unit test -->
+      <div id="custom-test-panel" class="panel" hidden>
+        <h3>Nieuwe JavaScript Unit Test toevoegen</h3>
+        <p>Beschikbare helpers: <code>assertEqual(a, b, msg)</code>, <code>assertTrue(val, msg)</code>, <code>assertFalse(val, msg)</code>, <code>assertNotContains(str, sub, msg)</code>. Gebruik <code>scannerText</code> voor de tekst uit Tab 1.</p>
+        <form id="custom-test-form" onsubmit="addCustomTest(event)">
+          <div class="form-grid">
+            <div>
+              <label for="new-test-name">Functienaam / Titel *</label>
+              <input type="text" id="new-test-name" required placeholder="Bijv. testCustomAriaLabel">
+            </div>
+            <div>
+              <label for="new-test-cat">Categorie *</label>
+              <select id="new-test-cat">
+                <option value="WCAG 2.2 AAA">WCAG 2.2 AAA</option>
+                <option value="W3C CSS/JS">W3C CSS/JS</option>
+                <option value="Solid POD">Solid POD</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="new-test-desc">Korte beschrijving</label>
+            <input type="text" id="new-test-desc" placeholder="Wat valideert deze unit test?">
+          </div>
+          <div class="form-group">
+            <label for="new-test-code">JavaScript Testcode *</label>
+            <textarea id="new-test-code" class="code-input" rows="5" required spellcheck="false">assertNotContains(scannerText, "!important", "Vermijd overmatig gebruik van !important");</textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Test opslaan</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleCustomTestForm()">Annuleren</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lijst met unit tests -->
+      <div id="unit-test-list" aria-live="polite">
+        <!-- Wordt dynamisch gevuld -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: BUGTRACKER
+         =================================================================== -->
+    <section id="panel-bugs" class="tab-panel" role="tabpanel" aria-labelledby="tab-bugs" hidden>
+      <div class="panel">
+        <div class="test-header">
+          <div>
+            <h2>Lokale Bugtracker</h2>
+            <p>Beheer WCAG 2.2 AAA, W3C en Solid issues. Alle wijzigingen worden direct lokaal bewaard in <code>localStorage</code>.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="toggleBugForm()">
+              + Nieuwe bug toevoegen
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetDefaultData()">
+              Herstel standaarddata
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulier voor nieuwe bug -->
+      <div id="bug-form-panel" class="panel" hidden>
+        <h3>Nieuwe bug registreren</h3>
+        <form id="bug-form" onsubmit="saveNewBug(event)">
+          <div class="form-group">
+            <label for="bug-title">Titel *</label>
+            <input type="text" id="bug-title" required placeholder="Korte omschrijving van het issue">
+          </div>
+          <div class="form-grid">
+            <div>
+              <label for="bug-category">Categorie *</label>
+              <select id="bug-category">
+                <option value="WCAG 2.2 AAA">WCAG 2.2 AAA</option>
+                <option value="W3C CSS">W3C CSS</option>
+                <option value="JS Runtime">JS Runtime</option>
+                <option value="Solid POD">Solid POD</option>
+              </select>
+            </div>
+            <div>
+              <label for="bug-severity">Ernst *</label>
+              <select id="bug-severity">
+                <option value="Kritiek">Kritiek</option>
+                <option value="Hoog" selected>Hoog</option>
+                <option value="Midden">Midden</option>
+                <option value="Laag">Laag</option>
+              </select>
+            </div>
+            <div>
+              <label for="bug-ref">WCAG / W3C Referentie</label>
+              <input type="text" id="bug-ref" placeholder="Bijv. SC 2.4.13 / CSS Syntax L3">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bug-desc">Beschrijving *</label>
+            <textarea id="bug-desc" rows="3" required placeholder="Oorzaak, impact en gewenste oplossing..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Bug opslaan</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleBugForm()">Annuleren</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filterbalk -->
+      <div class="panel">
+        <div class="form-grid" style="margin-bottom: 0;">
+          <div>
+            <label for="filter-status">Filter op Status</label>
+            <select id="filter-status" onchange="renderBugList()">
+              <option value="Alle">Alle statussen</option>
+              <option value="Open">Open</option>
+              <option value="In behandeling">In behandeling</option>
+              <option value="Opgelost">Opgelost</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-severity">Filter op Ernst</label>
+            <select id="filter-severity" onchange="renderBugList()">
+              <option value="Alle">Alle niveaus</option>
+              <option value="Kritiek">Kritiek</option>
+              <option value="Hoog">Hoog</option>
+              <option value="Midden">Midden</option>
+              <option value="Laag">Laag</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-search">Zoeken</label>
+            <input type="search" id="filter-search" oninput="renderBugList()" placeholder="Zoek op ID, titel, referentie...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bugtabel -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ID &amp; Titel</th>
+              <th scope="col">Categorie &amp; Ref</th>
+              <th scope="col">Ernst</th>
+              <th scope="col">Status</th>
+              <th scope="col">Acties</th>
+            </tr>
+          </thead>
+          <tbody id="bug-table-body">
+            <!-- Dynamisch gevuld -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: W3C EARL / TURTLE (.TTL) & JSON EXPORT (SOLID POD READY)
+         =================================================================== -->
+    <section id="panel-export" class="tab-panel" role="tabpanel" aria-labelledby="tab-export" hidden>
+      <div class="panel">
+        <h2>W3C EARL 1.0 / Turtle (.ttl) &amp; JSON Export</h2>
+        <p>Genereert automatisch een gestandaardiseerd W3C EARL 1.0 auditrapport in RDF/Turtle-formaat, geschikt voor directe opslag in uw eigen Solid POD, inclusief cryptografische SHA-256 integriteitshash.</p>
+
+        <div class="btn-row" style="margin-bottom: 1.25rem;">
+          <button type="button" class="btn btn-primary" onclick="copyTurtle()">
+            Kopieer .ttl
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="downloadTurtle()">
+            Download rapport (.ttl)
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="downloadJsonBackup()">
+            Download volledige backup (.json)
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="refreshExportView()">
+            Ververs rapport
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="sha256-hash">Live SHA-256 Integriteitshash (Web Crypto API) van het .ttl-rapport:</label>
+          <div id="sha256-hash" class="hash-box" aria-live="polite">Berekenen...</div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="turtle-output">Gegenereerd W3C EARL 1.0 Turtle (.ttl) rapport:</label>
+          <textarea id="turtle-output" class="code-input" rows="16" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Voettekst -->
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>W3C / WCAG 2.2 AAA Audit Suite</strong> — 100% Lokaal, geen externe CDN's of trackers.</div>
+      <div>Zeeuws meekrabrood (#A31C1C) • Contrast &gt; 7:1 • Forced-Colors &amp; Toetsenbord-ready</div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATIELOGICA (100% VANILLA JAVASCRIPT)
+       ===================================================================== -->
+  <script>
+    "use strict";
+
+    // LocalStorage sleutels
+    const STORAGE_KEYS = {
+      TESTS: "wcag_aaa_suite_tests_v2",
+      BUGS: "wcag_aaa_suite_bugs_v2"
+    };
+
+    // Standaard voorbeeld-log met alle gevraagde foutpatronen
+    const SAMPLE_LOG = `Niet-ondersteunde entryTypes genegeerd: longtask. CvehqtnN.js:7:86490
+'(-ms-high-contrast:active)' gevonden waar naam van mediafunctie verwacht. style.css:121:65244
+'(-ms-high-contrast:white-on-black)' gevonden waar naam van mediafunctie verwacht. style.css:121:66832
+Fout tijdens het parsen van waarde voor 'color:none;'. Declaratie genegeerd. style.css:121:72032
+Fout tijdens het parsen van waarde voor 'margin-left:none'. Declaratie genegeerd. style.css:121:72043
+Fout tijdens het parsen van waarde voor 'padding-left:1.6rem-1;'. Declaratie genegeerd. style.css:138:10107
+Fout tijdens het parsen van waarde voor 'outline:-webkit-focus-ring-color auto 1px'. Declaratie genegeerd. focus.css:1:11127
+Fout tijdens het parsen van waarde voor 'padding:ui-spacing(1.5);'. Declaratie genegeerd. tokens.css:144:19499
+Fout tijdens het parsen van waarde voor 'color:ui-token(color-text-low-emphasis);'. Declaratie genegeerd. tokens.css:144:19842
+Onbekende pseudo-klasse of pseudo-element '.btn:focus _:future'. Regelset genegeerd. selectors.css:130:1058
+Onbekende pseudo-klasse of pseudo-element 'input.search-input::-ms-clear'. Regelset genegeerd. selectors.css:1:4129`;
+
+    // Regels voor de Log & CSS Scanner
+    const SCANNER_RULES = [
+      {
+        id: "rule-forced-colors",
+        regex: /-ms-high-contrast\s*:/gi,
+        type: "Verouderde IE/Edge media query (-ms-high-contrast)",
+        criterion: "WCAG 2.2 SC 1.4.6 (Contrast AAA) / Media Queries L5",
+        severity: "Hoog",
+        category: "WCAG 2.2 AAA",
+        solution: "Vervang door standaard @media (forced-colors: active) { ... }."
+      },
+      {
+        id: "rule-webkit-focus",
+        regex: /-webkit-focus-ring-color/gi,
+        type: "WebKit-specifieke focusring (-webkit-focus-ring-color)",
+        criterion: "WCAG 2.2 SC 2.4.7 & 2.4.13 (Focus Appearance AAA)",
+        severity: "Kritiek",
+        category: "WCAG 2.2 AAA",
+        solution: "Gebruik standaard CSS: outline: 3px solid #A31C1C; outline-offset: 2px;."
+      },
+      {
+        id: "rule-uncompiled-tokens",
+        regex: /\b(?:ui-token|ui-spacing)\s*\([^)]*\)/gi,
+        type: "Niet-gecompileerde build-tokens (ui-token / ui-spacing)",
+        criterion: "WCAG 2.2 SC 1.4.8 (Visual Presentation AAA) / W3C CSS",
+        severity: "Hoog",
+        category: "W3C CSS",
+        solution: "Compileer Sass/PostCSS-tokens naar standaard CSS Custom Properties: var(--token-naam)."
+      },
+      {
+        id: "rule-invalid-css-values",
+        regex: /(?:color\s*:\s*none\b|margin-(?:left|right|top|bottom)\s*:\s*none\b|1\.6rem-1)/gi,
+        type: "Ongeldige CSS-waarden (color:none, margin:none, 1.6rem-1)",
+        criterion: "W3C CSS Syntax Module Level 3",
+        severity: "Hoog",
+        category: "W3C CSS",
+        solution: "Gebruik color: inherit;, margin-left: 0; en calc(1.6rem - 1px)."
+      },
+      {
+        id: "rule-invalid-selectors",
+        regex: /(?:_:future|::-ms-clear|::-webkit-full-page-media)/gi,
+        type: "Ongeldige/propriëtaire pseudo-selectors (_:future, ::-ms-clear)",
+        criterion: "W3C Selectors Level 4 / WCAG 2.2 SC 2.4.7",
+        severity: "Kritiek",
+        category: "W3C CSS",
+        solution: "Verwijder browser-hacks; ongeldige selectors laten de volledige regelset (incl. :focus) vervallen in Firefox."
+      },
+      {
+        id: "rule-longtask",
+        regex: /entryTypes\s+genegeerd\s*:\s*longtask|\blongtask\b/gi,
+        type: "Niet-ondersteunde PerformanceObserver entryType (longtask)",
+        criterion: "W3C Performance Timeline / JS Runtime",
+        severity: "Laag",
+        category: "JS Runtime",
+        solution: "Controleer eerst PerformanceObserver.supportedEntryTypes.includes('longtask')."
+      }
+    ];
+
+    // 8 Standaard Unit Tests (5 W3C/WCAG AAA + 3 Solid POD)
+    const DEFAULT_TESTS = [
+      {
+        id: "testNoLegacyHighContrast",
+        name: "testNoLegacyHighContrast",
+        category: "WCAG 2.2 AAA",
+        description: "Controleert of de scanner-invoer vrij is van verouderde -ms-high-contrast media queries.",
+        code: `assertNotContains(scannerText, "-ms-high-contrast", "Vervang -ms-high-contrast door (forced-colors: active)");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      },
+      {
+        id: "testNoUncompiledTokens",
+        name: "testNoUncompiledTokens",
+        category: "W3C CSS/JS",
+        description: "Controleert op niet-gecompileerde ui-token() of ui-spacing() functies in productie-CSS.",
+        code: `assertNotContains(scannerText, "ui-token(", "Ongecompileerde ui-token() aangetroffen");
+assertNotContains(scannerText, "ui-spacing(", "Ongecompileerde ui-spacing() aangetroffen");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      },
+      {
+        id: "testAccessibleFocusOutline",
+        name: "testAccessibleFocusOutline",
+        category: "WCAG 2.2 AAA",
+        description: "Controleert of er geen WebKit-only -webkit-focus-ring-color wordt gebruikt (SC 2.4.13).",
+        code: `assertNotContains(scannerText, "-webkit-focus-ring-color", "Gebruik standaard focus-outline i.p.v. -webkit-focus-ring-color");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      },
+      {
+        id: "testValidCssValues",
+        name: "testValidCssValues",
+        category: "W3C CSS/JS",
+        description: "Detecteert ongeldige CSS-declaraties zoals color:none, margin-*:none en 1.6rem-1.",
+        code: `const invalidPattern = /(color|margin-(left|right|top|bottom))\\s*:\\s*none\\b|1\\.6rem-1/i;
+assertFalse(invalidPattern.test(scannerText), "Ongeldige CSS-waarde gedetecteerd (none of ontbrekende calc())");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      },
+      {
+        id: "testSafeLongtaskObserver",
+        name: "testSafeLongtaskObserver",
+        category: "W3C CSS/JS",
+        description: "Verifieert veilige feature-detectie via PerformanceObserver.supportedEntryTypes.",
+        code: `const supported = typeof PerformanceObserver !== "undefined" &&
+  Array.isArray(PerformanceObserver.supportedEntryTypes) &&
+  PerformanceObserver.supportedEntryTypes.includes("longtask");
+assertEqual(typeof supported, "boolean", "Feature-detectie moet veilig een boolean retourneren");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      },
+      {
+        id: "testSolidWebIdFragment",
+        name: "testSolidWebIdFragment",
+        category: "Solid POD",
+        description: "Valideert dat een Solid WebID HTTPS gebruikt en eindigt op het profiel-fragment #me.",
+        code: `const webId = "https://pod.voorbeeld.nl/profile/card#me";
+const parsed = new URL(webId);
+assertEqual(parsed.protocol, "https:", "WebID moet verplicht HTTPS gebruiken");
+assertEqual(parsed.hash, "#me", "WebID moet eindigen op #me fragment");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      },
+      {
+        id: "testSolidTurtlePrefixes",
+        name: "testSolidTurtlePrefixes",
+        category: "Solid POD",
+        description: "Controleert geldige @prefix declaraties en punt-afsluiting in een Solid Turtle (.ttl) document.",
+        code: `const ttl = "@prefix foaf: <http://xmlns.com/foaf/0.1/> .\\n@prefix solid: <http://www.w3.org/ns/solid/terms#> .\\n<#me> a foaf:Person .";
+assertTrue(ttl.includes("@prefix foaf:"), "FOAF @prefix ontbreekt");
+assertTrue(ttl.includes("@prefix solid:"), "Solid @prefix ontbreekt");
+assertTrue(ttl.trim().endsWith("."), "Turtle-document moet eindigen op een punt (.)");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      },
+      {
+        id: "testSolidAclMode",
+        name: "testSolidAclMode",
+        category: "Solid POD",
+        description: "Controleert of een .acl-bestand geldige acl:Read / acl:Write / acl:Control modi bevat.",
+        code: `const acl = "<#owner> a acl:Authorization ; acl:mode acl:Read, acl:Write, acl:Control .";
+assertTrue(/acl:(Read|Write|Control)/.test(acl), "Geldige acl:mode (Read/Write/Control) ontbreekt");`,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      }
+    ];
+
+    // 4 Prioritaire Audit-Issues voor de Bugtracker
+    const DEFAULT_BUGS = [
+      {
+        id: "BUG-01",
+        title: "Focusring vervalt in Firefox door -webkit-focus-ring-color en _:future selector",
+        category: "WCAG 2.2 AAA",
+        severity: "Kritiek",
+        ref: "WCAG 2.2 SC 2.4.7 & 2.4.13",
+        status: "Open",
+        description: "Knoppen en links verliezen hun zichtbare focusindicator in Firefox door WebKit-specifieke waarden en ongeldige pseudo-selectors.",
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: "BUG-02",
+        title: "Hoog-contrastmodus werkt niet door verouderde -ms-high-contrast media query",
+        category: "WCAG 2.2 AAA",
+        severity: "Hoog",
+        ref: "WCAG 2.2 SC 1.4.6",
+        status: "Open",
+        description: "Moderne browsers negeren (-ms-high-contrast:active). Vervang door standaard @media (forced-colors: active).",
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: "BUG-03",
+        title: "Ongecompileerde ui-token() en ui-spacing() functies lekken naar productie-CSS",
+        category: "W3C CSS",
+        severity: "Hoog",
+        ref: "W3C CSS Syntax Level 3",
+        status: "Open",
+        description: "Build-pipeline laat rauwe design-token functies staan, waardoor kleur- en witruimtedeclaraties worden genegeerd.",
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: "BUG-04",
+        title: "PerformanceObserver registreert 'longtask' zonder supportedEntryTypes-controle",
+        category: "JS Runtime",
+        severity: "Laag",
+        ref: "W3C Performance Timeline",
+        status: "Open",
+        description: "Firefox geeft een console-waarschuwing omdat de Long Tasks API niet wordt ondersteund. Voeg feature-detectie toe.",
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    // Applicatiestatus
+    let unitTests = [];
+    let bugs = [];
+    let lastScanFindings = [];
+
+    // =========================================================================
+    // INITIALISATIE & OPSLAG
+    // =========================================================================
+    function initApp() {
+      document.getElementById("scanner-input").value = SAMPLE_LOG;
+
+      try {
+        const savedTests = localStorage.getItem(STORAGE_KEYS.TESTS);
+        unitTests = savedTests ? JSON.parse(savedTests) : deepCopy(DEFAULT_TESTS);
+      } catch (e) {
+        unitTests = deepCopy(DEFAULT_TESTS);
+      }
+
+      try {
+        const savedBugs = localStorage.getItem(STORAGE_KEYS.BUGS);
+        bugs = savedBugs ? JSON.parse(savedBugs) : deepCopy(DEFAULT_BUGS);
+      } catch (e) {
+        bugs = deepCopy(DEFAULT_BUGS);
+      }
+
+      saveState();
+      runScanner(true);
+      renderTestList();
+      renderBugList();
+      updateKPIs();
+      refreshExportView();
+    }
+
+    function deepCopy(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.TESTS, JSON.stringify(unitTests));
+        localStorage.setItem(STORAGE_KEYS.BUGS, JSON.stringify(bugs));
+      } catch (e) {
+        notify("Kon status niet lokaal opslaan in localStorage.", "fail");
+      }
+      updateKPIs();
+    }
+
+    // =========================================================================
+    // TOEGANKELIJKE MELDINGEN (GEEN ALERT/CONFIRM)
+    // =========================================================================
+    function notify(message, type = "info") {
+      const region = document.getElementById("status-region");
+      const toast = document.createElement("div");
+      toast.className = "toast" + (type === "pass" ? " toast-pass" : type === "fail" ? " toast-fail" : "");
+      toast.setAttribute("role", "status");
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" class="btn btn-sm btn-secondary" aria-label="Sluit melding">✕</button>
+      `;
+      toast.querySelector("button").onclick = () => toast.remove();
+      region.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 4500);
+    }
+
+    // =========================================================================
+    // TABBLAD NAVIGATIE
+    // =========================================================================
+    function switchTab(tabId) {
+      const ids = ["scanner", "tests", "bugs", "export"];
+      ids.forEach(id => {
+        const btn = document.getElementById("tab-" + id);
+        const panel = document.getElementById("panel-" + id);
+        const active = (id === tabId);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        panel.hidden = !active;
+      });
+      if (tabId === "export") {
+        refreshExportView();
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: LOG & CSS SCANNER
+    // =========================================================================
+    function runScanner(silent = false) {
+      const input = document.getElementById("scanner-input").value;
+      const resultsArea = document.getElementById("scanner-results-area");
+      const pushAllBtn = document.getElementById("btn-push-all-findings");
+      lastScanFindings = [];
+
+      let totalHits = 0;
+
+      SCANNER_RULES.forEach(rule => {
+        const matches = input.match(rule.regex);
+        if (matches && matches.length > 0) {
+          totalHits += matches.length;
+          lastScanFindings.push({
+            ...rule,
+            hits: matches.length
+          });
+        }
+      });
+
+      document.getElementById("kpi-scan-hits").textContent = totalHits;
+
+      if (lastScanFindings.length === 0) {
+        pushAllBtn.hidden = true;
+        resultsArea.innerHTML = `
+          <div class="card" style="border-color: var(--pass-text); background-color: var(--pass-bg); color: var(--pass-text);">
+            <h3>Geen W3C of WCAG 2.2 AAA overtredingen gevonden</h3>
+            <p style="margin-bottom: 0;">De gescande invoer bevat geen bekende foutpatronen uit de auditregels.</p>
+          </div>
+        `;
+        if (!silent) notify("Scan voltooid: 0 overtredingen gevonden.", "pass");
+        return;
+      }
+
+      pushAllBtn.hidden = false;
+
+      const rowsHtml = lastScanFindings.map((f, index) => {
+        const sevBadge = f.severity === "Kritiek" || f.severity === "Hoog"
+          ? "badge-fail"
+          : f.severity === "Midden" ? "badge-warn" : "badge-neutral";
+
+        return `
+          <tr>
+            <td><strong>${f.hits}x</strong></td>
+            <td><strong>${escapeHtml(f.type)}</strong></td>
+            <td>${escapeHtml(f.criterion)}</td>
+            <td><span class="badge ${sevBadge}">${escapeHtml(f.severity)}</span></td>
+            <td>${escapeHtml(f.solution)}</td>
+            <td>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="pushFindingToBugtracker(${index})">
+                Naar Bugtracker
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      resultsArea.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Hits</th>
+                <th scope="col">Type / Oorzaak</th>
+                <th scope="col">WCAG 2.2 AAA / W3C Criterium</th>
+                <th scope="col">Ernst</th>
+                <th scope="col">Concrete W3C-oplossing</th>
+                <th scope="col">Actie</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      if (!silent) {
+        notify(`Scan voltooid: ${totalHits} hits verdeeld over ${lastScanFindings.length} overtredingen.`, "fail");
+      }
+    }
+
+    function clearScanner() {
+      document.getElementById("scanner-input").value = "";
+      runScanner(true);
+      notify("Scanner invoerveld geleegd.", "info");
+    }
+
+    function loadSampleLog() {
+      document.getElementById("scanner-input").value = SAMPLE_LOG;
+      runScanner(false);
+    }
+
+    function pushFindingToBugtracker(index) {
+      const f = lastScanFindings[index];
+      if (!f) return;
+      createBugRecord({
+        title: `${f.type} (${f.hits}x gedetecteerd)`,
+        category: f.category,
+        severity: f.severity,
+        ref: f.criterion,
+        description: `Gevonden door Log & CSS Scanner (${f.hits} hits). Aanbevolen W3C-oplossing: ${f.solution}`
+      });
+      notify("Bevinding toegevoegd aan Bugtracker.", "pass");
+    }
+
+    function pushAllFindingsToBugtracker() {
+      if (lastScanFindings.length === 0) return;
+      lastScanFindings.forEach(f => {
+        createBugRecord({
+          title: `${f.type} (${f.hits}x gedetecteerd)`,
+          category: f.category,
+          severity: f.severity,
+          ref: f.criterion,
+          description: `Gevonden door Log & CSS Scanner (${f.hits} hits). Aanbevolen W3C-oplossing: ${f.solution}`
+        });
+      });
+      notify(`${lastScanFindings.length} bevindingen doorgezet naar de Bugtracker.`, "pass");
+      switchTab("bugs");
+    }
+
+    // =========================================================================
+    // TAB 2: UNIT TEST OMGEVING
+    // =========================================================================
+    const assertHelpers = {
+      assertEqual(actual, expected, msg = "") {
+        if (actual !== expected && JSON.stringify(actual) !== JSON.stringify(expected)) {
+          throw new Error(`${msg ? msg + " — " : ""}Verwacht: ${JSON.stringify(expected)}, maar kreeg: ${JSON.stringify(actual)}`);
+        }
+      },
+      assertTrue(val, msg = "") {
+        if (Boolean(val) !== true) {
+          throw new Error(`${msg ? msg + " — " : ""}Verwachtte true, maar kreeg: ${JSON.stringify(val)}`);
+        }
+      },
+      assertFalse(val, msg = "") {
+        if (Boolean(val) !== false) {
+          throw new Error(`${msg ? msg + " — " : ""}Verwachtte false, maar kreeg: ${JSON.stringify(val)}`);
+        }
+      },
+      assertNotContains(str, sub, msg = "") {
+        if (String(str).includes(sub)) {
+          throw new Error(`${msg ? msg + " — " : ""}Verboden fragment aangetroffen: "${sub}"`);
+        }
+      }
+    };
+
+    function executeTest(testObj) {
+      const scannerText = document.getElementById("scanner-input").value;
+      const t0 = performance.now();
+      try {
+        const fn = new Function(
+          "scannerText",
+          "assertEqual",
+          "assertTrue",
+          "assertFalse",
+          "assertNotContains",
+          testObj.code
+        );
+        fn(
+          scannerText,
+          assertHelpers.assertEqual,
+          assertHelpers.assertTrue,
+          assertHelpers.assertFalse,
+          assertHelpers.assertNotContains
+        );
+        testObj.status = "GESLAAGD";
+        testObj.error = null;
+      } catch (err) {
+        testObj.status = "GEFAALD";
+        testObj.error = err && err.message ? err.message : String(err);
+      }
+      testObj.durationMs = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+    }
+
+    function runSingleTest(id) {
+      const test = unitTests.find(t => t.id === id);
+      if (!test) return;
+      executeTest(test);
+      saveState();
+      renderTestList();
+      updateTestSummary();
+      notify(`${test.name}: ${test.status} (${test.durationMs} ms)`, test.status === "GESLAAGD" ? "pass" : "fail");
+    }
+
+    function runAllTests() {
+      const t0 = performance.now();
+      unitTests.forEach(t => executeTest(t));
+      const totalMs = (performance.now() - t0).toFixed(2);
+      saveState();
+      renderTestList();
+      updateTestSummary(totalMs);
+
+      const failed = unitTests.filter(t => t.status === "GEFAALD").length;
+      if (failed === 0) {
+        notify(`Alle ${unitTests.length} unit tests zijn geslaagd in ${totalMs} ms.`, "pass");
+      } else {
+        notify(`${failed} van de ${unitTests.length} unit tests zijn gefaald.`, "fail");
+      }
+    }
+
+    function updateTestSummary(totalMs = null) {
+      const pass = unitTests.filter(t => t.status === "GESLAAGD").length;
+      const fail = unitTests.filter(t => t.status === "GEFAALD").length;
+      const summary = document.getElementById("test-run-summary");
+      const timeStr = totalMs ? ` (totaal ${totalMs} ms)` : "";
+      summary.textContent = `Resultaat${timeStr}: ${pass} geslaagd, ${fail} gefaald van ${unitTests.length} tests.`;
+    }
+
+    function renderTestList() {
+      const container = document.getElementById("unit-test-list");
+      container.innerHTML = unitTests.map(test => {
+        const badgeClass = test.status === "GESLAAGD" ? "badge-pass"
+                         : test.status === "GEFAALD" ? "badge-fail"
+                         : "badge-neutral";
+        const timeLabel = test.durationMs !== null ? ` (${test.durationMs} ms)` : "";
+
+        const errorBlock = test.status === "GEFAALD" ? `
+          <div class="error-box" role="alert">
+            <strong>Foutmelding:</strong> ${escapeHtml(test.error)}
+            <div style="margin-top: 0.65rem;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="createBugFromTest('${escapeAttr(test.id)}')">
+                Maak bug aan van gefaalde test
+              </button>
+            </div>
+          </div>
+        ` : "";
+
+        return `
+          <article class="card">
+            <div class="test-header">
+              <div>
+                <div class="test-meta">
+                  <span class="badge badge-module">${escapeHtml(test.category)}</span>
+                  <span class="badge ${badgeClass}">${escapeHtml(test.status)}${timeLabel}</span>
+                </div>
+                <h3><code>${escapeHtml(test.name)}</code></h3>
+                ${test.description ? `<p style="margin-bottom: 0;">${escapeHtml(test.description)}</p>` : ""}
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm btn-primary" onclick="runSingleTest('${escapeAttr(test.id)}')">
+                  Run
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteTest('${escapeAttr(test.id)}')" aria-label="Verwijder test ${escapeAttr(test.name)}">
+                  Verwijder
+                </button>
+              </div>
+            </div>
+            ${errorBlock}
+            <details>
+              <summary>Bekijk testcode</summary>
+              <pre class="code-block">${escapeHtml(test.code)}</pre>
+            </details>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleCustomTestForm() {
+      const panel = document.getElementById("custom-test-panel");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        document.getElementById("new-test-name").focus();
+      }
+    }
+
+    function addCustomTest(event) {
+      event.preventDefault();
+      const name = document.getElementById("new-test-name").value.trim();
+      const category = document.getElementById("new-test-cat").value;
+      const description = document.getElementById("new-test-desc").value.trim();
+      const code = document.getElementById("new-test-code").value.trim();
+      if (!name || !code) return;
+
+      unitTests.unshift({
+        id: "custom-" + Date.now(),
+        name,
+        category,
+        description,
+        code,
+        status: "WACHTEND",
+        durationMs: null,
+        error: null
+      });
+
+      saveState();
+      renderTestList();
+      document.getElementById("custom-test-form").reset();
+      document.getElementById("custom-test-panel").hidden = true;
+      notify(`Unit test "${name}" toegevoegd.`, "pass");
+    }
+
+    function deleteTest(id) {
+      unitTests = unitTests.filter(t => t.id !== id);
+      saveState();
+      renderTestList();
+      updateTestSummary();
+      notify("Unit test verwijderd.", "info");
+    }
+
+    function createBugFromTest(id) {
+      const test = unitTests.find(t => t.id === id);
+      if (!test) return;
+      createBugRecord({
+        title: `Gefaalde unit test: ${test.name}`,
+        category: test.category,
+        severity: "Hoog",
+        ref: test.category,
+        description: `Automatisch aangemaakt vanuit gefaalde unit test "${test.name}". Foutmelding: ${test.error}`
+      });
+      notify(`Bug aangemaakt voor gefaalde test "${test.name}".`, "pass");
+      switchTab("bugs");
+    }
+
+    // =========================================================================
+    // TAB 3: BUGTRACKER
+    // =========================================================================
+    function createBugRecord({ title, category, severity, ref, description }) {
+      const nextNum = bugs.length + 1;
+      const newId = "BUG-" + String(nextNum).padStart(2, "0") + "-" + String(Date.now()).slice(-3);
+      bugs.unshift({
+        id: newId,
+        title,
+        category: category || "WCAG 2.2 AAA",
+        severity: severity || "Hoog",
+        ref: ref || "-",
+        status: "Open",
+        description,
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      renderBugList();
+    }
+
+    function toggleBugForm() {
+      const panel = document.getElementById("bug-form-panel");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        document.getElementById("bug-title").focus();
+      }
+    }
+
+    function saveNewBug(event) {
+      event.preventDefault();
+      createBugRecord({
+        title: document.getElementById("bug-title").value.trim(),
+        category: document.getElementById("bug-category").value,
+        severity: document.getElementById("bug-severity").value,
+        ref: document.getElementById("bug-ref").value.trim() || "-",
+        description: document.getElementById("bug-desc").value.trim()
+      });
+      document.getElementById("bug-form").reset();
+      document.getElementById("bug-form-panel").hidden = true;
+      notify("Nieuwe bug opgeslagen in Bugtracker.", "pass");
+    }
+
+    function updateBugStatus(id, newStatus) {
+      const bug = bugs.find(b => b.id === id);
+      if (!bug) return;
+      bug.status = newStatus;
+      saveState();
+      renderBugList();
+      notify(`Status van ${id} gewijzigd naar "${newStatus}".`, "info");
+    }
+
+    function deleteBug(id) {
+      bugs = bugs.filter(b => b.id !== id);
+      saveState();
+      renderBugList();
+      notify(`Bug ${id} verwijderd.`, "info");
+    }
+
+    function resetDefaultData() {
+      unitTests = deepCopy(DEFAULT_TESTS);
+      bugs = deepCopy(DEFAULT_BUGS);
+      saveState();
+      renderTestList();
+      renderBugList();
+      updateTestSummary();
+      refreshExportView();
+      notify("Standaard unit tests en bugtracker-data zijn hersteld.", "pass");
+    }
+
+    function renderBugList() {
+      const tbody = document.getElementById("bug-table-body");
+      const statusFilter = document.getElementById("filter-status").value;
+      const severityFilter = document.getElementById("filter-severity").value;
+      const query = document.getElementById("filter-search").value.trim().toLowerCase();
+
+      const filtered = bugs.filter(b => {
+        const mStatus = statusFilter === "Alle" || b.status === statusFilter;
+        const mSev = severityFilter === "Alle" || b.severity === severityFilter;
+        const mQuery = !query ||
+          b.id.toLowerCase().includes(query) ||
+          b.title.toLowerCase().includes(query) ||
+          b.ref.toLowerCase().includes(query) ||
+          b.description.toLowerCase().includes(query);
+        return mStatus && mSev && mQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 1.5rem;">Geen bugs gevonden voor deze filterinstellingen.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(bug => {
+        const sevClass = bug.severity === "Kritiek" || bug.severity === "Hoog"
+          ? "badge-fail"
+          : bug.severity === "Midden" ? "badge-warn" : "badge-neutral";
+
+        return `
+          <tr>
+            <td>
+              <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--accent);">${escapeHtml(bug.id)}</div>
+              <strong>${escapeHtml(bug.title)}</strong>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">${escapeHtml(bug.description)}</p>
+            </td>
+            <td>
+              <span class="badge badge-module">${escapeHtml(bug.category)}</span>
+              <div style="font-size: 0.85rem; margin-top: 0.35rem;">${escapeHtml(bug.ref)}</div>
+            </td>
+            <td><span class="badge ${sevClass}">${escapeHtml(bug.severity)}</span></td>
+            <td>
+              <label for="status-${escapeAttr(bug.id)}" class="skip-link">Status voor ${escapeAttr(bug.id)}</label>
+              <select id="status-${escapeAttr(bug.id)}" onchange="updateBugStatus('${escapeAttr(bug.id)}', this.value)" style="min-width: 150px;">
+                <option value="Open" ${bug.status === "Open" ? "selected" : ""}>Open</option>
+                <option value="In behandeling" ${bug.status === "In behandeling" ? "selected" : ""}>In behandeling</option>
+                <option value="Opgelost" ${bug.status === "Opgelost" ? "selected" : ""}>Opgelost</option>
+              </select>
+            </td>
+            <td>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteBug('${escapeAttr(bug.id)}')" aria-label="Verwijder ${escapeAttr(bug.id)}">
+                Verwijder
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // KPI'S BIJWERKEN
+    // =========================================================================
+    function updateKPIs() {
+      const pass = unitTests.filter(t => t.status === "GESLAAGD").length;
+      const fail = unitTests.filter(t => t.status === "GEFAALD").length;
+      const openBugs = bugs.filter(b => b.status !== "Opgelost").length;
+
+      document.getElementById("kpi-tests-pass").textContent = pass;
+      document.getElementById("kpi-tests-fail").textContent = fail;
+      document.getElementById("kpi-bugs-open").textContent = openBugs;
+      document.getElementById("count-tab-tests").textContent = unitTests.length;
+      document.getElementById("count-tab-bugs").textContent = bugs.length;
+    }
+
+    // =========================================================================
+    // TAB 4: W3C EARL 1.0 / TURTLE (.TTL) & SHA-256 INTEGRITEITSHASH
+    // =========================================================================
+    function escapeTtl(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/"/g, '\\"')
+        .replace(/\r?\n/g, "\\n");
+    }
+
+    function buildEarlTurtle() {
+      const now = new Date().toISOString();
+      let ttl = `@prefix earl: <http://www.w3.org/ns/earl#> .\n`;
+      ttl += `@prefix dct:  <http://purl.org/dc/terms/> .\n`;
+      ttl += `@prefix wcag: <https://www.w3.org/TR/WCAG22/#> .\n`;
+      ttl += `@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .\n`;
+      ttl += `@prefix qa:   <https://solid.example.org/ns/qa-audit#> .\n\n`;
+
+      ttl += `<#audit-report> a qa:AuditReport ;\n`;
+      ttl += `    dct:title "W3C / WCAG 2.2 AAA & Solid QA Rapport" ;\n`;
+      ttl += `    dct:created "${now}"^^xsd:dateTime ;\n`;
+      ttl += `    qa:openBugCount ${bugs.filter(b => b.status !== "Opgelost").length} ;\n`;
+      ttl += `    qa:totalTestCount ${unitTests.length} .\n\n`;
+
+      unitTests.forEach(t => {
+        const outcome = t.status === "GESLAAGD" ? "earl:passed"
+                      : t.status === "GEFAALD" ? "earl:failed"
+                      : "earl:untested";
+        const slug = t.id.replace(/[^a-zA-Z0-9_-]/g, "_");
+        ttl += `<#test-${slug}> a earl:Assertion ;\n`;
+        ttl += `    dct:title "${escapeTtl(t.name)}" ;\n`;
+        ttl += `    qa:category "${escapeTtl(t.category)}" ;\n`;
+        ttl += `    earl:result [\n`;
+        ttl += `        a earl:TestResult ;\n`;
+        ttl += `        earl:outcome ${outcome} ;\n`;
+        ttl += `        dct:date "${now}"^^xsd:dateTime\n`;
+        ttl += `    ] .\n\n`;
+      });
+
+      bugs.forEach(b => {
+        const slug = b.id.replace(/[^a-zA-Z0-9_-]/g, "_");
+        ttl += `<#issue-${slug}> a qa:BugTicket ;\n`;
+        ttl += `    dct:identifier "${escapeTtl(b.id)}" ;\n`;
+        ttl += `    dct:title "${escapeTtl(b.title)}" ;\n`;
+        ttl += `    qa:category "${escapeTtl(b.category)}" ;\n`;
+        ttl += `    qa:severity "${escapeTtl(b.severity)}" ;\n`;
+        ttl += `    qa:status "${escapeTtl(b.status)}" ;\n`;
+        ttl += `    dct:references "${escapeTtl(b.ref)}" ;\n`;
+        ttl += `    dct:description "${escapeTtl(b.description)}" .\n\n`;
+      });
+
+      return ttl.trim();
+    }
+
+    async function refreshExportView() {
+      const ttl = buildEarlTurtle();
+      document.getElementById("turtle-output").value = ttl;
+      const hashEl = document.getElementById("sha256-hash");
+
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const data = new TextEncoder().encode(ttl);
+          const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+          const hashHex = Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+          hashEl.textContent = hashHex;
+        } else {
+          hashEl.textContent = "Web Crypto API niet beschikbaar in deze context (vereist HTTPS of localhost).";
+        }
+      } catch (err) {
+        hashEl.textContent = "Fout bij berekenen SHA-256: " + err.message;
+      }
+    }
+
+    function copyTurtle() {
+      const el = document.getElementById("turtle-output");
+      el.select();
+      el.setSelectionRange(0, 999999);
+      try {
+        document.execCommand("copy");
+        notify("W3C EARL Turtle (.ttl) gekopieerd naar klembord.", "pass");
+      } catch (e) {
+        notify("Kopiëren mislukt; selecteer de tekst handmatig.", "fail");
+      }
+    }
+
+    function downloadTurtle() {
+      const ttl = document.getElementById("turtle-output").value;
+      triggerDownload(ttl, `wcag-solid-earl-rapport-${new Date().toISOString().slice(0, 10)}.ttl`, "text/turtle;charset=utf-8");
+      notify("EARL/Turtle rapport (.ttl) gedownload.", "pass");
+    }
+
+    function downloadJsonBackup() {
+      const payload = {
+        schema: "w3c-wcag-aaa-solid-qa-v2",
+        exportedAt: new Date().toISOString(),
+        unitTests,
+        bugs
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), `wcag-solid-backup-${new Date().toISOString().slice(0, 10)}.json`, "application/json;charset=utf-8");
+      notify("Volledige JSON-backup gedownload.", "pass");
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // HULPFUNCTIES (XSS-BEVEILIGING)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // Start applicatie
+    window.onload = initApp;
+  </script>
+</body>
+</html>
