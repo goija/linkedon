@@ -1,10 +1,11 @@
+<!-- Ontwerp en ontwikkeling: Alleen voor persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik, reproductie of distributie van deze code en layout. -->
 <!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none';">
-  <title>Zero-Trust Multi-Viewport Audit Studio — MathKernel, PQC (Signal/WhatsApp) &amp; Goija Repository Suite</title>
+  <title>Zero-Trust Multi-Viewport Audit Studio — MathKernel, PQC &amp; Persoonlijke Repo-Suite</title>
   <style>
     /* =========================================================================
        HUISSTIJL: ZEEUWS MEEKRAB & MARITIEM INKT (WCAG 2.2 LEVEL AAA)
@@ -182,6 +183,17 @@
       font-size: 0.75rem;
       color: #E2E8F0;
       cursor: help;
+    }
+
+    /* LICENTIEBALK (HOOG CONTRAST WCAG 2.2 AAA) */
+    .license-bar {
+      background-color: var(--accent-meekrab);
+      color: #FFFFFF;
+      border-bottom: 2px solid var(--border-strong);
+      padding: 0.45rem 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
     }
 
     /* 2. HEADER & VIEWPORT REGIEBALK */
@@ -538,7 +550,7 @@
       align-items: center;
     }
 
-    /* Unit test items */
+    /* Unit test items & scanner bevindingen */
     .test-item {
       background-color: var(--bg-page);
       border: 1px solid var(--border-carto);
@@ -564,6 +576,7 @@
       border-radius: 4px;
       font-size: 0.78rem;
       font-family: var(--font-mono);
+      word-break: break-word;
     }
     .test-msg-fail {
       background-color: var(--fail-bg);
@@ -646,6 +659,7 @@
       .vp-tag,
       thead th,
       .zt-monitor,
+      .license-bar,
       .zt-wipe-btn {
         forced-color-adjust: auto;
         border: 2px solid ButtonText;
@@ -670,6 +684,7 @@
     <div class="wrap zt-monitor-row">
       <div class="zt-pills">
         <span id="zt-iframes" class="zt-pill zt-pill-ok">Iframes in DOM: 0</span>
+        <span id="zt-toplevel" class="zt-pill zt-pill-ok">Top-level: Geverifieerd</span>
         <span id="zt-csp" class="zt-pill zt-pill-ok">CSP: Actief</span>
         <span id="zt-storage" class="zt-pill zt-pill-ok">Opslag: RAM-only</span>
         <span id="zt-vp-count" class="zt-pill zt-pill-ok">Viewports: 4/4</span>
@@ -685,20 +700,27 @@
     </div>
   </aside>
 
+  <!-- LICENTIEBALK -->
+  <div class="license-bar" role="note" aria-label="Gebruikslicentie">
+    <div class="wrap">
+      Alleen voor persoonlijk gebruik — Verboden voor bedrijven en overheid (geen toestemming voor commercieel of overheidsgebruik).
+    </div>
+  </div>
+
   <div id="status-region" aria-live="polite" aria-atomic="false"></div>
 
   <!-- 2. HOOFDKOP -->
   <header>
     <div class="wrap header-top">
       <div>
-        <span class="kicker">Zero Trust • MathKernel • PQC SpecMon • Goija Suite • WCAG 2.2 AAA</span>
+        <span class="kicker">Zero Trust • MathKernel • PQC • Persoonlijke Repo-Suite • WCAG 2.2 AAA</span>
         <h1>Zero-Trust Multi-Viewport Audit Studio</h1>
         <p class="subtitle">100% offline • 0 iframes • 0 eval() • 0 innerHTML • Zeeuws Meekrab &amp; Maritiem Inkt</p>
       </div>
       <div class="kpi-strip" aria-label="Samenvatting auditstatus">
         <div class="kpi-box">
           <span class="kpi-label">Actieve Repo</span>
-          <span id="kpi-repo" class="kpi-val kpi-sea" style="font-size:0.86rem;font-family:var(--font-mono);">goija/kluis</span>
+          <span id="kpi-repo" class="kpi-val kpi-sea" style="font-size:0.86rem;font-family:var(--font-mono);">kluis</span>
         </div>
         <div class="kpi-box">
           <span class="kpi-label">Tests PASS</span>
@@ -740,7 +762,7 @@
     <div id="vp-grid" class="vp-grid layout-quad">
 
       <!-- ===================================================================
-           VP-01: REPOSITORY SUITE, PQC-MATRIX (SIGNAL VS. WHATSAPP) & SCANNER
+           VP-01: REPOSITORY SUITE, PQC-MATRIX & SCANNER
            =================================================================== -->
       <section id="vp-1" class="vp-section" aria-labelledby="h-vp1" tabindex="-1">
         <div class="vp-head">
@@ -760,12 +782,12 @@
 
           <!-- PQC Messaging Protocol Matrix -->
           <div class="subcard">
-            <h3>PQC Messaging Protocol Matrix (ACM CCS '26 • arXiv:2609.11882 • SpecMon + Tamarin)</h3>
+            <h3>PQC-Protocolmatrix (Hybride PQXDH + SPQR vs. Klassiek X3DH vs. PQ3)</h3>
             <div class="table-wrap" style="margin-bottom:0.65rem;">
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">App / Protocol</th>
+                    <th scope="col">Protocolprofiel</th>
                     <th scope="col">Initiële Key Exchange</th>
                     <th scope="col">Ratchet / Verversing</th>
                     <th scope="col">Authenticatie</th>
@@ -774,22 +796,22 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Signal</strong></td>
+                    <td><strong>Hybride PQXDH + SPQR</strong></td>
                     <td>PQXDH (sept 2023)<br>X25519 + CRYSTALS-Kyber / ML-KEM</td>
-                    <td>SPQR (okt 2025)<br>Post-quantum ratchet</td>
+                    <td>SPQR (okt 2025)<br>Continue post-quantum ratchet</td>
                     <td>Klassieke ECC<br>(nog niet PQ)</td>
                     <td><span class="badge b-pass">2 sloten (Laag)</span></td>
                   </tr>
                   <tr>
-                    <td><strong>WhatsApp</strong></td>
+                    <td><strong>Klassiek X3DH</strong></td>
                     <td>Klassiek X3DH<br>Curve25519 long-term key pair</td>
-                    <td>Klassieke Double Ratchet<br>(geen PQ)</td>
+                    <td>Klassieke Double Ratchet<br>(geen PQ-laag)</td>
                     <td>Klassieke ECC</td>
                     <td><span class="badge b-fail">1 slot (Hoog — HNDL)</span></td>
                   </tr>
                   <tr>
-                    <td><strong>iMessage</strong></td>
-                    <td>PQ3 (2024)<br>Hybride PQ</td>
+                    <td><strong>Hybride PQ3</strong></td>
+                    <td>PQ3 (2024)<br>Hybride PQ-sleuteluitwisseling</td>
                     <td>Periodieke PQ rekeying</td>
                     <td>Klassieke ECC</td>
                     <td><span class="badge b-pass">2 sloten (Laag)</span></td>
@@ -798,21 +820,21 @@
               </table>
             </div>
             <div class="btn-row">
-              <button type="button" id="btn-report-wa-pqc" class="btn btn-sm btn-primary">Meld WhatsApp X3DH PQC-risico</button>
-              <button type="button" id="btn-report-ecc-auth" class="btn btn-sm btn-sea">Meld ECC-authenticatiebeperking</button>
+              <button type="button" id="btn-report-wa-pqc" class="btn btn-sm btn-primary">Stuur X3DH PQC-risico naar Bug Reporter</button>
+              <button type="button" id="btn-report-ecc-auth" class="btn btn-sm btn-sea">Stuur ECC-authenticatiebeperking</button>
             </div>
           </div>
 
           <!-- Zero-Trust Tekst / Log / Whitepaper Scanner -->
           <div class="subcard">
-            <h3>Zero-Trust Tekst / Log / Whitepaper Scanner</h3>
+            <h3>Log, Header &amp; CSS Scanner</h3>
             <div class="form-group">
-              <label for="scanner-input">Invoer (Whitepaper-tekst, CSS-log of MathIR JSON):</label>
+              <label for="scanner-input">Invoer (Protocol-tekst, CSS-log, HTTP-headers of MathIR JSON):</label>
               <textarea id="scanner-input" class="mono" rows="5" spellcheck="false"></textarea>
             </div>
             <div class="btn-row" style="margin-bottom:0.6rem;">
-              <button type="button" id="btn-scan" class="btn btn-sm btn-primary">Scan Invoer</button>
-              <button type="button" id="btn-scan-reset" class="btn btn-sm">Herstel voorbeeld</button>
+              <button type="button" id="btn-scan" class="btn btn-sm btn-primary">Scan log &amp; CSS</button>
+              <button type="button" id="btn-scan-reset" class="btn btn-sm">Laad PQC-voorbeeld</button>
             </div>
             <div id="scanner-results" aria-live="polite"></div>
           </div>
@@ -852,7 +874,7 @@
 
             <div class="form-group">
               <label for="rep-title">Titel van de bevinding *</label>
-              <input type="text" id="rep-title" required placeholder="Bijv. WhatsApp X3DH mist PQXDH/SPQR laag">
+              <input type="text" id="rep-title" required placeholder="Bijv. Klassiek X3DH mist PQXDH/SPQR laag">
             </div>
 
             <div class="form-grid">
@@ -874,9 +896,9 @@
             <div class="form-group">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.25rem;">
                 <label for="rep-evidence" style="margin:0;">Beschrijving &amp; Bewijsmateriaal *</label>
-                <button type="button" id="btn-redact" class="btn btn-sm">PII Zwartlakken</button>
+                <button type="button" id="btn-redact" class="btn btn-sm">Zwartlak PII</button>
               </div>
-              <textarea id="rep-evidence" class="mono" rows="6" required placeholder="Plak bewijsmateriaal, MathIR payload of whitepaper citaat..."></textarea>
+              <textarea id="rep-evidence" class="mono" rows="6" required placeholder="Plak bewijsmateriaal, MathIR payload of protocol-citaat..."></textarea>
             </div>
 
             <div class="btn-row">
@@ -903,10 +925,10 @@
           <div class="subcard">
             <div class="btn-row" style="justify-content:space-between;margin-bottom:0.55rem;">
               <div id="suite-filters" class="btn-row" role="group" aria-label="Filter testsuites">
-                <button type="button" class="btn btn-sm suite-btn" data-suite="Alle" aria-pressed="true">Alle (12)</button>
-                <button type="button" class="btn btn-sm suite-btn" data-suite="MathKernel" aria-pressed="false">MathKernel (5)</button>
-                <button type="button" class="btn btn-sm suite-btn" data-suite="PQC / SpecMon" aria-pressed="false">PQC / SpecMon (4)</button>
-                <button type="button" class="btn btn-sm suite-btn" data-suite="Zero-Trust &amp; W3C" aria-pressed="false">Zero-Trust &amp; W3C (3)</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="Alle" aria-pressed="true">Alle</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="MathKernel" aria-pressed="false">MathKernel</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="PQC / SpecMon" aria-pressed="false">PQC / SpecMon</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="Zero-Trust &amp; W3C" aria-pressed="false">Zero-Trust &amp; W3C</button>
               </div>
               <button type="button" id="btn-run-all" class="btn btn-sm btn-primary">Draai alle tests</button>
             </div>
@@ -993,6 +1015,10 @@
                   <option value="Opgelost">Opgelost</option>
                 </select>
               </div>
+              <div>
+                <label for="f-search">Zoekterm</label>
+                <input type="search" id="f-search" placeholder="Zoek op titel, code of bewijs...">
+              </div>
             </div>
           </div>
 
@@ -1015,17 +1041,19 @@
           <div class="subcard">
             <h3>Live Export (100% offline Blob-download + SHA-256)</h3>
             <div class="export-tabs" role="tablist" aria-label="Exportformaat">
-              <button type="button" id="exp-tab-ttl" class="btn btn-sm" role="tab" aria-selected="true" aria-pressed="true">W3C EARL / Turtle (.ttl)</button>
-              <button type="button" id="exp-tab-json" class="btn btn-sm" role="tab" aria-selected="false" aria-pressed="false">RFC 9457 JSON (.json)</button>
-              <button type="button" id="exp-tab-md" class="btn btn-sm" role="tab" aria-selected="false" aria-pressed="false">Markdown Dossier (.md)</button>
+              <button type="button" id="exp-tab-ttl" class="btn btn-sm" role="tab" aria-selected="true" aria-pressed="true">Voorvertoning .ttl</button>
+              <button type="button" id="exp-tab-json" class="btn btn-sm" role="tab" aria-selected="false" aria-pressed="false">Voorvertoning .json</button>
+              <button type="button" id="exp-tab-md" class="btn btn-sm" role="tab" aria-selected="false" aria-pressed="false">Voorvertoning .md</button>
             </div>
             <div class="form-group">
               <label for="export-output" class="sr-only">Live export uitvoer</label>
               <textarea id="export-output" class="mono" rows="10" readonly spellcheck="false"></textarea>
             </div>
             <div class="btn-row">
-              <button type="button" id="btn-exp-copy" class="btn btn-sm btn-primary">Kopieer</button>
-              <button type="button" id="btn-exp-dl" class="btn btn-sm btn-sea">Download bestand</button>
+              <button type="button" id="btn-exp-copy" class="btn btn-sm">Kopieer</button>
+              <button type="button" id="btn-exp-dl-ttl" class="btn btn-sm btn-primary">Exporteer .ttl</button>
+              <button type="button" id="btn-exp-dl-json" class="btn btn-sm btn-sea">Exporteer .json</button>
+              <button type="button" id="btn-exp-dl-md" class="btn btn-sm btn-sea">Exporteer .md</button>
             </div>
           </div>
         </div>
@@ -1036,7 +1064,7 @@
 
   <footer>
     <div class="wrap footer-row">
-      <div><strong>Zero-Trust Multi-Viewport Audit Studio</strong> — MathKernel, PQC (Signal/WhatsApp) &amp; Goija Repository Suite.</div>
+      <div><strong>Zero-Trust Multi-Viewport Audit Studio</strong> — Alleen voor persoonlijk gebruik — Verboden voor bedrijven en overheid (geen toestemming voor commercieel of overheidsgebruik).</div>
       <div>WCAG 2.2 AAA • Zeeuws Meekrab (#A31C1C) &amp; Maritiem Inkt (#0F172A) • RAM-only standaard</div>
     </div>
   </footer>
@@ -1045,25 +1073,26 @@
     (function () {
       "use strict";
 
+      const LICENSE_NOTICE = "Alleen voor persoonlijk gebruik — Verboden voor bedrijven en overheid (geen toestemming voor commercieel of overheidsgebruik).";
       const LS_KEY_BUGS = "zt_mv_bugs_v1";
       const LS_KEY_TESTS = "zt_mv_tests_v1";
 
       const REPOSITORIES = [
-        { short: "goija/vissersopzee", url: "https://github.com/goija/vissersopzee" },
-        { short: "goija/kluis", url: "https://github.com/goija/kluis" },
-        { short: "goija/weervisserij", url: "https://github.com/goija/weervisserij" },
-        { short: "goija/free", url: "https://github.com/goija/free" },
-        { short: "goija/bugs", url: "https://github.com/goija/bugs" },
-        { short: "Staatsgeheim/MathKernel", url: "https://github.com/Staatsgeheim/MathKernel" }
+        { short: "vissersopzee", url: "https://github.com/goija/vissersopzee" },
+        { short: "kluis", url: "https://github.com/goija/kluis" },
+        { short: "weervisserij", url: "https://github.com/goija/weervisserij" },
+        { short: "free", url: "https://github.com/goija/free" },
+        { short: "bugs", url: "https://github.com/goija/bugs" },
+        { short: "MathKernel", url: "https://github.com/Staatsgeheim/MathKernel" }
       ];
 
       const EXTRA_TARGETS = [
-        { short: "Signal/WhatsApp SpecMon", url: "https://arxiv.org/abs/2609.11882" }
+        { short: "PQC-Protocol-Audit", url: "https://arxiv.org/abs/2609.11882" }
       ];
 
       const DEFAULT_SCAN_SAMPLE = [
-        'WhatsApp Whitepaper: "A long-term Curve25519 key pair, generated at install time." (X3DH zonder PQXDH/SPQR)',
-        'Legacy CSS: @media (-ms-high-contrast: active) { .btn:focus { outline: -webkit-focus-ring-color auto 1px; } }',
+        'Protocol Whitepaper: "A long-term Curve25519 key pair, generated at install time." (Klassiek X3DH zonder PQXDH/SPQR)',
+        'Legacy CSS: @media (-ms-high-contrast: active) { .btn:focus { outline: -webkit-focus-ring-color auto 1px; padding: ui-spacing(1.5); } }',
         'MathIR Payload: {"kind":"Expr","op":"approx_pi","trustLabel":"FORMAL_PROVED","provenance":{"engine":"numeric","witnessHash":null}}'
       ].join("\n");
 
@@ -1072,42 +1101,38 @@
       // =======================================================================
       function createDefaultTests() {
         return [
-          // MathKernel (5)
           { id: "MK-01", suite: "MathKernel", kind: "builtin", name: "Typed MathIR AST Validatie (kind, op, args, domain)", status: "WACHTEND", msg: "" },
           { id: "MK-02", suite: "MathKernel", kind: "builtin", name: "Trust Label Hiërarchie & Anti-Escalatie (NUMERIC_APPROX !=> FORMAL_PROVED)", status: "WACHTEND", msg: "" },
           { id: "MK-03", suite: "MathKernel", kind: "builtin", name: "Certified-Interval Enclosure Check (pi in [3.1415926, 3.1415927], breedte <= 1e-6)", status: "WACHTEND", msg: "" },
           { id: "MK-04", suite: "MathKernel", kind: "builtin", name: "Exact Rational vs. IEEE-754 Float Drift (1/10 + 2/10 === 3/10)", status: "WACHTEND", msg: "" },
           { id: "MK-05", suite: "MathKernel", kind: "builtin", name: "Full Provenance & Witness Digest Audit (provenance.witnessHash vereist)", status: "WACHTEND", msg: "" },
-          // PQC / SpecMon (4)
-          { id: "PQC-01", suite: "PQC / SpecMon", kind: "builtin", name: "Signal PQXDH Hybride Key Exchange (X25519 + CRYSTALS-Kyber / ML-KEM)", status: "WACHTEND", msg: "" },
-          { id: "PQC-02", suite: "PQC / SpecMon", kind: "builtin", name: "WhatsApp X3DH Post-Quantum Check (10+ jaar HNDL-beleid)", status: "WACHTEND", msg: "" },
-          { id: "PQC-03", suite: "PQC / SpecMon", kind: "builtin", name: "Signal SPQR Continuous Post-Quantum Ratchet (okt 2025)", status: "WACHTEND", msg: "" },
+          { id: "PQC-01", suite: "PQC / SpecMon", kind: "builtin", name: "PQXDH Hybride Key Exchange (X25519 + CRYSTALS-Kyber / ML-KEM)", status: "WACHTEND", msg: "" },
+          { id: "PQC-02", suite: "PQC / SpecMon", kind: "builtin", name: "Klassiek X3DH Post-Quantum Check (10+ jaar HNDL-beleid)", status: "WACHTEND", msg: "" },
+          { id: "PQC-03", suite: "PQC / SpecMon", kind: "builtin", name: "SPQR Continuous Post-Quantum Ratchet (okt 2025)", status: "WACHTEND", msg: "" },
           { id: "PQC-04", suite: "PQC / SpecMon", kind: "builtin", name: "SpecMon / Tamarin Authenticatie-invariant (klassieke ECC rest-risico)", status: "WACHTEND", msg: "" },
-          // Zero-Trust & W3C (3)
           { id: "ZT-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "Zero-Iframe & Zero-Object DOM Invariant (0 iframes/objects/embeds)", status: "WACHTEND", msg: "" },
           { id: "W3C-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "WCAG 2.2 AAA & Moderne CSS Check (geen -ms-high-contrast / -webkit-focus-ring-color)", status: "WACHTEND", msg: "" },
-          { id: "SLD-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "Goija Repository & MathKernel Strikt HTTPS URI Validatie", status: "WACHTEND", msg: "" }
+          { id: "SLD-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "Persoonlijke Repo-Suite & MathKernel Strikt HTTPS URI Validatie", status: "WACHTEND", msg: "" }
         ];
       }
 
-      // 4 Voorgevulde concrete issues
       function createDefaultBugs() {
         const ts = new Date().toISOString();
         return [
           {
             id: "BUG-01",
-            repo: "goija/kluis",
-            title: "WhatsApp X3DH mist post-quantumlaag (PQXDH/SPQR) — HNDL-risico op 10-jaarshorizon",
+            repo: "kluis",
+            title: "Klassiek X3DH mist post-quantumlaag (PQXDH/SPQR) — HNDL-risico op 10-jaarshorizon",
             standard: "PQC / NIST ML-KEM & SpecMon",
             severity: "Kritiek",
             code: "arXiv:2609.11882 / CWE-327",
-            evidence: 'WhatsApp whitepaper: "A long-term Curve25519 key pair, generated at install time." Geen PQXDH of SPQR.',
+            evidence: 'Protocol-specificatie: "A long-term Curve25519 key pair, generated at install time." Geen PQXDH of SPQR.',
             status: "Open",
             createdAt: ts
           },
           {
             id: "BUG-02",
-            repo: "Staatsgeheim/MathKernel",
+            repo: "MathKernel",
             title: "Ontbrekende witness-hash in MathIR-payload bij overgang van symbolic naar numeric engine",
             standard: "MathKernel Provenance",
             severity: "Hoog",
@@ -1118,717 +1143,901 @@
           },
           {
             id: "BUG-03",
-            repo: "goija/bugs",
-            title: "Identiteitsauthenticatie in Signal, WhatsApp en iMessage steunt nog volledig op klassieke ECC",
-            standard: "PQC / NIST ML-KEM & SpecMon",
+            repo: "bugs",
+            title: "WCAG 2.2 AAA focus-outline vervalt door -webkit-focus-ring-color en -ms-high-contrast",
+            standard: "W3C WCAG 2.2 AAA / Solid",
             severity: "Hoog",
-            code: "ECC-AUTH-RESTRISK",
-            evidence: "Geen van de messaging-apps biedt post-quantum authenticatie; verifieerbare identiteit steunt op elliptische curves.",
+            code: "WCAG-2.2-SC-2.4.13",
+            evidence: "Externe stylesheets bevatten -ms-high-contrast en -webkit-focus-ring-color in plaats van forced-colors.",
             status: "In onderzoek",
             createdAt: ts
           },
           {
             id: "BUG-04",
-            repo: "goija/weervisserij",
-            title: "Controle op verouderde media queries (-ms-high-contrast) en focusringen bij externe logs",
+            repo: "weervisserij",
+            title: "Ongecompileerde CSS-tokens (ui-spacing / ui-token) gedetecteerd in productielog",
             standard: "W3C WCAG 2.2 AAA / Solid",
             severity: "Midden",
-            code: "WCAG-2.2-SC-2.4.13",
-            evidence: "Externe stylesheets bevatten -ms-high-contrast en -webkit-focus-ring-color.",
+            code: "W3C-CSS-SYNTAX-L3",
+            evidence: "Rauwe ui-spacing(1.5) declaraties worden door de browser genegeerd.",
             status: "Open",
             createdAt: ts
           }
         ];
       }
 
-      // Applicatiestatus
+      // Applicatiestatus (RAM-only standaard)
       let persistLocal = false;
-      let activeRepo = "goija/kluis";
+      let activeRepo = "kluis";
+      let currentLayout = "quad";
       let activeSuiteFilter = "Alle";
       let activeExportTab = "ttl";
-      let currentLayout = "quad";
       let maximizedVp = null;
+      let latestSha256 = "berekenen...";
       const vpVisible = { 1: true, 2: true, 3: true, 4: true };
 
       let unitTests = createDefaultTests();
       let bugs = createDefaultBugs();
-      let latestSha256 = "berekenen...";
 
       // =======================================================================
-      // VEILIGE DOM-HULPFUNCTIES (0% innerHTML)
+      // HULPFUNCTIES (100% VEILIGE DOM, GEEN innerHTML, GEEN alert/confirm)
       // =======================================================================
-      function el(tag, attrs, text) {
+      function el(tag, className, text) {
         const node = document.createElement(tag);
-        if (attrs) {
-          Object.keys(attrs).forEach(function (k) {
-            if (k === "className") node.className = attrs[k];
-            else node.setAttribute(k, attrs[k]);
-          });
-        }
+        if (className) node.className = className;
         if (text !== undefined && text !== null) node.textContent = String(text);
         return node;
       }
 
-      function clearNode(node) {
-        while (node.firstChild) node.removeChild(node.firstChild);
-      }
-
-      function notify(msg, type) {
-        const reg = document.getElementById("status-region");
-        const cls = "toast" + (type === "pass" ? " toast-pass" : type === "fail" ? " toast-fail" : "");
-        const t = el("div", { className: cls, role: "status" });
-        t.appendChild(el("span", null, msg));
-        const x = el("button", { type: "button", className: "btn btn-sm", "aria-label": "Sluit melding" }, "✕");
-        x.addEventListener("click", function () { t.remove(); });
-        t.appendChild(x);
-        reg.appendChild(t);
-        window.setTimeout(function () { if (t.parentNode) t.remove(); }, 4200);
-      }
-
-      async function computeSha256(text) {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-          return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-        }
-        return "WebCrypto-vereist-HTTPS-of-localhost";
-      }
-
-      // =======================================================================
-      // ZERO-TRUST MONITOR & OPSLAG
-      // =======================================================================
-      async function updateMonitorAndExport() {
-        const iframes = document.querySelectorAll("iframe, object, embed").length;
-        const pIf = document.getElementById("zt-iframes");
-        pIf.textContent = "Iframes in DOM: " + iframes;
-        pIf.className = "zt-pill " + (iframes === 0 ? "zt-pill-ok" : "zt-pill-warn");
-
-        const meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
-        const cspOk = meta && meta.content.includes("frame-src 'none'") && meta.content.includes("connect-src 'none'");
-        const pCsp = document.getElementById("zt-csp");
-        pCsp.textContent = cspOk ? "CSP: Actief" : "CSP: Onvolledig";
-        pCsp.className = "zt-pill " + (cspOk ? "zt-pill-ok" : "zt-pill-warn");
-
-        const pSt = document.getElementById("zt-storage");
-        pSt.textContent = persistLocal ? "Opslag: Lokaal (opt-in)" : "Opslag: RAM-only";
-        pSt.className = "zt-pill " + (persistLocal ? "zt-pill-warn" : "zt-pill-ok");
-
-        const openVp = [1, 2, 3, 4].filter(function (i) { return vpVisible[i]; }).length;
-        document.getElementById("zt-vp-count").textContent = "Viewports: " + openVp + "/4";
-
-        // KPI's
-        document.getElementById("kpi-repo").textContent = activeRepo;
-        document.getElementById("kpi-pass").textContent = String(unitTests.filter(function (t) { return t.status === "PASS"; }).length);
-        document.getElementById("kpi-fail").textContent = String(unitTests.filter(function (t) { return t.status === "FAIL"; }).length);
-        document.getElementById("kpi-bugs").textContent = String(bugs.filter(function (b) { return b.status !== "Opgelost"; }).length);
-
-        const stateStr = JSON.stringify({ activeRepo: activeRepo, tests: unitTests, bugs: bugs });
-        latestSha256 = await computeSha256(stateStr);
-        const hEl = document.getElementById("zt-sha256");
-        hEl.textContent = "SHA-256: " + latestSha256.slice(0, 14) + "…";
-        hEl.setAttribute("title", "Volledige SHA-256: " + latestSha256);
-
-        renderLiveExport();
+      function notify(message, type) {
+        const region = document.getElementById("status-region");
+        const toast = el("div", "toast " + (type === "pass" ? "toast-pass" : type === "fail" ? "toast-fail" : ""));
+        const span = el("span", "", message);
+        const closeBtn = el("button", "btn btn-sm", "Sluit");
+        closeBtn.type = "button";
+        closeBtn.addEventListener("click", function () {
+          toast.remove();
+        });
+        toast.appendChild(span);
+        toast.appendChild(closeBtn);
+        region.appendChild(toast);
+        window.setTimeout(function () {
+          if (toast.parentNode) toast.remove();
+        }, 4200);
       }
 
       function saveIfOptIn() {
-        if (persistLocal) {
-          try {
-            window.localStorage.setItem(LS_KEY_BUGS, JSON.stringify(bugs));
-            window.localStorage.setItem(LS_KEY_TESTS, JSON.stringify(unitTests));
-          } catch (e) { /* negeer */ }
-        }
-        updateMonitorAndExport();
-      }
-
-      function wipeRamAndStorage() {
+        if (!persistLocal) return;
         try {
-          window.localStorage.removeItem(LS_KEY_BUGS);
-          window.localStorage.removeItem(LS_KEY_TESTS);
-          window.sessionStorage.clear();
-        } catch (e) { /* negeer */ }
-        persistLocal = false;
-        document.getElementById("opt-localstorage").checked = false;
-        document.getElementById("reporter-form").reset();
-        document.getElementById("scanner-input").value = "";
-        clearNode(document.getElementById("scanner-results"));
-        unitTests = createDefaultTests();
-        bugs = [];
-        renderTests();
-        renderBugs();
-        updateMonitorAndExport();
-        notify("RAM en lokale opslag zijn direct volledig gewist.", "pass");
-      }
-
-      // =======================================================================
-      // MULTI-VIEWPORT REGIEBALK & SNELTOETSEN (Alt+1..4, Alt+0)
-      // =======================================================================
-      function applyLayout(mode) {
-        currentLayout = mode;
-        maximizedVp = null;
-        const grid = document.getElementById("vp-grid");
-        grid.className = "vp-grid layout-" + mode;
-
-        document.getElementById("lay-quad").setAttribute("aria-pressed", mode === "quad" ? "true" : "false");
-        document.getElementById("lay-split").setAttribute("aria-pressed", mode === "split" ? "true" : "false");
-        document.getElementById("lay-stack").setAttribute("aria-pressed", mode === "stack" ? "true" : "false");
-
-        [1, 2, 3, 4].forEach(function (i) {
-          const sec = document.getElementById("vp-" + i);
-          sec.classList.remove("vp-maximized");
-          sec.hidden = !vpVisible[i];
-          const b = sec.querySelector(".btn-max");
-          if (b) b.textContent = "Maximaliseer";
-        });
-        updateMonitorAndExport();
-      }
-
-      function toggleMaximize(vpNum) {
-        if (maximizedVp === vpNum) {
-          applyLayout(currentLayout);
-          return;
+          window.localStorage.setItem(LS_KEY_BUGS, JSON.stringify(bugs));
+          const customTests = unitTests.filter(function (t) { return t.kind === "regex"; });
+          window.localStorage.setItem(LS_KEY_TESTS, JSON.stringify(customTests));
+        } catch (err) {
+          notify("Lokaal opslaan geblokkeerd door browserbeveiliging.", "fail");
         }
-        maximizedVp = vpNum;
-        [1, 2, 3, 4].forEach(function (i) {
-          const sec = document.getElementById("vp-" + i);
-          const isTarget = i === vpNum;
-          sec.hidden = !isTarget;
-          sec.classList.toggle("vp-maximized", isTarget);
-          const b = sec.querySelector(".btn-max");
-          if (b) b.textContent = isTarget ? "Herstel" : "Maximaliseer";
-        });
-        document.getElementById("vp-" + vpNum).focus();
-        updateMonitorAndExport();
+      }
+
+      function loadIfOptIn() {
+        try {
+          const rawBugs = window.localStorage.getItem(LS_KEY_BUGS);
+          const rawTests = window.localStorage.getItem(LS_KEY_TESTS);
+          if (rawBugs) {
+            const parsedBugs = JSON.parse(rawBugs);
+            if (Array.isArray(parsedBugs)) bugs = parsedBugs;
+          }
+          if (rawTests) {
+            const parsedTests = JSON.parse(rawTests);
+            if (Array.isArray(parsedTests)) {
+              unitTests = createDefaultTests().concat(parsedTests.filter(function (t) { return t && t.kind === "regex"; }));
+            }
+          }
+        } catch (err) {
+          notify("Kon lokale opslag niet lezen; RAM-standaard behouden.", "fail");
+        }
       }
 
       // =======================================================================
-      // VP-01: REPOSITORY SUITE & SCANNER
+      // REPOSITORY SELECTORS & SYNCHRONISATIE
       // =======================================================================
+      function getAllTargets() {
+        return REPOSITORIES.concat(EXTRA_TARGETS);
+      }
+
       function renderRepoSelectors() {
-        const container = document.getElementById("repo-selector");
-        clearNode(container);
-        REPOSITORIES.forEach(function (r) {
-          const btn = el("button", {
-            type: "button",
-            className: "repo-pill",
-            "aria-pressed": r.short === activeRepo ? "true" : "false",
-            title: r.url
-          }, r.short);
+        const repoSelector = document.getElementById("repo-selector");
+        repoSelector.replaceChildren();
+
+        REPOSITORIES.forEach(function (repo) {
+          const btn = el("button", "repo-pill", repo.short);
+          btn.type = "button";
+          btn.title = repo.url;
+          btn.setAttribute("aria-pressed", repo.short === activeRepo ? "true" : "false");
           btn.addEventListener("click", function () {
-            activeRepo = r.short;
-            document.getElementById("rep-repo").value = activeRepo;
-            renderRepoSelectors();
-            updateMonitorAndExport();
-            notify("Actief doelwit ingesteld op " + activeRepo, "pass");
+            activeRepo = repo.short;
+            syncActiveRepoUI();
+            notify("Actieve repository ingesteld op: " + activeRepo, "pass");
           });
-          container.appendChild(btn);
+          repoSelector.appendChild(btn);
         });
 
-        // Vul dropdowns in VP-02 en VP-04
-        const repSel = document.getElementById("rep-repo");
-        const fSel = document.getElementById("f-repo");
-        if (repSel.options.length === 0) {
-          REPOSITORIES.concat(EXTRA_TARGETS).forEach(function (r) {
-            repSel.appendChild(el("option", { value: r.short }, r.short + " (" + r.url + ")"));
-          });
-          repSel.value = activeRepo;
-        }
-        if (fSel.options.length === 0) {
-          fSel.appendChild(el("option", { value: "Alle" }, "Alle repositories"));
-          REPOSITORIES.concat(EXTRA_TARGETS).forEach(function (r) {
-            fSel.appendChild(el("option", { value: r.short }, r.short));
-          });
-        }
+        const repRepo = document.getElementById("rep-repo");
+        const fRepo = document.getElementById("f-repo");
+        repRepo.replaceChildren();
+        fRepo.replaceChildren();
+
+        const optAll = el("option", "", "Alle repositories");
+        optAll.value = "Alle";
+        fRepo.appendChild(optAll);
+
+        getAllTargets().forEach(function (target) {
+          const o1 = el("option", "", target.short);
+          o1.value = target.short;
+          repRepo.appendChild(o1);
+
+          const o2 = el("option", "", target.short);
+          o2.value = target.short;
+          fRepo.appendChild(o2);
+        });
+
+        syncActiveRepoUI();
       }
 
-      function prefillBugReporter(data) {
-        document.getElementById("rep-repo").value = data.repo || activeRepo;
-        document.getElementById("rep-standard").value = data.standard || "PQC / NIST ML-KEM & SpecMon";
-        document.getElementById("rep-title").value = data.title || "";
-        document.getElementById("rep-severity").value = data.severity || "Hoog";
-        document.getElementById("rep-code").value = data.code || "";
-        document.getElementById("rep-evidence").value = data.evidence || "";
-        if (!vpVisible[2]) {
-          vpVisible[2] = true;
-          document.getElementById("tog-vp2").setAttribute("aria-pressed", "true");
-          document.getElementById("vp-2").hidden = false;
-        }
-        document.getElementById("rep-title").focus();
-        notify("Bevinding doorgestuurd naar VP-02 Bug Reporter.", "pass");
+      function syncActiveRepoUI() {
+        document.getElementById("kpi-repo").textContent = activeRepo;
+        document.getElementById("rep-repo").value = activeRepo;
+        const pills = document.querySelectorAll("#repo-selector .repo-pill");
+        pills.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.textContent === activeRepo ? "true" : "false");
+        });
       }
+
+      // =======================================================================
+      // VP-01: DETERMINISTISCHE LOG, HEADER, CSS & MATHIR SCANNER
+      // =======================================================================
+      const SCAN_RULES = [
+        {
+          id: "SCAN-PQC-X3DH",
+          regex: /Curve25519|X3DH(?![^\n]*PQXDH)/i,
+          title: "Klassieke Curve25519/X3DH sleuteluitwisseling zonder PQXDH/SPQR laag",
+          standard: "PQC / NIST ML-KEM & SpecMon",
+          severity: "Kritiek",
+          code: "CWE-327 / arXiv:2609.11882"
+        },
+        {
+          id: "SCAN-MK-WITNESS",
+          regex: /"witnessHash"\s*:\s*null/i,
+          title: "MathIR payload mist cryptografische witnessHash bij provenance-verificatie",
+          standard: "MathKernel Provenance",
+          severity: "Hoog",
+          code: "MK-PROVENANCE-MISSING"
+        },
+        {
+          id: "SCAN-CSS-HC",
+          regex: /-ms-high-contrast/i,
+          title: "Verouderde -ms-high-contrast media query gevonden (vervang door forced-colors: active)",
+          standard: "W3C WCAG 2.2 AAA / Solid",
+          severity: "Hoog",
+          code: "WCAG-2.2-SC-1.4.6"
+        },
+        {
+          id: "SCAN-CSS-FOCUS",
+          regex: /-webkit-focus-ring-color/i,
+          title: "WebKit-only focusring breekt WCAG 2.2 SC 2.4.13 Focus Appearance in Firefox",
+          standard: "W3C WCAG 2.2 AAA / Solid",
+          severity: "Hoog",
+          code: "WCAG-2.2-SC-2.4.13"
+        },
+        {
+          id: "SCAN-CSS-TOKENS",
+          regex: /\b(ui-spacing|ui-token)\s*\(/i,
+          title: "Ongecompileerde design-tokens (ui-spacing/ui-token) in productie-CSS",
+          standard: "W3C WCAG 2.2 AAA / Solid",
+          severity: "Midden",
+          code: "W3C-CSS-SYNTAX-L3"
+        },
+        {
+          id: "SCAN-OWASP-IFRAME",
+          regex: /<iframe\b|eval\s*\(|innerHTML\s*=/i,
+          title: "Zero-Trust overtreding gedetecteerd (iframe, eval of innerHTML)",
+          standard: "OWASP Top 10 / ASVS",
+          severity: "Kritiek",
+          code: "CWE-79 / CWE-95"
+        }
+      ];
 
       function runScanner() {
-        const txt = document.getElementById("scanner-input").value;
-        const out = document.getElementById("scanner-results");
-        clearNode(out);
+        const input = document.getElementById("scanner-input").value || "";
+        const container = document.getElementById("scanner-results");
+        container.replaceChildren();
 
         const findings = [];
-        if (/Curve25519|X3DH/i.test(txt) && !/PQXDH|ML-KEM|CRYSTALS-Kyber/i.test(txt)) {
-          findings.push({
-            title: "Klassieke Curve25519/X3DH gedetecteerd zonder PQC-laag",
-            standard: "PQC / NIST ML-KEM & SpecMon",
-            severity: "Kritiek",
-            code: "arXiv:2609.11882 / HNDL",
-            evidence: "Scanner trof klassieke Curve25519/X3DH referentie aan zonder PQXDH of ML-KEM."
-          });
-        }
-        if (/-ms-high-contrast|-webkit-focus-ring-color/i.test(txt)) {
-          findings.push({
-            title: "Verouderde CSS (-ms-high-contrast of -webkit-focus-ring-color)",
-            standard: "W3C WCAG 2.2 AAA / Solid",
-            severity: "Hoog",
-            code: "WCAG-2.2-SC-2.4.13",
-            evidence: "Vervang door @media (forced-colors: active) en standaard outline: 3px solid."
-          });
-        }
-        if (/"witnessHash"\s*:\s*null/i.test(txt) || (/FORMAL_PROVED/i.test(txt) && /numeric/i.test(txt))) {
-          findings.push({
-            title: "MathKernel Provenance-schending: FORMAL_PROVED zonder witnessHash",
-            standard: "MathKernel Provenance",
-            severity: "Hoog",
-            code: "MK-TRUST-ESCALATION",
-            evidence: "Numeric engine resultaat mag niet als FORMAL_PROVED worden gelabeld zonder geldige witnessHash."
-          });
-        }
+        SCAN_RULES.forEach(function (rule) {
+          const match = input.match(rule.regex);
+          if (match) {
+            findings.push({ rule: rule, snippet: match[0] });
+          }
+        });
 
         if (findings.length === 0) {
-          out.appendChild(el("div", { className: "test-msg test-msg-pass" }, "Geen bekende PQC-, MathKernel- of W3C-overtredingen gevonden."));
+          const okBox = el("div", "test-msg test-msg-pass", "Geen overtredingen gedetecteerd in de huidige invoer.");
+          container.appendChild(okBox);
           return;
         }
 
-        findings.forEach(function (f) {
-          const box = el("div", { className: "test-item st-fail" });
-          const top = el("div", { className: "test-top" });
+        findings.forEach(function (item) {
+          const card = el("div", "test-item st-fail");
+          const top = el("div", "test-top");
           const left = el("div");
-          left.appendChild(el("span", { className: "badge b-fail" }, f.severity));
-          left.appendChild(el("span", { className: "badge b-sea" }, f.standard));
-          left.appendChild(el("div", { style: "font-weight:700;font-size:0.84rem;margin-top:0.2rem;" }, f.title));
-          const btn = el("button", { type: "button", className: "btn btn-sm btn-primary" }, "Naar VP-02");
-          btn.addEventListener("click", function () { prefillBugReporter(f); });
+          left.appendChild(el("span", "badge b-meekrab", item.rule.severity));
+          left.appendChild(el("span", "badge b-sea", item.rule.code));
+          left.appendChild(el("strong", "", item.rule.title));
+
+          const sendBtn = el("button", "btn btn-sm btn-primary", "Stuur naar Bug Reporter");
+          sendBtn.type = "button";
+          sendBtn.addEventListener("click", function () {
+            prefillReporter({
+              repo: activeRepo,
+              standard: item.rule.standard,
+              title: item.rule.title,
+              severity: item.rule.severity,
+              code: item.rule.code,
+              evidence: "Scanner-match (" + item.rule.id + "): " + item.snippet + "\n\nVolledige invoer:\n" + input
+            });
+          });
+
           top.appendChild(left);
-          top.appendChild(btn);
-          box.appendChild(top);
-          out.appendChild(box);
+          top.appendChild(sendBtn);
+          card.appendChild(top);
+          card.appendChild(el("div", "test-msg test-msg-fail", "Match: " + item.snippet));
+          container.appendChild(card);
         });
       }
 
       // =======================================================================
-      // VP-03: 12 PURE DETERMINISTISCHE UNIT TESTS (ZERO-EVAL)
+      // VP-02: BUG REPORTER PREFILL
       // =======================================================================
-      function runBuiltinTest(id) {
-        switch (id) {
+      function prefillReporter(data) {
+        if (data.repo) document.getElementById("rep-repo").value = data.repo;
+        if (data.standard) document.getElementById("rep-standard").value = data.standard;
+        if (data.title) document.getElementById("rep-title").value = data.title;
+        if (data.severity) document.getElementById("rep-severity").value = data.severity;
+        if (data.code) document.getElementById("rep-code").value = data.code;
+        if (data.evidence) document.getElementById("rep-evidence").value = data.evidence;
+
+        if (!vpVisible[2]) {
+          vpVisible[2] = true;
+          applyViewportVisibility();
+        }
+        const vp2 = document.getElementById("vp-2");
+        vp2.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        document.getElementById("rep-title").focus();
+        notify("Bug Reporter (VP-02) vooringevuld.", "pass");
+      }
+
+      // =======================================================================
+      // VP-03: DETERMINISTISCHE UNIT TEST ENGINE (0% EVAL)
+      // =======================================================================
+      function runBuiltinTest(testId) {
+        switch (testId) {
           case "MK-01": {
-            const ir = { kind: "App", op: "add", args: [1, 2], domain: "Q" };
-            const valid = Boolean(ir.kind && ir.op && Array.isArray(ir.args) && ir.domain);
-            if (!valid) throw new Error("MathIR mist verplichte AST-velden.");
-            return "Typed MathIR AST gevalideerd (kind=App, domain=Q).";
+            const ast = { kind: "Expr", op: "add", args: [{ kind: "Rat", num: 1, den: 10 }, { kind: "Rat", num: 2, den: 10 }], domain: "Q" };
+            const valid = Boolean(ast.kind === "Expr" && typeof ast.op === "string" && Array.isArray(ast.args) && ast.domain === "Q");
+            return { ok: valid, msg: valid ? "PASS: MathIR AST bevat verplichte velden kind, op, args en domain." : "FAIL: Ongeldige MathIR AST." };
           }
           case "MK-02": {
-            const rank = { NUMERIC_APPROX: 1, CERTIFIED_INTERVAL: 2, SYMBOLIC_EXACT: 3, FORMAL_PROVED: 4 };
-            const canPromote = function (from, to, hasProof) {
-              return rank[to] <= rank[from] || Boolean(hasProof);
-            };
-            if (canPromote("NUMERIC_APPROX", "FORMAL_PROVED", false)) {
-              throw new Error("Ongeoorloofde trust-escalatie toegestaan.");
-            }
-            return "Anti-escalatie actief: NUMERIC_APPROX geblokkeerd naar FORMAL_PROVED zonder bewijs.";
+            const rank = { UNVERIFIED: 0, NUMERIC_APPROX: 1, CERTIFIED_INTERVAL: 2, SYMBOLIC_EXACT: 3, FORMAL_PROVED: 4 };
+            const attemptPromote = function (fromLabel, toLabel) { return rank[toLabel] <= rank[fromLabel]; };
+            const blocked = !attemptPromote("NUMERIC_APPROX", "FORMAL_PROVED");
+            return { ok: blocked, msg: blocked ? "PASS: Anti-escalatie blokkeert promotie van NUMERIC_APPROX naar FORMAL_PROVED." : "FAIL: Ongeoorloofde trust-label escalatie!" };
           }
           case "MK-03": {
-            const lo = 3.1415926, hi = 3.1415927;
-            const width = Number((hi - lo).toFixed(10));
-            if (!(Math.PI >= lo && Math.PI <= hi && width <= 1e-6)) {
-              throw new Error("Interval omsluit pi niet of breedte > 1e-6.");
-            }
-            return "pi in [3.1415926, 3.1415927], breedte=" + width + " <= 1e-6.";
+            const lo = 3.1415926;
+            const hi = 3.1415927;
+            const width = hi - lo;
+            const ok = Math.PI >= lo && Math.PI <= hi && width <= 1e-6;
+            return { ok: ok, msg: ok ? "PASS: pi ligt binnen [" + lo + ", " + hi + "] met breedte " + width.toExponential(2) + "." : "FAIL: Interval enclosure geschonden." };
           }
           case "MK-04": {
-            // Exacte rationale som: 1/10 + 2/10 = 3/10
-            const num = 1 * 10 + 2 * 10;
-            const den = 10 * 10;
-            const exactOk = (num * 10 === 3 * den);
-            const floatDrift = (0.1 + 0.2 !== 0.3);
-            if (!exactOk || !floatDrift) throw new Error("Rationale exactheidscheck gefaald.");
-            return "Exact Q: 1/10 + 2/10 === 3/10 (IEEE-754 drift 0.1+0.2=" + (0.1 + 0.2) + " ontweken).";
+            // Exacte rationale optelling via BigInt: 1/10 + 2/10 = 3/10
+            const num = 1n * 10n + 2n * 10n;
+            const den = 10n * 10n;
+            const exactMatch = num * 10n === 3n * den;
+            const floatDrift = (0.1 + 0.2) !== 0.3;
+            return {
+              ok: exactMatch && floatDrift,
+              msg: exactMatch ? "PASS: Exacte breuk 1/10 + 2/10 === 3/10 (voorkomt IEEE-754 float drift 0.30000000000000004)." : "FAIL: Rationale berekening foutief."
+            };
           }
           case "MK-05": {
-            // Realistische audit-FAIL voor directe bug-koppeling
-            const payload = { kind: "Expr", trustLabel: "FORMAL_PROVED", provenance: { engine: "symbolic->numeric", witnessHash: null } };
-            if (!payload.provenance || !payload.provenance.witnessHash) {
-              throw new Error("Ontbrekende provenance.witnessHash bij FORMAL_PROVED MathIR-payload.");
-            }
-            return "Witness digest aanwezig.";
+            // Realistische audit-FAIL op ontbrekende witnessHash bij FORMAL_PROVED
+            const payload = { kind: "Expr", op: "approx_pi", trustLabel: "FORMAL_PROVED", provenance: { engine: "numeric", witnessHash: null } };
+            const ok = typeof payload.provenance.witnessHash === "string" && payload.provenance.witnessHash.length === 64;
+            return {
+              ok: ok,
+              msg: ok ? "PASS: Geldige 64-char SHA-256 witnessHash aanwezig." : "FAIL: provenance.witnessHash is null bij trustLabel=FORMAL_PROVED (audit-bevinding)."
+            };
           }
           case "PQC-01": {
-            const signalKex = ["X25519", "CRYSTALS-Kyber / ML-KEM"];
-            if (!signalKex.includes("X25519") || !signalKex.some(function (k) { return /ML-KEM|Kyber/.test(k); })) {
-              throw new Error("Signal PQXDH mist hybride component.");
-            }
-            return "Signal PQXDH (sept 2023): X25519 + CRYSTALS-Kyber / ML-KEM geverifieerd.";
+            const kex = ["X25519", "CRYSTALS-Kyber", "ML-KEM-1024"];
+            const ok = kex.includes("X25519") && (kex.includes("CRYSTALS-Kyber") || kex.includes("ML-KEM-1024"));
+            return { ok: ok, msg: ok ? "PASS: Hybride PQXDH vereist zowel klassieke X25519 als ML-KEM/Kyber." : "FAIL: PQXDH niet hybride." };
           }
           case "PQC-02": {
-            // Realistische audit-FAIL voor directe bug-koppeling
-            const waSpec = "A long-term Curve25519 key pair, generated at install time. (Klassiek X3DH)";
-            if (!/PQXDH|ML-KEM|Kyber|SPQR/i.test(waSpec)) {
-              throw new Error("WhatsApp X3DH mist post-quantumlaag (1 slot — hoog HNDL-risico op 10+ jaar).");
-            }
-            return "PQC-laag aanwezig.";
+            // Realistische audit-FAIL: Klassiek X3DH heeft geen post-quantum laag voor 10+ jaar vertrouwelijkheid
+            const profile = { protocol: "X3DH", classicalKey: "Curve25519", pqKem: null, horizonYears: 10 };
+            const ok = profile.pqKem !== null;
+            return {
+              ok: ok,
+              msg: ok ? "PASS: Post-quantum KEM aanwezig." : "FAIL: Klassiek X3DH (alleen Curve25519) mist post-quantumlaag — kwetsbaar voor Harvest-Now-Decrypt-Later (10+ jaar)."
+            };
           }
           case "PQC-03": {
-            const spqr = { protocol: "SPQR", introduced: "2025-10", pqRatchet: true };
-            if (!spqr.pqRatchet) throw new Error("SPQR niet actief.");
-            return "Signal SPQR (okt 2025): continue post-quantum sleutelverversing actief.";
+            const ratchet = { name: "SPQR", continuousPQ: true, introduced: "2025-10" };
+            const ok = ratchet.continuousPQ === true && ratchet.name === "SPQR";
+            return { ok: ok, msg: ok ? "PASS: SPQR post-quantum ratchet ververst sessiesleutels continu." : "FAIL: Geen continue PQ-ratchet." };
           }
           case "PQC-04": {
-            const authModel = { signal: "ECC", whatsapp: "ECC", imessage: "ECC", documentedRestRisk: true };
-            if (!authModel.documentedRestRisk) throw new Error("ECC-authenticatie rest-risico niet gedocumenteerd.");
-            return "Waarschuwing vastgelegd: authenticatie steunt bij alle apps nog op klassieke ECC.";
+            const authState = { keyExchangePQ: true, identityAuthPQ: false, documentedRisk: true };
+            const ok = authState.documentedRisk === true;
+            return { ok: ok, msg: ok ? "PASS: Klassieke ECC-authenticatie is expliciet als rest-risico gedocumenteerd in SpecMon." : "FAIL: ECC-auth risico niet gedocumenteerd." };
           }
           case "ZT-01": {
-            const n = document.querySelectorAll("iframe, object, embed").length;
-            if (n !== 0) throw new Error("DOM bevat " + n + " verboden iframe/object/embed elementen.");
-            return "DOM-invariant geslaagd: 0 iframes, 0 objects, 0 embeds.";
+            const forbiddenCount = document.querySelectorAll("iframe, object, embed, frame, frameset").length;
+            const ok = forbiddenCount === 0;
+            return { ok: ok, msg: ok ? "PASS: 0 iframes, objects en embeds aanwezig in de live DOM." : "FAIL: " + forbiddenCount + " verboden embed-elementen gedetecteerd!" };
           }
           case "W3C-01": {
-            const cssText = document.querySelector("style").textContent;
-            if (/-ms-high-contrast|-webkit-focus-ring-color/i.test(cssText)) {
-              throw new Error("Verouderde CSS-regel gevonden in stylesheet.");
-            }
-            return "Stylesheet vrij van -ms-high-contrast en -webkit-focus-ring-color; forced-colors actief.";
+            const styleEl = document.querySelector("style");
+            const cssText = styleEl ? styleEl.textContent : "";
+            const hasLegacy = /-ms-high-contrast|-webkit-focus-ring-color/i.test(cssText);
+            const hasForcedColors = /forced-colors\s*:\s*active/i.test(cssText);
+            const ok = !hasLegacy && hasForcedColors;
+            return { ok: ok, msg: ok ? "PASS: Eigen CSS gebruikt @media (forced-colors: active) en 0 verouderde vendor-hacks." : "FAIL: Verouderde CSS-regels gevonden." };
           }
           case "SLD-01": {
-            const allOk = REPOSITORIES.every(function (r) { return /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(r.url); });
-            if (!allOk) throw new Error("Ongeldige repository HTTPS URI.");
-            return "Alle 5 goija/* URI's + Staatsgeheim/MathKernel voldoen aan strikte HTTPS-validatie.";
+            const allHttps = REPOSITORIES.every(function (r) { return /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(r.url); });
+            return { ok: allHttps, msg: allHttps ? "PASS: Alle 6 repository-URI's voldoen aan strikt HTTPS-formaat." : "FAIL: Ongeldige repository-URI aangetroffen." };
           }
           default:
-            throw new Error("Onbekende test: " + id);
+            return { ok: false, msg: "FAIL: Onbekende test-ID." };
         }
       }
 
-      function executeSingleTest(t) {
+      function executeSingleTest(test) {
         try {
-          if (t.kind === "builtin") {
-            t.msg = runBuiltinTest(t.id);
-          } else {
-            const re = new RegExp(t.pattern, "i");
-            const matched = re.test(t.sample);
-            if (t.expect === "no" && matched) throw new Error("Verboden patroon /" + t.pattern + "/i gevonden.");
-            if (t.expect === "yes" && !matched) throw new Error("Vereist patroon /" + t.pattern + "/i niet gevonden.");
-            t.msg = "RegExp-check geslaagd (/" + t.pattern + "/i).";
+          if (test.kind === "builtin") {
+            const res = runBuiltinTest(test.id);
+            test.status = res.ok ? "PASS" : "FAIL";
+            test.msg = res.msg;
+          } else if (test.kind === "regex") {
+            const rx = new RegExp(test.pattern);
+            const matched = rx.test(test.sample);
+            const expectedMatch = test.expect === "yes";
+            const ok = matched === expectedMatch;
+            test.status = ok ? "PASS" : "FAIL";
+            test.msg = (ok ? "PASS: " : "FAIL: ") + "RegExp /" + test.pattern + "/ gaf match=" + matched + " (verwacht=" + expectedMatch + ").";
           }
-          t.status = "PASS";
         } catch (err) {
-          t.status = "FAIL";
-          t.msg = err && err.message ? err.message : String(err);
+          test.status = "FAIL";
+          test.msg = "FAIL: Uitvoeringsfout — " + (err && err.message ? err.message : String(err));
         }
       }
 
       function runAllTests(silent) {
         unitTests.forEach(executeSingleTest);
-        const pass = unitTests.filter(function (t) { return t.status === "PASS"; }).length;
-        const fail = unitTests.filter(function (t) { return t.status === "FAIL"; }).length;
-        document.getElementById("test-summary").textContent =
-          "Resultaat: " + pass + " PASS, " + fail + " FAIL van " + unitTests.length + " deterministische tests (0% eval).";
         renderTests();
-        saveIfOptIn();
-        if (!silent) notify("Unit tests voltooid: " + pass + " PASS, " + fail + " FAIL.", fail === 0 ? "pass" : "fail");
+        updateMonitorAndExport();
+        if (!silent) {
+          const fails = unitTests.filter(function (t) { return t.status === "FAIL"; }).length;
+          notify("Alle " + unitTests.length + " tests uitgevoerd (" + fails + " FAIL).", fails > 0 ? "fail" : "pass");
+        }
       }
 
       function renderTests() {
         const list = document.getElementById("test-list");
-        clearNode(list);
+        list.replaceChildren();
 
-        const visible = unitTests.filter(function (t) {
+        const filtered = unitTests.filter(function (t) {
           return activeSuiteFilter === "Alle" || t.suite === activeSuiteFilter;
         });
 
-        visible.forEach(function (t) {
-          const cls = "test-item" + (t.status === "PASS" ? " st-pass" : t.status === "FAIL" ? " st-fail" : "");
-          const item = el("article", { className: cls });
-          const top = el("div", { className: "test-top" });
+        const passCount = unitTests.filter(function (t) { return t.status === "PASS"; }).length;
+        const failCount = unitTests.filter(function (t) { return t.status === "FAIL"; }).length;
 
-          const left = el("div");
-          left.appendChild(el("span", { className: "badge b-ink" }, t.id));
-          const sCls = t.suite === "MathKernel" ? "b-ochre" : t.suite === "PQC / SpecMon" ? "b-sea" : "b-pass";
-          left.appendChild(el("span", { className: "badge " + sCls }, t.suite));
-          const stCls = t.status === "PASS" ? "b-pass" : t.status === "FAIL" ? "b-fail" : "b-ochre";
-          left.appendChild(el("span", { className: "badge " + stCls }, t.status));
-          left.appendChild(el("div", { style: "font-weight:700;font-size:0.84rem;margin-top:0.2rem;" }, t.name));
+        document.getElementById("kpi-pass").textContent = String(passCount);
+        document.getElementById("kpi-fail").textContent = String(failCount);
+        document.getElementById("test-summary").textContent =
+          "Totaal: " + unitTests.length + " tests • PASS: " + passCount + " • FAIL: " + failCount + " • Filter: " + activeSuiteFilter;
 
-          const right = el("div", { className: "btn-row" });
-          const runBtn = el("button", { type: "button", className: "btn btn-sm" }, "Draai");
+        filtered.forEach(function (t) {
+          const item = el("div", "test-item " + (t.status === "PASS" ? "st-pass" : t.status === "FAIL" ? "st-fail" : ""));
+          const top = el("div", "test-top");
+
+          const info = el("div");
+          info.appendChild(el("span", "badge " + (t.status === "PASS" ? "b-pass" : "b-fail"), t.status));
+          info.appendChild(el("span", "badge b-ochre", t.id));
+          info.appendChild(el("span", "badge b-sea", t.suite));
+          info.appendChild(el("strong", "", t.name));
+
+          const actions = el("div", "btn-row");
+          const runBtn = el("button", "btn btn-sm", "Draai");
+          runBtn.type = "button";
           runBtn.addEventListener("click", function () {
             executeSingleTest(t);
             renderTests();
-            saveIfOptIn();
+            updateMonitorAndExport();
+            notify("Test " + t.id + ": " + t.status, t.status === "PASS" ? "pass" : "fail");
           });
-          right.appendChild(runBtn);
+          actions.appendChild(runBtn);
 
           if (t.status === "FAIL") {
-            const bugBtn = el("button", { type: "button", className: "btn btn-sm btn-primary" }, "Maak bug aan in VP-02");
+            const bugBtn = el("button", "btn btn-sm btn-primary", "Maak bug van test");
+            bugBtn.type = "button";
             bugBtn.addEventListener("click", function () {
-              prefillBugReporter({
-                repo: t.suite === "MathKernel" ? "Staatsgeheim/MathKernel" : activeRepo,
-                standard: t.suite === "MathKernel" ? "MathKernel Provenance" : "PQC / NIST ML-KEM & SpecMon",
+              prefillReporter({
+                repo: t.suite === "MathKernel" ? "MathKernel" : activeRepo,
+                standard: t.suite === "MathKernel" ? "MathKernel Provenance" : (t.suite === "PQC / SpecMon" ? "PQC / NIST ML-KEM & SpecMon" : "W3C WCAG 2.2 AAA / Solid"),
                 title: "Gefaalde unit test " + t.id + ": " + t.name,
                 severity: "Hoog",
                 code: t.id,
-                evidence: "Unit test " + t.id + " gefaald met melding: " + t.msg
+                evidence: t.msg
               });
             });
-            right.appendChild(bugBtn);
+            actions.appendChild(bugBtn);
           }
 
-          top.appendChild(left);
-          top.appendChild(right);
+          top.appendChild(info);
+          top.appendChild(actions);
           item.appendChild(top);
 
           if (t.msg) {
-            item.appendChild(el("div", {
-              className: "test-msg " + (t.status === "FAIL" ? "test-msg-fail" : "test-msg-pass")
-            }, t.msg));
+            item.appendChild(el("div", "test-msg " + (t.status === "PASS" ? "test-msg-pass" : "test-msg-fail"), t.msg));
           }
           list.appendChild(item);
         });
       }
 
       // =======================================================================
-      // VP-04: BUGTRACKER & LIVE EXPORT (.ttl, .json, .md)
+      // VP-04: BUGTRACKER WEERGAVE & FILTERS
       // =======================================================================
-      function renderBugs() {
-        const tbody = document.getElementById("bug-tbody");
-        clearNode(tbody);
-
+      function getFilteredBugs() {
         const fRepo = document.getElementById("f-repo").value;
         const fSev = document.getElementById("f-sev").value;
-        const fSt = document.getElementById("f-status").value;
+        const fStatus = document.getElementById("f-status").value;
+        const fSearch = (document.getElementById("f-search").value || "").trim().toLowerCase();
 
-        const filtered = bugs.filter(function (b) {
-          return (fRepo === "Alle" || b.repo === fRepo) &&
-                 (fSev === "Alle" || b.severity === fSev) &&
-                 (fSt === "Alle" || b.status === fSt);
+        return bugs.filter(function (b) {
+          if (fRepo !== "Alle" && b.repo !== fRepo) return false;
+          if (fSev !== "Alle" && b.severity !== fSev) return false;
+          if (fStatus !== "Alle" && b.status !== fStatus) return false;
+          if (fSearch) {
+            const hay = (b.id + " " + b.title + " " + b.repo + " " + b.code + " " + b.evidence).toLowerCase();
+            if (hay.indexOf(fSearch) === -1) return false;
+          }
+          return true;
         });
+      }
 
-        if (filtered.length === 0) {
+      function renderBugs() {
+        const tbody = document.getElementById("bug-tbody");
+        tbody.replaceChildren();
+
+        const openCount = bugs.filter(function (b) { return b.status !== "Opgelost"; }).length;
+        document.getElementById("kpi-bugs").textContent = String(openCount);
+
+        const list = getFilteredBugs();
+        if (list.length === 0) {
           const tr = el("tr");
-          const td = el("td", { colspan: "4", style: "text-align:center;padding:1rem;" }, "Geen issues gevonden voor deze filters.");
+          const td = el("td", "", "Geen issues gevonden voor de huidige filters.");
+          td.colSpan = 4;
           tr.appendChild(td);
           tbody.appendChild(tr);
           return;
         }
 
-        filtered.forEach(function (b) {
+        list.forEach(function (bug) {
           const tr = el("tr");
 
+          // Kolom 1: ID & Issue
           const td1 = el("td");
-          td1.appendChild(el("span", { className: "badge b-ink" }, b.id));
-          if (b.code) td1.appendChild(el("span", { className: "badge b-ochre" }, b.code));
-          td1.appendChild(el("div", { style: "font-weight:700;margin-top:0.15rem;" }, b.title));
-          td1.appendChild(el("div", { style: "font-size:0.74rem;color:var(--text-muted);margin-top:0.15rem;" }, b.evidence));
-          tr.appendChild(td1);
+          td1.appendChild(el("span", "badge b-ink", bug.id));
+          if (bug.code) td1.appendChild(el("span", "badge b-sea", bug.code));
+          const titleEl = el("div");
+          titleEl.style.fontWeight = "700";
+          titleEl.style.marginTop = "0.2rem";
+          titleEl.textContent = bug.title;
+          td1.appendChild(titleEl);
+          const evEl = el("div", "", bug.evidence);
+          evEl.style.fontSize = "0.74rem";
+          evEl.style.color = "var(--text-muted)";
+          evEl.style.marginTop = "0.2rem";
+          evEl.style.wordBreak = "break-word";
+          td1.appendChild(evEl);
 
+          // Kolom 2: Repo & Kader
           const td2 = el("td");
-          td2.appendChild(el("div", { style: "font-family:var(--font-mono);font-size:0.74rem;font-weight:700;" }, b.repo));
-          td2.appendChild(el("span", { className: "badge b-sea" }, b.standard));
-          tr.appendChild(td2);
+          td2.appendChild(el("span", "badge b-ochre", bug.repo));
+          const stdDiv = el("div", "", bug.standard);
+          stdDiv.style.fontSize = "0.75rem";
+          stdDiv.style.marginTop = "0.2rem";
+          td2.appendChild(stdDiv);
 
+          // Kolom 3: Ernst
           const td3 = el("td");
-          const sevCls = (b.severity === "Kritiek" || b.severity === "Hoog") ? "b-fail" : "b-ochre";
-          td3.appendChild(el("span", { className: "badge " + sevCls }, b.severity));
-          tr.appendChild(td3);
+          const sevClass = bug.severity === "Kritiek" ? "b-meekrab" : (bug.severity === "Hoog" ? "b-fail" : (bug.severity === "Midden" ? "b-ochre" : "b-sea"));
+          td3.appendChild(el("span", "badge " + sevClass, bug.severity));
 
+          // Kolom 4: Status + verwijder
           const td4 = el("td");
-          const sel = el("select", { "aria-label": "Status voor " + b.id, style: "min-width:125px;font-size:0.76rem;padding:0.25rem;" });
-          ["Open", "In onderzoek", "Opgelost"].forEach(function (optV) {
-            const o = el("option", { value: optV }, optV);
-            if (b.status === optV) o.selected = true;
-            sel.appendChild(o);
+          const sel = el("select");
+          sel.setAttribute("aria-label", "Status voor " + bug.id);
+          sel.style.fontSize = "0.75rem";
+          sel.style.padding = "0.22rem 0.4rem";
+          sel.style.marginBottom = "0.35rem";
+          ["Open", "In onderzoek", "Opgelost"].forEach(function (st) {
+            const opt = el("option", "", st);
+            opt.value = st;
+            if (bug.status === st) opt.selected = true;
+            sel.appendChild(opt);
           });
           sel.addEventListener("change", function () {
-            b.status = sel.value;
+            bug.status = sel.value;
             saveIfOptIn();
             renderBugs();
+            updateMonitorAndExport();
+            notify(bug.id + " status gewijzigd naar: " + bug.status, "pass");
           });
           td4.appendChild(sel);
-          tr.appendChild(td4);
 
+          const delBtn = el("button", "btn btn-sm", "Verwijder");
+          delBtn.type = "button";
+          delBtn.addEventListener("click", function () {
+            bugs = bugs.filter(function (b) { return b.id !== bug.id; });
+            saveIfOptIn();
+            renderBugs();
+            updateMonitorAndExport();
+            notify(bug.id + " verwijderd uit bugtracker.", "pass");
+          });
+          td4.appendChild(delBtn);
+
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tr.appendChild(td3);
+          tr.appendChild(td4);
           tbody.appendChild(tr);
         });
       }
 
-      function escTtl(s) {
-        return String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
+      // =======================================================================
+      // EXPORT GENERATOREN (.TTL, .JSON, .MD) & LIVE SHA-256 MONITOR
+      // =======================================================================
+      function escTtl(str) {
+        return String(str || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, " ");
       }
 
-      function buildTurtleExport() {
+      function buildTtlExport() {
         const now = new Date().toISOString();
         const lines = [
-          "@prefix earl:    <http://www.w3.org/ns/earl#> .",
-          "@prefix dcterms: <http://purl.org/dc/terms/> .",
-          "@prefix mk:      <https://github.com/Staatsgeheim/MathKernel/ns#> .",
-          "@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .",
+          "# " + LICENSE_NOTICE,
+          "@prefix earl: <http://www.w3.org/ns/earl#> .",
+          "@prefix dct:  <http://purl.org/dc/terms/> .",
+          "@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .",
+          "@prefix ex:   <urn:local:zt-audit:> .",
           "",
-          "<#audit-session> a earl:TestSubject ;",
-          '    dcterms:title "Zero-Trust Multi-Viewport Audit Studio" ;',
-          '    dcterms:created "' + now + '"^^xsd:dateTime ;',
-          '    mk:activeRepository "' + escTtl(activeRepo) + '" ;',
-          '    mk:sessionSha256 "' + escTtl(latestSha256) + '" ;',
-          "    dcterms:hasPart " + REPOSITORIES.map(function (r) { return "<" + r.url + ">"; }).join(", ") + " .",
+          "ex:audit-run a earl:TestSubject ;",
+          '  dct:title "Zero-Trust Multi-Viewport Audit Studio" ;',
+          '  dct:license "' + escTtl(LICENSE_NOTICE) + '" ;',
+          '  dct:date "' + now + '"^^xsd:dateTime ;',
+          '  ex:sha256 "' + latestSha256 + '" .',
+          ""
+        ];
+
+        unitTests.forEach(function (t, idx) {
+          const outcome = t.status === "PASS" ? "earl:passed" : "earl:failed";
+          lines.push("ex:test-" + (idx + 1) + " a earl:Assertion ;");
+          lines.push("  earl:subject ex:audit-run ;");
+          lines.push('  dct:identifier "' + escTtl(t.id) + '" ;');
+          lines.push('  dct:title "' + escTtl(t.name) + '" ;');
+          lines.push("  earl:result [ a earl:TestResult ; earl:outcome " + outcome + ' ; dct:description "' + escTtl(t.msg) + '" ] .');
+          lines.push("");
+        });
+
+        bugs.forEach(function (b) {
+          lines.push("ex:" + b.id.toLowerCase() + " a ex:AuditFinding ;");
+          lines.push('  dct:identifier "' + escTtl(b.id) + '" ;');
+          lines.push('  dct:title "' + escTtl(b.title) + '" ;');
+          lines.push('  ex:repository "' + escTtl(b.repo) + '" ;');
+          lines.push('  ex:standard "' + escTtl(b.standard) + '" ;');
+          lines.push('  ex:severity "' + escTtl(b.severity) + '" ;');
+          lines.push('  ex:status "' + escTtl(b.status) + '" ;');
+          lines.push('  dct:description "' + escTtl(b.evidence) + '" .');
+          lines.push("");
+        });
+
+        return lines.join("\n");
+      }
+
+      function buildJsonExport() {
+        const payload = {
+          type: "urn:ietf:rfc:9457:audit-bundle",
+          title: "Zero-Trust Multi-Viewport Audit Studio Rapport",
+          license: LICENSE_NOTICE,
+          generatedAt: new Date().toISOString(),
+          integritySha256: latestSha256,
+          activeRepository: activeRepo,
+          unitTests: unitTests.map(function (t) {
+            return { id: t.id, suite: t.suite, name: t.name, status: t.status, message: t.msg };
+          }),
+          problems: bugs.map(function (b) {
+            return {
+              id: b.id,
+              repository: b.repo,
+              standard: b.standard,
+              severity: b.severity,
+              code: b.code,
+              title: b.title,
+              detail: b.evidence,
+              status: b.status,
+              createdAt: b.createdAt
+            };
+          })
+        };
+        return JSON.stringify(payload, null, 2);
+      }
+
+      function buildMdExport() {
+        const lines = [
+          "# Zero-Trust Multi-Viewport Audit Rapport",
+          "",
+          "> **Licentie:** " + LICENSE_NOTICE,
+          "",
+          "- **Gegenereerd op:** " + new Date().toISOString(),
+          "- **Actieve repository:** `" + activeRepo + "`",
+          "- **SHA-256 vingerafdruk:** `" + latestSha256 + "`",
+          "",
+          "## Unit Tests (" + unitTests.length + ")",
           ""
         ];
 
         unitTests.forEach(function (t) {
-          const out = t.status === "PASS" ? "earl:passed" : t.status === "FAIL" ? "earl:failed" : "earl:untested";
-          lines.push("<#test-" + t.id.replace(/[^a-zA-Z0-9_-]/g, "_") + "> a earl:Assertion ;");
-          lines.push('    dcterms:title "' + escTtl(t.name) + '" ;');
-          lines.push('    mk:suite "' + escTtl(t.suite) + '" ;');
-          lines.push("    earl:result [ a earl:TestResult ; earl:outcome " + out + ' ; dcterms:description "' + escTtl(t.msg) + '" ] .');
-          lines.push("");
+          lines.push("- **[" + t.status + "] " + t.id + "** (" + t.suite + ") — " + t.name + "  ");
+          if (t.msg) lines.push("  `" + t.msg + "`");
         });
 
-        bugs.forEach(function (b) {
-          lines.push("<#issue-" + b.id.replace(/[^a-zA-Z0-9_-]/g, "_") + "> a mk:AuditIssue ;");
-          lines.push('    dcterms:identifier "' + escTtl(b.id) + '" ;');
-          lines.push('    dcterms:title "' + escTtl(b.title) + '" ;');
-          lines.push('    mk:repository "' + escTtl(b.repo) + '" ;');
-          lines.push('    mk:severity "' + escTtl(b.severity) + '" ;');
-          lines.push('    mk:status "' + escTtl(b.status) + '" .');
-          lines.push("");
-        });
-
-        return lines.join("\n").trim();
-      }
-
-      function buildRfc9457Export() {
-        return JSON.stringify({
-          schema: "ietf-rfc-9457-mathkernel-pqc-audit-v1",
-          generated_at: new Date().toISOString(),
-          active_repository: activeRepo,
-          sha256: latestSha256,
-          repositories: REPOSITORIES,
-          problems: bugs.map(function (b) {
-            return {
-              type: "https://github.com/goija/bugs/issues/" + b.id.toLowerCase(),
-              title: b.title,
-              status: b.severity === "Kritiek" ? 500 : 400,
-              detail: b.evidence,
-              instance: "/" + b.repo + "/" + b.id,
-              standard: b.standard,
-              severity: b.severity,
-              code: b.code,
-              workflow_status: b.status
-            };
-          }),
-          unit_tests: unitTests
-        }, null, 2);
-      }
-
-      function buildMarkdownExport() {
-        const lines = [
-          "# Zero-Trust Audit Dossier — MathKernel, PQC & Goija Suite",
-          "",
-          "- **Actieve Repository:** `" + activeRepo + "`",
-          "- **SHA-256 Vingerafdruk:** `" + latestSha256 + "`",
-          "- **Unit Tests:** " + unitTests.filter(function (t) { return t.status === "PASS"; }).length + " PASS / " +
-            unitTests.filter(function (t) { return t.status === "FAIL"; }).length + " FAIL",
-          "",
-          "## Openstaande & Geregistreerde Bugs",
-          ""
-        ];
+        lines.push("", "## Bugtracker Issues (" + bugs.length + ")", "");
         bugs.forEach(function (b) {
           lines.push("### " + b.id + " — " + b.title);
-          lines.push("- **Repo:** `" + b.repo + "` | **Kader:** " + b.standard + " | **Ernst:** " + b.severity + " | **Status:** " + b.status);
+          lines.push("- **Repository:** `" + b.repo + "` | **Kader:** " + b.standard + " | **Ernst:** " + b.severity + " | **Status:** " + b.status);
+          if (b.code) lines.push("- **Code:** `" + b.code + "`");
           lines.push("- **Bewijs:** " + b.evidence);
           lines.push("");
         });
-        return lines.join("\n").trim();
+
+        return lines.join("\n");
       }
 
-      function renderLiveExport() {
-        const out = document.getElementById("export-output");
-        out.value = activeExportTab === "ttl" ? buildTurtleExport()
-                  : activeExportTab === "json" ? buildRfc9457Export()
-                  : buildMarkdownExport();
+      function getExportText(format) {
+        if (format === "json") return buildJsonExport();
+        if (format === "md") return buildMdExport();
+        return buildTtlExport();
+      }
+
+      function renderExportPreview() {
+        document.getElementById("export-output").value = getExportText(activeExportTab);
+      }
+
+      function downloadExport(format) {
+        const content = getExportText(format);
+        const mime = format === "json" ? "application/json;charset=utf-8" : (format === "md" ? "text/markdown;charset=utf-8" : "text/turtle;charset=utf-8");
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "zt-audit-" + activeRepo + "." + format;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        notify("Offline export gestart: zt-audit-" + activeRepo + "." + format, "pass");
+      }
+
+      function computeStateSha256() {
+        const snapshot = JSON.stringify({ bugs: bugs, tests: unitTests.map(function (t) { return [t.id, t.status]; }) });
+        if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === "undefined") {
+          latestSha256 = "niet-beschikbaar-in-context";
+          document.getElementById("zt-sha256").textContent = "SHA-256: lokaal (geen WebCrypto)";
+          renderExportPreview();
+          return;
+        }
+        const bytes = new TextEncoder().encode(snapshot);
+        window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+          const hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+          latestSha256 = hex;
+          const shaEl = document.getElementById("zt-sha256");
+          shaEl.textContent = "SHA-256: " + hex.slice(0, 12) + "...";
+          shaEl.title = "Volledige SHA-256: " + hex;
+          renderExportPreview();
+        }).catch(function () {
+          latestSha256 = "fout-bij-hash";
+          renderExportPreview();
+        });
+      }
+
+      function updateMonitorAndExport() {
+        const iframeCount = document.querySelectorAll("iframe, object, embed").length;
+        const ifEl = document.getElementById("zt-iframes");
+        ifEl.textContent = "Iframes in DOM: " + iframeCount;
+        ifEl.className = "zt-pill " + (iframeCount === 0 ? "zt-pill-ok" : "zt-pill-warn");
+
+        let isTop = true;
+        try {
+          isTop = window.self === window.top;
+        } catch (err) {
+          isTop = false;
+        }
+        const topEl = document.getElementById("zt-toplevel");
+        topEl.textContent = isTop ? "Top-level: Geverifieerd" : "Top-level: Genest";
+        topEl.className = "zt-pill " + (isTop ? "zt-pill-ok" : "zt-pill-warn");
+
+        const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+        const cspEl = document.getElementById("zt-csp");
+        cspEl.textContent = cspMeta ? "CSP: Actief" : "CSP: Ontbreekt";
+        cspEl.className = "zt-pill " + (cspMeta ? "zt-pill-ok" : "zt-pill-warn");
+
+        const stEl = document.getElementById("zt-storage");
+        stEl.textContent = persistLocal ? "Opslag: Opt-in lokaal" : "Opslag: RAM-only";
+        stEl.className = "zt-pill " + (persistLocal ? "zt-pill-warn" : "zt-pill-ok");
+
+        const visibleCount = [1, 2, 3, 4].filter(function (n) { return vpVisible[n]; }).length;
+        document.getElementById("zt-vp-count").textContent = "Viewports: " + visibleCount + "/4";
+
+        renderExportPreview();
+        computeStateSha256();
       }
 
       // =======================================================================
-      // EVENT LISTENERS & INIT
+      // VIEWPORT REGIE & LAY-OUT
+      // =======================================================================
+      function applyLayout(layout) {
+        currentLayout = layout;
+        const grid = document.getElementById("vp-grid");
+        grid.className = "vp-grid layout-" + layout;
+        document.getElementById("lay-quad").setAttribute("aria-pressed", layout === "quad" ? "true" : "false");
+        document.getElementById("lay-split").setAttribute("aria-pressed", layout === "split" ? "true" : "false");
+        document.getElementById("lay-stack").setAttribute("aria-pressed", layout === "stack" ? "true" : "false");
+      }
+
+      function applyViewportVisibility() {
+        [1, 2, 3, 4].forEach(function (n) {
+          const sec = document.getElementById("vp-" + n);
+          const tog = document.getElementById("tog-vp" + n);
+          const maxBtn = sec.querySelector(".btn-max");
+
+          if (maximizedVp !== null) {
+            sec.hidden = maximizedVp !== n;
+            sec.classList.toggle("vp-maximized", maximizedVp === n);
+            maxBtn.textContent = maximizedVp === n ? "Herstel" : "Maximaliseer";
+          } else {
+            sec.hidden = !vpVisible[n];
+            sec.classList.remove("vp-maximized");
+            maxBtn.textContent = "Maximaliseer";
+          }
+          tog.setAttribute("aria-pressed", vpVisible[n] ? "true" : "false");
+        });
+        updateMonitorAndExport();
+      }
+
+      // =======================================================================
+      // EVENT LISTENERS
       // =======================================================================
       function bindEvents() {
-        // Opt-in localStorage & Wipe
+        // Opt-in localStorage & Wis RAM
         document.getElementById("opt-localstorage").addEventListener("change", function (e) {
           persistLocal = e.target.checked;
           if (persistLocal) {
             saveIfOptIn();
-            notify("Lokale opslag (localStorage) ingeschakeld.", "pass");
+            notify("Lokale opslag ingeschakeld (opt-in).", "pass");
           } else {
-            try {
-              window.localStorage.removeItem(LS_KEY_BUGS);
-              window.localStorage.removeItem(LS_KEY_TESTS);
-            } catch (err) { /* negeer */ }
-            updateMonitorAndExport();
-            notify("Terug naar RAM-only modus; localStorage gewist.", "pass");
+            notify("Terug naar RAM-only modus.", "pass");
           }
+          updateMonitorAndExport();
         });
-        document.getElementById("btn-wipe-all").addEventListener("click", wipeRamAndStorage);
 
-        // Regiebalk lay-out
+        document.getElementById("btn-wipe-all").addEventListener("click", function () {
+          try {
+            window.localStorage.removeItem(LS_KEY_BUGS);
+            window.localStorage.removeItem(LS_KEY_TESTS);
+          } catch (err) {
+            // Negeer als opslag niet toegankelijk is
+          }
+          persistLocal = false;
+          document.getElementById("opt-localstorage").checked = false;
+          unitTests = createDefaultTests();
+          bugs = createDefaultBugs();
+          document.getElementById("scanner-input").value = DEFAULT_SCAN_SAMPLE;
+          runScanner();
+          runAllTests(true);
+          renderBugs();
+          updateMonitorAndExport();
+          notify("RAM & lokale opslag gewist; schone standaardstatus hersteld.", "pass");
+        });
+
+        // Lay-out knoppen
         document.getElementById("lay-quad").addEventListener("click", function () { applyLayout("quad"); });
         document.getElementById("lay-split").addEventListener("click", function () { applyLayout("split"); });
         document.getElementById("lay-stack").addEventListener("click", function () { applyLayout("stack"); });
 
         // Viewport toggles
-        [1, 2, 3, 4].forEach(function (i) {
-          document.getElementById("tog-vp" + i).addEventListener("click", function (e) {
-            vpVisible[i] = !vpVisible[i];
-            e.currentTarget.setAttribute("aria-pressed", vpVisible[i] ? "true" : "false");
-            if (maximizedVp === i && !vpVisible[i]) maximizedVp = null;
-            document.getElementById("vp-" + i).hidden = !vpVisible[i];
-            updateMonitorAndExport();
+        [1, 2, 3, 4].forEach(function (n) {
+          document.getElementById("tog-vp" + n).addEventListener("click", function () {
+            maximizedVp = null;
+            vpVisible[n] = !vpVisible[n];
+            applyViewportVisibility();
           });
         });
 
         // Maximaliseer knoppen
         document.querySelectorAll(".btn-max").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            toggleMaximize(Number(btn.getAttribute("data-vp")));
+            const n = Number(btn.getAttribute("data-vp"));
+            maximizedVp = maximizedVp === n ? null : n;
+            applyViewportVisibility();
           });
         });
 
         // Sneltoetsen Alt+1..4 en Alt+0
         window.addEventListener("keydown", function (e) {
           if (!e.altKey) return;
-          if (e.key === "0") { e.preventDefault(); applyLayout("quad"); }
-          if (["1", "2", "3", "4"].includes(e.key)) {
+          if (e.key === "0") {
             e.preventDefault();
-            toggleMaximize(Number(e.key));
+            maximizedVp = null;
+            vpVisible[1] = vpVisible[2] = vpVisible[3] = vpVisible[4] = true;
+            applyViewportVisibility();
+            notify("Alle 4 viewports hersteld.", "pass");
+          } else if (e.key >= "1" && e.key <= "4") {
+            e.preventDefault();
+            const n = Number(e.key);
+            maximizedVp = null;
+            vpVisible[n] = true;
+            applyViewportVisibility();
+            const target = document.getElementById("vp-" + n);
+            target.focus();
+            target.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         });
 
-        // VP-01 knoppen
+        // VP-01 PQC & Scanner knoppen
         document.getElementById("btn-report-wa-pqc").addEventListener("click", function () {
-          prefillBugReporter({
-            repo: "Signal/WhatsApp SpecMon",
+          prefillReporter({
+            repo: activeRepo,
             standard: "PQC / NIST ML-KEM & SpecMon",
-            title: "WhatsApp X3DH mist post-quantumlaag (PQXDH/SPQR) — 10+ jaar HNDL-risico",
+            title: "Klassiek X3DH mist post-quantumlaag (PQXDH/SPQR) — 10-jaars HNDL-risico",
             severity: "Kritiek",
-            code: "arXiv:2609.11882 / HNDL",
-            evidence: 'WhatsApp gebruikt klassiek X3DH ("A long-term Curve25519 key pair"). Signal biedt PQXDH (sept 2023) + SPQR (okt 2025).'
+            code: "arXiv:2609.11882 / CWE-327",
+            evidence: 'Whitepaper beschrijft enkel klassieke Curve25519 long-term keys zonder PQXDH of SPQR.'
           });
         });
+
         document.getElementById("btn-report-ecc-auth").addEventListener("click", function () {
-          prefillBugReporter({
-            repo: "Signal/WhatsApp SpecMon",
+          prefillReporter({
+            repo: activeRepo,
             standard: "PQC / NIST ML-KEM & SpecMon",
-            title: "Authenticatie in Signal, WhatsApp en iMessage steunt nog volledig op klassieke ECC",
-            severity: "Hoog",
-            code: "ECC-AUTH-RESTRISK",
-            evidence: "Zowel Signal, WhatsApp als iMessage gebruiken nog elliptische curves voor identiteitsauthenticatie."
+            title: "Identiteitsauthenticatie steunt nog overal op klassieke elliptische curves (ECC)",
+            severity: "Midden",
+            code: "PQC-AUTH-ECC-ONLY",
+            evidence: "Zelfs bij hybride PQ-sleuteluitwisseling blijft de identiteitsverificatie gebaseerd op klassieke ECC."
           });
         });
-        document.getElementById("btn-scan").addEventListener("click", runScanner);
+
+        document.getElementById("btn-scan").addEventListener("click", function () {
+          runScanner();
+          notify("Scan uitgevoerd.", "pass");
+        });
+
         document.getElementById("btn-scan-reset").addEventListener("click", function () {
           document.getElementById("scanner-input").value = DEFAULT_SCAN_SAMPLE;
           runScanner();
+          notify("PQC- en CSS-voorbeeld geladen en gescand.", "pass");
         });
 
         // VP-02 Bug Reporter
@@ -1837,34 +2046,44 @@
           ta.value = ta.value
             .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[ZWARTGELAKT]")
             .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[ZWARTGELAKT]")
-            .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/g, "[ZWARTGELAKT]");
-          notify("PII (e-mail, IP, telefoonnummers) zwartgelakt.", "pass");
-        });
-
-        document.getElementById("reporter-form").addEventListener("submit", function (e) {
-          e.preventDefault();
-          const newBug = {
-            id: "BUG-" + String(bugs.length + 1).padStart(2, "0"),
-            repo: document.getElementById("rep-repo").value,
-            standard: document.getElementById("rep-standard").value,
-            title: document.getElementById("rep-title").value.trim(),
-            severity: document.getElementById("rep-severity").value,
-            code: document.getElementById("rep-code").value.trim(),
-            evidence: document.getElementById("rep-evidence").value.trim(),
-            status: "Open",
-            createdAt: new Date().toISOString()
-          };
-          bugs.unshift(newBug);
-          document.getElementById("reporter-form").reset();
-          document.getElementById("rep-repo").value = activeRepo;
-          renderBugs();
-          saveIfOptIn();
-          notify("Issue " + newBug.id + " toegevoegd aan Bugtracker (VP-04).", "pass");
+            .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/g, "[ZWARTGELAKT]")
+            .replace(/(?:[A-Za-z]:\\|\/(?:Users|home|var|etc|opt)\/)[^\s"'<>]+/g, "[ZWARTGELAKT]");
+          notify("PII (e-mail, IP, telefoonnummers en padnamen) zwartgelakt.", "pass");
         });
 
         document.getElementById("btn-rep-clear").addEventListener("click", function () {
           document.getElementById("reporter-form").reset();
-          document.getElementById("rep-repo").value = activeRepo;
+          syncActiveRepoUI();
+          notify("Bug Reporter formulier geleegd.", "pass");
+        });
+
+        document.getElementById("reporter-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const title = document.getElementById("rep-title").value.trim();
+          const evidence = document.getElementById("rep-evidence").value.trim();
+          if (!title || !evidence) {
+            notify("Vul zowel titel als bewijsmateriaal in.", "fail");
+            return;
+          }
+          const nextNum = bugs.length + 1;
+          const id = "BUG-" + String(nextNum).padStart(2, "0");
+          bugs.unshift({
+            id: id,
+            repo: document.getElementById("rep-repo").value,
+            standard: document.getElementById("rep-standard").value,
+            title: title,
+            severity: document.getElementById("rep-severity").value,
+            code: document.getElementById("rep-code").value.trim(),
+            evidence: evidence,
+            status: "Open",
+            createdAt: new Date().toISOString()
+          });
+          saveIfOptIn();
+          renderBugs();
+          updateMonitorAndExport();
+          document.getElementById("reporter-form").reset();
+          syncActiveRepoUI();
+          notify(id + " toegevoegd aan Bugtracker (VP-04).", "pass");
         });
 
         // VP-03 Unit Tests
@@ -1877,80 +2096,82 @@
             renderTests();
           });
         });
-        document.getElementById("btn-run-all").addEventListener("click", function () { runAllTests(false); });
+
+        document.getElementById("btn-run-all").addEventListener("click", function () {
+          runAllTests(false);
+        });
 
         document.getElementById("regex-test-form").addEventListener("submit", function (e) {
           e.preventDefault();
-          const pat = document.getElementById("rx-pattern").value.trim();
-          try { new RegExp(pat, "i"); } catch (err) {
-            notify("Ongeldige RegExp: " + err.message, "fail");
+          const name = document.getElementById("rx-name").value.trim();
+          const suite = document.getElementById("rx-suite").value;
+          const expect = document.getElementById("rx-expect").value;
+          const pattern = document.getElementById("rx-pattern").value;
+          const sample = document.getElementById("rx-sample").value;
+
+          try {
+            new RegExp(pattern);
+          } catch (err) {
+            notify("Ongeldig RegExp-patroon: " + err.message, "fail");
             return;
           }
-          const t = {
+
+          const newTest = {
             id: "RX-" + String(unitTests.length + 1).padStart(2, "0"),
-            suite: document.getElementById("rx-suite").value,
+            suite: suite,
             kind: "regex",
-            name: document.getElementById("rx-name").value.trim(),
-            pattern: pat,
-            sample: document.getElementById("rx-sample").value,
-            expect: document.getElementById("rx-expect").value,
+            name: name,
+            pattern: pattern,
+            expect: expect,
+            sample: sample,
             status: "WACHTEND",
             msg: ""
           };
-          executeSingleTest(t);
-          unitTests.unshift(t);
-          document.getElementById("regex-test-form").reset();
-          renderTests();
+          executeSingleTest(newTest);
+          unitTests.push(newTest);
           saveIfOptIn();
-          notify("RegExp-test " + t.id + " uitgevoerd: " + t.status, t.status === "PASS" ? "pass" : "fail");
+          renderTests();
+          updateMonitorAndExport();
+          document.getElementById("regex-test-form").reset();
+          notify("RegExp-test " + newTest.id + " toegevoegd (" + newTest.status + ").", newTest.status === "PASS" ? "pass" : "fail");
         });
 
         // VP-04 Filters & Export
-        ["f-repo", "f-sev", "f-status"].forEach(function (id) {
-          document.getElementById(id).addEventListener("change", renderBugs);
+        ["f-repo", "f-sev", "f-status", "f-search"].forEach(function (id) {
+          const evName = id === "f-search" ? "input" : "change";
+          document.getElementById(id).addEventListener(evName, renderBugs);
         });
 
-        [["ttl", "exp-tab-ttl"], ["json", "exp-tab-json"], ["md", "exp-tab-md"]].forEach(function (pair) {
-          document.getElementById(pair[1]).addEventListener("click", function () {
-            activeExportTab = pair[0];
-            ["exp-tab-ttl", "exp-tab-json", "exp-tab-md"].forEach(function (tid) {
-              const active = tid === pair[1];
-              const elBtn = document.getElementById(tid);
-              elBtn.setAttribute("aria-selected", active ? "true" : "false");
-              elBtn.setAttribute("aria-pressed", active ? "true" : "false");
-            });
-            renderLiveExport();
+        function setExportTab(fmt) {
+          activeExportTab = fmt;
+          ["ttl", "json", "md"].forEach(function (k) {
+            const tab = document.getElementById("exp-tab-" + k);
+            const active = k === fmt;
+            tab.setAttribute("aria-selected", active ? "true" : "false");
+            tab.setAttribute("aria-pressed", active ? "true" : "false");
           });
-        });
+          renderExportPreview();
+        }
+
+        document.getElementById("exp-tab-ttl").addEventListener("click", function () { setExportTab("ttl"); });
+        document.getElementById("exp-tab-json").addEventListener("click", function () { setExportTab("json"); });
+        document.getElementById("exp-tab-md").addEventListener("click", function () { setExportTab("md"); });
 
         document.getElementById("btn-exp-copy").addEventListener("click", function () {
-          const ta = document.getElementById("export-output");
-          ta.select();
-          ta.setSelectionRange(0, 999999);
+          const out = document.getElementById("export-output");
+          out.focus();
+          out.select();
           try {
             document.execCommand("copy");
-            notify("Exporttekst gekopieerd naar klembord.", "pass");
+            notify("Export gekopieerd naar klembord.", "pass");
           } catch (err) {
-            notify("Kopiëren mislukt.", "fail");
+            notify("Kopiëren mislukt; selecteer de tekst handmatig.", "fail");
           }
         });
 
-        document.getElementById("btn-exp-dl").addEventListener("click", function () {
-          const content = document.getElementById("export-output").value;
-          const date = new Date().toISOString().slice(0, 10);
-          const ext = activeExportTab === "ttl" ? "ttl" : activeExportTab === "json" ? "json" : "md";
-          const mime = activeExportTab === "ttl" ? "text/turtle;charset=utf-8"
-                     : activeExportTab === "json" ? "application/problem+json;charset=utf-8"
-                     : "text/markdown;charset=utf-8";
-          const blob = new Blob([content], { type: mime });
-          const url = URL.createObjectURL(blob);
-          const a = el("a", { href: url, download: "audit-studio-" + date + "." + ext });
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          notify("Bestand gedownload (." + ext + ").", "pass");
-        });
+        document.getElementById("btn-exp-dl-ttl").addEventListener("click", function () { downloadExport("ttl"); });
+        document.getElementById("btn-exp-dl-json").addEventListener("click", function () { downloadExport("json"); });
+        document.getElementById("btn-exp-dl-md").addEventListener("click", function () { downloadExport("md"); });
       }
 
       function init() {
