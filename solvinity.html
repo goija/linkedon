@@ -4,8 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>Onderzoeksplatform Pro — Dossiers, Bugtracker, Jupyter/Pyodide, IndexedDB, Solid POD &amp; Office (WCAG 2.2 AAA)</title>
+  <title>Onderzoeksplatform Pro — Dossiers, Bugtracker, Audio Uploader, Jupyter/Pyodide, Solid POD, Office &amp; RBAC (WCAG 2.2 AAA)</title>
   <style>
+    /* ==========================================================================
+       WCAG 2.2 LEVEL AAA DESIGN TOKENS (ALLE CONTRASTVERHOUDINGEN >= 7.0:1)
+       - #111111 op #FFFFFF = 18.88:1 (AAA)
+       - #A31C1C op #FFFFFF = 7.66:1 (AAA)
+       - #FFFFFF op #851414 = 9.72:1 (AAA)
+       ========================================================================== */
     :root {
       --bg: #FFFFFF;
       --surface: #F7F7F7;
@@ -81,6 +87,9 @@
 
     .mono { font-family: var(--font-mono); font-size: 0.84em; }
 
+    /* ==========================================================================
+       APP SHELL: DESKTOP ZIJBALK + MOBIELE ONDERSTE NAVIGATIEBALK
+       ========================================================================== */
     .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
 
     .topbar {
@@ -142,12 +151,15 @@
       .mobile-nav button[aria-current="page"] { background: var(--accent-btn); color: #FFFFFF; border-color: var(--accent-btn); }
     }
 
+    /* ==========================================================================
+       TYPOGRAFIE & BEDIENINGSELEMENTEN (MIN 48PX TOUCH TARGETS)
+       ========================================================================== */
     h1, h2, h3, h4 { margin-top: 0; line-height: 1.3; color: var(--ink); font-weight: 700; }
     h2 { font-size: 1.32em; margin-bottom: 0.85rem; padding-bottom: 0.35rem; border-bottom: 3px solid var(--accent); }
     h3 { font-size: 1.08em; margin-bottom: 0.5rem; }
     p { margin: 0 0 0.7rem 0; }
 
-    button, select, input[type="search"], input[type="text"], input[type="number"], input[type="file"], textarea {
+    button, select, input[type="search"], input[type="text"], input[type="password"], input[type="number"], input[type="file"], textarea {
       font: inherit; color: var(--ink); background: var(--bg);
       border: 2px solid var(--border); border-radius: var(--radius);
       min-height: 48px; padding: 0.35rem 0.65rem;
@@ -179,6 +191,9 @@
 
     .inline-confirm { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; background: var(--warn-bg); border: 2px solid var(--warn-fg); border-radius: 4px; padding: 0.2rem 0.45rem; }
 
+    /* ==========================================================================
+       READER, HIGHLIGHTS & AUDIO
+       ========================================================================== */
     .reader-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1.1rem; align-items: start; }
     @media (max-width: 980px) { .reader-layout { grid-template-columns: 1fr; } }
     .reader-article { background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.4rem; line-height: 1.75; }
@@ -193,8 +208,13 @@
     .rec-indicator { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--font-mono); font-weight: 800; padding: 0.35rem 0.7rem; border-radius: 4px; border: 2px solid var(--border); background: var(--bg); }
     .rec-indicator.recording { background: var(--crit-bg); color: var(--crit-fg); border-color: var(--crit-fg); }
 
+    .upload-dropzone { border: 2px dashed var(--accent); background: var(--bg); border-radius: var(--radius); padding: 0.85rem; margin-top: 0.65rem; }
+
     audio, video { width: 100%; border: 2px solid var(--border); border-radius: 4px; margin: 0.5rem 0; background: #000; }
 
+    /* ==========================================================================
+       JUPYTER NOTEBOOK, OFFICE SUITE & TOEGANKELIJK DIALOG
+       ========================================================================== */
     .nb-cell { background: var(--bg); border: 2px solid var(--border); border-left: 6px solid var(--info-fg); border-radius: var(--radius); padding: 0.8rem; margin-bottom: 0.85rem; }
     .nb-output { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.6rem; font-family: var(--font-mono); font-size: 0.85em; white-space: pre-wrap; margin-top: 0.5rem; max-height: 260px; overflow: auto; }
 
@@ -212,6 +232,17 @@
     canvas.viz-canvas { width: 100%; height: 160px; border: 2px solid var(--border); border-radius: var(--radius); background: #FFFFFF; display: block; }
     canvas.draw-canvas { width: 100%; height: 320px; border: 2px solid var(--border); border-radius: var(--radius); background: #FFFFFF; cursor: crosshair; touch-action: none; }
 
+    dialog.aaa-dialog {
+      border: 3px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 1.25rem 1.4rem;
+      max-width: 520px;
+      width: 92vw;
+    }
+    dialog.aaa-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+
     .toast { position: fixed; bottom: 4.5rem; right: 1rem; background: var(--ink); color: #FFFFFF; padding: 0.75rem 1.15rem; border-left: 6px solid var(--accent); border-radius: var(--radius); font-weight: 700; max-width: 440px; z-index: 999; display: none; }
     .toast.visible { display: block; }
 
@@ -224,19 +255,24 @@
   <a class="skip-link" href="#hoofdwerkruimte">Direct naar hoofdwerkruimte</a>
 
   <div class="app-shell">
+    <!-- BOVENBALK -->
     <header class="topbar" role="banner">
       <div class="topbar-group">
         <span class="brand-title">Onderzoeksplatform Pro</span>
-        <button type="button" id="top-dictate-btn" class="primary">🎙 Dicteren</button>
-        <button type="button" id="top-reset-btn" class="danger" title="Herstel standaarddata en wis IndexedDB">↺ Reset</button>
+        <button type="button" id="top-dictate-btn" class="primary">🎙 Audio &amp; Dicteer</button>
+        <button type="button" id="top-backup-exp" data-perm="export" title="Exporteer volledige staat als JSON (optioneel AES-GCM versleuteld)">⬇ Backup</button>
+        <button type="button" id="top-backup-imp" data-perm="import" title="Herstel staat uit JSON-backup">⬆ Herstel</button>
+        <input type="file" id="top-backup-file" accept=".json" class="sr-only" aria-label="Selecteer JSON-backupbestand">
+        <button type="button" id="top-reset-btn" class="danger" data-perm="admin" title="Herstel standaarddata en wis IndexedDB">↺ Reset</button>
       </div>
 
-      <div class="topbar-group" style="flex:1 1 200px; max-width:340px;">
+      <div class="topbar-group" style="flex:1 1 180px; max-width:300px;">
         <label for="global-quick-search" class="sr-only">Snelle globale zoekbalk</label>
         <input type="search" id="global-quick-search" style="width:100%;" placeholder="Snel zoeken in alles...">
       </div>
 
       <div class="topbar-group topbar-desktop-only">
+        <span class="hash-chip" id="live-role-badge" aria-live="polite">Rol: Hoofdarchitect</span>
         <span class="hash-chip" id="live-sha256" aria-live="polite">SHA-256: ...</span>
       </div>
 
@@ -249,6 +285,7 @@
     </header>
 
     <div class="shell-body">
+      <!-- DESKTOP ZIJBALK -->
       <nav class="sidebar" aria-label="Hoofdnavigatie desktop">
         <button type="button" class="nav-item" data-mod="mod-afwijkingen" aria-current="page">
           <span>1. Afwijkingen</span><span class="nav-count" id="cnt-afw">17</span>
@@ -263,7 +300,7 @@
           <span>4. Zoekmachine (Alles)</span><span class="nav-count" id="cnt-srch">0</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-studio">
-          <span>5. Dicteer &amp; IndexedDB</span><span class="nav-count" id="cnt-rec">0</span>
+          <span>5. Audio Uploader &amp; Dicteer</span><span class="nav-count" id="cnt-rec">0</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-bugs">
           <span>6. Bugtracker</span><span class="nav-count" id="cnt-bugs">7</span>
@@ -277,13 +314,17 @@
         <button type="button" class="nav-item" data-mod="mod-office">
           <span>9. Office Suite (Libre)</span><span class="nav-count" id="cnt-off">4</span>
         </button>
+        <button type="button" class="nav-item" data-mod="mod-rollen">
+          <span>10. Architecten &amp; Toegang</span><span class="nav-count" id="cnt-rol">6</span>
+        </button>
       </nav>
 
+      <!-- HOOFDWERKRUIMTE -->
       <main id="hoofdwerkruimte" class="workspace" tabindex="-1">
 
         <!-- MODULE 1: AFWIJKINGEN -->
         <section id="mod-afwijkingen" class="module-view active" aria-label="Afwijkingen en gekoppelde dossiers">
-          <h2>1. Afwijkingen &amp; Gekoppelde Dossiers</h2>
+          <h2>1. Afwijkingen &amp; Gekoppelde Dossiers (17 Afwijkingen)</h2>
           <div class="kpi-grid" id="afw-kpis"></div>
           <div class="panel" role="search" aria-label="Filter afwijkingen">
             <div class="row" style="margin-bottom:0;">
@@ -315,9 +356,9 @@
               <select id="reader-dossier-select" style="flex:1 1 260px;"></select>
               <button type="button" id="reader-tts-play" class="primary">▶ Voorlezen</button>
               <button type="button" id="reader-tts-stop">⏹ Stop</button>
-              <button type="button" id="reader-save-sel">+ Selectie → Werkbank</button>
-              <button type="button" id="dos-exp-btn">⬇ Exporteer dossier</button>
-              <button type="button" id="dos-del-btn" class="danger">🗑 Verwijder dossier</button>
+              <button type="button" id="reader-save-sel" data-perm="write">+ Selectie → Werkbank</button>
+              <button type="button" id="dos-exp-btn" data-perm="export">⬇ Exporteer .md</button>
+              <button type="button" id="dos-del-btn" class="danger" data-perm="delete">🗑 Verwijder dossier</button>
             </div>
             <details style="margin-top:0.5rem;">
               <summary style="cursor:pointer; font-weight:700; padding:0.35rem 0;">+ Nieuw dossier invoeren of bestand importeren (.txt, .md, .json, .csv)</summary>
@@ -325,11 +366,11 @@
                 <div class="row">
                   <input type="text" id="dos-new-title" style="flex:2 1 240px;" required placeholder="Titel van nieuw dossier...">
                   <input type="text" id="dos-new-date" style="flex:1 1 140px;" placeholder="Datum (bijv. 2026-12-08)">
-                  <input type="file" id="dos-file-import" accept=".txt,.md,.json,.csv,.html" aria-label="Importeer lokaal bestand">
+                  <input type="file" id="dos-file-import" data-perm="import" accept=".txt,.md,.json,.csv,.html" aria-label="Importeer lokaal bestand">
                 </div>
                 <textarea id="dos-new-text" required placeholder="Plak of typ de volledige dossiertekst..."></textarea>
                 <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
-                  <button type="submit" class="primary">Dossier opslaan &amp; indexeren</button>
+                  <button type="submit" class="primary" data-perm="write">Dossier opslaan &amp; indexeren</button>
                 </div>
               </form>
             </details>
@@ -356,11 +397,11 @@
                 <option value="Spraak-transcriptie">Spraak-transcriptie</option>
               </select>
               <select id="wb-dos-filter" aria-label="Filter op dossier" style="flex:1 1 200px;"></select>
-              <button type="button" id="wb-exp-md">⬇ .md</button>
-              <button type="button" id="wb-exp-json">⬇ .json</button>
-              <button type="button" id="wb-exp-csv">⬇ .csv</button>
-              <button type="button" id="wb-exp-ttl" class="primary">⬇ Solid POD (.ttl)</button>
-              <button type="button" id="wb-exp-acl">⬇ Solid .acl</button>
+              <button type="button" id="wb-exp-md" data-perm="export">⬇ .md</button>
+              <button type="button" id="wb-exp-json" data-perm="export">⬇ .json</button>
+              <button type="button" id="wb-exp-csv" data-perm="export">⬇ .csv</button>
+              <button type="button" id="wb-exp-ttl" class="primary" data-perm="export">⬇ Solid POD (.ttl)</button>
+              <button type="button" id="wb-exp-acl" data-perm="export">⬇ Solid .acl</button>
             </div>
             <form id="wb-add-form" style="border-top:2px solid var(--border-soft); padding-top:0.85rem;">
               <h3 id="wb-form-heading">Nieuwe notitie toevoegen</h3>
@@ -371,7 +412,7 @@
               </div>
               <textarea id="wb-body" required placeholder="Inhoud van notitie..."></textarea>
               <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
-                <button type="submit" id="wb-submit-btn" class="primary">Notitie opslaan</button>
+                <button type="submit" id="wb-submit-btn" class="primary" data-perm="write">Notitie opslaan</button>
                 <button type="button" id="wb-cancel-edit" style="display:none;">Annuleer bewerken</button>
               </div>
             </form>
@@ -379,39 +420,58 @@
           <div id="wb-list"></div>
         </section>
 
-        <!-- MODULE 4: UITGEBREIDE ZOEKMACHINE -->
+        <!-- MODULE 4: UITGEBREIDE ZOEKMACHINE + BULK IMPORT + EXPORTEER ALLES -->
         <section id="mod-search" class="module-view" aria-label="Uitgebreide Zoekmachine">
           <h2>4. Uitgebreide Alles-in-1 Zoekmachine</h2>
+
+          <div class="panel" aria-label="Bulk import naar zoekmachine en alles exporteren">
+            <div class="row" style="margin-bottom:0.5rem;">
+              <label for="srch-bulk-files" class="sr-only">Importeer meerdere bestanden naar zoekmachine</label>
+              <input type="file" id="srch-bulk-files" multiple data-perm="import"
+                accept=".txt,.md,.json,.csv,.html,.xml,.ttl,.acl,.js,.py,.sql,.log"
+                style="flex:1 1 260px;">
+              <button type="button" id="exp-all-json" class="primary" data-perm="export">⬇ Exporteer Alles (.json)</button>
+              <button type="button" id="exp-all-md" data-perm="export">⬇ Exporteer Alles (.md)</button>
+              <button type="button" id="exp-all-ttl" data-perm="export">⬇ Exporteer Alles (Solid .ttl)</button>
+            </div>
+            <div id="srch-imported-status" class="mono" style="font-size:0.85em; color:var(--muted);" aria-live="polite">
+              Geïmporteerde bestanden in zoekindex: 0
+            </div>
+            <div id="srch-imported-list" style="margin-top:0.5rem;"></div>
+          </div>
+
           <div class="panel" role="search">
             <div class="row">
               <input type="search" id="srch-q" style="flex:2 1 280px;" placeholder='Zoek: woord, "exacte zin", -uitsluiten, of Regex...'>
               <select id="srch-src" aria-label="Filter op bron">
                 <option value="ALL">Alle bronnen</option>
                 <option value="DOSSIER">Dossiers</option>
+                <option value="BESTAND">Geïmporteerde bestanden</option>
                 <option value="AFWIJKING">Afwijkingen</option>
                 <option value="WERKBANK">Werkbank</option>
-                <option value="OPNAME">Opnames</option>
+                <option value="OPNAME">Opnames &amp; Audio</option>
                 <option value="BUG">Bugtracker</option>
                 <option value="NOTEBOOK">Jupyter Notebook</option>
-                <option value="OFFICE">Office (Writer/Calc/Impress)</option>
+                <option value="OFFICE">Office (Writer/Impress)</option>
+                <option value="ROL">Architectenrollen</option>
               </select>
               <label style="display:inline-flex; align-items:center; gap:0.3rem; font-weight:700;">
                 <input type="checkbox" id="srch-regex" style="width:22px; height:22px;"> Regex
               </label>
               <button type="button" id="srch-clear">Wissen</button>
-              <button type="button" id="srch-exp-json" class="primary">⬇ Export resultaten</button>
+              <button type="button" id="srch-exp-json" class="primary" data-perm="export">⬇ Export resultaten</button>
               <span id="srch-count-lbl" class="badge mono" aria-live="polite">0 resultaten</span>
             </div>
           </div>
           <div id="srch-results" aria-live="polite"></div>
         </section>
 
-        <!-- MODULE 5: DICTEER- & OPNAMESTUDIO (MET INDEXEDDB) -->
-        <section id="mod-studio" class="module-view" aria-label="Dicteer- en Opnamestudio">
-          <h2>5. Dicteer-, Opname- &amp; Transcriptiestudio (IndexedDB Opslag)</h2>
+        <!-- MODULE 5: AUDIO UPLOADER, DICTEER- & OPNAMESTUDIO (INDEXEDDB + GOLFVORM) -->
+        <section id="mod-studio" class="module-view" aria-label="Audio Uploader, Dicteer- en Opnamestudio">
+          <h2>5. Audio Uploader, Dicteer- &amp; Opnamestudio (IndexedDB + Web Audio Golfvorm)</h2>
           <div class="grid-2">
             <div class="panel">
-              <h3>Live Dicteren (<code>SpeechRecognition</code> nl-NL)</h3>
+              <h3>1. Live Dicteren (<code>SpeechRecognition</code> nl-NL)</h3>
               <p id="dictate-support-msg" style="font-size:0.9em; color:var(--muted);"></p>
               <div class="row">
                 <button type="button" id="dictate-start" class="primary">🎙 Start dicteren</button>
@@ -420,31 +480,42 @@
               </div>
               <div id="dictate-interim" class="mono" style="min-height:1.4em; color:var(--accent);"></div>
             </div>
+
             <div class="panel">
-              <h3>Audio-opname (<code>MediaRecorder</code> → IndexedDB)</h3>
+              <h3>2. Opnemen of Lokale Audio Uploaden</h3>
               <div class="row">
                 <button type="button" id="rec-start" class="primary">● Start opname</button>
                 <button type="button" id="rec-pause" disabled>⏸ Pauzeer</button>
                 <button type="button" id="rec-stop" disabled>⏹ Stop</button>
                 <span id="rec-timer" class="rec-indicator">00:00</span>
               </div>
+
+              <div class="upload-dropzone">
+                <label for="rec-audio-upload" style="display:block; font-weight:700; margin-bottom:0.35rem;">
+                  ⬆ Upload audiobestand (.mp3, .wav, .ogg, .m4a, .webm — 100% lokaal):
+                </label>
+                <input type="file" id="rec-audio-upload" data-perm="import" accept="audio/*" style="width:100%;">
+              </div>
+
               <div id="rec-preview-slot"></div>
             </div>
           </div>
+
           <div class="panel">
-            <h3>Transcriptie &amp; Audio permanent opslaan</h3>
+            <h3>3. Transcriptie &amp; Audio permanent opslaan</h3>
             <div class="row">
-              <input type="text" id="tr-title" style="flex:2 1 200px;" placeholder="Titel spraaknotitie...">
+              <input type="text" id="tr-title" style="flex:2 1 200px;" placeholder="Titel van opname of geüploade audio...">
               <select id="tr-dossier" aria-label="Koppel aan dossier" style="flex:1 1 180px;"></select>
               <select id="tr-afwijking" aria-label="Koppel aan afwijking" style="flex:1 1 180px;"></select>
             </div>
-            <textarea id="tr-text" placeholder="Gedicteerde tekst verschijnt hier live..."></textarea>
+            <textarea id="tr-text" placeholder="Gedicteerde tekst of notities bij het audiobestand..."></textarea>
             <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
-              <button type="button" id="tr-save-btn" class="primary">💾 Opslaan in IndexedDB &amp; Werkbank</button>
+              <button type="button" id="tr-save-btn" class="primary" data-perm="write">💾 Opslaan in IndexedDB &amp; Werkbank</button>
               <button type="button" id="tr-clear-btn">Leeg editor</button>
             </div>
           </div>
-          <h3>Opgeslagen Opnames (<span id="rec-list-count">0</span>)</h3>
+
+          <h3>Opgeslagen Audio &amp; Transcripties (<span id="rec-list-count">0</span>)</h3>
           <div id="rec-list"></div>
         </section>
 
@@ -464,7 +535,7 @@
                   <option value="Open">Open</option>
                   <option value="Opgelost">Opgelost</option>
                 </select>
-                <button type="submit" class="primary">+ Bug registreren</button>
+                <button type="submit" class="primary" data-perm="write">+ Bug registreren</button>
               </div>
               <textarea id="bug-desc" style="min-height:70px;" placeholder="Reproductiestappen of oplossing..."></textarea>
             </form>
@@ -477,12 +548,12 @@
           <h2>7. Rekenwerkbank — Jupyter (JavaScript &amp; Optionele Pyodide Python)</h2>
           <div class="panel">
             <div class="row" style="margin-bottom:0;">
-              <button type="button" id="nb-add-code" class="primary">+ Code-cel</button>
-              <button type="button" id="nb-add-md">+ Markdown-cel</button>
+              <button type="button" id="nb-add-code" class="primary" data-perm="write">+ Code-cel</button>
+              <button type="button" id="nb-add-md" data-perm="write">+ Markdown-cel</button>
               <button type="button" id="nb-run-all" class="primary">▶ Alles uitvoeren</button>
               <button type="button" id="nb-load-py">🐍 Laad Python (Pyodide)</button>
-              <button type="button" id="nb-exp-ipynb">⬇ Exporteer .ipynb</button>
-              <input type="file" id="nb-imp-ipynb" accept=".ipynb,.json" aria-label="Importeer .ipynb">
+              <button type="button" id="nb-exp-ipynb" data-perm="export">⬇ Exporteer .ipynb</button>
+              <input type="file" id="nb-imp-ipynb" data-perm="import" accept=".ipynb,.json" aria-label="Importeer .ipynb">
             </div>
             <p class="mono" style="margin-top:0.5rem; margin-bottom:0; color:var(--muted);">
               JS verwerkers: <code>sum(a)</code>, <code>mean(a)</code>, <code>median(a)</code>, <code>std(a)</code>, <code>DOSSIERS</code>, <code>ANOMALIES</code>, <code>print(...)</code>. Voor Python: laad Pyodide en begin cel met <code>#py</code>.
@@ -569,8 +640,8 @@
               <button type="button" class="wr-cmd" data-cmd="bold"><strong>B</strong></button>
               <button type="button" class="wr-cmd" data-cmd="italic"><em>I</em></button>
               <button type="button" class="wr-cmd" data-cmd="insertUnorderedList">• Lijst</button>
-              <button type="button" id="wr-save-btn" class="primary">💾 Opslaan &amp; Indexeren</button>
-              <button type="button" id="wr-exp-doc">⬇ .doc (LibreOffice)</button>
+              <button type="button" id="wr-save-btn" class="primary" data-perm="write">💾 Opslaan &amp; Indexeren</button>
+              <button type="button" id="wr-exp-doc" data-perm="export">⬇ .doc (LibreOffice)</button>
             </div>
             <div id="wr-editor" class="rich-editor" contenteditable="true" aria-label="Tekstverwerker"></div>
           </div>
@@ -578,7 +649,7 @@
           <div id="off-calc" class="subtab-panel panel">
             <div class="row">
               <button type="button" id="calc-recalc" class="primary">▶ Herbereken formules (=SUM)</button>
-              <button type="button" id="calc-exp-csv">⬇ Exporteer .csv (Calc)</button>
+              <button type="button" id="calc-exp-csv" data-perm="export">⬇ Exporteer .csv (Calc)</button>
             </div>
             <div style="overflow-x:auto;"><table class="calc-table" id="calc-grid"></table></div>
           </div>
@@ -588,8 +659,8 @@
               <button type="button" id="imp-prev">◀ Vorige</button>
               <span id="imp-counter" class="badge mono">Slide 1 / 2</span>
               <button type="button" id="imp-next">Volgende ▶</button>
-              <button type="button" id="imp-add" class="primary">+ Nieuwe slide</button>
-              <button type="button" id="imp-exp-html">⬇ Exporteer Presentatie (.html)</button>
+              <button type="button" id="imp-add" class="primary" data-perm="write">+ Nieuwe slide</button>
+              <button type="button" id="imp-exp-html" data-perm="export">⬇ Exporteer Presentatie (.html)</button>
             </div>
             <div class="row"><input type="text" id="imp-title" style="flex:1;" placeholder="Slidetitel..."></div>
             <textarea id="imp-body" style="min-height:90px;" placeholder="Slide-inhoud (1 punt per regel)..."></textarea>
@@ -605,37 +676,95 @@
                 <option value="#093759">Blauw (#093759)</option>
               </select>
               <button type="button" id="draw-clear" class="danger">Wis canvas</button>
-              <button type="button" id="draw-exp-png" class="primary">⬇ Exporteer PNG</button>
+              <button type="button" id="draw-exp-png" class="primary" data-perm="export">⬇ Exporteer PNG</button>
             </div>
             <canvas id="draw-canvas" class="draw-canvas" width="900" height="320" aria-label="Tekenbord"></canvas>
           </div>
         </section>
 
+        <!-- MODULE 10: ARCHITECTENROLLEN & OPTIONEEL TOEGANGSBEHEER (RBAC) -->
+        <section id="mod-rollen" class="module-view" aria-label="Architectenrollen en optioneel toegangsbeheer">
+          <h2>10. Architectenrollen &amp; Optioneel Toegangsbeheer (RBAC)</h2>
+
+          <div class="panel">
+            <div class="row">
+              <label style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:700;">
+                <input type="checkbox" id="rbac-enabled" style="width:24px; height:24px;">
+                Optioneel toegangsbeheer inschakelen
+              </label>
+
+              <label for="rbac-active-role" style="font-weight:700; margin-left:0.5rem;">Actieve rol:</label>
+              <select id="rbac-active-role" style="flex:1 1 220px;"></select>
+
+              <button type="button" id="rbac-exp-acl" class="primary" data-perm="export">⬇ Exporteer Rollen als Solid .acl</button>
+            </div>
+            <p id="rbac-status-msg" class="mono" style="margin:0; color:var(--muted);" aria-live="polite"></p>
+          </div>
+
+          <div class="panel">
+            <h3>Nieuwe architect of rol toevoegen</h3>
+            <form id="rbac-add-form">
+              <div class="row">
+                <input type="text" id="rbac-name" required placeholder="Naam rol (bijv. Cloud-architect)" style="flex:1 1 200px;">
+                <input type="text" id="rbac-desc" placeholder="Verantwoordelijkheid..." style="flex:2 1 240px;">
+                <input type="password" id="rbac-pin" placeholder="Optionele PIN-code" style="width:190px;" autocomplete="off">
+                <button type="submit" class="primary" data-perm="admin">+ Rol opslaan</button>
+              </div>
+              <div class="row" style="margin-bottom:0;" role="group" aria-label="Rechten voor nieuwe rol">
+                <label><input type="checkbox" class="rbac-new-perm" value="read" checked> Lezen</label>
+                <label><input type="checkbox" class="rbac-new-perm" value="import"> Importeren</label>
+                <label><input type="checkbox" class="rbac-new-perm" value="write"> Bewerken</label>
+                <label><input type="checkbox" class="rbac-new-perm" value="delete"> Verwijderen</label>
+                <label><input type="checkbox" class="rbac-new-perm" value="export" checked> Exporteren</label>
+                <label><input type="checkbox" class="rbac-new-perm" value="admin"> Beheer</label>
+              </div>
+            </form>
+          </div>
+
+          <div id="rbac-roles-list"></div>
+        </section>
+
       </main>
     </div>
 
+    <!-- MOBIELE ONDERSTE NAVIGATIEBALK -->
     <nav class="mobile-nav" aria-label="Mobiele navigatie">
       <button type="button" class="mob-item" data-mod="mod-afwijkingen" aria-current="page"><span>⚠</span><span>Afwijk.</span></button>
       <button type="button" class="mob-item" data-mod="mod-reader"><span>📖</span><span>Dossiers</span></button>
       <button type="button" class="mob-item" data-mod="mod-werkbank"><span>📝</span><span>Werkb.</span></button>
       <button type="button" class="mob-item" data-mod="mod-search"><span>🔍</span><span>Zoek</span></button>
-      <button type="button" class="mob-item" data-mod="mod-studio"><span>🎙</span><span>Dicteer</span></button>
+      <button type="button" class="mob-item" data-mod="mod-studio"><span>🎙</span><span>Audio</span></button>
       <button type="button" class="mob-item" data-mod="mod-bugs"><span>🐞</span><span>Bugs</span></button>
       <button type="button" class="mob-item" data-mod="mod-notebook"><span>📓</span><span>Jupyter</span></button>
       <button type="button" class="mob-item" data-mod="mod-media"><span>📡</span><span>Media</span></button>
       <button type="button" class="mob-item" data-mod="mod-office"><span>📊</span><span>Office</span></button>
+      <button type="button" class="mob-item" data-mod="mod-rollen"><span>🛡</span><span>Rollen</span></button>
     </nav>
   </div>
+
+  <!-- TOEGANKELIJK WACHTWOORD-DIALOG VOOR AES-GCM 256-BIT BACKUP & RBAC PIN -->
+  <dialog id="pwd-dialog" class="aaa-dialog" aria-labelledby="pwd-dialog-title">
+    <form method="dialog" id="pwd-dialog-form">
+      <h3 id="pwd-dialog-title">Bevestiging vereist</h3>
+      <p id="pwd-dialog-desc" style="font-size:0.9em; color:var(--muted);"></p>
+      <label for="pwd-dialog-input" class="sr-only">Wachtwoord of PIN</label>
+      <input type="password" id="pwd-dialog-input" style="width:100%; margin-bottom:0.85rem;" placeholder="Voer wachtwoord of PIN in..." autocomplete="off">
+      <div class="row" style="justify-content:flex-end; margin-bottom:0;">
+        <button type="button" id="pwd-dialog-cancel">Annuleren</button>
+        <button type="submit" id="pwd-dialog-ok" class="primary">Bevestigen</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       "use strict";
-      const STORE_KEY = "onderzoeksplatform_pro_v2";
+      const STORE_KEY = "onderzoeksplatform_pro_v3";
 
       /* ======================================================================
-         INDEXEDDB: LOKALE BLOB-OPSLAG VOOR AUDIO & VIDEO
+         1. INDEXEDDB: LOKALE BLOB-OPSLAG VOOR AUDIO & VIDEO
          ====================================================================== */
       const MediaDB = (() => {
         const DB_NAME = "OnderzoeksplatformMediaDB";
@@ -667,6 +796,15 @@
               req.onerror = () => rej(req.error);
             });
           },
+          async del(id) {
+            const db = await open();
+            return new Promise((res, rej) => {
+              const tx = db.transaction(STORE, "readwrite");
+              tx.objectStore(STORE).delete(id);
+              tx.oncomplete = () => res(true);
+              tx.onerror = () => rej(tx.error);
+            });
+          },
           async clear() {
             const db = await open();
             return new Promise((res, rej) => {
@@ -679,6 +817,81 @@
         };
       })();
 
+      /* ======================================================================
+         2. WEB CRYPTO API: PBKDF2 (250k) + AES-GCM 256-BIT VERSLEUTELING
+         ====================================================================== */
+      const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+      const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+
+      async function deriveAesKey(password, salt) {
+        const keyMat = await crypto.subtle.importKey(
+          "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]
+        );
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
+          keyMat,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+
+      async function encryptBackupJson(obj, password) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(password, salt);
+        const cipher = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv },
+          key,
+          new TextEncoder().encode(JSON.stringify(obj))
+        );
+        return {
+          format: "onderzoeksplatform-pro-encrypted",
+          alg: "AES-GCM-256",
+          kdf: "PBKDF2-SHA256-250k",
+          salt: toB64(salt),
+          iv: toB64(iv),
+          ciphertext: toB64(cipher)
+        };
+      }
+
+      async function decryptBackupJson(encObj, password) {
+        const salt = fromB64(encObj.salt);
+        const iv = fromB64(encObj.iv);
+        const key = await deriveAesKey(password, salt);
+        const plain = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv },
+          key,
+          fromB64(encObj.ciphertext)
+        );
+        return JSON.parse(new TextDecoder().decode(plain));
+      }
+
+      function askPasswordDialog(title, desc) {
+        return new Promise(resolve => {
+          const dlg = document.getElementById("pwd-dialog");
+          const inp = document.getElementById("pwd-dialog-input");
+          document.getElementById("pwd-dialog-title").textContent = title;
+          document.getElementById("pwd-dialog-desc").textContent = desc;
+          inp.value = "";
+
+          const onCancel = () => { cleanup(); dlg.close(); resolve(null); };
+          const onSubmit = e => { e.preventDefault(); const v = inp.value; cleanup(); dlg.close(); resolve(v); };
+          function cleanup() {
+            document.getElementById("pwd-dialog-cancel").removeEventListener("click", onCancel);
+            document.getElementById("pwd-dialog-form").removeEventListener("submit", onSubmit);
+          }
+
+          document.getElementById("pwd-dialog-cancel").addEventListener("click", onCancel);
+          document.getElementById("pwd-dialog-form").addEventListener("submit", onSubmit);
+          dlg.showModal();
+          inp.focus();
+        });
+      }
+
+      /* ======================================================================
+         3. STANDAARDDATA (7 DOSSIERS, 17 AFWIJKINGEN, 7 BUGS, NOTEBOOK, OFFICE, RBAC)
+         ====================================================================== */
       const DEFAULT_DOSSIERS = [
         { id: "DOS-BZK", title: "Jaarverslag BZK 2025 (Kamerstuk 36945-VII nr. 1)", date: "20 mei 2026", text: `Jaarverslag en Slotwet Ministerie van Binnenlandse Zaken en Koninkrijksrelaties 2025 (Kamerstuk 36945-VII, nr. 1).\n\nIn Tabel 35 (Logius baten en lasten) staat bij Logius Doorontwikkeling € 39.632k begroot tegenover € 43.036k gerealiseerd (+€ 3.404k hoger), terwijl de toelichting onder de tabel tegenstrijdig spreekt van "lagere realisatie van € 3,4 mln.".\n\nBij de Logius Omzet Optelling in Tabel 35 tellen de subregels op tot € 380.149k begroot en € 376.070k realisatie, terwijl de gepubliceerde totaalregel € 380.146k begroot en € 376.072k realisatie vermeldt.\n\nOp BZK Artikel 6 werd € 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd (+€ 66,5 mln.). Voor de onrechtmatigheden bij Logius in 2025 is een totaal verantwoord van € 80.545k (ca. € 80,5 mln.).\n\nOperationele normen: de Logius betaalnorm bedroeg 84,3% op tijd (norm: 95%). Bij SSC-ICT bedroeg Software in Support 43,8% (norm: 80,0%).` },
         { id: "DOS-VO", title: "Verantwoordingsonderzoek 2025 BZK (Algemene Rekenkamer)", date: "20 mei 2026", text: `Algemene Rekenkamer — Resultaten Verantwoordingsonderzoek 2025 BZK.\n\nBij het Kerndepartement verplichtingen bedragen de fouten en onzekerheden € 120,4 mln. (tolerantie € 93,5 mln.). Bij de Agentschappen bedragen de fouten en onzekerheden € 164,8 mln. (tolerantie € 37,2 mln., overschrijding € 127,6 mln.).\n\nSSC-ICT levert ca. 58.000 digitale werkplekken aan 9 ministeries. De hersteltijd na langdurige cyberverstoring voor ca. 58.000 werkplekken is onduidelijk.` },
@@ -716,7 +929,7 @@
         { id: "BUG-4", sev: "Midden", status: "Opgelost", title: "Geen persistentie voor grote media", desc: "IndexedDB blob-opslag + localStorage toegevoegd." },
         { id: "BUG-5", sev: "Midden", status: "Opgelost", title: "MediaRecorder crash op Safari/WebKit MIME", desc: "Dynamische MIME-detectie met veilige fallback." },
         { id: "BUG-6", sev: "Laag", status: "Opgelost", title: "Werkbank edit werkte dossiers-array niet bij", desc: "existing.dossiers = [dosId] toegevoegd." },
-        { id: "BUG-7", sev: "Midden", status: "Opgelost", title: "Dossiers niet aanpasbaar/verwijderbaar", desc: "Volledig CRUD + bestandsimport toegevoegd." }
+        { id: "BUG-7", sev: "Hoog", status: "Opgelost", title: "SyntaxError: await buiten async-functie", desc: "Volledige event-delegatie hersteld binnen async click-handler." }
       ];
 
       const DEFAULT_CELLS = [
@@ -725,8 +938,17 @@
       ];
 
       const DEFAULT_SLIDES = [
-        { title: "Onderzoeksplatform Pro — Overzicht", body: "17 gedocumenteerde afwijkingen\nIndexedDB media-opslag & Solid POD (.ttl/.acl)\n100% lokaal & WCAG 2.2 AAA" },
+        { title: "Onderzoeksplatform Pro — Overzicht", body: "17 gedocumenteerde afwijkingen\nAudio Uploader, Golfvorm, IndexedDB & Solid POD (.ttl/.acl)\n100% lokaal & WCAG 2.2 AAA" },
         { title: "Belangrijkste Financiële Bevindingen", body: "Kerndepartement: € 120,4 mln. (tolerantie € 93,5 mln.)\nAgentschappen: € 164,8 mln. (tolerantie € 37,2 mln.)\nLogius betaalnorm: 84,3% (norm 95%)" }
+      ];
+
+      const DEFAULT_ROLES = [
+        { id: "ROL-HOOFD", name: "Hoofdarchitect", desc: "Volledige regie over architectuur, dossiers, export en toegangsbeheer.", perms: ["read", "import", "write", "delete", "export", "admin"], pinHash: "" },
+        { id: "ROL-DATA",  name: "Data-architect", desc: "Beheer van dossiers, bulk-imports, Jupyter-analyses en datakwaliteit.", perms: ["read", "import", "write", "export"], pinHash: "" },
+        { id: "ROL-SEC",   name: "Beveiligingsarchitect", desc: "Audit, SHA-256 integriteit, bugtracker, Solid .acl en versleutelde backups.", perms: ["read", "write", "export", "admin"], pinHash: "" },
+        { id: "ROL-APP",   name: "Applicatiearchitect", desc: "Werkbank, notebook-verwerkers, Office-suite en bugfixes.", perms: ["read", "import", "write", "export"], pinHash: "" },
+        { id: "ROL-INFRA", name: "Infrastructuurarchitect", desc: "WebRTC P2P, Web Audio, IndexedDB en lokale browser-API's.", perms: ["read", "import", "write", "export"], pinHash: "" },
+        { id: "ROL-REV",   name: "Externe Reviewer", desc: "Alleen-lezen toegang tot dossiers, zoekmachine en rapportages.", perms: ["read"], pinHash: "" }
       ];
 
       function createDefaultState() {
@@ -736,6 +958,7 @@
           pendingDeleteId: null,
           liveHash: "",
           dossiers: JSON.parse(JSON.stringify(DEFAULT_DOSSIERS)),
+          importedFiles: [],
           notes: ANOMALIES.map(a => ({ id: a.id, type: "Afwijking", sev: a.sev, title: a.title, body: a.desc, dossierId: a.dossiers[0], dossiers: a.dossiers, date: "2026-12-08" })),
           recordings: [],
           bugs: JSON.parse(JSON.stringify(DEFAULT_BUGS)),
@@ -748,7 +971,8 @@
             ["Totaal", "=SUM(B2:B3)", "=SUM(C2:C3)", "=C4-B4"]
           ],
           slides: JSON.parse(JSON.stringify(DEFAULT_SLIDES)),
-          slideIdx: 0
+          slideIdx: 0,
+          rbac: { enabled: false, activeRoleId: "ROL-HOOFD", roles: JSON.parse(JSON.stringify(DEFAULT_ROLES)) }
         };
       }
 
@@ -757,7 +981,12 @@
         const saved = localStorage.getItem(STORE_KEY);
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {}
+      state.importedFiles = state.importedFiles || [];
+      state.rbac = state.rbac || { enabled: false, activeRoleId: "ROL-HOOFD", roles: JSON.parse(JSON.stringify(DEFAULT_ROLES)) };
 
+      /* ======================================================================
+         4. HULPFUNCTIES (OPSLAG, HASH, ESCAPING, DOWNLOAD, NAVIGATIE)
+         ====================================================================== */
       function saveState() {
         try {
           const toSave = { ...state, recordings: state.recordings.map(r => ({ ...r, audioUrl: null })) };
@@ -780,7 +1009,7 @@
         el.textContent = msg;
         el.classList.add("visible");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("visible"), 3000);
+        showToast._t = setTimeout(() => el.classList.remove("visible"), 3200);
       }
 
       function esc(str) {
@@ -805,7 +1034,14 @@
       async function updateGlobalHash() {
         const el = document.getElementById("live-sha256");
         try {
-          state.liveHash = await sha256(JSON.stringify({ d: state.dossiers.length, n: state.notes.length, b: state.bugs.length, c: state.cells.length, r: state.recordings.length }));
+          state.liveHash = await sha256(JSON.stringify({
+            d: state.dossiers.length,
+            f: state.importedFiles.length,
+            n: state.notes.length,
+            b: state.bugs.length,
+            c: state.cells.length,
+            r: state.recordings.length
+          }));
           el.textContent = "SHA-256: " + state.liveHash.slice(0, 14) + "…";
           el.title = state.liveHash;
         } catch (e) { el.textContent = "SHA-256: n.v.t."; }
@@ -846,7 +1082,9 @@
           ANOMALIES.map(a => `<option value="${a.id}">[${a.id}] ${esc(a.title)}</option>`).join("");
       }
 
-      /* MODULE 1: AFWIJKINGEN */
+      /* ======================================================================
+         5. MODULE 1: AFWIJKINGEN
+         ====================================================================== */
       function renderAfwijkingen() {
         const cat = document.getElementById("afw-cat-filter").value;
         const sev = document.getElementById("afw-sev-filter").value;
@@ -874,7 +1112,9 @@
         `).join("") || `<div class="card">Geen afwijkingen voor deze filterselectie.</div>`;
       }
 
-      /* MODULE 2: READER */
+      /* ======================================================================
+         6. MODULE 2: READER
+         ====================================================================== */
       function renderReader(focusNoteId) {
         if ("speechSynthesis" in window) speechSynthesis.cancel();
         const dos = state.dossiers.find(d => d.id === state.activeDossierId) || state.dossiers[0];
@@ -908,7 +1148,9 @@
         `).join("") || `<p style="color:var(--muted);">Geen notities bij dit dossier.</p>`;
       }
 
-      /* MODULE 3: WERKBANK */
+      /* ======================================================================
+         7. MODULE 3: WERKBANK
+         ====================================================================== */
       function renderWerkbank() {
         document.getElementById("cnt-wb").textContent = String(state.notes.length);
         const typeF = document.getElementById("wb-type-filter").value;
@@ -924,31 +1166,48 @@
             <p style="margin:0 0 0.5rem 0; font-size:0.93em; white-space:pre-wrap;">${esc(n.body)}</p>
             <div class="row" style="margin-bottom:0;">
               <button type="button" class="open-reader-dos" data-dos="${n.dossierId}" data-note="${n.id}">Open in Reader</button>
-              <button type="button" class="wb-edit-btn" data-id="${n.id}">Bewerken</button>
+              <button type="button" class="wb-edit-btn" data-id="${n.id}" data-perm="write">Bewerken</button>
               ${state.pendingDeleteId === n.id
-                ? `<span class="inline-confirm"><button type="button" class="primary wb-conf-del" data-id="${n.id}">Bevestig</button><button type="button" class="wb-cancel-del">Annuleer</button></span>`
-                : `<button type="button" class="danger wb-ask-del" data-id="${n.id}">Verwijder</button>`}
+                ? `<span class="inline-confirm"><button type="button" class="primary wb-conf-del" data-id="${n.id}" data-perm="delete">Bevestig</button><button type="button" class="wb-cancel-del">Annuleer</button></span>`
+                : `<button type="button" class="danger wb-ask-del" data-id="${n.id}" data-perm="delete">Verwijder</button>`}
             </div>
           </article>
         `).join("") || `<div class="card">Geen notities gevonden.</div>`;
       }
 
-      /* MODULE 4: ZOEKMACHINE */
+      /* ======================================================================
+         8. MODULE 4: ZOEKMACHINE + GEÏMPORTEERDE BESTANDEN
+         ====================================================================== */
       let lastSearchHits = [];
+      function renderImportedFiles() {
+        const statusEl = document.getElementById("srch-imported-status");
+        const listEl = document.getElementById("srch-imported-list");
+        statusEl.textContent = `Geïmporteerde bestanden in zoekindex: ${state.importedFiles.length}`;
+        listEl.innerHTML = state.importedFiles.map(f => `
+          <div class="row" style="justify-content:space-between; margin-bottom:0.35rem; padding:0.35rem 0.5rem; background:var(--bg); border:1px solid var(--border-soft); border-radius:4px;">
+            <span class="mono" style="font-size:0.82em;">📄 <strong>${esc(f.name)}</strong> (${(f.size / 1024).toFixed(1)} KB | SHA-256: ${esc(f.sha256.slice(0, 10))}…)</span>
+            <button type="button" class="danger imp-file-del" data-id="${f.id}" data-perm="delete" style="min-height:36px; padding:0.15rem 0.5rem;">Verwijder</button>
+          </div>
+        `).join("");
+      }
+
       function renderSearch() {
+        renderImportedFiles();
         const raw = (document.getElementById("srch-q").value || "").trim();
         const srcF = document.getElementById("srch-src").value;
         const useRegex = document.getElementById("srch-regex").checked;
 
         const corpus = [
           ...state.dossiers.map(d => ({ src: "DOSSIER", id: d.id, mod: "mod-reader", dosId: d.id, title: d.title, body: d.text })),
+          ...state.importedFiles.map(f => ({ src: "BESTAND", id: f.id, mod: "mod-search", dosId: "", title: `📄 ${f.name}`, body: f.text })),
           ...ANOMALIES.map(a => ({ src: "AFWIJKING", id: a.id, mod: "mod-reader", dosId: a.dossiers[0], title: `[${a.id}] ${a.title}`, body: a.desc })),
           ...state.notes.map(n => ({ src: "WERKBANK", id: n.id, mod: "mod-werkbank", dosId: n.dossierId, title: `[${n.type}] ${n.title}`, body: n.body })),
           ...state.recordings.map(r => ({ src: "OPNAME", id: r.id, mod: "mod-studio", dosId: r.dossierId, title: `🎙 ${r.title}`, body: r.transcript })),
           ...state.bugs.map(b => ({ src: "BUG", id: b.id, mod: "mod-bugs", dosId: "", title: `[${b.id}] ${b.title} (${b.status})`, body: b.desc })),
           ...state.cells.map(c => ({ src: "NOTEBOOK", id: c.id, mod: "mod-notebook", dosId: "", title: `Jupyter Cel ${c.id} (${c.type})`, body: c.content + "\n" + c.output })),
           { src: "OFFICE", id: "WRITER", mod: "mod-office", dosId: "", title: `Writer: ${state.writer.title}`, body: state.writer.html.replace(/<[^>]+>/g, " ") },
-          ...state.slides.map((s, i) => ({ src: "OFFICE", id: `SLIDE-${i+1}`, mod: "mod-office", dosId: "", title: `Impress Slide ${i+1}: ${s.title}`, body: s.body }))
+          ...state.slides.map((s, i) => ({ src: "OFFICE", id: `SLIDE-${i+1}`, mod: "mod-office", dosId: "", title: `Impress Slide ${i+1}: ${s.title}`, body: s.body })),
+          ...state.rbac.roles.map(r => ({ src: "ROL", id: r.id, mod: "mod-rollen", dosId: "", title: `🛡 ${r.name} (${r.perms.join(", ")})`, body: r.desc }))
         ];
 
         const exact = !useRegex && raw.match(/^"(.+)"$/);
@@ -983,12 +1242,14 @@
         `).join("") || `<div class="card">Geen resultaten gevonden.</div>`;
       }
 
-      /* MODULE 5: DICTEER & OPNAME */
+      /* ======================================================================
+         9. MODULE 5: AUDIO UPLOADER, GOLFVORM, DICTEER & OPNAME
+         ====================================================================== */
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null, isDictating = false;
       function initDictation() {
         const msg = document.getElementById("dictate-support-msg");
-        if (!SpeechRec) { msg.textContent = "Web Speech niet ondersteund. Gebruik audio-opname of typ handmatig."; document.getElementById("dictate-start").disabled = true; return; }
+        if (!SpeechRec) { msg.textContent = "Web Speech niet ondersteund. Gebruik audio-opname, upload of typ handmatig."; document.getElementById("dictate-start").disabled = true; return; }
         msg.textContent = "Spraakherkenning (nl-NL) gereed.";
         recognition = new SpeechRec();
         recognition.lang = "nl-NL"; recognition.continuous = true; recognition.interimResults = true;
@@ -1005,22 +1266,80 @@
         recognition.onend = () => { isDictating = false; document.getElementById("dictate-start").disabled = false; document.getElementById("dictate-stop").disabled = true; document.getElementById("dictate-status").textContent = "Gestopt"; };
       }
 
-      let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0, latestAudioBlob = null, latestAudioUrl = null;
+      let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0, latestAudioBlob = null, latestAudioUrl = null, latestSourceLabel = "Opname";
       const fmtTime = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+
+      async function drawAudioWaveform(blob, canvasEl) {
+        if (!blob || !canvasEl) return;
+        try {
+          const ctx = canvasEl.getContext("2d");
+          const arrBuf = await blob.arrayBuffer();
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const audioBuf = await ac.decodeAudioData(arrBuf);
+          const data = audioBuf.getChannelData(0);
+          const w = canvasEl.width, h = canvasEl.height;
+          const step = Math.ceil(data.length / w);
+          const amp = h / 2;
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#A31C1C";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let i = 0; i < w; i++) {
+            let min = 1.0, max = -1.0;
+            for (let j = 0; j < step; j++) {
+              const val = data[(i * step) + j];
+              if (val < min) min = val;
+              if (val > max) max = val;
+            }
+            ctx.moveTo(i, (1 + min) * amp);
+            ctx.lineTo(i, (1 + max) * amp);
+          }
+          ctx.stroke();
+          ac.close();
+        } catch (err) {}
+      }
 
       function renderRecordings() {
         document.getElementById("cnt-rec").textContent = String(state.recordings.length);
         document.getElementById("rec-list-count").textContent = String(state.recordings.length);
         document.getElementById("rec-list").innerHTML = state.recordings.map(r => `
           <article class="card">
-            <strong>🎙 ${esc(r.title)} (${esc(r.duration)})</strong>
-            ${r.audioUrl ? `<audio controls src="${r.audioUrl}"></audio>` : `<p class="mono" style="font-size:0.8em; color:var(--muted);">(Geen audio-blob)</p>`}
-            <p style="font-size:0.9em; white-space:pre-wrap;">${esc(r.transcript)}</p>
+            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+              <strong>🎙 ${esc(r.title)}</strong>
+              <div class="row" style="margin:0;">
+                <span class="badge mono">${esc(r.duration || "Audio")}</span>
+                <select class="audio-speed-sel" data-target="aud-${r.id}" aria-label="Afspeelsnelheid" style="min-height:36px; padding:0.15rem 0.4rem;">
+                  <option value="0.5">0.5x</option>
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1.0x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2.0x</option>
+                </select>
+                <button type="button" class="danger rec-del" data-id="${r.id}" data-perm="delete" style="min-height:36px; padding:0.2rem 0.5rem;">Verwijder</button>
+              </div>
+            </div>
+            ${r.audioUrl
+              ? `<canvas id="wave-${r.id}" class="viz-canvas" width="600" height="64" style="height:64px; margin-bottom:0.35rem;" aria-label="Golfvorm"></canvas><audio id="aud-${r.id}" controls src="${r.audioUrl}"></audio>`
+              : `<p class="mono" style="font-size:0.8em; color:var(--muted);">(Geen audio-blob gevonden in IndexedDB)</p>`}
+            <p style="font-size:0.9em; white-space:pre-wrap; margin:0;">${esc(r.transcript)}</p>
           </article>
-        `).join("") || `<div class="card">Nog geen opnames.</div>`;
+        `).join("") || `<div class="card">Nog geen opnames of geüploade audiobestanden.</div>`;
+
+        state.recordings.forEach(async r => {
+          const cv = document.getElementById("wave-" + r.id);
+          if (cv) {
+            const blob = await MediaDB.get(r.id);
+            if (blob) drawAudioWaveform(blob, cv);
+          }
+        });
       }
 
-      /* MODULE 6: BUGTRACKER */
+      /* ======================================================================
+         10. MODULE 6: BUGTRACKER
+         ====================================================================== */
       function renderBugs() {
         document.getElementById("cnt-bugs").textContent = String(state.bugs.length);
         document.getElementById("bug-list").innerHTML = state.bugs.map(b => `
@@ -1032,8 +1351,8 @@
                 <span class="badge ${b.status === "Opgelost" ? "badge-ok" : "badge-hoog"}">${esc(b.status)}</span>
               </div>
               <div class="row" style="margin:0;">
-                <button type="button" class="bug-toggle" data-id="${b.id}">${b.status === "Opgelost" ? "Heropen" : "✓ Opgelost"}</button>
-                <button type="button" class="danger bug-del" data-id="${b.id}">Verwijder</button>
+                <button type="button" class="bug-toggle" data-id="${b.id}" data-perm="write">${b.status === "Opgelost" ? "Heropen" : "✓ Opgelost"}</button>
+                <button type="button" class="danger bug-del" data-id="${b.id}" data-perm="delete">Verwijder</button>
               </div>
             </div>
             <strong>${esc(b.title)}</strong>
@@ -1042,9 +1361,10 @@
         `).join("");
       }
 
-      /* MODULE 7: JUPYTER / PYODIDE */
+      /* ======================================================================
+         11. MODULE 7: JUPYTER / PYODIDE
+         ====================================================================== */
       let pyodideInstance = null;
-
       function evalCodeCell(code) {
         const logs = [];
         const print = (...args) => logs.push(args.map(a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a)).join(" "));
@@ -1079,7 +1399,7 @@
               <span class="badge mono">[${idx + 1}] ${c.type.toUpperCase()}</span>
               <div class="row" style="margin:0;">
                 ${c.type === "code" ? `<button type="button" class="primary nb-run" data-idx="${idx}">▶ Uitvoeren</button>` : ""}
-                <button type="button" class="danger nb-del" data-idx="${idx}">Verwijder</button>
+                <button type="button" class="danger nb-del" data-idx="${idx}" data-perm="delete">Verwijder</button>
               </div>
             </div>
             <textarea class="nb-ta mono" data-idx="${idx}" style="min-height:85px;">${esc(c.content)}</textarea>
@@ -1088,7 +1408,9 @@
         `).join("");
       }
 
-      /* MODULE 8: WEBAUDIO & WEBRTC */
+      /* ======================================================================
+         12. MODULE 8: WEBAUDIO & WEBRTC
+         ====================================================================== */
       let audioCtx = null, osc = null, analyser = null, animId = null;
       function toggleWebAudio() {
         const btn = document.getElementById("wa-toggle");
@@ -1126,7 +1448,9 @@
       }
       function bindDc() { dc.onopen = () => logRtc("P2P DataChannel GEOPEND!"); dc.onmessage = e => logRtc("Peer: " + e.data); }
 
-      /* MODULE 9: OFFICE SUITE */
+      /* ======================================================================
+         13. MODULE 9: OFFICE SUITE
+         ====================================================================== */
       function evalCalcCell(raw, grid) {
         if (!String(raw).startsWith("=")) return raw;
         try {
@@ -1168,6 +1492,76 @@
         window.addEventListener("pointerup", () => { drawing = false; });
       }
 
+      /* ======================================================================
+         14. MODULE 10: ARCHITECTENROLLEN & OPTIONEEL TOEGANGSBEHEER (RBAC)
+         ====================================================================== */
+      function getActiveRole() {
+        return state.rbac.roles.find(r => r.id === state.rbac.activeRoleId) || state.rbac.roles[0];
+      }
+
+      function hasPerm(perm) {
+        if (!state.rbac.enabled) return true;
+        const role = getActiveRole();
+        return !!(role && (role.perms.includes("admin") || role.perms.includes(perm)));
+      }
+
+      function applyRbacUI() {
+        const role = getActiveRole();
+        const en = state.rbac.enabled;
+        document.getElementById("rbac-enabled").checked = en;
+        document.getElementById("live-role-badge").textContent = `Rol: ${role.name}${en ? " (RBAC)" : ""}`;
+        document.getElementById("rbac-status-msg").textContent = en
+          ? `Toegangsbeheer ACTIEF — Rol: ${role.name} | Rechten: ${role.perms.join(", ")}`
+          : `Toegangsbeheer UIT (vrije modus) — Geselecteerde rol: ${role.name}`;
+
+        document.querySelectorAll("[data-perm]").forEach(el => {
+          el.disabled = !hasPerm(el.dataset.perm);
+        });
+      }
+
+      function renderRoles() {
+        document.getElementById("cnt-rol").textContent = String(state.rbac.roles.length);
+        const sel = document.getElementById("rbac-active-role");
+        sel.innerHTML = state.rbac.roles.map(r =>
+          `<option value="${r.id}" ${r.id === state.rbac.activeRoleId ? "selected" : ""}>${esc(r.name)}</option>`
+        ).join("");
+
+        document.getElementById("rbac-roles-list").innerHTML = state.rbac.roles.map(r => `
+          <article class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+              <div>
+                <strong>${esc(r.name)}</strong>
+                <span class="badge mono">${esc(r.id)}</span>
+                ${r.pinHash ? `<span class="badge badge-ok">PIN beveiligd</span>` : `<span class="badge">Geen PIN</span>`}
+              </div>
+              <div class="row" style="margin:0;">
+                <button type="button" class="rbac-select-btn primary" data-id="${r.id}">Activeer rol</button>
+                ${r.id !== "ROL-HOOFD" ? `<button type="button" class="danger rbac-del-btn" data-id="${r.id}" data-perm="admin">Verwijder</button>` : ""}
+              </div>
+            </div>
+            <p style="margin:0 0 0.4rem 0; font-size:0.9em;">${esc(r.desc)}</p>
+            <div>${r.perms.map(p => `<span class="badge badge-info">${esc(p)}</span>`).join("")}</div>
+          </article>
+        `).join("");
+        applyRbacUI();
+      }
+
+      async function switchRoleWithPin(roleId) {
+        const target = state.rbac.roles.find(r => r.id === roleId);
+        if (!target) return;
+        if (state.rbac.enabled && target.pinHash) {
+          const pin = await askPasswordDialog(`PIN-verificatie voor '${target.name}'`, "Voer de PIN-code in om deze architectenrol te activeren:");
+          if (!pin || (await sha256(pin.trim())) !== target.pinHash) {
+            showToast("Onjuiste PIN-code. Rol niet gewijzigd.");
+            renderRoles();
+            return;
+          }
+        }
+        state.rbac.activeRoleId = roleId;
+        await refreshAll();
+        showToast(`Actieve rol: ${target.name}`);
+      }
+
       async function refreshAll() {
         saveState();
         populateSelects();
@@ -1180,22 +1574,79 @@
         renderNotebook();
         renderCalc();
         renderImpress();
+        renderRoles();
         document.getElementById("wr-title").value = state.writer.title;
         document.getElementById("wr-editor").innerHTML = state.writer.html;
         await updateGlobalHash();
       }
 
-      /* EVENT LISTENERS */
+      /* ======================================================================
+         15. EVENT LISTENERS
+         ====================================================================== */
       document.querySelectorAll(".nav-item, .mob-item").forEach(b => b.addEventListener("click", () => switchModule(b.dataset.mod)));
       document.getElementById("top-dictate-btn").addEventListener("click", () => switchModule("mod-studio"));
+
+      // Backup & Herstel (met optionele AES-GCM 256-bit versleuteling via <dialog>)
+      document.getElementById("top-backup-exp").addEventListener("click", async () => {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        const payload = { ...state, recordings: state.recordings.map(r => ({ ...r, audioUrl: null })) };
+        const checksum = await sha256(JSON.stringify(payload));
+        const plainBackup = { format: "onderzoeksplatform-pro-backup", version: 3, exportedAt: new Date().toISOString(), sha256: checksum, state: payload };
+        const pwd = await askPasswordDialog("Backup versleuteling (optioneel)", "Voer een wachtwoord in voor AES-GCM 256-bit versleuteling, of laat leeg voor onversleutelde JSON:");
+        if (pwd === null) return;
+        const out = pwd.trim() ? await encryptBackupJson(plainBackup, pwd.trim()) : plainBackup;
+        const suffix = pwd.trim() ? "versleuteld" : "backup";
+        downloadFile(`onderzoeksplatform-${suffix}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(out, null, 2), "application/json;charset=utf-8");
+      });
+
+      document.getElementById("top-backup-imp").addEventListener("click", () => {
+        if (!hasPerm("import")) { showToast("Geen importrechten."); return; }
+        document.getElementById("top-backup-file").click();
+      });
+
+      document.getElementById("top-backup-file").addEventListener("change", e => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            let parsed = JSON.parse(String(reader.result || ""));
+            if (parsed.format === "onderzoeksplatform-pro-encrypted") {
+              const pwd = await askPasswordDialog("Versleutelde backup openen", "Deze backup is versleuteld met AES-GCM 256-bit. Voer het wachtwoord in:");
+              if (!pwd) { showToast("Herstel geannuleerd."); return; }
+              parsed = await decryptBackupJson(parsed, pwd.trim());
+            }
+            const importedState = parsed.state || parsed;
+            if (!Array.isArray(importedState.dossiers) || !Array.isArray(importedState.notes)) {
+              showToast("Ongeldig backupbestand."); return;
+            }
+            if (parsed.sha256) {
+              const calcHash = await sha256(JSON.stringify(importedState));
+              if (calcHash !== parsed.sha256) showToast("Let op: SHA-256 wijkt af (bestand gewijzigd), toch geladen.");
+            }
+            state = { ...createDefaultState(), ...importedState };
+            await refreshAll();
+            await hydrateMediaBlobs();
+            showToast("Backup succesvol hersteld.");
+          } catch (err) { showToast("Ontsleutelen of inlezen mislukt (verkeerd wachtwoord of corrupt bestand)."); }
+          finally { e.target.value = ""; }
+        };
+        reader.readAsText(file);
+      });
+
       document.getElementById("top-reset-btn").addEventListener("click", async () => {
+        if (!hasPerm("admin")) { showToast("Alleen beheerrollen mogen resetten."); return; }
         localStorage.removeItem(STORE_KEY);
         try { await MediaDB.clear(); } catch (e) {}
         state = createDefaultState();
         await refreshAll();
         showToast("Standaarddata & IndexedDB hersteld.");
       });
-      document.getElementById("global-quick-search").addEventListener("input", e => { document.getElementById("srch-q").value = e.target.value; switchModule("mod-search"); renderSearch(); });
+
+      document.getElementById("global-quick-search").addEventListener("input", e => {
+        document.getElementById("srch-q").value = e.target.value;
+        switchModule("mod-search");
+        renderSearch();
+      });
 
       document.querySelectorAll(".scale-btn").forEach(b => b.addEventListener("click", () => {
         document.documentElement.setAttribute("data-scale", b.dataset.scale);
@@ -1207,18 +1658,19 @@
         e.currentTarget.setAttribute("aria-pressed", String(!h));
       });
 
+      // Module 1 & 2
       ["afw-cat-filter", "afw-sev-filter", "afw-dos-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderAfwijkingen));
       document.getElementById("reader-dossier-select").addEventListener("change", e => { state.activeDossierId = e.target.value; state.activeNoteId = null; renderReader(null); });
       document.getElementById("reader-tts-play").addEventListener("click", () => { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(document.getElementById("reader-article").innerText); u.lang = "nl-NL"; speechSynthesis.speak(u); });
       document.getElementById("reader-tts-stop").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
       document.getElementById("reader-save-sel").addEventListener("click", async () => {
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
         const sel = (window.getSelection ? window.getSelection().toString() : "").trim();
         if (!sel) { showToast("Selecteer eerst tekst in de Reader."); return; }
         state.notes.unshift({ id: "E-" + Date.now().toString().slice(-4), type: "Eigen notitie", sev: "Midden", title: `Selectie uit ${getDossierName(state.activeDossierId)}`, body: sel, dossierId: state.activeDossierId, dossiers: [state.activeDossierId], date: new Date().toISOString().slice(0, 10) });
         await refreshAll(); showToast("Selectie opgeslagen in Werkbank.");
       });
 
-      // Dossier CRUD
       document.getElementById("dos-file-import").addEventListener("change", e => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader();
@@ -1227,25 +1679,29 @@
       });
       document.getElementById("dos-add-form").addEventListener("submit", async e => {
         e.preventDefault();
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
         const id = "DOS-" + Date.now().toString().slice(-4);
         state.dossiers.unshift({ id, title: document.getElementById("dos-new-title").value.trim(), date: document.getElementById("dos-new-date").value.trim() || new Date().toISOString().slice(0, 10), text: document.getElementById("dos-new-text").value.trim() });
         state.activeDossierId = id; e.target.reset(); await refreshAll(); showToast("Dossier toegevoegd.");
       });
       document.getElementById("dos-exp-btn").addEventListener("click", () => {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
         const d = state.dossiers.find(x => x.id === state.activeDossierId);
         if (d) downloadFile(`${d.id}.md`, `# ${d.title}\nDatum: ${d.date}\n\n${d.text}`, "text/markdown;charset=utf-8");
       });
       document.getElementById("dos-del-btn").addEventListener("click", async () => {
+        if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
         if (state.dossiers.length <= 1) { showToast("Minstens 1 dossier vereist."); return; }
         state.dossiers = state.dossiers.filter(x => x.id !== state.activeDossierId);
         state.activeDossierId = state.dossiers[0].id;
         await refreshAll(); showToast("Dossier verwijderd.");
       });
 
-      // Werkbank & Solid POD Export
+      // Module 3: Werkbank & Solid POD
       ["wb-type-filter", "wb-dos-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderWerkbank));
       document.getElementById("wb-add-form").addEventListener("submit", async e => {
         e.preventDefault();
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
         const editId = document.getElementById("wb-edit-id").value;
         const title = document.getElementById("wb-title").value.trim(), body = document.getElementById("wb-body").value.trim(), dosId = document.getElementById("wb-dossier").value;
         if (editId) {
@@ -1266,49 +1722,132 @@
         const q = v => `"${String(v||"").replace(/"/g,'""')}"`;
         downloadFile("werkbank.csv", "\uFEFF" + ["ID;Type;Titel;Inhoud", ...state.notes.map(n => [n.id, n.type, n.title, n.body].map(q).join(";"))].join("\n"), "text/csv;charset=utf-8");
       });
-
       document.getElementById("wb-exp-ttl").addEventListener("click", () => {
         const escTtl = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
         const lines = [
           "@prefix dcterms: <http://purl.org/dc/terms/> .",
           "@prefix schema:  <https://schema.org/> .",
-          "@prefix ex:      <https://localhost/onderzoek#> .",
-          "",
+          "@prefix ex:      <https://localhost/onderzoek#> .", "",
           `<#dataset> a schema:Dataset ;`,
           `  dcterms:title "Onderzoeksplatform Pro Export" ;`,
           `  dcterms:modified "${new Date().toISOString()}" ;`,
-          `  ex:sha256 "${state.liveHash}" .`,
-          ""
+          `  ex:sha256 "${state.liveHash}" .`, ""
         ];
-        state.dossiers.forEach(d => {
-          lines.push(`<#${d.id}> a schema:DigitalDocument ;`,
-            `  dcterms:title "${escTtl(d.title)}" ;`,
-            `  dcterms:date "${escTtl(d.date)}" ;`,
-            `  schema:text "${escTtl(d.text)}" .`, "");
-        });
-        state.notes.forEach(n => {
-          lines.push(`<#${n.id}> a schema:Comment ;`,
-            `  dcterms:title "${escTtl(n.title)}" ;`,
-            `  dcterms:type "${escTtl(n.type)}" ;`,
-            `  schema:about <#${n.dossierId}> ;`,
-            `  schema:text "${escTtl(n.body)}" .`, "");
-        });
+        state.dossiers.forEach(d => { lines.push(`<#${d.id}> a schema:DigitalDocument ;`, `  dcterms:title "${escTtl(d.title)}" ;`, `  dcterms:date "${escTtl(d.date)}" ;`, `  schema:text "${escTtl(d.text)}" .`, ""); });
+        state.notes.forEach(n => { lines.push(`<#${n.id}> a schema:Comment ;`, `  dcterms:title "${escTtl(n.title)}" ;`, `  dcterms:type "${escTtl(n.type)}" ;`, `  schema:about <#${n.dossierId}> ;`, `  schema:text "${escTtl(n.body)}" .`, ""); });
         downloadFile("onderzoek-solid-pod.ttl", lines.join("\n"), "text/turtle;charset=utf-8");
       });
-
       document.getElementById("wb-exp-acl").addEventListener("click", () => {
         const acl = `@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n\n<#owner>\n  a acl:Authorization ;\n  acl:agent <./profile/card#me> ;\n  acl:accessTo <./onderzoek-solid-pod.ttl> ;\n  acl:mode acl:Read, acl:Write, acl:Control .\n`;
         downloadFile("onderzoek-solid-pod.ttl.acl", acl, "text/turtle;charset=utf-8");
       });
 
-      // Zoekmachine
+      // Module 4: Zoekmachine + Bulk Import + Exporteer Alles
+      document.getElementById("srch-bulk-files").addEventListener("change", async e => {
+        if (!hasPerm("import")) { showToast("Geen importrechten voor huidige rol."); return; }
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let added = 0;
+        for (const file of files) {
+          try {
+            const text = await file.text();
+            const hash = await sha256(text);
+            state.importedFiles.unshift({
+              id: "FILE-" + Date.now().toString().slice(-4) + "-" + added,
+              name: file.name, size: file.size,
+              date: new Date().toISOString().slice(0, 10),
+              sha256: hash, text
+            });
+            added++;
+          } catch (err) {}
+        }
+        e.target.value = "";
+        await refreshAll();
+        showToast(`${added} bestand(en) geïmporteerd en geïndexeerd in de zoekmachine.`);
+      });
+
+      document.getElementById("exp-all-json").addEventListener("click", async () => {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        const bundle = {
+          exportedAt: new Date().toISOString(),
+          activeRole: getActiveRole().name,
+          dossiers: state.dossiers,
+          importedFiles: state.importedFiles,
+          notes: state.notes,
+          recordings: state.recordings.map(r => ({ ...r, audioUrl: null })),
+          bugs: state.bugs,
+          cells: state.cells,
+          writer: state.writer,
+          calc: state.calc,
+          slides: state.slides,
+          rbac: state.rbac
+        };
+        bundle.sha256 = await sha256(JSON.stringify(bundle));
+        downloadFile(`alles-export-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(bundle, null, 2), "application/json;charset=utf-8");
+      });
+
+      document.getElementById("exp-all-md").addEventListener("click", () => {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        const parts = [
+          `# Volledige Export Onderzoeksplatform Pro (${new Date().toISOString().slice(0, 10)})`,
+          `## 1. Dossiers (${state.dossiers.length})\n` + state.dossiers.map(d => `### ${d.title}\n${d.text}`).join("\n\n"),
+          `## 2. Geïmporteerde Bestanden (${state.importedFiles.length})\n` + state.importedFiles.map(f => `### ${f.name} (SHA-256: ${f.sha256.slice(0,12)})\n${f.text}`).join("\n\n"),
+          `## 3. Werkbank Notities (${state.notes.length})\n` + state.notes.map(n => `### [${n.id}] ${n.title}\n${n.body}`).join("\n\n"),
+          `## 4. Bugtracker (${state.bugs.length})\n` + state.bugs.map(b => `- [${b.status}] ${b.id}: ${b.title} — ${b.desc}`).join("\n"),
+          `## 5. Architectenrollen (${state.rbac.roles.length})\n` + state.rbac.roles.map(r => `- **${r.name}** (${r.perms.join(", ")}): ${r.desc}`).join("\n")
+        ];
+        downloadFile(`alles-export-${new Date().toISOString().slice(0, 10)}.md`, parts.join("\n\n---\n\n"), "text/markdown;charset=utf-8");
+      });
+
+      document.getElementById("exp-all-ttl").addEventListener("click", () => {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        const escTtl = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
+        const lines = [
+          "@prefix dcterms: <http://purl.org/dc/terms/> .",
+          "@prefix schema:  <https://schema.org/> .",
+          "@prefix ex:      <https://localhost/onderzoek#> .", ""
+        ];
+        state.dossiers.forEach(d => lines.push(`<#${d.id}> a schema:DigitalDocument ; dcterms:title "${escTtl(d.title)}" ; schema:text "${escTtl(d.text)}" .`));
+        state.importedFiles.forEach(f => lines.push(`<#${f.id}> a schema:MediaObject ; dcterms:title "${escTtl(f.name)}" ; ex:sha256 "${f.sha256}" ; schema:text "${escTtl(f.text)}" .`));
+        state.notes.forEach(n => lines.push(`<#${n.id}> a schema:Comment ; dcterms:title "${escTtl(n.title)}" ; schema:text "${escTtl(n.body)}" .`));
+        state.rbac.roles.forEach(r => lines.push(`<#${r.id}> a schema:Role ; schema:roleName "${escTtl(r.name)}" ; dcterms:description "${escTtl(r.desc)}" .`));
+        downloadFile("alles-solid-pod.ttl", lines.join("\n"), "text/turtle;charset=utf-8");
+      });
+
       ["srch-q", "srch-src", "srch-regex"].forEach(id => document.getElementById(id).addEventListener("input", renderSearch));
       document.getElementById("srch-clear").addEventListener("click", () => { document.getElementById("srch-q").value = ""; document.getElementById("global-quick-search").value = ""; renderSearch(); });
       document.getElementById("srch-exp-json").addEventListener("click", () => downloadFile("zoekresultaten.json", JSON.stringify(lastSearchHits, null, 2), "application/json"));
 
-      // Dicteer & Opname met IndexedDB
+      // Module 5: Audio Uploader + Dicteer + Opname (IndexedDB + Golfvorm)
       document.getElementById("dictate-start").addEventListener("click", () => { if (recognition && !isDictating) try { recognition.start(); } catch (e) {} });
       document.getElementById("dictate-stop").addEventListener("click", () => { if (recognition && isDictating) recognition.stop(); });
+
+      document.getElementById("rec-audio-upload").addEventListener("change", async e => {
+        if (!hasPerm("import")) { showToast("Geen importrechten."); return; }
+        const file = e.target.files[0]; if (!file) return;
+        latestAudioBlob = file;
+        latestAudioUrl = URL.createObjectURL(file);
+        latestSourceLabel = `Upload (${(file.size / 1048576).toFixed(2)} MB)`;
+        const titleEl = document.getElementById("tr-title");
+        if (!titleEl.value.trim()) titleEl.value = file.name.replace(/\.[^.]+$/, "");
+
+        document.getElementById("rec-preview-slot").innerHTML = `
+          <div style="margin-top:0.5rem;">
+            <div class="row" style="margin-bottom:0.35rem;">
+              <span class="badge badge-ok">Geüpload: ${esc(file.name)}</span>
+              <select class="audio-speed-sel" data-target="rec-prev-audio" aria-label="Afspeelsnelheid" style="min-height:38px;">
+                <option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2.0x</option>
+              </select>
+            </div>
+            <canvas id="rec-prev-wave" class="viz-canvas" width="600" height="80" style="height:80px;" aria-label="Golfvorm van geüploade audio"></canvas>
+            <audio id="rec-prev-audio" controls src="${latestAudioUrl}"></audio>
+          </div>
+        `;
+        await drawAudioWaveform(file, document.getElementById("rec-prev-wave"));
+        showToast(`Audiobestand & golfvorm geladen: ${file.name}`);
+      });
+
       document.getElementById("rec-start").addEventListener("click", async () => {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1316,11 +1855,16 @@
           mediaRecorder = new MediaRecorder(stream, opts);
           audioChunks = []; recSeconds = 0;
           mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-          mediaRecorder.onstop = () => {
+          mediaRecorder.onstop = async () => {
             stream.getTracks().forEach(t => t.stop());
             latestAudioBlob = new Blob(audioChunks, { type: opts.mimeType || "audio/mp4" });
             latestAudioUrl = URL.createObjectURL(latestAudioBlob);
-            document.getElementById("rec-preview-slot").innerHTML = `<audio controls src="${latestAudioUrl}"></audio>`;
+            latestSourceLabel = fmtTime(recSeconds);
+            document.getElementById("rec-preview-slot").innerHTML = `
+              <canvas id="rec-prev-wave" class="viz-canvas" width="600" height="80" style="height:80px; margin-top:0.5rem;" aria-label="Golfvorm van opname"></canvas>
+              <audio id="rec-prev-audio" controls src="${latestAudioUrl}"></audio>
+            `;
+            await drawAudioWaveform(latestAudioBlob, document.getElementById("rec-prev-wave"));
           };
           mediaRecorder.start();
           document.getElementById("rec-timer").classList.add("recording");
@@ -1338,28 +1882,35 @@
         document.getElementById("rec-start").disabled = false; document.getElementById("rec-pause").disabled = true; document.getElementById("rec-stop").disabled = true;
       });
       document.getElementById("tr-save-btn").addEventListener("click", async () => {
-        const title = document.getElementById("tr-title").value.trim() || "Spraaknotitie";
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
+        const title = document.getElementById("tr-title").value.trim() || "Audio-item";
         const transcript = document.getElementById("tr-text").value.trim();
         const dosId = document.getElementById("tr-dossier").value;
-        if (!transcript && !latestAudioBlob) { showToast("Geen tekst of audio."); return; }
+        if (!transcript && !latestAudioBlob) { showToast("Upload/neem eerst audio op of typ tekst."); return; }
         const recId = "REC-" + Date.now().toString().slice(-4);
         if (latestAudioBlob) await MediaDB.put(recId, latestAudioBlob);
-        state.notes.unshift({ id: "SP-" + Date.now().toString().slice(-4), type: "Spraak-transcriptie", sev: "Midden", title: `🎙 ${title}`, body: transcript || "(Audio)", dossierId: dosId, dossiers: [dosId], date: new Date().toISOString().slice(0, 10) });
-        state.recordings.unshift({ id: recId, title, dossierId: dosId, transcript: transcript || "(Audio)", audioUrl: latestAudioUrl, duration: fmtTime(recSeconds) });
-        latestAudioBlob = null; latestAudioUrl = null;
-        document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = ""; document.getElementById("rec-preview-slot").innerHTML = "";
-        await refreshAll(); showToast("Opname permanent opgeslagen in IndexedDB.");
+        state.notes.unshift({ id: "SP-" + Date.now().toString().slice(-4), type: "Spraak-transcriptie", sev: "Midden", title: `🎙 ${title}`, body: transcript || "(Audiobestand zonder teksttranscriptie)", dossierId: dosId, dossiers: [dosId], date: new Date().toISOString().slice(0, 10) });
+        state.recordings.unshift({ id: recId, title, dossierId: dosId, transcript: transcript || "(Geen teksttranscriptie)", audioUrl: latestAudioUrl, duration: latestSourceLabel });
+        latestAudioBlob = null; latestAudioUrl = null; latestSourceLabel = "Opname";
+        document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = "";
+        document.getElementById("rec-audio-upload").value = ""; document.getElementById("rec-preview-slot").innerHTML = "";
+        await refreshAll(); showToast("Audio & transcriptie permanent opgeslagen in IndexedDB.");
       });
-      document.getElementById("tr-clear-btn").addEventListener("click", () => { document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = ""; });
+      document.getElementById("tr-clear-btn").addEventListener("click", () => {
+        document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = "";
+        document.getElementById("rec-audio-upload").value = ""; document.getElementById("rec-preview-slot").innerHTML = "";
+        latestAudioBlob = null; latestAudioUrl = null;
+      });
 
-      // Bugtracker
+      // Module 6: Bugtracker
       document.getElementById("bug-form").addEventListener("submit", async e => {
         e.preventDefault();
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
         state.bugs.unshift({ id: "BUG-" + (state.bugs.length + 1), sev: document.getElementById("bug-sev").value, status: document.getElementById("bug-status").value, title: document.getElementById("bug-title").value.trim(), desc: document.getElementById("bug-desc").value.trim() });
         e.target.reset(); await refreshAll(); showToast("Bug geregistreerd.");
       });
 
-      // Notebook + Pyodide
+      // Module 7: Notebook + Pyodide
       document.getElementById("nb-load-py").addEventListener("click", async e => {
         const btn = e.currentTarget;
         btn.disabled = true; btn.textContent = "🐍 Pyodide laden...";
@@ -1403,7 +1954,7 @@
         r.readAsText(f);
       });
 
-      // Media, WebAudio, WebRTC, Browser APIs
+      // Module 8: Media, WebAudio, WebRTC, Browser APIs
       document.getElementById("media-file-in").addEventListener("change", e => { const f = e.target.files[0]; if (f) document.getElementById("media-video").src = URL.createObjectURL(f); });
       document.getElementById("media-speed").addEventListener("change", e => { document.getElementById("media-video").playbackRate = Number(e.target.value); });
       document.getElementById("wa-toggle").addEventListener("click", toggleWebAudio);
@@ -1423,9 +1974,16 @@
           `Opslag gebruikt: ${((est.usage || 0) / 1024).toFixed(1)} KB / ${((est.quota || 0) / 1048576).toFixed(0)} MB`
         ].join("\n");
       });
-      document.getElementById("api-clip-btn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(state.liveHash); showToast("SHA-256 gekopieerd."); } catch (e) { showToast("Klembord geweigerd."); } });
+      document.getElementById("api-clip-btn").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = state.liveHash;
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); showToast("SHA-256 gekopieerd naar klembord."); }
+        catch (e) { showToast("Kopiëren mislukt."); }
+        finally { ta.remove(); }
+      });
 
-      // Office Suite
+      // Module 9: Office Suite
       document.querySelectorAll(".off-tab").forEach(b => b.addEventListener("click", () => {
         document.querySelectorAll(".off-tab").forEach(x => x.classList.remove("primary"));
         b.classList.add("primary");
@@ -1459,7 +2017,47 @@
       document.getElementById("draw-clear").addEventListener("click", () => { const c = document.getElementById("draw-canvas"); c.getContext("2d").clearRect(0, 0, c.width, c.height); });
       document.getElementById("draw-exp-png").addEventListener("click", () => { const a = document.createElement("a"); a.href = document.getElementById("draw-canvas").toDataURL("image/png"); a.download = "tekening-draw.png"; a.click(); });
 
-      // Delegated events
+      // Module 10: RBAC Listeners
+      document.getElementById("rbac-enabled").addEventListener("change", async e => {
+        state.rbac.enabled = e.target.checked;
+        await refreshAll();
+        showToast(state.rbac.enabled ? "Optioneel toegangsbeheer ingeschakeld." : "Toegangsbeheer uitgeschakeld.");
+      });
+      document.getElementById("rbac-active-role").addEventListener("change", e => switchRoleWithPin(e.target.value));
+      document.getElementById("rbac-add-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!hasPerm("admin")) { showToast("Alleen beheerrollen mogen rollen toevoegen."); return; }
+        const perms = Array.from(document.querySelectorAll(".rbac-new-perm:checked")).map(c => c.value);
+        const pin = document.getElementById("rbac-pin").value.trim();
+        state.rbac.roles.push({
+          id: "ROL-" + Date.now().toString().slice(-4),
+          name: document.getElementById("rbac-name").value.trim(),
+          desc: document.getElementById("rbac-desc").value.trim(),
+          perms: perms.length ? perms : ["read"],
+          pinHash: pin ? await sha256(pin) : ""
+        });
+        e.target.reset();
+        await refreshAll();
+        showToast("Architectenrol toegevoegd.");
+      });
+      document.getElementById("rbac-exp-acl").addEventListener("click", () => {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        const mapMode = p => ({ read: "acl:Read", write: "acl:Write", admin: "acl:Control" }[p]);
+        const blocks = ["@prefix acl: <http://www.w3.org/ns/auth/acl#> .", ""];
+        state.rbac.roles.forEach(r => {
+          const modes = [...new Set(r.perms.map(mapMode).filter(Boolean))];
+          if (!modes.length) return;
+          blocks.push(`<#auth-${r.id}>\n  a acl:Authorization ;\n  acl:agentGroup <./roles#${r.id}> ;\n  acl:accessTo <./alles-solid-pod.ttl> ;\n  acl:mode ${modes.join(", ")} .\n`);
+        });
+        downloadFile("architecten-rollen.acl", blocks.join("\n"), "text/turtle;charset=utf-8");
+      });
+
+      // Delegated events (inclusief afspeelsnelheid, toetsenbord-support & async click-delegatie)
+      document.addEventListener("change", e => {
+        if (!e.target.matches(".audio-speed-sel")) return;
+        const aud = document.getElementById(e.target.dataset.target || "rec-prev-audio");
+        if (aud) aud.playbackRate = Number(e.target.value);
+      });
       document.addEventListener("keydown", e => {
         if ((e.key === "Enter" || e.key === " ") && e.target.matches("mark.anomaly-mark")) {
           e.preventDefault(); state.activeNoteId = e.target.dataset.note; renderReader(state.activeNoteId);
@@ -1468,6 +2066,7 @@
       document.addEventListener("input", e => {
         if (e.target.matches(".nb-ta")) { state.cells[Number(e.target.dataset.idx)].content = e.target.value; saveState(); }
       });
+
       document.addEventListener("click", async e => {
         const openDos = e.target.closest(".open-reader-dos");
         if (openDos) { state.activeDossierId = openDos.dataset.dos; state.activeNoteId = openDos.dataset.note || null; switchModule("mod-reader"); renderReader(state.activeNoteId); return; }
@@ -1485,19 +2084,74 @@
         }
         if (e.target.closest(".wb-ask-del")) { state.pendingDeleteId = e.target.closest(".wb-ask-del").dataset.id; renderWerkbank(); return; }
         if (e.target.closest(".wb-cancel-del")) { state.pendingDeleteId = null; renderWerkbank(); return; }
-        if (e.target.closest(".wb-conf-del")) { state.notes = state.notes.filter(n => n.id !== e.target.closest(".wb-conf-del").dataset.id); state.pendingDeleteId = null; await refreshAll(); return; }
+        if (e.target.closest(".wb-conf-del")) {
+          if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
+          state.notes = state.notes.filter(n => n.id !== e.target.closest(".wb-conf-del").dataset.id);
+          state.pendingDeleteId = null;
+          await refreshAll();
+          return;
+        }
 
-        if (e.target.closest(".bug-toggle")) { const b = state.bugs.find(x => x.id === e.target.closest(".bug-toggle").dataset.id); if (b) b.status = b.status === "Opgelost" ? "Open" : "Opgelost"; await refreshAll(); return; }
-        if (e.target.closest(".bug-del")) { state.bugs = state.bugs.filter(x => x.id !== e.target.closest(".bug-del").dataset.id); await refreshAll(); return; }
+        if (e.target.closest(".rec-del")) {
+          if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
+          const id = e.target.closest(".rec-del").dataset.id;
+          state.recordings = state.recordings.filter(r => r.id !== id);
+          try { await MediaDB.del(id); } catch (err) {}
+          await refreshAll();
+          showToast("Audio-item verwijderd uit IndexedDB.");
+          return;
+        }
+
+        if (e.target.closest(".bug-toggle")) {
+          const b = state.bugs.find(x => x.id === e.target.closest(".bug-toggle").dataset.id);
+          if (b) b.status = b.status === "Opgelost" ? "Open" : "Opgelost";
+          await refreshAll();
+          return;
+        }
+        if (e.target.closest(".bug-del")) {
+          if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
+          state.bugs = state.bugs.filter(x => x.id !== e.target.closest(".bug-del").dataset.id);
+          await refreshAll();
+          return;
+        }
 
         if (e.target.closest(".nb-run")) {
           const idx = Number(e.target.closest(".nb-run").dataset.idx);
           state.cells[idx].output = await executeNotebookCell(state.cells[idx].content);
-          await refreshAll(); return;
+          await refreshAll();
+          return;
         }
-        if (e.target.closest(".nb-del")) { state.cells.splice(Number(e.target.closest(".nb-del").dataset.idx), 1); await refreshAll(); return; }
+        if (e.target.closest(".nb-del")) {
+          if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
+          state.cells.splice(Number(e.target.closest(".nb-del").dataset.idx), 1);
+          await refreshAll();
+          return;
+        }
+
+        if (e.target.closest(".imp-file-del")) {
+          if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
+          const id = e.target.closest(".imp-file-del").dataset.id;
+          state.importedFiles = state.importedFiles.filter(f => f.id !== id);
+          await refreshAll();
+          showToast("Geïmporteerd bestand verwijderd uit zoekindex.");
+          return;
+        }
+
+        if (e.target.closest(".rbac-select-btn")) {
+          await switchRoleWithPin(e.target.closest(".rbac-select-btn").dataset.id);
+          return;
+        }
+        if (e.target.closest(".rbac-del-btn")) {
+          if (!hasPerm("admin")) { showToast("Geen beheerrechten."); return; }
+          const id = e.target.closest(".rbac-del-btn").dataset.id;
+          state.rbac.roles = state.rbac.roles.filter(r => r.id !== id);
+          if (state.rbac.activeRoleId === id) state.rbac.activeRoleId = "ROL-HOOFD";
+          await refreshAll();
+          showToast("Architectenrol verwijderd.");
+        }
       });
 
+      // Initialisatie
       initDictation();
       initDrawCanvas();
       refreshAll().then(hydrateMediaBlobs);
