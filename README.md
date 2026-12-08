@@ -1,4 +1,4 @@
-# Korte GitHub Bio (max. 160 tekens)
+# Korte GitHub Bio 
 
 > Zero-Trust • W3C Solid • WCAG 2.2 AAA • Post-Quantum Crypto • Serverloze WebRTC (satelliet tot SBC/MCU) • Maritieme data. Alleen voor persoonlijk gebruik.
 
