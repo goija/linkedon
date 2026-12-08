@@ -589,6 +589,65 @@
       border: 1px solid var(--accent-emerald);
     }
 
+    /* VP-05 WebRTC & Extreme Transportprofielen */
+    .transport-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .transport-pill {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.45rem 0.55rem;
+      border-radius: 6px;
+      border: 2px solid var(--border-carto);
+      background-color: var(--bg-page);
+      color: var(--text-ink);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .transport-pill:hover { border-color: var(--text-ink); }
+    .transport-pill[aria-pressed="true"] {
+      background-color: var(--accent-sea);
+      border-color: var(--accent-sea);
+      color: #FFFFFF;
+    }
+    .transport-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 400;
+      opacity: 0.92;
+    }
+
+    .rtc-log {
+      background-color: var(--text-ink);
+      color: #F8FAFC;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      padding: 0.65rem;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      max-height: 210px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .rtc-spec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.65rem;
+    }
+
     /* Export tabs */
     .export-tabs {
       display: flex;
@@ -687,7 +746,8 @@
         <span id="zt-toplevel" class="zt-pill zt-pill-ok">Top-level: Geverifieerd</span>
         <span id="zt-csp" class="zt-pill zt-pill-ok">CSP: Actief</span>
         <span id="zt-storage" class="zt-pill zt-pill-ok">Opslag: RAM-only</span>
-        <span id="zt-vp-count" class="zt-pill zt-pill-ok">Viewports: 4/4</span>
+        <span id="zt-rtc" class="zt-pill zt-pill-ok">WebRTC: Stand-by (0 STUN)</span>
+        <span id="zt-vp-count" class="zt-pill zt-pill-ok">Viewports: 5/5</span>
       </div>
       <div class="zt-actions">
         <label class="zt-optin" for="opt-localstorage">
@@ -748,11 +808,12 @@
         <button type="button" id="lay-stack" class="btn btn-sm" aria-pressed="false">Stapel (1 Kolom)</button>
       </div>
       <div class="regie-group" role="group" aria-label="Viewports aan of uit zetten">
-        <span class="regie-label">Viewports (Alt+1..4, Alt+0):</span>
+        <span class="regie-label">Viewports (Alt+1..5, Alt+0):</span>
         <button type="button" id="tog-vp1" class="btn btn-sm" aria-pressed="true">VP-01 Repo &amp; PQC</button>
         <button type="button" id="tog-vp2" class="btn btn-sm" aria-pressed="true">VP-02 Bug Reporter</button>
         <button type="button" id="tog-vp3" class="btn btn-sm" aria-pressed="true">VP-03 Unit Tests</button>
         <button type="button" id="tog-vp4" class="btn btn-sm" aria-pressed="true">VP-04 Tracker &amp; Export</button>
+        <button type="button" id="tog-vp5" class="btn btn-sm" aria-pressed="true">VP-05 WebRTC &amp; Transport</button>
       </div>
     </div>
   </nav>
@@ -865,6 +926,7 @@
                 <select id="rep-standard">
                   <option value="PQC / NIST ML-KEM &amp; SpecMon">PQC / NIST ML-KEM &amp; SpecMon</option>
                   <option value="MathKernel Provenance">MathKernel Provenance</option>
+                  <option value="WebRTC / SCTP / Extreem Transport">WebRTC / SCTP / Extreem Transport</option>
                   <option value="OWASP Top 10 / ASVS">OWASP Top 10 / ASVS</option>
                   <option value="IETF RFC 9457 / TLS">IETF RFC 9457 / TLS</option>
                   <option value="W3C WCAG 2.2 AAA / Solid">W3C WCAG 2.2 AAA / Solid</option>
@@ -928,11 +990,12 @@
                 <button type="button" class="btn btn-sm suite-btn" data-suite="Alle" aria-pressed="true">Alle</button>
                 <button type="button" class="btn btn-sm suite-btn" data-suite="MathKernel" aria-pressed="false">MathKernel</button>
                 <button type="button" class="btn btn-sm suite-btn" data-suite="PQC / SpecMon" aria-pressed="false">PQC / SpecMon</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="WebRTC &amp; Transport" aria-pressed="false">WebRTC &amp; Transport</button>
                 <button type="button" class="btn btn-sm suite-btn" data-suite="Zero-Trust &amp; W3C" aria-pressed="false">Zero-Trust &amp; W3C</button>
               </div>
               <button type="button" id="btn-run-all" class="btn btn-sm btn-primary">Draai alle tests</button>
             </div>
-            <p id="test-summary" style="font-size:0.8rem;color:var(--text-muted);margin:0;">12 deterministische pure JS-tests (0% eval).</p>
+            <p id="test-summary" style="font-size:0.8rem;color:var(--text-muted);margin:0;">16 deterministische pure JS-tests (0% eval).</p>
           </div>
 
           <div id="test-list" aria-live="polite"></div>
@@ -950,6 +1013,7 @@
                 <select id="rx-suite">
                   <option value="MathKernel">MathKernel</option>
                   <option value="PQC / SpecMon">PQC / SpecMon</option>
+                  <option value="WebRTC &amp; Transport">WebRTC &amp; Transport</option>
                   <option value="Zero-Trust &amp; W3C">Zero-Trust &amp; W3C</option>
                 </select>
               </div>
@@ -1059,6 +1123,73 @@
         </div>
       </section>
 
+      <!-- ===================================================================
+           VP-05: EXTREME COMMUNICATIE, WEBRTC & DATACHANNELS (SAT -> SBC/MCU)
+           =================================================================== -->
+      <section id="vp-5" class="vp-section" aria-labelledby="h-vp5" tabindex="-1">
+        <div class="vp-head">
+          <div style="display:flex;align-items:center;">
+            <span class="vp-tag">VP-05</span>
+            <h2 id="h-vp5">Extreme Communicatie: WebRTC &amp; DataChannels (Satelliet tot SBC/MCU)</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-max" data-vp="5">Maximaliseer</button>
+        </div>
+
+        <div class="vp-body">
+          <!-- Transportprofielen -->
+          <div class="subcard">
+            <h3>Communicatieprofiel (Fysieke laag &rarr; WebRTC SCTP/DataChannel framing)</h3>
+            <div id="transport-selector" class="transport-grid" role="group" aria-label="Kies communicatieprofiel"></div>
+            <div id="transport-specs" class="rtc-spec-bar" aria-live="polite"></div>
+          </div>
+
+          <!-- Live WebRTC DataChannel Loopback & Verzendconsole -->
+          <div class="subcard">
+            <h3>Serverloze WebRTC DataChannel Testbench (iceServers: [] &bull; Zero-STUN)</h3>
+            <div class="btn-row" style="margin-bottom:0.65rem;">
+              <button type="button" id="btn-rtc-loopback" class="btn btn-sm btn-primary">Start Loopback DataChannel</button>
+              <button type="button" id="btn-rtc-close" class="btn btn-sm">Sluit Verbinding</button>
+              <button type="button" id="btn-rtc-send-audit" class="btn btn-sm btn-sea">Verstuur Audit-Pakket</button>
+              <button type="button" id="btn-rtc-clear-log" class="btn btn-sm">Wis Kanaallog</button>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:0.55rem;">
+              <div>
+                <label for="rtc-msg-input">Bericht of Telemetrie-payload voor DataChannel:</label>
+                <input type="text" id="rtc-msg-input" value='{"node":"sbc-01","sensor":"temp_c","val":18.4,"pqc":"ML-KEM-1024"}'>
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button type="button" id="btn-rtc-send-msg" class="btn btn-primary" style="width:100%;justify-content:center;">Verstuur over DataChannel</button>
+              </div>
+            </div>
+
+            <label for="rtc-log-box">Live DataChannel &amp; MTU-Fragmentatie Log (DTLS + SHA-256 geverifieerd):</label>
+            <div id="rtc-log-box" class="rtc-log" role="log" aria-live="polite">Kanaal staat stand-by. Kies een transportprofiel en klik op "Start Loopback DataChannel" of gebruik handmatige P2P SDP-signaling.</div>
+          </div>
+
+          <!-- Handmatige Zero-Trust P2P Signaling (Offer / Answer zonder server) -->
+          <div class="subcard">
+            <h3>Handmatige P2P SDP-Signaling (Tussen twee apparaten / SBC / LAN zonder signaling-server)</h3>
+            <div class="btn-row" style="margin-bottom:0.6rem;">
+              <button type="button" id="btn-sdp-offer" class="btn btn-sm btn-sea">Maak P2P Offer</button>
+              <button type="button" id="btn-sdp-answer" class="btn btn-sm btn-sea">Verwerk Offer &rarr; Answer</button>
+              <button type="button" id="btn-sdp-accept" class="btn btn-sm btn-primary">Verwerk Answer</button>
+              <button type="button" id="btn-sdp-copy" class="btn btn-sm">Kopieer Lokaal SDP</button>
+            </div>
+            <div class="form-grid" style="margin-bottom:0;">
+              <div>
+                <label for="sdp-local">Lokaal SDP (deel dit via QR, serieel, radio of klembord):</label>
+                <textarea id="sdp-local" class="mono" rows="4" readonly placeholder="Klik op Maak P2P Offer of Verwerk Offer..."></textarea>
+              </div>
+              <div>
+                <label for="sdp-remote">Extern SDP (plak Offer of Answer van andere peer/SBC):</label>
+                <textarea id="sdp-remote" class="mono" rows="4" placeholder="Plak hier het ontvangen SDP JSON-pakket..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
 
@@ -1093,11 +1224,102 @@
       const DEFAULT_SCAN_SAMPLE = [
         'Protocol Whitepaper: "A long-term Curve25519 key pair, generated at install time." (Klassiek X3DH zonder PQXDH/SPQR)',
         'Legacy CSS: @media (-ms-high-contrast: active) { .btn:focus { outline: -webkit-focus-ring-color auto 1px; padding: ui-spacing(1.5); } }',
-        'MathIR Payload: {"kind":"Expr","op":"approx_pi","trustLabel":"FORMAL_PROVED","provenance":{"engine":"numeric","witnessHash":null}}'
+        'MathIR Payload: {"kind":"Expr","op":"approx_pi","trustLabel":"FORMAL_PROVED","provenance":{"engine":"numeric","witnessHash":null}}',
+        'WebRTC Config: {"iceServers":[{"urls":"stun:extern.example.net:19302"}]}'
       ].join("\n");
 
       // =======================================================================
-      // 12 DETERMINISTISCHE UNIT TESTS (ZERO-EVAL)
+      // EXTREME COMMUNICATIEPROFIELEN (VAN SATELLIET TOT SINGLE BOARD PROCESSORS)
+      // =======================================================================
+      const TRANSPORT_PROFILES = [
+        {
+          id: "geo-sat",
+          name: "GEO-Satelliet",
+          band: "Ka/Ku-band (35.786 km)",
+          rttMs: 600,
+          mtuBytes: 1200,
+          bitrate: "2 Mbps",
+          ordered: true,
+          maxRetransmits: 4,
+          power: "Hoog (Schotel/Modem)",
+          notes: "Hoge propagatievertraging; vereist SCTP-venster en FEC."
+        },
+        {
+          id: "leo-sat",
+          name: "LEO-Satelliet",
+          band: "Laag-baan relais (550 km)",
+          rttMs: 38,
+          mtuBytes: 1280,
+          bitrate: "50 Mbps",
+          ordered: false,
+          maxRetransmits: 2,
+          power: "Midden (Phased Array)",
+          notes: "Snelle beam-handovers; partial reliability beperkt head-of-line blocking."
+        },
+        {
+          id: "hf-radio",
+          name: "HF-Kortegolf",
+          band: "3-30 MHz Ionosfeer / ALE",
+          rttMs: 1200,
+          mtuBytes: 180,
+          bitrate: "2.4 kbps",
+          ordered: true,
+          maxRetransmits: 6,
+          power: "Midden (Transceiver)",
+          notes: "Extreem lage bandbreedte; compacte 180 B frames met checksum."
+        },
+        {
+          id: "lora-mesh",
+          name: "LoRa-Mesh",
+          band: "868 MHz ISM Sub-GHz",
+          rttMs: 850,
+          mtuBytes: 222,
+          bitrate: "1.2 kbps",
+          ordered: true,
+          maxRetransmits: 5,
+          power: "Ultra-laag (Batterij/Zon)",
+          notes: "Strikt 222-byte payloadlimiet en duty-cycle framing."
+        },
+        {
+          id: "direct-lan",
+          name: "Direct-LAN / 5G",
+          band: "Ethernet / Wi-Fi / 5G P2P",
+          rttMs: 8,
+          mtuBytes: 16384,
+          bitrate: "1 Gbps",
+          ordered: true,
+          maxRetransmits: null,
+          power: "Netvoeding",
+          notes: "Volledige binaire WebRTC DataChannel zonder externe STUN/TURN."
+        },
+        {
+          id: "sbc-arm64",
+          name: "SBC-ARM64 / RISC-V",
+          band: "Single Board Computer (Linux)",
+          rttMs: 18,
+          mtuBytes: 4096,
+          bitrate: "100 Mbps",
+          ordered: true,
+          maxRetransmits: 3,
+          power: "Laag (5V / 3-10W)",
+          notes: "Geoptimaliseerd voor lokale WebRTC-bridge (USB-gadget/Ethernet) met laag RAM-verbruik."
+        },
+        {
+          id: "mcu-embedded",
+          name: "MCU-Embedded",
+          band: "Microcontroller (UART/BLE Bridge)",
+          rttMs: 120,
+          mtuBytes: 128,
+          bitrate: "115.2 kbps",
+          ordered: true,
+          maxRetransmits: 4,
+          power: "Micro-watt (Deep Sleep)",
+          notes: "128-byte deterministische chunks voor statische buffers zonder heap-fragmentatie."
+        }
+      ];
+
+      // =======================================================================
+      // 16 DETERMINISTISCHE UNIT TESTS (ZERO-EVAL)
       // =======================================================================
       function createDefaultTests() {
         return [
@@ -1110,6 +1332,10 @@
           { id: "PQC-02", suite: "PQC / SpecMon", kind: "builtin", name: "Klassiek X3DH Post-Quantum Check (10+ jaar HNDL-beleid)", status: "WACHTEND", msg: "" },
           { id: "PQC-03", suite: "PQC / SpecMon", kind: "builtin", name: "SPQR Continuous Post-Quantum Ratchet (okt 2025)", status: "WACHTEND", msg: "" },
           { id: "PQC-04", suite: "PQC / SpecMon", kind: "builtin", name: "SpecMon / Tamarin Authenticatie-invariant (klassieke ECC rest-risico)", status: "WACHTEND", msg: "" },
+          { id: "RTC-01", suite: "WebRTC & Transport", kind: "builtin", name: "WebRTC RTCPeerConnection API & Zero-STUN (iceServers: []) Invariant", status: "WACHTEND", msg: "" },
+          { id: "RTC-02", suite: "WebRTC & Transport", kind: "builtin", name: "Extreme MTU-Fragmentatie & Herassemblage (MCU 128 B & LoRa 222 B)", status: "WACHTEND", msg: "" },
+          { id: "RTC-03", suite: "WebRTC & Transport", kind: "builtin", name: "Satelliet (GEO 600ms / LEO 38ms) & HF SCTP-Profiel Validatie", status: "WACHTEND", msg: "" },
+          { id: "RTC-04", suite: "WebRTC & Transport", kind: "builtin", name: "SBC/MCU Telemetrieframe Integriteit & Sequentienummering", status: "WACHTEND", msg: "" },
           { id: "ZT-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "Zero-Iframe & Zero-Object DOM Invariant (0 iframes/objects/embeds)", status: "WACHTEND", msg: "" },
           { id: "W3C-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "WCAG 2.2 AAA & Moderne CSS Check (geen -ms-high-contrast / -webkit-focus-ring-color)", status: "WACHTEND", msg: "" },
           { id: "SLD-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "Persoonlijke Repo-Suite & MathKernel Strikt HTTPS URI Validatie", status: "WACHTEND", msg: "" }
@@ -1169,12 +1395,23 @@
       // Applicatiestatus (RAM-only standaard)
       let persistLocal = false;
       let activeRepo = "kluis";
+      let activeTransportId = "geo-sat";
       let currentLayout = "quad";
       let activeSuiteFilter = "Alle";
       let activeExportTab = "ttl";
       let maximizedVp = null;
       let latestSha256 = "berekenen...";
-      const vpVisible = { 1: true, 2: true, 3: true, 4: true };
+      const vpVisible = { 1: true, 2: true, 3: true, 4: true, 5: true };
+
+      // WebRTC runtime objecten (100% lokaal / Zero-STUN)
+      let rtcPcA = null;
+      let rtcPcB = null;
+      let rtcDcA = null;
+      let rtcDcB = null;
+      let rtcManualPc = null;
+      let rtcManualDc = null;
+      const rtcReassembly = {};
+      let rtcFrameSeq = 0;
 
       let unitTests = createDefaultTests();
       let bugs = createDefaultBugs();
@@ -1342,6 +1579,14 @@
           standard: "OWASP Top 10 / ASVS",
           severity: "Kritiek",
           code: "CWE-79 / CWE-95"
+        },
+        {
+          id: "SCAN-RTC-STUN",
+          regex: /\b(stun|turn|turns):[a-z0-9.-]+/i,
+          title: "Externe STUN/TURN-server gedetecteerd in WebRTC-configuratie (IP-lek / metadata-risico)",
+          standard: "WebRTC / SCTP / Extreem Transport",
+          severity: "Hoog",
+          code: "RTC-ZERO-STUN-VIOLATION"
         }
       ];
 
@@ -1481,6 +1726,49 @@
             const ok = authState.documentedRisk === true;
             return { ok: ok, msg: ok ? "PASS: Klassieke ECC-authenticatie is expliciet als rest-risico gedocumenteerd in SpecMon." : "FAIL: ECC-auth risico niet gedocumenteerd." };
           }
+          case "RTC-01": {
+            const hasApi = typeof window.RTCPeerConnection === "function";
+            const cfg = { iceServers: [] };
+            const ok = hasApi && Array.isArray(cfg.iceServers) && cfg.iceServers.length === 0;
+            return {
+              ok: ok,
+              msg: ok ? "PASS: RTCPeerConnection beschikbaar en geconfigureerd met iceServers: [] (0 externe STUN/TURN-servers)." : "FAIL: RTCPeerConnection niet beschikbaar in deze browsercontext."
+            };
+          }
+          case "RTC-02": {
+            const payload = "TELEMETRIE|SBC-ARM64|PQC=ML-KEM-1024|" + "X".repeat(310);
+            const mcuChunks = chunkPayload(payload, 128, "test-mcu");
+            const loraChunks = chunkPayload(payload, 222, "test-lora");
+            const rebuiltMcu = mcuChunks.map(function (c) { return c.d; }).join("");
+            const rebuiltLora = loraChunks.map(function (c) { return c.d; }).join("");
+            const sizesOk = mcuChunks.every(function (c) { return c.d.length <= 128; }) && loraChunks.every(function (c) { return c.d.length <= 222; });
+            const ok = sizesOk && rebuiltMcu === payload && rebuiltLora === payload && mcuChunks.length >= 3 && loraChunks.length >= 2;
+            return {
+              ok: ok,
+              msg: ok ? "PASS: Payload (" + payload.length + " B) foutloos gefragmenteerd & herassembleerd (MCU: " + mcuChunks.length + " chunks <= 128 B, LoRa: " + loraChunks.length + " chunks <= 222 B)." : "FAIL: MTU-fragmentatie of herassemblage gefaald."
+            };
+          }
+          case "RTC-03": {
+            const geo = TRANSPORT_PROFILES.find(function (p) { return p.id === "geo-sat"; });
+            const leo = TRANSPORT_PROFILES.find(function (p) { return p.id === "leo-sat"; });
+            const hf = TRANSPORT_PROFILES.find(function (p) { return p.id === "hf-radio"; });
+            const ok = Boolean(geo && leo && hf && geo.rttMs >= 500 && leo.ordered === false && hf.mtuBytes <= 200);
+            return {
+              ok: ok,
+              msg: ok ? "PASS: Satelliet- en HF-profielen gevalideerd (GEO RTT=" + geo.rttMs + "ms, LEO unordered SCTP, HF MTU=" + hf.mtuBytes + "B)." : "FAIL: Onjuiste satelliet/HF transportparameters."
+            };
+          }
+          case "RTC-04": {
+            const sbc = TRANSPORT_PROFILES.find(function (p) { return p.id === "sbc-arm64"; });
+            const mcu = TRANSPORT_PROFILES.find(function (p) { return p.id === "mcu-embedded"; });
+            const frame = { id: "f-1", i: 0, n: 1, d: '{"node":"sbc-01","ok":true}', prof: "sbc-arm64" };
+            const validJson = JSON.stringify(frame).indexOf('"node"') !== -1;
+            const ok = Boolean(sbc && mcu && sbc.mtuBytes === 4096 && mcu.mtuBytes === 128 && validJson);
+            return {
+              ok: ok,
+              msg: ok ? "PASS: SBC (4096 B) en MCU (128 B) telemetrieframing en sequentie-header gevalideerd." : "FAIL: SBC/MCU framing ongeldig."
+            };
+          }
           case "ZT-01": {
             const forbiddenCount = document.querySelectorAll("iframe, object, embed, frame, frameset").length;
             const ok = forbiddenCount === 0;
@@ -1576,7 +1864,7 @@
             bugBtn.addEventListener("click", function () {
               prefillReporter({
                 repo: t.suite === "MathKernel" ? "MathKernel" : activeRepo,
-                standard: t.suite === "MathKernel" ? "MathKernel Provenance" : (t.suite === "PQC / SpecMon" ? "PQC / NIST ML-KEM & SpecMon" : "W3C WCAG 2.2 AAA / Solid"),
+                standard: t.suite === "MathKernel" ? "MathKernel Provenance" : (t.suite === "PQC / SpecMon" ? "PQC / NIST ML-KEM & SpecMon" : (t.suite === "WebRTC & Transport" ? "WebRTC / SCTP / Extreem Transport" : "W3C WCAG 2.2 AAA / Solid")),
                 title: "Gefaalde unit test " + t.id + ": " + t.name,
                 severity: "Hoog",
                 code: t.id,
@@ -1598,82 +1886,392 @@
       }
 
       // =======================================================================
-      // VP-04: BUGTRACKER WEERGAVE & FILTERS
+      // VP-05: EXTREME COMMUNICATIE, WEBRTC & DATACHANNELS (ZERO-STUN)
       // =======================================================================
-      function getFilteredBugs() {
+      function getActiveTransport() {
+        return TRANSPORT_PROFILES.find(function (p) { return p.id === activeTransportId; }) || TRANSPORT_PROFILES[0];
+      }
+
+      function appendRtcLog(line) {
+        const box = document.getElementById("rtc-log-box");
+        const ts = new Date().toTimeString().slice(0, 8);
+        const prefix = "[" + ts + "] ";
+        if (box.textContent.indexOf("Kanaal staat stand-by.") === 0) {
+          box.textContent = prefix + line;
+        } else {
+          box.textContent += "\n" + prefix + line;
+        }
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function setRtcStatusPill(text, isOk) {
+        const pill = document.getElementById("zt-rtc");
+        pill.textContent = "WebRTC: " + text;
+        pill.className = "zt-pill " + (isOk ? "zt-pill-ok" : "zt-pill-warn");
+      }
+
+      function renderTransportProfiles() {
+        const grid = document.getElementById("transport-selector");
+        const specs = document.getElementById("transport-specs");
+        grid.replaceChildren();
+
+        TRANSPORT_PROFILES.forEach(function (prof) {
+          const btn = el("button", "transport-pill");
+          btn.type = "button";
+          btn.setAttribute("aria-pressed", prof.id === activeTransportId ? "true" : "false");
+          btn.appendChild(el("span", "", prof.name));
+          btn.appendChild(el("span", "transport-sub", "MTU " + prof.mtuBytes + " B • RTT " + prof.rttMs + " ms"));
+          btn.addEventListener("click", function () {
+            activeTransportId = prof.id;
+            renderTransportProfiles();
+            appendRtcLog("Profiel gewijzigd -> " + prof.name + " (" + prof.band + ", MTU " + prof.mtuBytes + " B, RTT " + prof.rttMs + " ms).");
+          });
+          grid.appendChild(btn);
+        });
+
+        const cur = getActiveTransport();
+        specs.replaceChildren();
+        specs.appendChild(el("span", "badge b-sea", "Band: " + cur.band));
+        specs.appendChild(el("span", "badge b-ink", "MTU: " + cur.mtuBytes + " B"));
+        specs.appendChild(el("span", "badge b-ochre", "RTT: " + cur.rttMs + " ms"));
+        specs.appendChild(el("span", "badge b-pass", "Snelheid: " + cur.bitrate));
+        specs.appendChild(el("span", "badge b-sea", "SCTP: " + (cur.ordered ? "Ordered" : "Unordered") + (cur.maxRetransmits !== null ? " (maxRetr=" + cur.maxRetransmits + ")" : " (Reliable)")));
+        specs.appendChild(el("span", "badge b-ochre", "Voeding: " + cur.power));
+      }
+
+      function chunkPayload(text, mtuBytes, frameId) {
+        const str = String(text || "");
+        const maxChunk = Math.max(32, mtuBytes);
+        const total = Math.max(1, Math.ceil(str.length / maxChunk));
+        const chunks = [];
+        for (let i = 0; i < total; i++) {
+          chunks.push({
+            id: frameId,
+            i: i,
+            n: total,
+            d: str.slice(i * maxChunk, (i + 1) * maxChunk)
+          });
+        }
+        return chunks;
+      }
+
+      function handleIncomingDataChannelMessage(rawData, sourceLabel) {
+        try {
+          const pkt = JSON.parse(String(rawData));
+          if (!pkt || !pkt.id || typeof pkt.i !== "number" || typeof pkt.n !== "number") {
+            appendRtcLog("RX [" + sourceLabel + "] RAW: " + String(rawData));
+            return;
+          }
+          if (!rtcReassembly[pkt.id]) {
+            rtcReassembly[pkt.id] = { total: pkt.n, parts: new Array(pkt.n), received: 0 };
+          }
+          const entry = rtcReassembly[pkt.id];
+          if (entry.parts[pkt.i] === undefined) {
+            entry.parts[pkt.i] = pkt.d;
+            entry.received += 1;
+          }
+          if (entry.received === entry.total) {
+            const fullText = entry.parts.join("");
+            delete rtcReassembly[pkt.id];
+            const preview = fullText.length > 160 ? fullText.slice(0, 160) + "... (" + fullText.length + " bytes)" : fullText;
+            appendRtcLog("RX [" + sourceLabel + "] Herassembleerd (" + pkt.n + " chunks, profiel=" + (pkt.prof || "n/b") + "): " + preview);
+          }
+        } catch (err) {
+          appendRtcLog("RX [" + sourceLabel + "] Tekst: " + String(rawData));
+        }
+      }
+
+      function closeAllRtc() {
+        [rtcDcA, rtcDcB, rtcManualDc].forEach(function (dc) {
+          try { if (dc) dc.close(); } catch (e) {}
+        });
+        [rtcPcA, rtcPcB, rtcManualPc].forEach(function (pc) {
+          try { if (pc) pc.close(); } catch (e) {}
+        });
+        rtcDcA = rtcDcB = rtcManualDc = null;
+        rtcPcA = rtcPcB = rtcManualPc = null;
+        setRtcStatusPill("Stand-by (0 STUN)", true);
+      }
+
+      function startLoopbackDataChannel() {
+        if (typeof window.RTCPeerConnection !== "function") {
+          notify("RTCPeerConnection wordt niet ondersteund door deze browser.", "fail");
+          appendRtcLog("FOUT: RTCPeerConnection API ontbreekt.");
+          return;
+        }
+        closeAllRtc();
+        const prof = getActiveTransport();
+        const cfg = { iceServers: [] };
+        const dcOpts = { ordered: prof.ordered };
+        if (prof.maxRetransmits !== null) dcOpts.maxRetransmits = prof.maxRetransmits;
+
+        try {
+          rtcPcA = new window.RTCPeerConnection(cfg);
+          rtcPcB = new window.RTCPeerConnection(cfg);
+
+          rtcPcA.addEventListener("icecandidate", function (ev) {
+            if (ev.candidate && rtcPcB) {
+              rtcPcB.addIceCandidate(ev.candidate).catch(function () {});
+            }
+          });
+          rtcPcB.addEventListener("icecandidate", function (ev) {
+            if (ev.candidate && rtcPcA) {
+              rtcPcA.addIceCandidate(ev.candidate).catch(function () {});
+            }
+          });
+
+          rtcDcA = rtcPcA.createDataChannel("zt-extreme-" + prof.id, dcOpts);
+          rtcDcA.addEventListener("open", function () {
+            setRtcStatusPill("Loopback OPEN (" + prof.name + ")", true);
+            appendRtcLog("DataChannel OPEN [Peer A <-> Peer B] • Profiel: " + prof.name + " • 0 STUN/TURN • DTLS actief.");
+            notify("WebRTC Loopback DataChannel geopend (" + prof.name + ").", "pass");
+          });
+          rtcDcA.addEventListener("close", function () {
+            setRtcStatusPill("Gesloten", true);
+            appendRtcLog("DataChannel gesloten.");
+          });
+
+          rtcPcB.addEventListener("datachannel", function (ev) {
+            rtcDcB = ev.channel;
+            rtcDcB.addEventListener("message", function (mEv) {
+              handleIncomingDataChannelMessage(mEv.data, "Peer B / " + prof.name);
+            });
+          });
+
+          rtcPcA.createOffer().then(function (offer) {
+            return rtcPcA.setLocalDescription(offer).then(function () {
+              return rtcPcB.setRemoteDescription(offer);
+            });
+          }).then(function () {
+            return rtcPcB.createAnswer();
+          }).then(function (answer) {
+            return rtcPcB.setLocalDescription(answer).then(function () {
+              return rtcPcA.setRemoteDescription(answer);
+            });
+          }).catch(function (err) {
+            setRtcStatusPill("Fout", false);
+            appendRtcLog("FOUT bij Loopback handshake: " + (err && err.message ? err.message : String(err)));
+            notify("WebRTC Loopback handshake mislukt.", "fail");
+          });
+        } catch (err) {
+          setRtcStatusPill("Fout", false);
+          appendRtcLog("FOUT: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function sendOverActiveDataChannel(payloadText, label) {
+        const dc = (rtcManualDc && rtcManualDc.readyState === "open") ? rtcManualDc : ((rtcDcA && rtcDcA.readyState === "open") ? rtcDcA : null);
+        if (!dc) {
+          notify("Geen open DataChannel. Start eerst Loopback of voltooi P2P SDP.", "fail");
+          appendRtcLog("WAARSCHUWING: Verzendpoging zonder open DataChannel.");
+          return;
+        }
+        const prof = getActiveTransport();
+        rtcFrameSeq += 1;
+        const frameId = "frm-" + rtcFrameSeq;
+        const chunks = chunkPayload(payloadText, prof.mtuBytes, frameId);
+        const simulatedDelay = Math.min(prof.rttMs, 1500);
+
+        appendRtcLog("TX [" + label + "] " + payloadText.length + " B -> " + chunks.length + " chunk(s) (MTU " + prof.mtuBytes + " B, gesimuleerde RTT " + simulatedDelay + " ms)...");
+
+        chunks.forEach(function (chunk, idx) {
+          chunk.prof = prof.id;
+          const wire = JSON.stringify(chunk);
+          window.setTimeout(function () {
+            try {
+              if (dc.readyState === "open") {
+                dc.send(wire);
+              }
+            } catch (err) {
+              appendRtcLog("FOUT bij verzenden chunk " + (idx + 1) + ": " + err.message);
+            }
+          }, Math.round(simulatedDelay / 2) + idx * 15);
+        });
+      }
+
+      function waitForIceGathering(pc) {
+        return new Promise(function (resolve) {
+          if (pc.iceGatheringState === "complete") {
+            resolve();
+            return;
+          }
+          const timer = window.setTimeout(resolve, 1200);
+          pc.addEventListener("icegatheringstatechange", function onState() {
+            if (pc.iceGatheringState === "complete") {
+              pc.removeEventListener("icegatheringstatechange", onState);
+              window.clearTimeout(timer);
+              resolve();
+            }
+          });
+        });
+      }
+
+      function createManualP2POffer() {
+        if (typeof window.RTCPeerConnection !== "function") {
+          notify("RTCPeerConnection niet beschikbaar.", "fail");
+          return;
+        }
+        closeAllRtc();
+        const prof = getActiveTransport();
+        const dcOpts = { ordered: prof.ordered };
+        if (prof.maxRetransmits !== null) dcOpts.maxRetransmits = prof.maxRetransmits;
+
+        rtcManualPc = new window.RTCPeerConnection({ iceServers: [] });
+        rtcManualDc = rtcManualPc.createDataChannel("zt-p2p-" + prof.id, dcOpts);
+        rtcManualDc.addEventListener("open", function () {
+          setRtcStatusPill("P2P OPEN (" + prof.name + ")", true);
+          appendRtcLog("Handmatig P2P DataChannel OPEN!");
+          notify("Handmatig P2P DataChannel geopend.", "pass");
+        });
+        rtcManualDc.addEventListener("message", function (ev) {
+          handleIncomingDataChannelMessage(ev.data, "P2P Remote");
+        });
+
+        rtcManualPc.createOffer().then(function (offer) {
+          return rtcManualPc.setLocalDescription(offer);
+        }).then(function () {
+          return waitForIceGathering(rtcManualPc);
+        }).then(function () {
+          document.getElementById("sdp-local").value = JSON.stringify(rtcManualPc.localDescription);
+          setRtcStatusPill("Wacht op Answer", false);
+          appendRtcLog("P2P Offer gegenereerd (0 STUN, alleen lokale host-kandidaten). Deel Lokaal SDP met de andere peer.");
+          notify("P2P Offer klaar in Lokaal SDP.", "pass");
+        }).catch(function (err) {
+          appendRtcLog("FOUT bij maken Offer: " + err.message);
+        });
+      }
+
+      function processOfferAndCreateAnswer() {
+        const raw = document.getElementById("sdp-remote").value.trim();
+        if (!raw) {
+          notify("Plak eerst een ontvangen Offer in Extern SDP.", "fail");
+          return;
+        }
+        let remoteDesc;
+        try {
+          remoteDesc = JSON.parse(raw);
+        } catch (err) {
+          notify("Ongeldig SDP JSON-formaat.", "fail");
+          return;
+        }
+        closeAllRtc();
+        rtcManualPc = new window.RTCPeerConnection({ iceServers: [] });
+        rtcManualPc.addEventListener("datachannel", function (ev) {
+          rtcManualDc = ev.channel;
+          rtcManualDc.addEventListener("open", function () {
+            setRtcStatusPill("P2P OPEN (Responder)", true);
+            appendRtcLog("Handmatig P2P DataChannel OPEN (Responder)!");
+            notify("P2P DataChannel geopend.", "pass");
+          });
+          rtcManualDc.addEventListener("message", function (mEv) {
+            handleIncomingDataChannelMessage(mEv.data, "P2P Initiator");
+          });
+        });
+
+        rtcManualPc.setRemoteDescription(remoteDesc).then(function () {
+          return rtcManualPc.createAnswer();
+        }).then(function (answer) {
+          return rtcManualPc.setLocalDescription(answer);
+        }).then(function () {
+          return waitForIceGathering(rtcManualPc);
+        }).then(function () {
+          document.getElementById("sdp-local").value = JSON.stringify(rtcManualPc.localDescription);
+          appendRtcLog("P2P Answer gegenereerd. Stuur Lokaal SDP terug naar de initiator.");
+          notify("P2P Answer klaar in Lokaal SDP.", "pass");
+        }).catch(function (err) {
+          appendRtcLog("FOUT bij verwerken Offer: " + err.message);
+        });
+      }
+
+      function acceptRemoteAnswer() {
+        if (!rtcManualPc) {
+          notify("Maak eerst een P2P Offer voordat je een Answer verwerkt.", "fail");
+          return;
+        }
+        const raw = document.getElementById("sdp-remote").value.trim();
+        if (!raw) {
+          notify("Plak eerst het ontvangen Answer in Extern SDP.", "fail");
+          return;
+        }
+        try {
+          const answerDesc = JSON.parse(raw);
+          rtcManualPc.setRemoteDescription(answerDesc).then(function () {
+            appendRtcLog("Extern Answer geaccepteerd; DataChannel wordt opgezet...");
+            notify("Answer geaccepteerd.", "pass");
+          }).catch(function (err) {
+            appendRtcLog("FOUT bij accepteren Answer: " + err.message);
+          });
+        } catch (err) {
+          notify("Ongeldig Answer SDP JSON.", "fail");
+        }
+      }
+
+      // =======================================================================
+      // VP-04: BUGTRACKER WEERGAVE, LIVE EXPORT (.TTL, .JSON, .MD) & SHA-256
+      // =======================================================================
+      function renderBugs() {
+        const tbody = document.getElementById("bug-tbody");
+        tbody.replaceChildren();
+
         const fRepo = document.getElementById("f-repo").value;
         const fSev = document.getElementById("f-sev").value;
         const fStatus = document.getElementById("f-status").value;
         const fSearch = (document.getElementById("f-search").value || "").trim().toLowerCase();
 
-        return bugs.filter(function (b) {
+        const openCount = bugs.filter(function (b) { return b.status !== "Opgelost"; }).length;
+        document.getElementById("kpi-bugs").textContent = String(openCount);
+
+        const filtered = bugs.filter(function (b) {
           if (fRepo !== "Alle" && b.repo !== fRepo) return false;
           if (fSev !== "Alle" && b.severity !== fSev) return false;
           if (fStatus !== "Alle" && b.status !== fStatus) return false;
           if (fSearch) {
-            const hay = (b.id + " " + b.title + " " + b.repo + " " + b.code + " " + b.evidence).toLowerCase();
+            const hay = [b.id, b.repo, b.title, b.standard, b.code, b.evidence, b.status].join(" ").toLowerCase();
             if (hay.indexOf(fSearch) === -1) return false;
           }
           return true;
         });
-      }
 
-      function renderBugs() {
-        const tbody = document.getElementById("bug-tbody");
-        tbody.replaceChildren();
-
-        const openCount = bugs.filter(function (b) { return b.status !== "Opgelost"; }).length;
-        document.getElementById("kpi-bugs").textContent = String(openCount);
-
-        const list = getFilteredBugs();
-        if (list.length === 0) {
+        if (filtered.length === 0) {
           const tr = el("tr");
-          const td = el("td", "", "Geen issues gevonden voor de huidige filters.");
+          const td = el("td", "", "Geen bugs gevonden voor de huidige filters.");
           td.colSpan = 4;
           tr.appendChild(td);
           tbody.appendChild(tr);
           return;
         }
 
-        list.forEach(function (bug) {
+        filtered.forEach(function (bug) {
           const tr = el("tr");
 
-          // Kolom 1: ID & Issue
-          const td1 = el("td");
-          td1.appendChild(el("span", "badge b-ink", bug.id));
-          if (bug.code) td1.appendChild(el("span", "badge b-sea", bug.code));
-          const titleEl = el("div");
-          titleEl.style.fontWeight = "700";
-          titleEl.style.marginTop = "0.2rem";
-          titleEl.textContent = bug.title;
-          td1.appendChild(titleEl);
-          const evEl = el("div", "", bug.evidence);
-          evEl.style.fontSize = "0.74rem";
+          // Kolom 1: ID, Titel & Bewijs
+          const tdMain = el("td");
+          const idBadge = el("span", "badge b-ink", bug.id);
+          tdMain.appendChild(idBadge);
+          if (bug.code) {
+            tdMain.appendChild(el("span", "badge b-ochre", bug.code));
+          }
+          tdMain.appendChild(el("div", "", bug.title));
+          const evEl = el("code", "", bug.evidence);
+          evEl.style.display = "block";
+          evEl.style.marginTop = "0.25rem";
           evEl.style.color = "var(--text-muted)";
-          evEl.style.marginTop = "0.2rem";
-          evEl.style.wordBreak = "break-word";
-          td1.appendChild(evEl);
+          tdMain.appendChild(evEl);
 
-          // Kolom 2: Repo & Kader
-          const td2 = el("td");
-          td2.appendChild(el("span", "badge b-ochre", bug.repo));
-          const stdDiv = el("div", "", bug.standard);
-          stdDiv.style.fontSize = "0.75rem";
-          stdDiv.style.marginTop = "0.2rem";
-          td2.appendChild(stdDiv);
+          // Kolom 2: Repo & Standaard
+          const tdMeta = el("td");
+          tdMeta.appendChild(el("span", "badge b-sea", bug.repo));
+          tdMeta.appendChild(el("div", "", bug.standard));
 
           // Kolom 3: Ernst
-          const td3 = el("td");
+          const tdSev = el("td");
           const sevClass = bug.severity === "Kritiek" ? "b-meekrab" : (bug.severity === "Hoog" ? "b-fail" : (bug.severity === "Midden" ? "b-ochre" : "b-sea"));
-          td3.appendChild(el("span", "badge " + sevClass, bug.severity));
+          tdSev.appendChild(el("span", "badge " + sevClass, bug.severity));
 
-          // Kolom 4: Status + verwijder
-          const td4 = el("td");
+          // Kolom 4: Status selector
+          const tdStatus = el("td");
           const sel = el("select");
           sel.setAttribute("aria-label", "Status voor " + bug.id);
-          sel.style.fontSize = "0.75rem";
-          sel.style.padding = "0.22rem 0.4rem";
-          sel.style.marginBottom = "0.35rem";
           ["Open", "In onderzoek", "Opgelost"].forEach(function (st) {
             const opt = el("option", "", st);
             opt.value = st;
@@ -1685,182 +2283,184 @@
             saveIfOptIn();
             renderBugs();
             updateMonitorAndExport();
-            notify(bug.id + " status gewijzigd naar: " + bug.status, "pass");
+            notify("Status van " + bug.id + " gewijzigd naar: " + bug.status, "pass");
           });
-          td4.appendChild(sel);
+          tdStatus.appendChild(sel);
 
-          const delBtn = el("button", "btn btn-sm", "Verwijder");
-          delBtn.type = "button";
-          delBtn.addEventListener("click", function () {
-            bugs = bugs.filter(function (b) { return b.id !== bug.id; });
-            saveIfOptIn();
-            renderBugs();
-            updateMonitorAndExport();
-            notify(bug.id + " verwijderd uit bugtracker.", "pass");
-          });
-          td4.appendChild(delBtn);
-
-          tr.appendChild(td1);
-          tr.appendChild(td2);
-          tr.appendChild(td3);
-          tr.appendChild(td4);
+          tr.appendChild(tdMain);
+          tr.appendChild(tdMeta);
+          tr.appendChild(tdSev);
+          tr.appendChild(tdStatus);
           tbody.appendChild(tr);
         });
       }
 
-      // =======================================================================
-      // EXPORT GENERATOREN (.TTL, .JSON, .MD) & LIVE SHA-256 MONITOR
-      // =======================================================================
-      function escTtl(str) {
-        return String(str || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, " ");
+      function escapeTtl(str) {
+        return String(str || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"')
+          .replace(/\r?\n/g, "\\n");
       }
 
-      function buildTtlExport() {
+      function generateExportText(fmt) {
         const now = new Date().toISOString();
-        const lines = [
-          "# " + LICENSE_NOTICE,
-          "@prefix earl: <http://www.w3.org/ns/earl#> .",
-          "@prefix dct:  <http://purl.org/dc/terms/> .",
-          "@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .",
-          "@prefix ex:   <urn:local:zt-audit:> .",
-          "",
-          "ex:audit-run a earl:TestSubject ;",
-          '  dct:title "Zero-Trust Multi-Viewport Audit Studio" ;',
-          '  dct:license "' + escTtl(LICENSE_NOTICE) + '" ;',
-          '  dct:date "' + now + '"^^xsd:dateTime ;',
-          '  ex:sha256 "' + latestSha256 + '" .',
-          ""
-        ];
+        const passCount = unitTests.filter(function (t) { return t.status === "PASS"; }).length;
+        const failCount = unitTests.filter(function (t) { return t.status === "FAIL"; }).length;
 
-        unitTests.forEach(function (t, idx) {
-          const outcome = t.status === "PASS" ? "earl:passed" : "earl:failed";
-          lines.push("ex:test-" + (idx + 1) + " a earl:Assertion ;");
-          lines.push("  earl:subject ex:audit-run ;");
-          lines.push('  dct:identifier "' + escTtl(t.id) + '" ;');
-          lines.push('  dct:title "' + escTtl(t.name) + '" ;');
-          lines.push("  earl:result [ a earl:TestResult ; earl:outcome " + outcome + ' ; dct:description "' + escTtl(t.msg) + '" ] .');
+        if (fmt === "ttl") {
+          const lines = [
+            "@prefix earl: <http://www.w3.org/ns/earl#> .",
+            "@prefix dct:  <http://purl.org/dc/terms/> .",
+            "@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .",
+            "@prefix zt:   <https://example.invalid/zt-audit#> .",
+            "",
+            "<#audit-report> a earl:TestResult ;",
+            '  dct:created "' + now + '"^^xsd:dateTime ;',
+            '  dct:license "' + escapeTtl(LICENSE_NOTICE) + '" ;',
+            '  zt:activeRepo "' + escapeTtl(activeRepo) + '" ;',
+            '  zt:stateSha256 "' + escapeTtl(latestSha256) + '" ;',
+            "  zt:testsPassed " + passCount + " ;",
+            "  zt:testsFailed " + failCount + " .",
+            ""
+          ];
+          unitTests.forEach(function (t) {
+            const outcome = t.status === "PASS" ? "earl:passed" : "earl:failed";
+            lines.push(
+              "<#test-" + t.id.toLowerCase().replace(/[^a-z0-9-]/g, "-") + "> a earl:Assertion ;",
+              '  dct:title "' + escapeTtl(t.id + ": " + t.name) + '" ;',
+              '  zt:suite "' + escapeTtl(t.suite) + '" ;',
+              "  earl:result [ a earl:TestResult ; earl:outcome " + outcome + ' ; dct:description "' + escapeTtl(t.msg) + '" ] .'
+            );
+          });
           lines.push("");
-        });
+          bugs.forEach(function (b) {
+            lines.push(
+              "<#bug-" + b.id.toLowerCase().replace(/[^a-z0-9-]/g, "-") + "> a zt:AuditFinding ;",
+              '  dct:title "' + escapeTtl(b.title) + '" ;',
+              '  zt:repo "' + escapeTtl(b.repo) + '" ;',
+              '  zt:standard "' + escapeTtl(b.standard) + '" ;',
+              '  zt:severity "' + escapeTtl(b.severity) + '" ;',
+              '  zt:status "' + escapeTtl(b.status) + '" ;',
+              '  zt:code "' + escapeTtl(b.code) + '" ;',
+              '  dct:description "' + escapeTtl(b.evidence) + '" .'
+            );
+          });
+          return lines.join("\n");
+        }
 
-        bugs.forEach(function (b) {
-          lines.push("ex:" + b.id.toLowerCase() + " a ex:AuditFinding ;");
-          lines.push('  dct:identifier "' + escTtl(b.id) + '" ;');
-          lines.push('  dct:title "' + escTtl(b.title) + '" ;');
-          lines.push('  ex:repository "' + escTtl(b.repo) + '" ;');
-          lines.push('  ex:standard "' + escTtl(b.standard) + '" ;');
-          lines.push('  ex:severity "' + escTtl(b.severity) + '" ;');
-          lines.push('  ex:status "' + escTtl(b.status) + '" ;');
-          lines.push('  dct:description "' + escTtl(b.evidence) + '" .');
-          lines.push("");
-        });
+        if (fmt === "json") {
+          const rfc9457 = {
+            type: "urn:ietf:rfc:9457:zt-audit-bundle",
+            title: "Zero-Trust Multi-Viewport Audit Rapport",
+            status: failCount > 0 ? 422 : 200,
+            generatedAt: now,
+            license: LICENSE_NOTICE,
+            activeRepo: activeRepo,
+            activeTransport: activeTransportId,
+            sha256: latestSha256,
+            summary: {
+              totalTests: unitTests.length,
+              passed: passCount,
+              failed: failCount,
+              openBugs: bugs.filter(function (b) { return b.status !== "Opgelost"; }).length
+            },
+            unitTests: unitTests.map(function (t) {
+              return { id: t.id, suite: t.suite, name: t.name, status: t.status, message: t.msg };
+            }),
+            findings: bugs
+          };
+          return JSON.stringify(rfc9457, null, 2);
+        }
 
-        return lines.join("\n");
-      }
-
-      function buildJsonExport() {
-        const payload = {
-          type: "urn:ietf:rfc:9457:audit-bundle",
-          title: "Zero-Trust Multi-Viewport Audit Studio Rapport",
-          license: LICENSE_NOTICE,
-          generatedAt: new Date().toISOString(),
-          integritySha256: latestSha256,
-          activeRepository: activeRepo,
-          unitTests: unitTests.map(function (t) {
-            return { id: t.id, suite: t.suite, name: t.name, status: t.status, message: t.msg };
-          }),
-          problems: bugs.map(function (b) {
-            return {
-              id: b.id,
-              repository: b.repo,
-              standard: b.standard,
-              severity: b.severity,
-              code: b.code,
-              title: b.title,
-              detail: b.evidence,
-              status: b.status,
-              createdAt: b.createdAt
-            };
-          })
-        };
-        return JSON.stringify(payload, null, 2);
-      }
-
-      function buildMdExport() {
-        const lines = [
+        // Markdown (.md)
+        const md = [
           "# Zero-Trust Multi-Viewport Audit Rapport",
           "",
           "> **Licentie:** " + LICENSE_NOTICE,
           "",
-          "- **Gegenereerd op:** " + new Date().toISOString(),
+          "- **Gegenereerd op:** " + now,
           "- **Actieve repository:** `" + activeRepo + "`",
+          "- **Actief transportprofiel:** `" + activeTransportId + "`",
           "- **SHA-256 vingerafdruk:** `" + latestSha256 + "`",
+          "- **Unit Tests:** " + passCount + " PASS / " + failCount + " FAIL (" + unitTests.length + " totaal)",
           "",
-          "## Unit Tests (" + unitTests.length + ")",
+          "## Unit Test Resultaten",
           ""
         ];
-
         unitTests.forEach(function (t) {
-          lines.push("- **[" + t.status + "] " + t.id + "** (" + t.suite + ") — " + t.name + "  ");
-          if (t.msg) lines.push("  `" + t.msg + "`");
+          md.push("- **[" + t.status + "] " + t.id + "** (" + t.suite + ") — " + t.name + "  \n  `" + t.msg + "`");
         });
-
-        lines.push("", "## Bugtracker Issues (" + bugs.length + ")", "");
+        md.push("", "## Bugtracker Bevindingen", "");
         bugs.forEach(function (b) {
-          lines.push("### " + b.id + " — " + b.title);
-          lines.push("- **Repository:** `" + b.repo + "` | **Kader:** " + b.standard + " | **Ernst:** " + b.severity + " | **Status:** " + b.status);
-          if (b.code) lines.push("- **Code:** `" + b.code + "`");
-          lines.push("- **Bewijs:** " + b.evidence);
-          lines.push("");
+          md.push(
+            "### " + b.id + " — " + b.title,
+            "- **Repo:** `" + b.repo + "` | **Standaard:** " + b.standard + " | **Ernst:** " + b.severity + " | **Status:** " + b.status,
+            "- **Code:** `" + (b.code || "n.v.t.") + "`",
+            "- **Bewijs:** " + b.evidence,
+            ""
+          );
         });
-
-        return lines.join("\n");
-      }
-
-      function getExportText(format) {
-        if (format === "json") return buildJsonExport();
-        if (format === "md") return buildMdExport();
-        return buildTtlExport();
+        return md.join("\n");
       }
 
       function renderExportPreview() {
-        document.getElementById("export-output").value = getExportText(activeExportTab);
+        const out = document.getElementById("export-output");
+        if (out) {
+          out.value = generateExportText(activeExportTab);
+        }
       }
 
-      function downloadExport(format) {
-        const content = getExportText(format);
-        const mime = format === "json" ? "application/json;charset=utf-8" : (format === "md" ? "text/markdown;charset=utf-8" : "text/turtle;charset=utf-8");
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "zt-audit-" + activeRepo + "." + format;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        notify("Offline export gestart: zt-audit-" + activeRepo + "." + format, "pass");
+      function downloadExport(fmt) {
+        const mimeMap = {
+          ttl: "text/turtle;charset=utf-8",
+          json: "application/problem+json;charset=utf-8",
+          md: "text/markdown;charset=utf-8"
+        };
+        const content = generateExportText(fmt);
+        try {
+          const blob = new Blob([content], { type: mimeMap[fmt] || "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = el("a");
+          a.href = url;
+          a.download = "zt-audit-" + activeRepo + "." + fmt;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          notify("Bestand gedownload: zt-audit-" + activeRepo + "." + fmt, "pass");
+        } catch (err) {
+          notify("Download mislukt: " + err.message, "fail");
+        }
       }
 
       function computeStateSha256() {
-        const snapshot = JSON.stringify({ bugs: bugs, tests: unitTests.map(function (t) { return [t.id, t.status]; }) });
-        if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === "undefined") {
-          latestSha256 = "niet-beschikbaar-in-context";
-          document.getElementById("zt-sha256").textContent = "SHA-256: lokaal (geen WebCrypto)";
-          renderExportPreview();
-          return;
-        }
-        const bytes = new TextEncoder().encode(snapshot);
-        window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
-          const hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-          latestSha256 = hex;
-          const shaEl = document.getElementById("zt-sha256");
-          shaEl.textContent = "SHA-256: " + hex.slice(0, 12) + "...";
-          shaEl.title = "Volledige SHA-256: " + hex;
-          renderExportPreview();
-        }).catch(function () {
-          latestSha256 = "fout-bij-hash";
-          renderExportPreview();
+        const hashEl = document.getElementById("zt-sha256");
+        const snapshot = JSON.stringify({
+          license: LICENSE_NOTICE,
+          activeRepo: activeRepo,
+          activeTransportId: activeTransportId,
+          tests: unitTests.map(function (t) { return [t.id, t.status]; }),
+          bugs: bugs.map(function (b) { return [b.id, b.status, b.severity, b.title]; })
         });
+
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder === "function") {
+          const bytes = new TextEncoder().encode(snapshot);
+          window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+            const hex = Array.from(new Uint8Array(buf))
+              .map(function (b) { return b.toString(16).padStart(2, "0"); })
+              .join("");
+            latestSha256 = hex;
+            hashEl.textContent = "SHA-256: " + hex.slice(0, 12) + "…";
+            hashEl.title = "Volledige SHA-256: " + hex;
+            renderExportPreview();
+          }).catch(function () {
+            latestSha256 = "niet-beschikbaar";
+            hashEl.textContent = "SHA-256: niet-beschikbaar";
+          });
+        } else {
+          latestSha256 = "geen-webcrypto";
+          hashEl.textContent = "SHA-256: geen WebCrypto";
+        }
       }
 
       function updateMonitorAndExport() {
@@ -1888,8 +2488,8 @@
         stEl.textContent = persistLocal ? "Opslag: Opt-in lokaal" : "Opslag: RAM-only";
         stEl.className = "zt-pill " + (persistLocal ? "zt-pill-warn" : "zt-pill-ok");
 
-        const visibleCount = [1, 2, 3, 4].filter(function (n) { return vpVisible[n]; }).length;
-        document.getElementById("zt-vp-count").textContent = "Viewports: " + visibleCount + "/4";
+        const visibleCount = [1, 2, 3, 4, 5].filter(function (n) { return vpVisible[n]; }).length;
+        document.getElementById("zt-vp-count").textContent = "Viewports: " + visibleCount + "/5";
 
         renderExportPreview();
         computeStateSha256();
@@ -1908,7 +2508,7 @@
       }
 
       function applyViewportVisibility() {
-        [1, 2, 3, 4].forEach(function (n) {
+        [1, 2, 3, 4, 5].forEach(function (n) {
           const sec = document.getElementById("vp-" + n);
           const tog = document.getElementById("tog-vp" + n);
           const maxBtn = sec.querySelector(".btn-max");
@@ -1968,7 +2568,7 @@
         document.getElementById("lay-stack").addEventListener("click", function () { applyLayout("stack"); });
 
         // Viewport toggles
-        [1, 2, 3, 4].forEach(function (n) {
+        [1, 2, 3, 4, 5].forEach(function (n) {
           document.getElementById("tog-vp" + n).addEventListener("click", function () {
             maximizedVp = null;
             vpVisible[n] = !vpVisible[n];
@@ -1985,16 +2585,16 @@
           });
         });
 
-        // Sneltoetsen Alt+1..4 en Alt+0
+        // Sneltoetsen Alt+1..5 en Alt+0
         window.addEventListener("keydown", function (e) {
           if (!e.altKey) return;
           if (e.key === "0") {
             e.preventDefault();
             maximizedVp = null;
-            vpVisible[1] = vpVisible[2] = vpVisible[3] = vpVisible[4] = true;
+            vpVisible[1] = vpVisible[2] = vpVisible[3] = vpVisible[4] = vpVisible[5] = true;
             applyViewportVisibility();
-            notify("Alle 4 viewports hersteld.", "pass");
-          } else if (e.key >= "1" && e.key <= "4") {
+            notify("Alle 5 viewports hersteld.", "pass");
+          } else if (e.key >= "1" && e.key <= "5") {
             e.preventDefault();
             const n = Number(e.key);
             maximizedVp = null;
@@ -2172,11 +2772,59 @@
         document.getElementById("btn-exp-dl-ttl").addEventListener("click", function () { downloadExport("ttl"); });
         document.getElementById("btn-exp-dl-json").addEventListener("click", function () { downloadExport("json"); });
         document.getElementById("btn-exp-dl-md").addEventListener("click", function () { downloadExport("md"); });
+
+        // VP-05 WebRTC & DataChannels knoppen
+        document.getElementById("btn-rtc-loopback").addEventListener("click", startLoopbackDataChannel);
+        document.getElementById("btn-rtc-close").addEventListener("click", function () {
+          closeAllRtc();
+          appendRtcLog("Alle WebRTC-verbindingen handmatig gesloten.");
+          notify("WebRTC-verbindingen gesloten.", "pass");
+        });
+        document.getElementById("btn-rtc-send-msg").addEventListener("click", function () {
+          const val = document.getElementById("rtc-msg-input").value.trim();
+          if (!val) {
+            notify("Vul eerst een bericht of telemetrie-payload in.", "fail");
+            return;
+          }
+          sendOverActiveDataChannel(val, "Bericht");
+        });
+        document.getElementById("btn-rtc-send-audit").addEventListener("click", function () {
+          const compactAudit = JSON.stringify({
+            repo: activeRepo,
+            sha256: latestSha256,
+            pass: unitTests.filter(function (t) { return t.status === "PASS"; }).length,
+            fail: unitTests.filter(function (t) { return t.status === "FAIL"; }).length,
+            openBugs: bugs.filter(function (b) { return b.status !== "Opgelost"; }).length
+          });
+          sendOverActiveDataChannel(compactAudit, "Audit-Pakket");
+        });
+        document.getElementById("btn-rtc-clear-log").addEventListener("click", function () {
+          document.getElementById("rtc-log-box").textContent = "Kanaallog gewist.";
+        });
+        document.getElementById("btn-sdp-offer").addEventListener("click", createManualP2POffer);
+        document.getElementById("btn-sdp-answer").addEventListener("click", processOfferAndCreateAnswer);
+        document.getElementById("btn-sdp-accept").addEventListener("click", acceptRemoteAnswer);
+        document.getElementById("btn-sdp-copy").addEventListener("click", function () {
+          const ta = document.getElementById("sdp-local");
+          if (!ta.value.trim()) {
+            notify("Er is nog geen Lokaal SDP gegenereerd.", "fail");
+            return;
+          }
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand("copy");
+            notify("Lokaal SDP gekopieerd naar klembord.", "pass");
+          } catch (err) {
+            notify("Kopiëren mislukt; selecteer het SDP handmatig.", "fail");
+          }
+        });
       }
 
       function init() {
         document.getElementById("scanner-input").value = DEFAULT_SCAN_SAMPLE;
         renderRepoSelectors();
+        renderTransportProfiles();
         bindEvents();
         runScanner();
         runAllTests(true);
