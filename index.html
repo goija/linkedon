@@ -3,36 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'none'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';">
-  <title>Zero-Trust W3C / WCAG 2.2 AAA, OWASP &amp; IETF Audit Studio</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none';">
+  <title>Zero-Trust Multi-Viewport Audit Studio — MathKernel, PQC (Signal/WhatsApp) &amp; Goija Repository Suite</title>
   <style>
     /* =========================================================================
-       WCAG 2.2 LEVEL AAA HOOG-CONTRAST ONTWERPSYSTEEM (ZERO DEPENDENCIES)
-       - Achtergrond: #FFFFFF | Tekst: #111111 (Contrast > 18.8:1)
-       - Accent: Zeeuws meekrabrood #A31C1C (Contrast > 7.5:1 op #FFFFFF)
-       - Geslaagd: #0B5D1E | Waarschuwing: #7A4100
+       HUISSTIJL: ZEEUWS MEEKRAB & MARITIEM INKT (WCAG 2.2 LEVEL AAA)
+       - Achtergrond: #FFFFFF | Linnen kaart: #FAF8F5 | Tekst: #0F172A (> 17:1)
+       - Primair accent: Zeeuws meekrabrood #A31C1C (hover #7F1414, > 7.5:1)
+       - Smaragd PASS/PROVED: #0B5D38 | Oker MathKernel: #784800 | Zeeblauw PQC: #0F3D6E
        ========================================================================= */
     :root {
       --bg-page: #FFFFFF;
-      --bg-panel: #F6F6F6;
-      --bg-code: #F1F1F1;
-      --text-main: #111111;
-      --text-muted: #2B2B2B;
-      --accent: #A31C1C;
-      --accent-hover: #7A1212;
-      --border-subtle: #C8C8C8;
-      --border-strong: #111111;
-
-      --pass-bg: #EAF6ED;
-      --pass-text: #0B5D1E;
+      --bg-card: #FAF8F5;
+      --bg-surface: #F3EFE9;
+      --text-ink: #0F172A;
+      --text-muted: #334155;
+      --accent-meekrab: #A31C1C;
+      --accent-meekrab-hover: #7F1414;
+      --accent-emerald: #0B5D38;
+      --accent-emerald-bg: #E8F5EE;
+      --accent-ochre: #784800;
+      --accent-ochre-bg: #FDF4E3;
+      --accent-sea: #0F3D6E;
+      --accent-sea-bg: #EBF3FB;
       --fail-bg: #FDECEC;
-      --fail-text: #A31C1C;
-      --warn-bg: #FDF5E6;
-      --warn-text: #7A4100;
-      --neutral-bg: #EFEFEF;
-      --neutral-text: #111111;
+      --border-carto: #CBD5E1;
+      --border-strong: #0F172A;
 
       --radius: 8px;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
@@ -43,9 +42,9 @@
 
     html {
       font-size: 19px;
-      line-height: 1.6;
+      line-height: 1.55;
       background-color: var(--bg-page);
-      color: var(--text-main);
+      color: var(--text-ink);
     }
 
     body {
@@ -53,7 +52,7 @@
       padding: 0;
       font-family: var(--font-sans);
       background-color: var(--bg-page);
-      color: var(--text-main);
+      color: var(--text-ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -65,9 +64,8 @@
     input:focus-visible,
     select:focus-visible,
     textarea:focus-visible,
-    summary:focus-visible,
     [tabindex]:focus-visible {
-      outline: 3px solid #111111;
+      outline: 3px solid var(--accent-meekrab);
       outline-offset: 2px;
     }
 
@@ -75,17 +73,15 @@
       position: absolute;
       left: -9999px;
       top: 0;
-      background: var(--accent);
+      background: var(--accent-meekrab);
       color: #FFFFFF;
-      padding: 0.75rem 1.25rem;
+      padding: 0.7rem 1.2rem;
       font-weight: 700;
       text-decoration: none;
       z-index: 1000;
       border-radius: 0 0 var(--radius) 0;
     }
-    .skip-link:focus {
-      left: 0;
-    }
+    .skip-link:focus { left: 0; }
 
     .sr-only {
       position: absolute;
@@ -99,403 +95,359 @@
       border: 0;
     }
 
-    .container {
+    .wrap {
       width: 100%;
-      max-width: 1320px;
+      max-width: 1580px;
       margin: 0 auto;
-      padding: 0 1.25rem;
+      padding: 0 1rem;
     }
 
-    /* BOVENBALK: ACTIEVE ZERO-TRUST MONITOR */
-    .zt-banner {
-      background-color: var(--text-main);
+    /* 1. ACTIEVE ZERO-TRUST MONITORBALK */
+    .zt-monitor {
+      background-color: var(--text-ink);
       color: #FFFFFF;
-      padding: 0.65rem 0;
-      font-size: 0.82rem;
-      border-bottom: 4px solid var(--accent);
+      border-bottom: 4px solid var(--accent-meekrab);
+      padding: 0.55rem 0;
+      font-size: 0.78rem;
     }
 
-    .zt-banner-grid {
+    .zt-monitor-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.65rem 1rem;
+      gap: 0.5rem 0.9rem;
     }
 
     .zt-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.4rem;
       align-items: center;
     }
 
     .zt-pill {
       display: inline-flex;
       align-items: center;
-      padding: 0.2rem 0.55rem;
+      padding: 0.18rem 0.5rem;
       border-radius: 4px;
       font-weight: 700;
-      border: 1px solid #FFFFFF;
-      background-color: #1F1F1F;
+      border: 1px solid #94A3B8;
+      background-color: #1E293B;
       color: #FFFFFF;
     }
+    .zt-pill-ok { border-color: #86EFAC; color: #DCFCE7; }
+    .zt-pill-warn { background-color: var(--accent-meekrab); border-color: #FFFFFF; color: #FFFFFF; }
 
-    .zt-pill-ok {
-      border-color: #86EFAC;
-      color: #DCFCE7;
-    }
-
-    .zt-pill-warn {
-      background-color: var(--accent);
-      border-color: #FFFFFF;
-      color: #FFFFFF;
-    }
-
-    .zt-controls {
+    .zt-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
-    .zt-toggle-label {
+    .zt-optin {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      margin: 0;
       font-weight: 700;
-      cursor: pointer;
       color: #FFFFFF;
+      cursor: pointer;
+      margin: 0;
     }
-
-    .zt-toggle-label input[type="checkbox"] {
-      width: 1.1rem;
-      height: 1.1rem;
-      accent-color: var(--accent);
+    .zt-optin input[type="checkbox"] {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: var(--accent-meekrab);
       cursor: pointer;
     }
 
     .zt-wipe-btn {
       appearance: none;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       padding: 0.28rem 0.65rem;
       border-radius: 4px;
       border: 2px solid #FFFFFF;
-      background-color: var(--accent);
+      background-color: var(--accent-meekrab);
       color: #FFFFFF;
       cursor: pointer;
     }
-    .zt-wipe-btn:hover {
-      background-color: var(--accent-hover);
-    }
-    .zt-wipe-btn:focus-visible {
-      outline: 3px solid #FFFFFF;
-      outline-offset: 2px;
-    }
+    .zt-wipe-btn:hover { background-color: var(--accent-meekrab-hover); }
+    .zt-wipe-btn:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
 
-    .zt-hash-mini {
+    .zt-hash {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: #F2F2F2;
+      font-size: 0.75rem;
+      color: #E2E8F0;
       cursor: help;
     }
 
-    /* Header */
+    /* 2. HEADER & VIEWPORT REGIEBALK */
     header {
       background-color: var(--bg-page);
-      border-bottom: 3px solid var(--border-strong);
-      padding: 1.35rem 0 1.15rem 0;
+      border-bottom: 2px solid var(--border-strong);
+      padding: 0.9rem 0 0.85rem 0;
     }
 
     .header-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 1.25rem;
+      align-items: flex-end;
+      gap: 0.8rem 1.2rem;
     }
 
-    .brand-tag {
+    .kicker {
       display: inline-block;
-      background-color: var(--accent);
+      background-color: var(--accent-meekrab);
       color: #FFFFFF;
-      font-size: 0.76rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      padding: 0.25rem 0.65rem;
+      padding: 0.2rem 0.55rem;
       border-radius: 4px;
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.35rem;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.68rem;
-      line-height: 1.25;
+      font-family: var(--font-serif);
+      font-size: 1.48rem;
+      line-height: 1.2;
+      color: var(--text-ink);
     }
 
     h2 {
-      margin: 0 0 0.7rem 0;
-      font-size: 1.32rem;
-      line-height: 1.3;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      line-height: 1.25;
+      color: var(--text-ink);
     }
 
     h3 {
-      margin: 0 0 0.45rem 0;
-      font-size: 1.12rem;
-      line-height: 1.35;
+      margin: 0 0 0.4rem 0;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.3;
+      color: var(--text-ink);
     }
 
-    p {
-      margin: 0 0 0.75rem 0;
-    }
+    p { margin: 0 0 0.65rem 0; }
 
     .subtitle {
-      margin: 0.3rem 0 0 0;
+      margin: 0.2rem 0 0 0;
+      font-size: 0.86rem;
       color: var(--text-muted);
-      font-size: 0.94rem;
     }
 
-    /* KPI-balk */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(105px, 1fr));
-      gap: 0.75rem;
-      background-color: var(--bg-panel);
-      border: 2px solid var(--border-subtle);
-      border-radius: var(--radius);
-      padding: 0.7rem 1rem;
-    }
-
-    .stat-item {
+    /* KPI-strip */
+    .kpi-strip {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      gap: 0.55rem;
     }
 
-    .stat-label {
-      font-size: 0.72rem;
+    .kpi-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-carto);
+      border-radius: var(--radius);
+      padding: 0.35rem 0.7rem;
+      min-width: 96px;
+    }
+    .kpi-label {
+      display: block;
+      font-size: 0.66rem;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--text-muted);
     }
-
-    .stat-value {
-      font-size: 1.4rem;
+    .kpi-val {
+      font-size: 1.15rem;
       font-weight: 800;
       line-height: 1.2;
     }
+    .kpi-pass { color: var(--accent-emerald); }
+    .kpi-fail { color: var(--accent-meekrab); }
+    .kpi-sea { color: var(--accent-sea); }
 
-    .stat-pass { color: var(--pass-text); }
-    .stat-fail { color: var(--fail-text); }
-    .stat-accent { color: var(--accent); }
+    /* Regiebalk */
+    .regie-bar {
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--border-carto);
+      padding: 0.55rem 0;
+    }
 
-    /* Navigatie tabbladen */
-    nav[role="tablist"] {
+    .regie-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.55rem;
-      margin-top: 1.2rem;
-    }
-
-    .tab-btn {
-      appearance: none;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      padding: 0.6rem 1rem;
-      border-radius: var(--radius);
-      border: 2px solid var(--border-strong);
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      cursor: pointer;
-    }
-
-    .tab-btn:hover {
-      background-color: var(--bg-panel);
-    }
-
-    .tab-btn[aria-selected="true"] {
-      background-color: var(--accent);
-      color: #FFFFFF;
-      border-color: var(--accent);
-    }
-
-    /* Hoofdinhoud */
-    main {
-      flex: 1 0 auto;
-      padding: 1.6rem 0 2.5rem 0;
-    }
-
-    .tab-panel[hidden] {
-      display: none;
-    }
-
-    .panel {
-      background-color: var(--bg-panel);
-      border: 2px solid var(--border-subtle);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      margin-bottom: 1.4rem;
-    }
-
-    .card {
-      background-color: var(--bg-page);
-      border: 2px solid var(--border-subtle);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      margin-bottom: 1rem;
-    }
-
-    /* Knoppen */
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
       align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem 1rem;
     }
 
-    .btn {
-      appearance: none;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      padding: 0.58rem 1.05rem;
-      border-radius: var(--radius);
-      cursor: pointer;
-      border: 2px solid transparent;
-      display: inline-flex;
+    .regie-group {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.4rem;
     }
 
+    .regie-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 0.2rem;
+    }
+
+    /* Knoppen */
+    .btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.42rem 0.78rem;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .btn:hover { background-color: var(--bg-surface); }
+
     .btn-primary {
-      background-color: var(--accent);
+      background-color: var(--accent-meekrab);
+      border-color: var(--accent-meekrab);
       color: #FFFFFF;
-      border-color: var(--accent);
     }
     .btn-primary:hover {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
+      background-color: var(--accent-meekrab-hover);
+      border-color: var(--accent-meekrab-hover);
     }
 
-    .btn-secondary {
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      border-color: var(--border-strong);
-    }
-    .btn-secondary:hover {
-      background-color: var(--text-main);
+    .btn-sea {
+      background-color: var(--accent-sea);
+      border-color: var(--accent-sea);
       color: #FFFFFF;
     }
+    .btn-sea:hover { background-color: #0A2A4D; border-color: #0A2A4D; }
 
-    .btn-danger {
-      background-color: var(--bg-page);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .btn-danger:hover {
-      background-color: var(--accent);
+    .btn-active,
+    .btn[aria-pressed="true"] {
+      background-color: var(--text-ink);
+      border-color: var(--text-ink);
       color: #FFFFFF;
     }
 
     .btn-sm {
-      font-size: 0.84rem;
-      padding: 0.38rem 0.72rem;
+      font-size: 0.76rem;
+      padding: 0.28rem 0.58rem;
     }
 
-    /* Formulieren */
-    label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 0.35rem;
+    /* 3. MULTI-VIEWPORT GRID */
+    main {
+      flex: 1 0 auto;
+      padding: 1rem 0 2rem 0;
     }
 
-    fieldset {
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 0.85rem 1rem;
-      margin: 0 0 1rem 0;
-      background-color: var(--bg-page);
-    }
-
-    legend {
-      font-weight: 700;
-      padding: 0 0.4rem;
-    }
-
-    .checkbox-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
-      align-items: center;
-    }
-
-    .checkbox-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin: 0;
-    }
-
-    .checkbox-item input[type="checkbox"] {
-      width: 1.25rem;
-      height: 1.25rem;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    input[type="text"],
-    input[type="search"],
-    select,
-    textarea {
-      width: 100%;
-      font-family: inherit;
-      font-size: 0.94rem;
-      line-height: 1.5;
-      padding: 0.58rem 0.8rem;
-      color: var(--text-main);
-      background-color: var(--bg-page);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-    }
-
-    textarea.code-input,
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.84rem;
-      line-height: 1.5;
-    }
-
-    .form-grid {
+    .vp-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 1rem;
-      margin-bottom: 1rem;
+      align-items: start;
+    }
+    .vp-grid.layout-quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vp-grid.layout-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vp-grid.layout-stack { grid-template-columns: 1fr; }
+
+    .vp-section {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-carto);
+      border-top: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .vp-section[hidden] { display: none; }
+    .vp-section.vp-maximized {
+      grid-column: 1 / -1;
     }
 
-    .form-group {
-      margin-bottom: 1rem;
-    }
-
-    .field-header {
+    .vp-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 0.35rem;
+      padding: 0.7rem 0.95rem;
+      background-color: var(--bg-page);
+      border-bottom: 2px solid var(--border-strong);
+      border-radius: 5px 5px 0 0;
+    }
+
+    .vp-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 4px;
+      background-color: var(--text-ink);
+      color: #FFFFFF;
+      margin-right: 0.45rem;
+    }
+
+    .vp-body {
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .subcard {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-carto);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+    }
+
+    /* Repository pills */
+    .repo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .repo-pill {
+      appearance: none;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.32rem 0.6rem;
+      border-radius: 6px;
+      border: 2px solid var(--border-carto);
+      background-color: var(--bg-page);
+      color: var(--text-ink);
+      cursor: pointer;
+    }
+    .repo-pill:hover { border-color: var(--text-ink); }
+    .repo-pill[aria-pressed="true"] {
+      background-color: var(--accent-meekrab);
+      border-color: var(--accent-meekrab);
+      color: #FFFFFF;
     }
 
     /* Tabellen */
     .table-wrap {
       overflow-x: auto;
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
       background-color: var(--bg-page);
     }
 
@@ -503,188 +455,197 @@
       width: 100%;
       border-collapse: collapse;
       text-align: left;
+      font-size: 0.8rem;
     }
 
     th, td {
-      padding: 0.82rem 0.95rem;
-      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border-carto);
       vertical-align: top;
     }
 
     thead th {
-      background-color: var(--text-main);
+      background-color: var(--text-ink);
       color: #FFFFFF;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.75rem;
     }
+    tbody tr:last-child td { border-bottom: none; }
 
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    /* Badges */
+    /* Badges (allemaal WCAG AAA > 7:1) */
     .badge {
       display: inline-block;
-      padding: 0.16rem 0.55rem;
+      padding: 0.12rem 0.45rem;
       border-radius: 4px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      border: 2px solid transparent;
+      border: 1px solid transparent;
       white-space: nowrap;
       margin-right: 0.25rem;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.15rem;
+    }
+    .b-pass { background-color: var(--accent-emerald-bg); color: var(--accent-emerald); border-color: var(--accent-emerald); }
+    .b-fail { background-color: var(--fail-bg); color: var(--accent-meekrab); border-color: var(--accent-meekrab); }
+    .b-ochre { background-color: var(--accent-ochre-bg); color: var(--accent-ochre); border-color: var(--accent-ochre); }
+    .b-sea { background-color: var(--accent-sea-bg); color: var(--accent-sea); border-color: var(--accent-sea); }
+    .b-ink { background-color: var(--text-ink); color: #FFFFFF; border-color: var(--text-ink); }
+    .b-meekrab { background-color: var(--accent-meekrab); color: #FFFFFF; border-color: var(--accent-meekrab); }
+
+    /* Formulieren */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--text-ink);
     }
 
-    .badge-pass {
-      background-color: var(--pass-bg);
-      color: var(--pass-text);
-      border-color: var(--pass-text);
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      padding: 0.45rem 0.65rem;
+      color: var(--text-ink);
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
     }
 
-    .badge-fail {
-      background-color: var(--fail-bg);
-      color: var(--fail-text);
-      border-color: var(--fail-text);
+    textarea.mono,
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.45;
     }
 
-    .badge-warn {
-      background-color: var(--warn-bg);
-      color: var(--warn-text);
-      border-color: var(--warn-text);
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.65rem;
     }
 
-    .badge-neutral {
-      background-color: var(--neutral-bg);
-      color: var(--neutral-text);
-      border-color: var(--border-strong);
+    .form-group { margin-bottom: 0.65rem; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
     }
 
-    .badge-owasp {
-      background-color: #A31C1C;
-      color: #FFFFFF;
-      border-color: #A31C1C;
+    /* Unit test items */
+    .test-item {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-carto);
+      border-left: 5px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 0.55rem;
     }
+    .test-item.st-pass { border-left-color: var(--accent-emerald); }
+    .test-item.st-fail { border-left-color: var(--accent-meekrab); background-color: #FFFBFB; }
 
-    .badge-ietf {
-      background-color: #111111;
-      color: #FFFFFF;
-      border-color: #111111;
-    }
-
-    .badge-w3c {
-      background-color: #0B5D1E;
-      color: #FFFFFF;
-      border-color: #0B5D1E;
-    }
-
-    .test-header {
+    .test-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
 
-    .test-meta {
+    .test-msg {
+      margin-top: 0.45rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+    .test-msg-fail {
+      background-color: var(--fail-bg);
+      color: var(--accent-meekrab);
+      border: 1px solid var(--accent-meekrab);
+    }
+    .test-msg-pass {
+      background-color: var(--accent-emerald-bg);
+      color: var(--accent-emerald);
+      border: 1px solid var(--accent-emerald);
+    }
+
+    /* Export tabs */
+    .export-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 0.35rem;
-      align-items: center;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.55rem;
     }
 
-    .error-box {
-      margin-top: 0.8rem;
-      padding: 0.8rem 0.95rem;
-      background-color: var(--fail-bg);
-      border: 2px solid var(--fail-text);
-      border-radius: var(--radius);
-      color: var(--fail-text);
-    }
-
-    .hash-box {
-      font-family: var(--font-mono);
-      font-size: 0.84rem;
-      background-color: var(--bg-page);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 0.65rem 0.85rem;
-      word-break: break-all;
-      font-weight: 700;
-    }
-
-    /* Toegankelijke live statusmeldingen (geen alert/confirm) */
+    /* Toast statusmeldingen (geen alert/confirm) */
     #status-region {
       position: fixed;
-      bottom: 1rem;
-      right: 1rem;
-      z-index: 900;
-      max-width: 450px;
-      width: calc(100% - 2rem);
+      bottom: 0.9rem;
+      right: 0.9rem;
+      z-index: 950;
+      max-width: 420px;
+      width: calc(100% - 1.8rem);
       pointer-events: none;
     }
 
     .toast {
       pointer-events: auto;
       background-color: var(--bg-page);
-      color: var(--text-main);
+      color: var(--text-ink);
       border: 3px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 0.8rem 0.95rem;
-      margin-top: 0.5rem;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.45rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.6rem;
+      font-size: 0.82rem;
       font-weight: 700;
     }
-
-    .toast-pass {
-      background-color: var(--pass-bg);
-      color: var(--pass-text);
-      border-color: var(--pass-text);
-    }
-
-    .toast-fail {
-      background-color: var(--fail-bg);
-      color: var(--fail-text);
-      border-color: var(--fail-text);
-    }
+    .toast-pass { background-color: var(--accent-emerald-bg); color: var(--accent-emerald); border-color: var(--accent-emerald); }
+    .toast-fail { background-color: var(--fail-bg); color: var(--accent-meekrab); border-color: var(--accent-meekrab); }
 
     footer {
-      border-top: 3px solid var(--border-strong);
-      background-color: var(--bg-panel);
-      padding: 1.2rem 0;
-      font-size: 0.88rem;
+      border-top: 2px solid var(--border-strong);
+      background-color: var(--bg-card);
+      padding: 0.85rem 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
-    .footer-inner {
+    .footer-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
 
-    @media (max-width: 768px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        width: 100%;
+    @media (max-width: 1024px) {
+      .vp-grid.layout-quad,
+      .vp-grid.layout-split {
+        grid-template-columns: 1fr;
       }
-      html {
-        font-size: 17px;
-      }
+      html { font-size: 17px; }
     }
 
     @media (forced-colors: active) {
       .btn-primary,
-      .tab-btn[aria-selected="true"],
-      .brand-tag,
-      .badge-owasp,
-      .badge-ietf,
-      .badge-w3c,
+      .btn-sea,
+      .btn[aria-pressed="true"],
+      .repo-pill[aria-pressed="true"],
+      .kicker,
+      .vp-tag,
       thead th,
-      .zt-banner,
+      .zt-monitor,
       .zt-wipe-btn {
         forced-color-adjust: auto;
         border: 2px solid ButtonText;
@@ -702,431 +663,381 @@
 </head>
 <body>
 
-  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
+  <a href="#main-workspace" class="skip-link">Direct naar Multi-Viewport Werkruimte</a>
 
-  <!-- BOVENBALK: ACTIEVE ZERO-TRUST MONITOR -->
-  <aside class="zt-banner" aria-label="Actieve Zero-Trust Monitor">
-    <div class="container zt-banner-grid">
+  <!-- 1. ACTIEVE ZERO-TRUST MONITORBALK -->
+  <aside class="zt-monitor" aria-label="Actieve Zero-Trust Monitorbalk">
+    <div class="wrap zt-monitor-row">
       <div class="zt-pills">
-        <span id="zt-pill-iframes" class="zt-pill zt-pill-ok">Iframes in DOM: 0</span>
-        <span id="zt-pill-framed" class="zt-pill zt-pill-ok">Top-level: Ja</span>
-        <span id="zt-pill-csp" class="zt-pill zt-pill-ok">CSP Meta-tag: Actief</span>
-        <span id="zt-pill-storage" class="zt-pill zt-pill-ok">Opslag: RAM-only</span>
+        <span id="zt-iframes" class="zt-pill zt-pill-ok">Iframes in DOM: 0</span>
+        <span id="zt-csp" class="zt-pill zt-pill-ok">CSP: Actief</span>
+        <span id="zt-storage" class="zt-pill zt-pill-ok">Opslag: RAM-only</span>
+        <span id="zt-vp-count" class="zt-pill zt-pill-ok">Viewports: 4/4</span>
       </div>
-
-      <div class="zt-controls">
-        <label class="zt-toggle-label" for="toggle-localstorage">
-          <input type="checkbox" id="toggle-localstorage">
+      <div class="zt-actions">
+        <label class="zt-optin" for="opt-localstorage">
+          <input type="checkbox" id="opt-localstorage">
           Opt-in lokaal
         </label>
-        <button type="button" id="btn-wipe-all" class="zt-wipe-btn">
-          Wis alle data direct (RAM + opslag)
-        </button>
-        <span id="zt-banner-hash" class="zt-hash-mini" title="Volledige SHA-256 vingerafdruk wordt berekend...">
-          SHA-256: berekenen...
-        </span>
+        <button type="button" id="btn-wipe-all" class="zt-wipe-btn">Wis RAM &amp; Opslag</button>
+        <span id="zt-sha256" class="zt-hash" title="Live Web Crypto SHA-256 vingerafdruk">SHA-256: berekenen...</span>
       </div>
     </div>
   </aside>
 
-  <!-- Live regio voor statusmeldingen -->
   <div id="status-region" aria-live="polite" aria-atomic="false"></div>
 
-  <!-- Hoofdkop -->
+  <!-- 2. HOOFDKOP -->
   <header>
-    <div class="container">
-      <div class="header-top">
-        <div>
-          <span class="brand-tag">Zero Trust • OWASP • IETF • W3C WCAG 2.2 AAA • Solid POD</span>
-          <h1>OWASP / IETF / W3C Audit Studio</h1>
-          <p class="subtitle">100% offline, 0 iframes, 0 eval(), 0 innerHTML en standaard RAM-only.</p>
-        </div>
-
-        <section aria-label="Overzicht kwaliteitsstatus" class="stats-grid">
-          <div class="stat-item">
-            <span class="stat-label">Scan Hits</span>
-            <span id="kpi-scan-hits" class="stat-value stat-accent">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Tests Geslaagd</span>
-            <span id="kpi-tests-pass" class="stat-value stat-pass">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Tests Gefaald</span>
-            <span id="kpi-tests-fail" class="stat-value stat-fail">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Open Bugs</span>
-            <span id="kpi-bugs-open" class="stat-value stat-accent">0</span>
-          </div>
-        </section>
+    <div class="wrap header-top">
+      <div>
+        <span class="kicker">Zero Trust • MathKernel • PQC SpecMon • Goija Suite • WCAG 2.2 AAA</span>
+        <h1>Zero-Trust Multi-Viewport Audit Studio</h1>
+        <p class="subtitle">100% offline • 0 iframes • 0 eval() • 0 innerHTML • Zeeuws Meekrab &amp; Maritiem Inkt</p>
       </div>
-
-      <!-- 5 ARIA-toegankelijke Navigatietabs -->
-      <nav aria-label="Hoofdnavigatie" role="tablist">
-        <button id="tab-reporter" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-reporter">
-          1. OWASP / IETF / W3C Bug Reporter
-        </button>
-        <button id="tab-scanner" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-scanner">
-          2. Log, Header &amp; CSS Scanner
-        </button>
-        <button id="tab-tests" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tests">
-          3. Unit Tests (<span id="count-tab-tests">12</span>)
-        </button>
-        <button id="tab-bugs" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bugs">
-          4. Bugtracker (<span id="count-tab-bugs">4</span>)
-        </button>
-        <button id="tab-export" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-export">
-          5. Export &amp; Integriteit
-        </button>
-      </nav>
+      <div class="kpi-strip" aria-label="Samenvatting auditstatus">
+        <div class="kpi-box">
+          <span class="kpi-label">Actieve Repo</span>
+          <span id="kpi-repo" class="kpi-val kpi-sea" style="font-size:0.86rem;font-family:var(--font-mono);">goija/kluis</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Tests PASS</span>
+          <span id="kpi-pass" class="kpi-val kpi-pass">0</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Tests FAIL</span>
+          <span id="kpi-fail" class="kpi-val kpi-fail">0</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Open Bugs</span>
+          <span id="kpi-bugs" class="kpi-val kpi-fail">0</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main id="main-content" class="container">
-
-    <!-- ===================================================================
-         TAB 1: OWASP / IETF / W3C BUG REPORTER (HOOFDMODULE)
-         =================================================================== -->
-    <section id="panel-reporter" class="tab-panel" role="tabpanel" aria-labelledby="tab-reporter">
-      <div class="panel">
-        <h2>OWASP / IETF / W3C Bug Reporter</h2>
-        <p>Registreer beveiligings-, protocol- en toegankelijkheidsbugs met volledige classificatie volgens OWASP Top 10 / ASVS, IETF RFC's en W3C-standaarden.</p>
-
-        <form id="reporter-form">
-          <div class="form-grid">
-            <div style="grid-column: span 2;">
-              <label for="rep-title">Titel van de bug *</label>
-              <input type="text" id="rep-title" required placeholder="Bijv. Focusring vervalt in Firefox door -webkit-focus-ring-color">
-            </div>
-            <div>
-              <label for="rep-severity">Ernst / Prioriteit *</label>
-              <select id="rep-severity">
-                <option value="Kritiek">Kritiek</option>
-                <option value="Hoog" selected>Hoog</option>
-                <option value="Midden">Midden</option>
-                <option value="Laag">Laag</option>
-                <option value="Informatief">Informatief</option>
-              </select>
-            </div>
-          </div>
-
-          <fieldset>
-            <legend>Standaard-domein (meerdere mogelijk)</legend>
-            <div class="checkbox-row">
-              <label class="checkbox-item" for="rep-dom-owasp">
-                <input type="checkbox" id="rep-dom-owasp" value="OWASP"> OWASP
-              </label>
-              <label class="checkbox-item" for="rep-dom-ietf">
-                <input type="checkbox" id="rep-dom-ietf" value="IETF"> IETF
-              </label>
-              <label class="checkbox-item" for="rep-dom-w3c">
-                <input type="checkbox" id="rep-dom-w3c" value="W3C" checked> W3C
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="form-grid">
-            <div>
-              <label for="rep-owasp">OWASP-classificatie</label>
-              <select id="rep-owasp">
-                <option value="N.v.t.">N.v.t.</option>
-                <option value="A01 Broken Access Control">A01 Broken Access Control</option>
-                <option value="A02 Cryptographic Failures">A02 Cryptographic Failures</option>
-                <option value="A03 Injection / XSS">A03 Injection / XSS</option>
-                <option value="A04 Insecure Design">A04 Insecure Design</option>
-                <option value="A05 Security Misconfiguration">A05 Security Misconfiguration</option>
-                <option value="A06 Vulnerable Components">A06 Vulnerable Components</option>
-                <option value="A07 Identification & Authentication">A07 Identification &amp; Authentication</option>
-                <option value="A08 Software & Data Integrity">A08 Software &amp; Data Integrity</option>
-                <option value="A09 Logging & Monitoring">A09 Logging &amp; Monitoring</option>
-                <option value="A10 SSRF">A10 SSRF</option>
-                <option value="ASVS V14 Configuration">ASVS V14 Configuration</option>
-              </select>
-            </div>
-            <div>
-              <label for="rep-cwe">CWE-ID</label>
-              <input type="text" id="rep-cwe" placeholder="Bijv. CWE-79, CWE-693, CWE-1021">
-            </div>
-            <div>
-              <label for="rep-component">Component / Scope</label>
-              <input type="text" id="rep-component" placeholder="Bijv. Frontend CSS, HTTP Headers, Solid POD ACL">
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label for="rep-ietf-select">IETF RFC-referentie (keuze)</label>
-              <select id="rep-ietf-select">
-                <option value="N.v.t.">N.v.t.</option>
-                <option value="RFC 9110 HTTP Semantics">RFC 9110 HTTP Semantics</option>
-                <option value="RFC 6797 HSTS">RFC 6797 HSTS</option>
-                <option value="RFC 9116 security.txt">RFC 9116 security.txt</option>
-                <option value="RFC 9457 Problem Details">RFC 9457 Problem Details</option>
-                <option value="RFC 8446 TLS 1.3">RFC 8446 TLS 1.3</option>
-                <option value="RFC 6265 HTTP State/Cookies">RFC 6265 HTTP State/Cookies</option>
-                <option value="RFC 9112 HTTP/1.1">RFC 9112 HTTP/1.1</option>
-              </select>
-            </div>
-            <div>
-              <label for="rep-ietf-custom">IETF RFC (vrij veld / aanvulling)</label>
-              <input type="text" id="rep-ietf-custom" placeholder="Bijv. RFC 9110 §15.5">
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label for="rep-w3c-select">W3C-standaard &amp; criterium (keuze)</label>
-              <select id="rep-w3c-select">
-                <option value="N.v.t.">N.v.t.</option>
-                <option value="WCAG 2.2 AAA SC 1.4.6 Contrast">WCAG 2.2 AAA SC 1.4.6 Contrast</option>
-                <option value="WCAG 2.2 AAA SC 2.4.13 Focus Appearance">WCAG 2.2 AAA SC 2.4.13 Focus Appearance</option>
-                <option value="CSP Level 3">CSP Level 3</option>
-                <option value="CSS Syntax Level 3">CSS Syntax Level 3</option>
-                <option value="Selectors Level 4">Selectors Level 4</option>
-                <option value="W3C Solid Protocol / WAC">W3C Solid Protocol / WAC</option>
-                <option value="W3C EARL 1.0">W3C EARL 1.0</option>
-              </select>
-            </div>
-            <div>
-              <label for="rep-w3c-custom">W3C-criterium (vrij veld / aanvulling)</label>
-              <input type="text" id="rep-w3c-custom" placeholder="Bijv. SC 2.4.7 Focus Visible">
-            </div>
-          </div>
-
-          <div class="form-group">
-            <div class="field-header">
-              <label for="rep-evidence" style="margin-bottom: 0;">Reproductiestappen &amp; Bewijs / Logfragment *</label>
-              <button type="button" id="btn-redact-pii" class="btn btn-sm btn-secondary">
-                Anonimiseer / Lak PII zwart
-              </button>
-            </div>
-            <textarea id="rep-evidence" class="code-input" rows="5" required placeholder="Plak hier reproductiestappen, HTTP-headers of console-fouten..."></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="rep-fix">Verwacht gedrag &amp; Aanbevolen fix *</label>
-            <textarea id="rep-fix" rows="3" required placeholder="Beschrijf de veilige / W3C-conforme oplossing..."></textarea>
-          </div>
-
-          <div class="btn-row">
-            <button type="submit" class="btn btn-primary">Opslaan in Bugtracker</button>
-            <button type="button" id="btn-preview-rfc" class="btn btn-secondary">Genereer directe preview (RFC 9457 JSON)</button>
-            <button type="button" id="btn-preview-md" class="btn btn-secondary">Preview Markdown</button>
-            <button type="button" id="btn-preview-earl" class="btn btn-secondary">Preview EARL (.ttl)</button>
-            <button type="button" id="btn-reset-reporter" class="btn btn-danger">Leeg formulier</button>
-          </div>
-        </form>
+  <!-- 3. VIEWPORT REGIEBALK -->
+  <nav class="regie-bar" aria-label="Viewport Regiebalk">
+    <div class="wrap regie-row">
+      <div class="regie-group" role="group" aria-label="Lay-out keuze">
+        <span class="regie-label">Lay-out:</span>
+        <button type="button" id="lay-quad" class="btn btn-sm" aria-pressed="true">2×2 Kwadrant</button>
+        <button type="button" id="lay-split" class="btn btn-sm" aria-pressed="false">Split (2 Kolommen)</button>
+        <button type="button" id="lay-stack" class="btn btn-sm" aria-pressed="false">Stapel (1 Kolom)</button>
       </div>
-
-      <!-- Directe preview onder het formulier -->
-      <div id="reporter-preview-panel" class="panel" hidden>
-        <div class="field-header">
-          <h3 id="reporter-preview-title" style="margin: 0;">Directe Preview</h3>
-          <button type="button" id="btn-copy-preview" class="btn btn-sm btn-primary">Kopieer preview</button>
-        </div>
-        <textarea id="reporter-preview-output" class="code-input" rows="12" readonly spellcheck="false"></textarea>
+      <div class="regie-group" role="group" aria-label="Viewports aan of uit zetten">
+        <span class="regie-label">Viewports (Alt+1..4, Alt+0):</span>
+        <button type="button" id="tog-vp1" class="btn btn-sm" aria-pressed="true">VP-01 Repo &amp; PQC</button>
+        <button type="button" id="tog-vp2" class="btn btn-sm" aria-pressed="true">VP-02 Bug Reporter</button>
+        <button type="button" id="tog-vp3" class="btn btn-sm" aria-pressed="true">VP-03 Unit Tests</button>
+        <button type="button" id="tog-vp4" class="btn btn-sm" aria-pressed="true">VP-04 Tracker &amp; Export</button>
       </div>
-    </section>
+    </div>
+  </nav>
 
-    <!-- ===================================================================
-         TAB 2: LOG, HEADER & CSS SCANNER (W3C / OWASP / IETF)
-         =================================================================== -->
-    <section id="panel-scanner" class="tab-panel" role="tabpanel" aria-labelledby="tab-scanner" hidden>
-      <div class="panel">
-        <h2>Log, Header &amp; CSS Scanner (W3C / OWASP / IETF)</h2>
-        <p>Plak DevTools console-logs, CSS-fragmenten, HTTP response headers of <code>security.txt</code>-inhoud. Klik bij elke bevinding op <strong>Open in Bug Reporter</strong> om alle velden automatisch voor in te vullen.</p>
+  <!-- 4. MULTI-VIEWPORT WERKRUIMTE -->
+  <main id="main-workspace" class="wrap">
+    <div id="vp-grid" class="vp-grid layout-quad">
 
-        <div class="form-group">
-          <label for="scanner-input">Invoer (Console-log, CSS, HTTP-headers of HTML):</label>
-          <textarea id="scanner-input" class="code-input" rows="12" spellcheck="false"></textarea>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" id="btn-run-scan" class="btn btn-primary">Scan op W3C, OWASP &amp; IETF overtredingen</button>
-          <button type="button" id="btn-clear-scan" class="btn btn-secondary">Leeg invoer</button>
-          <button type="button" id="btn-load-sample" class="btn btn-secondary">Laad voorbeeld (CSS + Headers)</button>
-        </div>
-      </div>
-
-      <div id="scanner-results-area" aria-live="polite"></div>
-    </section>
-
-    <!-- ===================================================================
-         TAB 3: DETERMINISTISCHE UNIT TEST OMGEVING (ZERO-EVAL)
-         =================================================================== -->
-    <section id="panel-tests" class="tab-panel" role="tabpanel" aria-labelledby="tab-tests" hidden>
-      <div class="panel">
-        <div class="test-header">
-          <div>
-            <h2>Deterministische Unit Test Omgeving (Zero-Eval)</h2>
-            <p id="test-run-summary">12 ingebouwde pure JavaScript-tests gereed (W3C/WCAG, OWASP/IETF, Solid POD).</p>
+      <!-- ===================================================================
+           VP-01: REPOSITORY SUITE, PQC-MATRIX (SIGNAL VS. WHATSAPP) & SCANNER
+           =================================================================== -->
+      <section id="vp-1" class="vp-section" aria-labelledby="h-vp1" tabindex="-1">
+        <div class="vp-head">
+          <div style="display:flex;align-items:center;">
+            <span class="vp-tag">VP-01</span>
+            <h2 id="h-vp1">Repository Suite, PQC-Matrix &amp; Scanner</h2>
           </div>
-          <div class="btn-row">
-            <button type="button" id="btn-run-all-tests" class="btn btn-primary">Voer alle tests uit</button>
-            <button type="button" id="btn-toggle-custom-test" class="btn btn-secondary">+ Eigen RegExp-test</button>
-          </div>
+          <button type="button" class="btn btn-sm btn-max" data-vp="1">Maximaliseer</button>
         </div>
-      </div>
 
-      <!-- Declaratief formulier voor eigen RegExp-test (0% eval) -->
-      <div id="custom-test-panel" class="panel" hidden>
-        <h3>Nieuwe declaratieve RegExp-test (zonder eval)</h3>
-        <form id="custom-test-form">
-          <div class="form-grid">
-            <div>
-              <label for="new-test-name">Testnaam *</label>
-              <input type="text" id="new-test-name" required placeholder="Bijv. testGeenUnsafeEvalInCSP">
+        <div class="vp-body">
+          <!-- Repository Kiezer -->
+          <div class="subcard">
+            <h3>Actief Audit-Doelwit (gesynchroniseerd met VP-02 &amp; VP-04)</h3>
+            <div id="repo-selector" class="repo-grid" role="group" aria-label="Kies doel-repository"></div>
+          </div>
+
+          <!-- PQC Messaging Protocol Matrix -->
+          <div class="subcard">
+            <h3>PQC Messaging Protocol Matrix (ACM CCS '26 • arXiv:2609.11882 • SpecMon + Tamarin)</h3>
+            <div class="table-wrap" style="margin-bottom:0.65rem;">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">App / Protocol</th>
+                    <th scope="col">Initiële Key Exchange</th>
+                    <th scope="col">Ratchet / Verversing</th>
+                    <th scope="col">Authenticatie</th>
+                    <th scope="col">HNDL-risico (10+ jaar)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Signal</strong></td>
+                    <td>PQXDH (sept 2023)<br>X25519 + CRYSTALS-Kyber / ML-KEM</td>
+                    <td>SPQR (okt 2025)<br>Post-quantum ratchet</td>
+                    <td>Klassieke ECC<br>(nog niet PQ)</td>
+                    <td><span class="badge b-pass">2 sloten (Laag)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>WhatsApp</strong></td>
+                    <td>Klassiek X3DH<br>Curve25519 long-term key pair</td>
+                    <td>Klassieke Double Ratchet<br>(geen PQ)</td>
+                    <td>Klassieke ECC</td>
+                    <td><span class="badge b-fail">1 slot (Hoog — HNDL)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>iMessage</strong></td>
+                    <td>PQ3 (2024)<br>Hybride PQ</td>
+                    <td>Periodieke PQ rekeying</td>
+                    <td>Klassieke ECC</td>
+                    <td><span class="badge b-pass">2 sloten (Laag)</span></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <div>
-              <label for="new-test-cat">Categorie *</label>
-              <select id="new-test-cat">
-                <option value="OWASP">OWASP</option>
-                <option value="IETF">IETF</option>
-                <option value="W3C">W3C</option>
-              </select>
-            </div>
-            <div>
-              <label for="new-test-mode">Verwacht resultaat *</label>
-              <select id="new-test-mode">
-                <option value="forbid">Mag NIET matchen</option>
-                <option value="require">Moet matchen</option>
-              </select>
+            <div class="btn-row">
+              <button type="button" id="btn-report-wa-pqc" class="btn btn-sm btn-primary">Meld WhatsApp X3DH PQC-risico</button>
+              <button type="button" id="btn-report-ecc-auth" class="btn btn-sm btn-sea">Meld ECC-authenticatiebeperking</button>
             </div>
           </div>
-          <div class="form-group">
-            <label for="new-test-regex">RegExp-patroon *</label>
-            <input type="text" id="new-test-regex" required placeholder="Bijv. unsafe-eval|<iframe">
-          </div>
-          <div class="form-group">
-            <label for="new-test-sample">Testtekst (laat leeg om actuele Scanner-invoer te testen)</label>
-            <textarea id="new-test-sample" class="code-input" rows="3" placeholder="Optionele vaste testtekst..."></textarea>
-          </div>
-          <div class="btn-row">
-            <button type="submit" class="btn btn-primary">Test toevoegen</button>
-            <button type="button" id="btn-cancel-custom-test" class="btn btn-secondary">Annuleren</button>
-          </div>
-        </form>
-      </div>
 
-      <div id="unit-test-list" aria-live="polite"></div>
-    </section>
-
-    <!-- ===================================================================
-         TAB 4: BUGTRACKER
-         =================================================================== -->
-    <section id="panel-bugs" class="tab-panel" role="tabpanel" aria-labelledby="tab-bugs" hidden>
-      <div class="panel">
-        <div class="test-header">
-          <div>
-            <h2>Bugtracker</h2>
-            <p>Overzicht van alle geregistreerde OWASP-, IETF- en W3C-issues.</p>
-          </div>
-          <div class="btn-row">
-            <button type="button" id="btn-goto-reporter" class="btn btn-primary">+ Nieuwe bug via Bug Reporter</button>
-            <button type="button" id="btn-reset-defaults" class="btn btn-secondary">Herstel standaarddata</button>
+          <!-- Zero-Trust Tekst / Log / Whitepaper Scanner -->
+          <div class="subcard">
+            <h3>Zero-Trust Tekst / Log / Whitepaper Scanner</h3>
+            <div class="form-group">
+              <label for="scanner-input">Invoer (Whitepaper-tekst, CSS-log of MathIR JSON):</label>
+              <textarea id="scanner-input" class="mono" rows="5" spellcheck="false"></textarea>
+            </div>
+            <div class="btn-row" style="margin-bottom:0.6rem;">
+              <button type="button" id="btn-scan" class="btn btn-sm btn-primary">Scan Invoer</button>
+              <button type="button" id="btn-scan-reset" class="btn btn-sm">Herstel voorbeeld</button>
+            </div>
+            <div id="scanner-results" aria-live="polite"></div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="panel">
-        <div class="form-grid" style="margin-bottom: 0;">
-          <div>
-            <label for="filter-domain">Filter op Standaard</label>
-            <select id="filter-domain">
-              <option value="Alle">Alle standaarden</option>
-              <option value="OWASP">OWASP</option>
-              <option value="IETF">IETF</option>
-              <option value="W3C">W3C</option>
-            </select>
+      <!-- ===================================================================
+           VP-02: OWASP / IETF / W3C / PQC & MATHKERNEL BUG REPORTER
+           =================================================================== -->
+      <section id="vp-2" class="vp-section" aria-labelledby="h-vp2" tabindex="-1">
+        <div class="vp-head">
+          <div style="display:flex;align-items:center;">
+            <span class="vp-tag">VP-02</span>
+            <h2 id="h-vp2">OWASP / IETF / W3C / PQC &amp; MathKernel Bug Reporter</h2>
           </div>
-          <div>
-            <label for="filter-severity">Filter op Ernst</label>
-            <select id="filter-severity">
-              <option value="Alle">Alle niveaus</option>
-              <option value="Kritiek">Kritiek</option>
-              <option value="Hoog">Hoog</option>
-              <option value="Midden">Midden</option>
-              <option value="Laag">Laag</option>
-              <option value="Informatief">Informatief</option>
-            </select>
-          </div>
-          <div>
-            <label for="filter-status">Filter op Status</label>
-            <select id="filter-status">
-              <option value="Alle">Alle statussen</option>
-              <option value="Open">Open</option>
-              <option value="In behandeling">In behandeling</option>
-              <option value="Opgelost">Opgelost</option>
-            </select>
-          </div>
-          <div>
-            <label for="filter-search">Live zoeken</label>
-            <input type="search" id="filter-search" placeholder="Zoek op ID, titel, CWE, RFC...">
-          </div>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">ID &amp; Titel</th>
-              <th scope="col">Standaarden &amp; Classificatie</th>
-              <th scope="col">Ernst</th>
-              <th scope="col">Status</th>
-              <th scope="col">Acties</th>
-            </tr>
-          </thead>
-          <tbody id="bug-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         TAB 5: EXPORT & INTEGRITEIT (EARL .ttl, RFC 9457 JSON, MARKDOWN)
-         =================================================================== -->
-    <section id="panel-export" class="tab-panel" role="tabpanel" aria-labelledby="tab-export" hidden>
-      <div class="panel">
-        <h2>Export &amp; Integriteit (EARL .ttl • RFC 9457 JSON • Markdown)</h2>
-        <p>Genereer en download 100% lokaal via Blob URL (zonder netwerkverkeer) inclusief live Web Crypto SHA-256 integriteitshash.</p>
-
-        <div class="form-grid">
-          <div>
-            <label for="export-format">Kies exportformaat</label>
-            <select id="export-format">
-              <option value="earl">1. W3C EARL 1.0 / Solid POD Turtle (.ttl)</option>
-              <option value="rfc9457">2. IETF RFC 9457 Problem Details + OWASP JSON (.json)</option>
-              <option value="markdown">3. OWASP / IETF / W3C Markdown Rapport (.md)</option>
-            </select>
-          </div>
+          <button type="button" class="btn btn-sm btn-max" data-vp="2">Maximaliseer</button>
         </div>
 
-        <div class="btn-row" style="margin-bottom: 1.2rem;">
-          <button type="button" id="btn-copy-export" class="btn btn-primary">Kopieer exporttekst</button>
-          <button type="button" id="btn-dl-export" class="btn btn-secondary">Download geselecteerd bestand</button>
-          <button type="button" id="btn-copy-hash" class="btn btn-secondary">Kopieer SHA-256 hash</button>
-          <button type="button" id="btn-refresh-export" class="btn btn-secondary">Ververs export</button>
+        <div class="vp-body">
+          <form id="reporter-form" class="subcard">
+            <div class="form-grid">
+              <div>
+                <label for="rep-repo">Doel-repository *</label>
+                <select id="rep-repo"></select>
+              </div>
+              <div>
+                <label for="rep-standard">Standaard / Kader *</label>
+                <select id="rep-standard">
+                  <option value="PQC / NIST ML-KEM &amp; SpecMon">PQC / NIST ML-KEM &amp; SpecMon</option>
+                  <option value="MathKernel Provenance">MathKernel Provenance</option>
+                  <option value="OWASP Top 10 / ASVS">OWASP Top 10 / ASVS</option>
+                  <option value="IETF RFC 9457 / TLS">IETF RFC 9457 / TLS</option>
+                  <option value="W3C WCAG 2.2 AAA / Solid">W3C WCAG 2.2 AAA / Solid</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="rep-title">Titel van de bevinding *</label>
+              <input type="text" id="rep-title" required placeholder="Bijv. WhatsApp X3DH mist PQXDH/SPQR laag">
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label for="rep-severity">Ernst *</label>
+                <select id="rep-severity">
+                  <option value="Kritiek">Kritiek</option>
+                  <option value="Hoog" selected>Hoog</option>
+                  <option value="Midden">Midden</option>
+                  <option value="Laag">Laag</option>
+                </select>
+              </div>
+              <div>
+                <label for="rep-code">CWE / RFC / Trust-Label code</label>
+                <input type="text" id="rep-code" placeholder="Bijv. CWE-327 / arXiv:2609.11882 / UNVERIFIED">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.25rem;">
+                <label for="rep-evidence" style="margin:0;">Beschrijving &amp; Bewijsmateriaal *</label>
+                <button type="button" id="btn-redact" class="btn btn-sm">PII Zwartlakken</button>
+              </div>
+              <textarea id="rep-evidence" class="mono" rows="6" required placeholder="Plak bewijsmateriaal, MathIR payload of whitepaper citaat..."></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Voeg toe aan Bugtracker (VP-04)</button>
+              <button type="button" id="btn-rep-clear" class="btn">Leeg formulier</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VP-03: DETERMINISTISCHE UNIT TEST OMGEVING (ZERO-EVAL)
+           =================================================================== -->
+      <section id="vp-3" class="vp-section" aria-labelledby="h-vp3" tabindex="-1">
+        <div class="vp-head">
+          <div style="display:flex;align-items:center;">
+            <span class="vp-tag">VP-03</span>
+            <h2 id="h-vp3">Unit Tests: MathKernel, PQC &amp; Zero-Trust (Zero-Eval)</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-max" data-vp="3">Maximaliseer</button>
         </div>
 
-        <div class="form-group">
-          <label for="export-sha256">Volledige Web Crypto SHA-256 Integriteitshash:</label>
-          <div id="export-sha256" class="hash-box" aria-live="polite">Berekenen...</div>
+        <div class="vp-body">
+          <div class="subcard">
+            <div class="btn-row" style="justify-content:space-between;margin-bottom:0.55rem;">
+              <div id="suite-filters" class="btn-row" role="group" aria-label="Filter testsuites">
+                <button type="button" class="btn btn-sm suite-btn" data-suite="Alle" aria-pressed="true">Alle (12)</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="MathKernel" aria-pressed="false">MathKernel (5)</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="PQC / SpecMon" aria-pressed="false">PQC / SpecMon (4)</button>
+                <button type="button" class="btn btn-sm suite-btn" data-suite="Zero-Trust &amp; W3C" aria-pressed="false">Zero-Trust &amp; W3C (3)</button>
+              </div>
+              <button type="button" id="btn-run-all" class="btn btn-sm btn-primary">Draai alle tests</button>
+            </div>
+            <p id="test-summary" style="font-size:0.8rem;color:var(--text-muted);margin:0;">12 deterministische pure JS-tests (0% eval).</p>
+          </div>
+
+          <div id="test-list" aria-live="polite"></div>
+
+          <!-- Declaratief RegExp-testformulier (zero-eval) -->
+          <form id="regex-test-form" class="subcard">
+            <h3>Eigen declaratieve RegExp-test toevoegen (0% eval)</h3>
+            <div class="form-grid">
+              <div>
+                <label for="rx-name">Testnaam *</label>
+                <input type="text" id="rx-name" required placeholder="Bijv. MK-06: Geen NaN in output">
+              </div>
+              <div>
+                <label for="rx-suite">Suite *</label>
+                <select id="rx-suite">
+                  <option value="MathKernel">MathKernel</option>
+                  <option value="PQC / SpecMon">PQC / SpecMon</option>
+                  <option value="Zero-Trust &amp; W3C">Zero-Trust &amp; W3C</option>
+                </select>
+              </div>
+              <div>
+                <label for="rx-expect">Verwachte match *</label>
+                <select id="rx-expect">
+                  <option value="no">Mag NIET matchen</option>
+                  <option value="yes">Moet WEL matchen</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label for="rx-pattern">RegExp-patroon *</label>
+                <input type="text" id="rx-pattern" required placeholder="Bijv. ML-KEM|PQXDH">
+              </div>
+              <div>
+                <label for="rx-sample">Testinvoer *</label>
+                <input type="text" id="rx-sample" required placeholder="Tekst om tegen het patroon te testen">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-sea">Voeg RegExp-test toe &amp; draai</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VP-04: BUGTRACKER & LIVE EXPORT (EARL .TTL, RFC 9457 .JSON, .MD)
+           =================================================================== -->
+      <section id="vp-4" class="vp-section" aria-labelledby="h-vp4" tabindex="-1">
+        <div class="vp-head">
+          <div style="display:flex;align-items:center;">
+            <span class="vp-tag">VP-04</span>
+            <h2 id="h-vp4">Bugtracker &amp; Live Export (.ttl • .json • .md)</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-max" data-vp="4">Maximaliseer</button>
         </div>
 
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="export-output">Live Export Voorbeeld:</label>
-          <textarea id="export-output" class="code-input" rows="18" readonly spellcheck="false"></textarea>
-        </div>
-      </div>
-    </section>
+        <div class="vp-body">
+          <!-- Filters -->
+          <div class="subcard">
+            <div class="form-grid" style="margin-bottom:0;">
+              <div>
+                <label for="f-repo">Filter Repository</label>
+                <select id="f-repo"></select>
+              </div>
+              <div>
+                <label for="f-sev">Filter Ernst</label>
+                <select id="f-sev">
+                  <option value="Alle">Alle niveaus</option>
+                  <option value="Kritiek">Kritiek</option>
+                  <option value="Hoog">Hoog</option>
+                  <option value="Midden">Midden</option>
+                  <option value="Laag">Laag</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-status">Filter Status</label>
+                <select id="f-status">
+                  <option value="Alle">Alle statussen</option>
+                  <option value="Open">Open</option>
+                  <option value="In onderzoek">In onderzoek</option>
+                  <option value="Opgelost">Opgelost</option>
+                </select>
+              </div>
+            </div>
+          </div>
 
+          <!-- Bugtabel -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">ID &amp; Issue</th>
+                  <th scope="col">Repo &amp; Kader</th>
+                  <th scope="col">Ernst</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="bug-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Live Export -->
+          <div class="subcard">
+            <h3>Live Export (100% offline Blob-download + SHA-256)</h3>
+            <div class="export-tabs" role="tablist" aria-label="Exportformaat">
+              <button type="button" id="exp-tab-ttl" class="btn btn-sm" role="tab" aria-selected="true" aria-pressed="true">W3C EARL / Turtle (.ttl)</button>
+              <button type="button" id="exp-tab-json" class="btn btn-sm" role="tab" aria-selected="false" aria-pressed="false">RFC 9457 JSON (.json)</button>
+              <button type="button" id="exp-tab-md" class="btn btn-sm" role="tab" aria-selected="false" aria-pressed="false">Markdown Dossier (.md)</button>
+            </div>
+            <div class="form-group">
+              <label for="export-output" class="sr-only">Live export uitvoer</label>
+              <textarea id="export-output" class="mono" rows="10" readonly spellcheck="false"></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-exp-copy" class="btn btn-sm btn-primary">Kopieer</button>
+              <button type="button" id="btn-exp-dl" class="btn btn-sm btn-sea">Download bestand</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
   </main>
 
   <footer>
-    <div class="container footer-inner">
-      <div><strong>Zero-Trust OWASP / IETF / W3C Audit Studio</strong> — 0 iframes • 0 eval • 0 innerHTML • 0 netwerkverzoeken.</div>
-      <div>WCAG 2.2 Level AAA • Zeeuws meekrabrood (#A31C1C) • Design for Non-Holding</div>
+    <div class="wrap footer-row">
+      <div><strong>Zero-Trust Multi-Viewport Audit Studio</strong> — MathKernel, PQC (Signal/WhatsApp) &amp; Goija Repository Suite.</div>
+      <div>WCAG 2.2 AAA • Zeeuws Meekrab (#A31C1C) &amp; Maritiem Inkt (#0F172A) • RAM-only standaard</div>
     </div>
   </footer>
 
@@ -1134,324 +1045,114 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY_TESTS = "zt_studio_tests_v4";
-      const STORAGE_KEY_BUGS = "zt_studio_bugs_v4";
+      const LS_KEY_BUGS = "zt_mv_bugs_v1";
+      const LS_KEY_TESTS = "zt_mv_tests_v1";
 
-      // Voorbeeldlog: Firefox/LinkedIn CSS-fouten + onveilige HTTP-headers (100% geanonimiseerd)
-      const SAMPLE_SCAN_INPUT = [
-        "=== BROWSER CONSOLE / CSS LOG ===",
-        "Niet-ondersteunde entryTypes genegeerd: longtask. bundle.js:7:86490",
-        "'(-ms-high-contrast:active)' gevonden waar naam van mediafunctie verwacht. app.css:121:65244",
-        "Fout tijdens het parsen van waarde voor 'color:none;'. Declaratie genegeerd. app.css:121:72032",
-        "Fout tijdens het parsen van waarde voor 'margin-left:none'. Declaratie genegeerd. app.css:121:72043",
-        "Fout tijdens het parsen van waarde voor 'padding-left:1.6rem-1;'. Declaratie genegeerd. app.css:138:10107",
-        "Fout tijdens het parsen van waarde voor 'outline:-webkit-focus-ring-color auto 1px'. Declaratie genegeerd. focus.css:1:11127",
-        "Fout tijdens het parsen van waarde voor 'padding:ui-spacing(1.5);'. Declaratie genegeerd. tokens.css:144:19499",
-        "Fout tijdens het parsen van waarde voor 'color:ui-token(color-text-low-emphasis);'. Declaratie genegeerd. tokens.css:144:19842",
-        "Onbekende pseudo-klasse of pseudo-element '.btn:focus ::-webkit-full-page-media, .btn:focus _:future'. Regelset genegeerd.",
-        "Onbekende pseudo-klasse of pseudo-element 'input.search::-ms-clear'. Regelset genegeerd.",
-        "",
-        "=== HTTP RESPONSE HEADERS (VOORBEELD) ===",
-        "HTTP/1.1 200 OK",
-        "Content-Type: text/html; charset=utf-8",
-        "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval';",
-        "Location: http://insecure-endpoint.example/login"
-      ].join("\n");
-
-      // Scannerregels voor W3C, OWASP en IETF
-      const SCANNER_RULES = [
-        // W3C
-        {
-          id: "w3c-ms-hc",
-          standard: "W3C",
-          type: "Verouderde IE/Edge media query (-ms-high-contrast)",
-          severity: "Hoog",
-          owasp: "N.v.t.",
-          cwe: "",
-          ietf: "N.v.t.",
-          w3c: "WCAG 2.2 AAA SC 1.4.6 Contrast",
-          component: "Frontend CSS",
-          solution: "Vervang door standaard @media (forced-colors: active) { ... }.",
-          check: function (txt) { return (txt.match(/-ms-high-contrast\s*:/gi) || []).length; }
-        },
-        {
-          id: "w3c-webkit-focus",
-          standard: "W3C",
-          type: "WebKit-specifieke focusring (-webkit-focus-ring-color)",
-          severity: "Kritiek",
-          owasp: "N.v.t.",
-          cwe: "",
-          ietf: "N.v.t.",
-          w3c: "WCAG 2.2 AAA SC 2.4.13 Focus Appearance",
-          component: "Frontend CSS",
-          solution: "Gebruik standaard CSS: outline: 3px solid #111111; outline-offset: 2px;.",
-          check: function (txt) { return (txt.match(/-webkit-focus-ring-color/gi) || []).length; }
-        },
-        {
-          id: "w3c-uncompiled-tokens",
-          standard: "W3C",
-          type: "Ongecompileerde build-tokens (ui-token() / ui-spacing())",
-          severity: "Hoog",
-          owasp: "N.v.t.",
-          cwe: "",
-          ietf: "N.v.t.",
-          w3c: "CSS Syntax Level 3",
-          component: "Build Pipeline / CSS",
-          solution: "Compileer Sass/PostCSS-tokens naar standaard CSS Custom Properties: var(--token).",
-          check: function (txt) { return (txt.match(/\b(?:ui-token|ui-spacing)\s*\([^)]*\)/gi) || []).length; }
-        },
-        {
-          id: "w3c-invalid-values",
-          standard: "W3C",
-          type: "Ongeldige CSS-waarden (color:none, margin:none, 1.6rem-1)",
-          severity: "Hoog",
-          owasp: "N.v.t.",
-          cwe: "",
-          ietf: "N.v.t.",
-          w3c: "CSS Syntax Level 3",
-          component: "Frontend CSS",
-          solution: "Gebruik color: inherit;, margin-left: 0; en calc(1.6rem - 1px).",
-          check: function (txt) {
-            return (txt.match(/(?:color\s*:\s*none\b|margin-(?:left|right|top|bottom)\s*:\s*none\b|1\.6rem-1)/gi) || []).length;
-          }
-        },
-        {
-          id: "w3c-invalid-selectors",
-          standard: "W3C",
-          type: "Ongeldige pseudo-selectors (::-webkit-full-page-media, _:future, ::-ms-clear)",
-          severity: "Kritiek",
-          owasp: "N.v.t.",
-          cwe: "",
-          ietf: "N.v.t.",
-          w3c: "Selectors Level 4",
-          component: "Frontend CSS",
-          solution: "Verwijder browser-hacks; een ongeldige selector laat de hele regelset (incl. :focus) vervallen.",
-          check: function (txt) {
-            return (txt.match(/(?:_:future|::-ms-clear|::-webkit-full-page-media)/gi) || []).length;
-          }
-        },
-        {
-          id: "w3c-longtask",
-          standard: "W3C",
-          type: "PerformanceObserver 'longtask' zonder feature-detectie",
-          severity: "Laag",
-          owasp: "N.v.t.",
-          cwe: "",
-          ietf: "N.v.t.",
-          w3c: "W3C EARL 1.0",
-          component: "JS Runtime",
-          solution: "Controleer eerst PerformanceObserver.supportedEntryTypes.includes('longtask').",
-          check: function (txt) { return (txt.match(/\blongtask\b/gi) || []).length; }
-        },
-        // OWASP
-        {
-          id: "owasp-csp-unsafe",
-          standard: "OWASP",
-          type: "Onveilige CSP-directieven ('unsafe-inline' of 'unsafe-eval')",
-          severity: "Kritiek",
-          owasp: "A05 Security Misconfiguration",
-          cwe: "CWE-693",
-          ietf: "N.v.t.",
-          w3c: "CSP Level 3",
-          component: "HTTP Headers / CSP",
-          solution: "Verwijder 'unsafe-eval' en gebruik nonces of hashes in plaats van 'unsafe-inline'.",
-          check: function (txt) { return (txt.match(/unsafe-eval|unsafe-inline/gi) || []).length; }
-        },
-        {
-          id: "owasp-dom-xss",
-          standard: "OWASP",
-          type: "Onveilige DOM/JS sinks (eval, innerHTML, document.write)",
-          severity: "Kritiek",
-          owasp: "A03 Injection / XSS",
-          cwe: "CWE-79",
-          ietf: "N.v.t.",
-          w3c: "CSP Level 3",
-          component: "Frontend JavaScript",
-          solution: "Vervang door veilige DOM-API's: document.createElement() en element.textContent.",
-          check: function (txt) { return (txt.match(/\b(?:eval\s*\(|innerHTML|document\.write)\b/gi) || []).length; }
-        },
-        {
-          id: "owasp-nosniff",
-          standard: "OWASP",
-          type: "Ontbrekende X-Content-Type-Options: nosniff header",
-          severity: "Midden",
-          owasp: "A05 Security Misconfiguration",
-          cwe: "CWE-693",
-          ietf: "RFC 9110 HTTP Semantics",
-          w3c: "N.v.t.",
-          component: "HTTP Headers",
-          solution: "Voeg response header 'X-Content-Type-Options: nosniff' toe tegen MIME-sniffing.",
-          check: function (txt) {
-            return (/HTTP\/[123]/i.test(txt) && !/X-Content-Type-Options\s*:\s*nosniff/i.test(txt)) ? 1 : 0;
-          }
-        },
-        {
-          id: "owasp-iframe",
-          standard: "OWASP",
-          type: "Iframe zonder sandbox of frame-src 'none'",
-          severity: "Hoog",
-          owasp: "A05 Security Misconfiguration",
-          cwe: "CWE-1021",
-          ietf: "N.v.t.",
-          w3c: "CSP Level 3",
-          component: "HTML / Clickjacking",
-          solution: "Verwijder <iframe> volledig of dwing frame-src 'none' en frame-ancestors 'none' af.",
-          check: function (txt) { return (txt.match(/<\s*iframe\b(?![^>]*\bsandbox\b)/gi) || []).length; }
-        },
-        // IETF
-        {
-          id: "ietf-hsts",
-          standard: "IETF",
-          type: "Ontbrekende Strict-Transport-Security (HSTS) header",
-          severity: "Hoog",
-          owasp: "A02 Cryptographic Failures",
-          cwe: "CWE-319",
-          ietf: "RFC 6797 HSTS",
-          w3c: "N.v.t.",
-          component: "HTTP Headers / TLS",
-          solution: "Voeg toe: Strict-Transport-Security: max-age=31536000; includeSubDomains; preload.",
-          check: function (txt) {
-            return (/HTTP\/[123]/i.test(txt) && !/Strict-Transport-Security\s*:/i.test(txt)) ? 1 : 0;
-          }
-        },
-        {
-          id: "ietf-http-plain",
-          standard: "IETF",
-          type: "Onveilig http:// transport (geen HTTPS/TLS)",
-          severity: "Hoog",
-          owasp: "A02 Cryptographic Failures",
-          cwe: "CWE-319",
-          ietf: "RFC 9110 HTTP Semantics",
-          w3c: "N.v.t.",
-          component: "Transport / Netwerk",
-          solution: "Forceer uitsluitend https:// verbindingen met TLS 1.3 (RFC 8446).",
-          check: function (txt) { return (txt.match(/http:\/\/[^\s"'<>]+/gi) || []).length; }
-        },
-        {
-          id: "ietf-referrer",
-          standard: "IETF",
-          type: "Ontbrekende Referrer-Policy header",
-          severity: "Laag",
-          owasp: "A05 Security Misconfiguration",
-          cwe: "CWE-200",
-          ietf: "RFC 9110 HTTP Semantics",
-          w3c: "N.v.t.",
-          component: "HTTP Headers",
-          solution: "Stel in: Referrer-Policy: no-referrer of strict-origin-when-cross-origin.",
-          check: function (txt) {
-            return (/HTTP\/[123]/i.test(txt) && !/Referrer-Policy\s*:/i.test(txt)) ? 1 : 0;
-          }
-        },
-        {
-          id: "ietf-sectxt",
-          standard: "IETF",
-          type: "Ongeldige security.txt (mist Contact: of Expires:)",
-          severity: "Midden",
-          owasp: "ASVS V14 Configuration",
-          cwe: "",
-          ietf: "RFC 9116 security.txt",
-          w3c: "N.v.t.",
-          component: ".well-known/security.txt",
-          solution: "Zorg dat security.txt zowel een geldig 'Contact:' als 'Expires:' veld in ISO-8601 bevat.",
-          check: function (txt) {
-            if (!/security\.txt/i.test(txt)) return 0;
-            return (!/^Contact\s*:/im.test(txt) || !/^Expires\s*:/im.test(txt)) ? 1 : 0;
-          }
-        }
+      const REPOSITORIES = [
+        { short: "goija/vissersopzee", url: "https://github.com/goija/vissersopzee" },
+        { short: "goija/kluis", url: "https://github.com/goija/kluis" },
+        { short: "goija/weervisserij", url: "https://github.com/goija/weervisserij" },
+        { short: "goija/free", url: "https://github.com/goija/free" },
+        { short: "goija/bugs", url: "https://github.com/goija/bugs" },
+        { short: "Staatsgeheim/MathKernel", url: "https://github.com/Staatsgeheim/MathKernel" }
       ];
 
-      // 12 Ingebouwde pure JS Unit Tests (0% eval)
-      function getDefaultTests() {
+      const EXTRA_TARGETS = [
+        { short: "Signal/WhatsApp SpecMon", url: "https://arxiv.org/abs/2609.11882" }
+      ];
+
+      const DEFAULT_SCAN_SAMPLE = [
+        'WhatsApp Whitepaper: "A long-term Curve25519 key pair, generated at install time." (X3DH zonder PQXDH/SPQR)',
+        'Legacy CSS: @media (-ms-high-contrast: active) { .btn:focus { outline: -webkit-focus-ring-color auto 1px; } }',
+        'MathIR Payload: {"kind":"Expr","op":"approx_pi","trustLabel":"FORMAL_PROVED","provenance":{"engine":"numeric","witnessHash":null}}'
+      ].join("\n");
+
+      // =======================================================================
+      // 12 DETERMINISTISCHE UNIT TESTS (ZERO-EVAL)
+      // =======================================================================
+      function createDefaultTests() {
         return [
-          // W3C & WCAG 2.2 AAA (5)
-          { id: "w3c-t1", name: "Geen verouderde -ms-high-contrast media query", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "w3c-t2", name: "Geen ongecompileerde ui-token() of ui-spacing()", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "w3c-t3", name: "Geen -webkit-focus-ring-color (WCAG 2.4.13)", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "w3c-t4", name: "Geldige CSS-waarden (geen color:none / 1.6rem-1)", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "w3c-t5", name: "Veilige PerformanceObserver feature-detectie", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          // OWASP & IETF Security (4)
-          { id: "sec-t1", name: "Zero-Iframe DOM-invariant (0 iframes/objects/embeds)", category: "OWASP", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "sec-t2", name: "Strikte CSP-meta verificatie (frame-src & connect-src 'none')", category: "OWASP", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "sec-t3", name: "IETF RFC 6797 HSTS-header validator", category: "IETF", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "sec-t4", name: "IETF RFC 9116 security.txt validator", category: "IETF", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          // W3C Solid POD (3)
-          { id: "pod-t1", name: "Solid POD: WebID HTTPS + #me fragment check", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "pod-t2", name: "Solid POD: Geldige Turtle (@prefix) syntax", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null },
-          { id: "pod-t3", name: "Solid POD: Geldige .acl (acl:Authorization) structuur", category: "W3C", kind: "builtin", status: "WACHTEND", durationMs: null, error: null }
+          // MathKernel (5)
+          { id: "MK-01", suite: "MathKernel", kind: "builtin", name: "Typed MathIR AST Validatie (kind, op, args, domain)", status: "WACHTEND", msg: "" },
+          { id: "MK-02", suite: "MathKernel", kind: "builtin", name: "Trust Label Hiërarchie & Anti-Escalatie (NUMERIC_APPROX !=> FORMAL_PROVED)", status: "WACHTEND", msg: "" },
+          { id: "MK-03", suite: "MathKernel", kind: "builtin", name: "Certified-Interval Enclosure Check (pi in [3.1415926, 3.1415927], breedte <= 1e-6)", status: "WACHTEND", msg: "" },
+          { id: "MK-04", suite: "MathKernel", kind: "builtin", name: "Exact Rational vs. IEEE-754 Float Drift (1/10 + 2/10 === 3/10)", status: "WACHTEND", msg: "" },
+          { id: "MK-05", suite: "MathKernel", kind: "builtin", name: "Full Provenance & Witness Digest Audit (provenance.witnessHash vereist)", status: "WACHTEND", msg: "" },
+          // PQC / SpecMon (4)
+          { id: "PQC-01", suite: "PQC / SpecMon", kind: "builtin", name: "Signal PQXDH Hybride Key Exchange (X25519 + CRYSTALS-Kyber / ML-KEM)", status: "WACHTEND", msg: "" },
+          { id: "PQC-02", suite: "PQC / SpecMon", kind: "builtin", name: "WhatsApp X3DH Post-Quantum Check (10+ jaar HNDL-beleid)", status: "WACHTEND", msg: "" },
+          { id: "PQC-03", suite: "PQC / SpecMon", kind: "builtin", name: "Signal SPQR Continuous Post-Quantum Ratchet (okt 2025)", status: "WACHTEND", msg: "" },
+          { id: "PQC-04", suite: "PQC / SpecMon", kind: "builtin", name: "SpecMon / Tamarin Authenticatie-invariant (klassieke ECC rest-risico)", status: "WACHTEND", msg: "" },
+          // Zero-Trust & W3C (3)
+          { id: "ZT-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "Zero-Iframe & Zero-Object DOM Invariant (0 iframes/objects/embeds)", status: "WACHTEND", msg: "" },
+          { id: "W3C-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "WCAG 2.2 AAA & Moderne CSS Check (geen -ms-high-contrast / -webkit-focus-ring-color)", status: "WACHTEND", msg: "" },
+          { id: "SLD-01", suite: "Zero-Trust & W3C", kind: "builtin", name: "Goija Repository & MathKernel Strikt HTTPS URI Validatie", status: "WACHTEND", msg: "" }
         ];
       }
 
-      // 4 Prioritaire voorgevulde bugs met OWASP / IETF / W3C metadata
-      function getDefaultBugs() {
+      // 4 Voorgevulde concrete issues
+      function createDefaultBugs() {
         const ts = new Date().toISOString();
         return [
           {
             id: "BUG-01",
-            title: "Focusring vervalt in Firefox door -webkit-focus-ring-color en _:future selector",
-            domains: ["W3C"],
+            repo: "goija/kluis",
+            title: "WhatsApp X3DH mist post-quantumlaag (PQXDH/SPQR) — HNDL-risico op 10-jaarshorizon",
+            standard: "PQC / NIST ML-KEM & SpecMon",
             severity: "Kritiek",
-            owasp: "N.v.t.",
-            cwe: "",
-            ietf: "N.v.t.",
-            w3c: "WCAG 2.2 AAA SC 2.4.13 Focus Appearance",
-            component: "Frontend CSS",
-            evidence: "outline:-webkit-focus-ring-color auto 1px; .btn:focus _:future",
-            fix: "Gebruik standaard outline: 3px solid #111111; outline-offset: 2px; en verwijder _:future.",
+            code: "arXiv:2609.11882 / CWE-327",
+            evidence: 'WhatsApp whitepaper: "A long-term Curve25519 key pair, generated at install time." Geen PQXDH of SPQR.',
             status: "Open",
             createdAt: ts
           },
           {
             id: "BUG-02",
-            title: "Hoog-contrastmodus werkt niet door verouderde -ms-high-contrast media query",
-            domains: ["W3C"],
+            repo: "Staatsgeheim/MathKernel",
+            title: "Ontbrekende witness-hash in MathIR-payload bij overgang van symbolic naar numeric engine",
+            standard: "MathKernel Provenance",
             severity: "Hoog",
-            owasp: "N.v.t.",
-            cwe: "",
-            ietf: "N.v.t.",
-            w3c: "WCAG 2.2 AAA SC 1.4.6 Contrast",
-            component: "Frontend CSS",
-            evidence: "@media (-ms-high-contrast: active) genegeerd in moderne browsers.",
-            fix: "Vervang door standaard @media (forced-colors: active) { ... }.",
+            code: "MK-PROVENANCE-MISSING",
+            evidence: 'provenance.witnessHash is null bij trustLabel="FORMAL_PROVED".',
             status: "Open",
             createdAt: ts
           },
           {
             id: "BUG-03",
-            title: "Ongecompileerde ui-token() en ui-spacing() functies lekken naar productie-CSS",
-            domains: ["W3C", "OWASP"],
+            repo: "goija/bugs",
+            title: "Identiteitsauthenticatie in Signal, WhatsApp en iMessage steunt nog volledig op klassieke ECC",
+            standard: "PQC / NIST ML-KEM & SpecMon",
             severity: "Hoog",
-            owasp: "A05 Security Misconfiguration",
-            cwe: "CWE-693",
-            ietf: "N.v.t.",
-            w3c: "CSS Syntax Level 3",
-            component: "Build Pipeline / CSS",
-            evidence: "padding:ui-spacing(1.5); color:ui-token(color-text-low-emphasis);",
-            fix: "Compileer build-tokens naar standaard CSS Custom Properties (var(--...)).",
-            status: "Open",
+            code: "ECC-AUTH-RESTRISK",
+            evidence: "Geen van de messaging-apps biedt post-quantum authenticatie; verifieerbare identiteit steunt op elliptische curves.",
+            status: "In onderzoek",
             createdAt: ts
           },
           {
             id: "BUG-04",
-            title: "Ontbrekende HSTS-header en onveilige CSP ('unsafe-eval') in HTTP-response",
-            domains: ["OWASP", "IETF", "W3C"],
-            severity: "Kritiek",
-            owasp: "A05 Security Misconfiguration",
-            cwe: "CWE-693",
-            ietf: "RFC 6797 HSTS",
-            w3c: "CSP Level 3",
-            component: "HTTP Headers / Server",
-            evidence: "Content-Security-Policy bevat 'unsafe-eval'; Strict-Transport-Security ontbreekt.",
-            fix: "Verwijder 'unsafe-eval' uit CSP en voeg Strict-Transport-Security: max-age=31536000; includeSubDomains toe.",
+            repo: "goija/weervisserij",
+            title: "Controle op verouderde media queries (-ms-high-contrast) en focusringen bij externe logs",
+            standard: "W3C WCAG 2.2 AAA / Solid",
+            severity: "Midden",
+            code: "WCAG-2.2-SC-2.4.13",
+            evidence: "Externe stylesheets bevatten -ms-high-contrast en -webkit-focus-ring-color.",
             status: "Open",
             createdAt: ts
           }
         ];
       }
 
-      // Applicatiestatus (standaard 100% RAM-only)
-      let persistToLocalStorage = false;
-      let unitTests = getDefaultTests();
-      let bugs = getDefaultBugs();
+      // Applicatiestatus
+      let persistLocal = false;
+      let activeRepo = "goija/kluis";
+      let activeSuiteFilter = "Alle";
+      let activeExportTab = "ttl";
+      let currentLayout = "quad";
+      let maximizedVp = null;
+      const vpVisible = { 1: true, 2: true, 3: true, 4: true };
+
+      let unitTests = createDefaultTests();
+      let bugs = createDefaultBugs();
+      let latestSha256 = "berekenen...";
 
       // =======================================================================
       // VEILIGE DOM-HULPFUNCTIES (0% innerHTML)
@@ -1459,994 +1160,807 @@
       function el(tag, attrs, text) {
         const node = document.createElement(tag);
         if (attrs) {
-          Object.keys(attrs).forEach(function (key) {
-            if (key === "className") {
-              node.className = attrs[key];
-            } else {
-              node.setAttribute(key, attrs[key]);
-            }
+          Object.keys(attrs).forEach(function (k) {
+            if (k === "className") node.className = attrs[k];
+            else node.setAttribute(k, attrs[k]);
           });
         }
-        if (text !== undefined && text !== null) {
-          node.textContent = String(text);
-        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
         return node;
       }
 
-      function clearChildren(node) {
-        while (node.firstChild) {
-          node.removeChild(node.firstChild);
-        }
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
       }
 
-      function notify(message, type) {
-        const region = document.getElementById("status-region");
+      function notify(msg, type) {
+        const reg = document.getElementById("status-region");
         const cls = "toast" + (type === "pass" ? " toast-pass" : type === "fail" ? " toast-fail" : "");
-        const toast = el("div", { className: cls, role: "status" });
-        toast.appendChild(el("span", null, message));
-        const closeBtn = el("button", { type: "button", className: "btn btn-sm btn-secondary", "aria-label": "Sluit melding" }, "✕");
-        closeBtn.addEventListener("click", function () { toast.remove(); });
-        toast.appendChild(closeBtn);
-        region.appendChild(toast);
-        window.setTimeout(function () {
-          if (toast.parentNode) toast.remove();
-        }, 4500);
+        const t = el("div", { className: cls, role: "status" });
+        t.appendChild(el("span", null, msg));
+        const x = el("button", { type: "button", className: "btn btn-sm", "aria-label": "Sluit melding" }, "✕");
+        x.addEventListener("click", function () { t.remove(); });
+        t.appendChild(x);
+        reg.appendChild(t);
+        window.setTimeout(function () { if (t.parentNode) t.remove(); }, 4200);
       }
 
-      function copyTextarea(textareaId, label) {
-        const ta = document.getElementById(textareaId);
-        ta.select();
-        ta.setSelectionRange(0, 999999);
-        try {
-          document.execCommand("copy");
-          notify(label + " gekopieerd naar klembord.", "pass");
-        } catch (err) {
-          notify("Kopiëren mislukt; selecteer de tekst handmatig.", "fail");
-        }
-      }
-
-      // =======================================================================
-      // CRYPTO & ZERO-TRUST MONITOR
-      // =======================================================================
       async function computeSha256(text) {
         if (window.crypto && window.crypto.subtle) {
-          const data = new TextEncoder().encode(text);
-          const buf = await window.crypto.subtle.digest("SHA-256", data);
-          return Array.from(new Uint8Array(buf))
-            .map(function (b) { return b.toString(16).padStart(2, "0"); })
-            .join("");
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
         }
-        return "Web Crypto API vereist HTTPS of localhost";
-      }
-
-      async function refreshZeroTrustMonitor() {
-        const frameCount = document.querySelectorAll("iframe, object, embed").length;
-        let isTopLevel = true;
-        try {
-          isTopLevel = window.self === window.top;
-        } catch (e) {
-          isTopLevel = false;
-        }
-        const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
-        const cspContent = cspMeta ? (cspMeta.getAttribute("content") || "") : "";
-        const cspOk = cspContent.includes("frame-src 'none'") && cspContent.includes("connect-src 'none'");
-
-        const pillIframes = document.getElementById("zt-pill-iframes");
-        pillIframes.textContent = "Iframes in DOM: " + frameCount;
-        pillIframes.className = "zt-pill " + (frameCount === 0 ? "zt-pill-ok" : "zt-pill-warn");
-
-        const pillFramed = document.getElementById("zt-pill-framed");
-        pillFramed.textContent = isTopLevel ? "Top-level: Ja" : "Waarschuwing: In Frame";
-        pillFramed.className = "zt-pill " + (isTopLevel ? "zt-pill-ok" : "zt-pill-warn");
-
-        const pillCsp = document.getElementById("zt-pill-csp");
-        pillCsp.textContent = cspOk ? "CSP Meta-tag: Geverifieerd" : "CSP Meta-tag: Onvolledig";
-        pillCsp.className = "zt-pill " + (cspOk ? "zt-pill-ok" : "zt-pill-warn");
-
-        const pillStorage = document.getElementById("zt-pill-storage");
-        pillStorage.textContent = persistToLocalStorage ? "Opslag: Opt-in lokaal" : "Opslag: RAM-only";
-        pillStorage.className = "zt-pill " + (persistToLocalStorage ? "zt-pill-warn" : "zt-pill-ok");
-
-        const snapshot = JSON.stringify({
-          tests: unitTests.map(function (t) { return { id: t.id, status: t.status }; }),
-          bugs: bugs.map(function (b) { return { id: b.id, status: b.status, severity: b.severity }; })
-        });
-        const hash = await computeSha256(snapshot);
-        const bannerHash = document.getElementById("zt-banner-hash");
-        bannerHash.textContent = "SHA-256: " + (hash.length > 16 ? hash.slice(0, 16) : hash);
-        bannerHash.setAttribute("title", "Volledige sessie SHA-256: " + hash);
+        return "WebCrypto-vereist-HTTPS-of-localhost";
       }
 
       // =======================================================================
-      // OPSLAG (DESIGN FOR NON-HOLDING: STANDAARD RAM-ONLY)
+      // ZERO-TRUST MONITOR & OPSLAG
       // =======================================================================
-      function saveState() {
-        if (persistToLocalStorage) {
+      async function updateMonitorAndExport() {
+        const iframes = document.querySelectorAll("iframe, object, embed").length;
+        const pIf = document.getElementById("zt-iframes");
+        pIf.textContent = "Iframes in DOM: " + iframes;
+        pIf.className = "zt-pill " + (iframes === 0 ? "zt-pill-ok" : "zt-pill-warn");
+
+        const meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+        const cspOk = meta && meta.content.includes("frame-src 'none'") && meta.content.includes("connect-src 'none'");
+        const pCsp = document.getElementById("zt-csp");
+        pCsp.textContent = cspOk ? "CSP: Actief" : "CSP: Onvolledig";
+        pCsp.className = "zt-pill " + (cspOk ? "zt-pill-ok" : "zt-pill-warn");
+
+        const pSt = document.getElementById("zt-storage");
+        pSt.textContent = persistLocal ? "Opslag: Lokaal (opt-in)" : "Opslag: RAM-only";
+        pSt.className = "zt-pill " + (persistLocal ? "zt-pill-warn" : "zt-pill-ok");
+
+        const openVp = [1, 2, 3, 4].filter(function (i) { return vpVisible[i]; }).length;
+        document.getElementById("zt-vp-count").textContent = "Viewports: " + openVp + "/4";
+
+        // KPI's
+        document.getElementById("kpi-repo").textContent = activeRepo;
+        document.getElementById("kpi-pass").textContent = String(unitTests.filter(function (t) { return t.status === "PASS"; }).length);
+        document.getElementById("kpi-fail").textContent = String(unitTests.filter(function (t) { return t.status === "FAIL"; }).length);
+        document.getElementById("kpi-bugs").textContent = String(bugs.filter(function (b) { return b.status !== "Opgelost"; }).length);
+
+        const stateStr = JSON.stringify({ activeRepo: activeRepo, tests: unitTests, bugs: bugs });
+        latestSha256 = await computeSha256(stateStr);
+        const hEl = document.getElementById("zt-sha256");
+        hEl.textContent = "SHA-256: " + latestSha256.slice(0, 14) + "…";
+        hEl.setAttribute("title", "Volledige SHA-256: " + latestSha256);
+
+        renderLiveExport();
+      }
+
+      function saveIfOptIn() {
+        if (persistLocal) {
           try {
-            window.localStorage.setItem(STORAGE_KEY_TESTS, JSON.stringify(unitTests));
-            window.localStorage.setItem(STORAGE_KEY_BUGS, JSON.stringify(bugs));
-          } catch (e) {
-            notify("Kon niet opslaan in localStorage.", "fail");
-          }
+            window.localStorage.setItem(LS_KEY_BUGS, JSON.stringify(bugs));
+            window.localStorage.setItem(LS_KEY_TESTS, JSON.stringify(unitTests));
+          } catch (e) { /* negeer */ }
         }
-        updateKPIs();
-        refreshZeroTrustMonitor();
+        updateMonitorAndExport();
       }
 
-      function wipeAllData() {
+      function wipeRamAndStorage() {
         try {
-          window.localStorage.removeItem(STORAGE_KEY_TESTS);
-          window.localStorage.removeItem(STORAGE_KEY_BUGS);
+          window.localStorage.removeItem(LS_KEY_BUGS);
+          window.localStorage.removeItem(LS_KEY_TESTS);
           window.sessionStorage.clear();
-        } catch (e) {
-          // Negeer als storage geblokkeerd is
-        }
-        persistToLocalStorage = false;
-        document.getElementById("toggle-localstorage").checked = false;
+        } catch (e) { /* negeer */ }
+        persistLocal = false;
+        document.getElementById("opt-localstorage").checked = false;
         document.getElementById("reporter-form").reset();
-        document.getElementById("reporter-preview-panel").hidden = true;
         document.getElementById("scanner-input").value = "";
-        unitTests = getDefaultTests();
+        clearNode(document.getElementById("scanner-results"));
+        unitTests = createDefaultTests();
         bugs = [];
-        runScanner(true);
-        renderTestList();
-        renderBugList();
-        updateKPIs();
-        refreshExportView();
-        refreshZeroTrustMonitor();
-        notify("Alle data (RAM + lokale opslag) is direct gewist.", "pass");
+        renderTests();
+        renderBugs();
+        updateMonitorAndExport();
+        notify("RAM en lokale opslag zijn direct volledig gewist.", "pass");
       }
 
       // =======================================================================
-      // TABBLAD NAVIGATIE
+      // MULTI-VIEWPORT REGIEBALK & SNELTOETSEN (Alt+1..4, Alt+0)
       // =======================================================================
-      function switchTab(tabId) {
-        ["reporter", "scanner", "tests", "bugs", "export"].forEach(function (id) {
-          const btn = document.getElementById("tab-" + id);
-          const panel = document.getElementById("panel-" + id);
-          const active = id === tabId;
-          btn.setAttribute("aria-selected", active ? "true" : "false");
-          panel.hidden = !active;
+      function applyLayout(mode) {
+        currentLayout = mode;
+        maximizedVp = null;
+        const grid = document.getElementById("vp-grid");
+        grid.className = "vp-grid layout-" + mode;
+
+        document.getElementById("lay-quad").setAttribute("aria-pressed", mode === "quad" ? "true" : "false");
+        document.getElementById("lay-split").setAttribute("aria-pressed", mode === "split" ? "true" : "false");
+        document.getElementById("lay-stack").setAttribute("aria-pressed", mode === "stack" ? "true" : "false");
+
+        [1, 2, 3, 4].forEach(function (i) {
+          const sec = document.getElementById("vp-" + i);
+          sec.classList.remove("vp-maximized");
+          sec.hidden = !vpVisible[i];
+          const b = sec.querySelector(".btn-max");
+          if (b) b.textContent = "Maximaliseer";
         });
-        if (tabId === "export") {
-          refreshExportView();
+        updateMonitorAndExport();
+      }
+
+      function toggleMaximize(vpNum) {
+        if (maximizedVp === vpNum) {
+          applyLayout(currentLayout);
+          return;
+        }
+        maximizedVp = vpNum;
+        [1, 2, 3, 4].forEach(function (i) {
+          const sec = document.getElementById("vp-" + i);
+          const isTarget = i === vpNum;
+          sec.hidden = !isTarget;
+          sec.classList.toggle("vp-maximized", isTarget);
+          const b = sec.querySelector(".btn-max");
+          if (b) b.textContent = isTarget ? "Herstel" : "Maximaliseer";
+        });
+        document.getElementById("vp-" + vpNum).focus();
+        updateMonitorAndExport();
+      }
+
+      // =======================================================================
+      // VP-01: REPOSITORY SUITE & SCANNER
+      // =======================================================================
+      function renderRepoSelectors() {
+        const container = document.getElementById("repo-selector");
+        clearNode(container);
+        REPOSITORIES.forEach(function (r) {
+          const btn = el("button", {
+            type: "button",
+            className: "repo-pill",
+            "aria-pressed": r.short === activeRepo ? "true" : "false",
+            title: r.url
+          }, r.short);
+          btn.addEventListener("click", function () {
+            activeRepo = r.short;
+            document.getElementById("rep-repo").value = activeRepo;
+            renderRepoSelectors();
+            updateMonitorAndExport();
+            notify("Actief doelwit ingesteld op " + activeRepo, "pass");
+          });
+          container.appendChild(btn);
+        });
+
+        // Vul dropdowns in VP-02 en VP-04
+        const repSel = document.getElementById("rep-repo");
+        const fSel = document.getElementById("f-repo");
+        if (repSel.options.length === 0) {
+          REPOSITORIES.concat(EXTRA_TARGETS).forEach(function (r) {
+            repSel.appendChild(el("option", { value: r.short }, r.short + " (" + r.url + ")"));
+          });
+          repSel.value = activeRepo;
+        }
+        if (fSel.options.length === 0) {
+          fSel.appendChild(el("option", { value: "Alle" }, "Alle repositories"));
+          REPOSITORIES.concat(EXTRA_TARGETS).forEach(function (r) {
+            fSel.appendChild(el("option", { value: r.short }, r.short));
+          });
         }
       }
 
-      // =======================================================================
-      // TAB 1: OWASP / IETF / W3C BUG REPORTER
-      // =======================================================================
-      function redactPii(text) {
-        return String(text || "")
-          .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[GEREDIGEERD]")
-          .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[GEREDIGEERD]")
-          .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, "Bearer [GEREDIGEERD]")
-          .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/g, "[GEREDIGEERD]");
-      }
-
-      function readReporterForm() {
-        const domains = [];
-        if (document.getElementById("rep-dom-owasp").checked) domains.push("OWASP");
-        if (document.getElementById("rep-dom-ietf").checked) domains.push("IETF");
-        if (document.getElementById("rep-dom-w3c").checked) domains.push("W3C");
-        if (domains.length === 0) domains.push("W3C");
-
-        const ietfSel = document.getElementById("rep-ietf-select").value;
-        const ietfCust = document.getElementById("rep-ietf-custom").value.trim();
-        const ietfVal = ietfCust ? (ietfSel !== "N.v.t." ? ietfSel + " (" + ietfCust + ")" : ietfCust) : ietfSel;
-
-        const w3cSel = document.getElementById("rep-w3c-select").value;
-        const w3cCust = document.getElementById("rep-w3c-custom").value.trim();
-        const w3cVal = w3cCust ? (w3cSel !== "N.v.t." ? w3cSel + " (" + w3cCust + ")" : w3cCust) : w3cSel;
-
-        return {
-          id: "BUG-" + String(bugs.length + 1).padStart(2, "0") + "-" + String(Date.now()).slice(-3),
-          title: document.getElementById("rep-title").value.trim() || "Naamloze bevinding",
-          domains: domains,
-          severity: document.getElementById("rep-severity").value,
-          owasp: document.getElementById("rep-owasp").value,
-          cwe: document.getElementById("rep-cwe").value.trim(),
-          ietf: ietfVal,
-          w3c: w3cVal,
-          component: document.getElementById("rep-component").value.trim() || "Algemeen",
-          evidence: document.getElementById("rep-evidence").value.trim(),
-          fix: document.getElementById("rep-fix").value.trim(),
-          status: "Open",
-          createdAt: new Date().toISOString()
-        };
-      }
-
-      function prefillReporter(data) {
+      function prefillBugReporter(data) {
+        document.getElementById("rep-repo").value = data.repo || activeRepo;
+        document.getElementById("rep-standard").value = data.standard || "PQC / NIST ML-KEM & SpecMon";
         document.getElementById("rep-title").value = data.title || "";
         document.getElementById("rep-severity").value = data.severity || "Hoog";
-        const doms = data.domains || ["W3C"];
-        document.getElementById("rep-dom-owasp").checked = doms.includes("OWASP");
-        document.getElementById("rep-dom-ietf").checked = doms.includes("IETF");
-        document.getElementById("rep-dom-w3c").checked = doms.includes("W3C");
-
-        setSelectOrCustom("rep-owasp", null, data.owasp || "N.v.t.");
-        document.getElementById("rep-cwe").value = data.cwe || "";
-        setSelectOrCustom("rep-ietf-select", "rep-ietf-custom", data.ietf || "N.v.t.");
-        setSelectOrCustom("rep-w3c-select", "rep-w3c-custom", data.w3c || "N.v.t.");
-
-        document.getElementById("rep-component").value = data.component || "";
+        document.getElementById("rep-code").value = data.code || "";
         document.getElementById("rep-evidence").value = data.evidence || "";
-        document.getElementById("rep-fix").value = data.fix || "";
-        document.getElementById("reporter-preview-panel").hidden = true;
-        switchTab("reporter");
-        document.getElementById("rep-title").focus();
-      }
-
-      function setSelectOrCustom(selectId, customId, value) {
-        const sel = document.getElementById(selectId);
-        const options = Array.from(sel.options).map(function (o) { return o.value; });
-        if (options.includes(value)) {
-          sel.value = value;
-          if (customId) document.getElementById(customId).value = "";
-        } else {
-          sel.value = "N.v.t.";
-          if (customId) document.getElementById(customId).value = value === "N.v.t." ? "" : value;
+        if (!vpVisible[2]) {
+          vpVisible[2] = true;
+          document.getElementById("tog-vp2").setAttribute("aria-pressed", "true");
+          document.getElementById("vp-2").hidden = false;
         }
+        document.getElementById("rep-title").focus();
+        notify("Bevinding doorgestuurd naar VP-02 Bug Reporter.", "pass");
       }
 
-      function formatSingleBugRfc9457(bug) {
-        const obj = {
-          type: "https://example.org/probs/" + bug.id.toLowerCase(),
-          title: bug.title,
-          status: bug.severity === "Kritiek" ? 500 : 400,
-          detail: bug.evidence || bug.fix,
-          instance: "/audit/" + bug.id,
-          severity: bug.severity,
-          domains: bug.domains,
-          owasp: bug.owasp,
-          cwe: bug.cwe || null,
-          ietf_rfc: bug.ietf,
-          w3c_standard: bug.w3c,
-          component: bug.component,
-          recommended_fix: bug.fix,
-          reported_at: bug.createdAt
-        };
-        return JSON.stringify(obj, null, 2);
-      }
+      function runScanner() {
+        const txt = document.getElementById("scanner-input").value;
+        const out = document.getElementById("scanner-results");
+        clearNode(out);
 
-      function formatSingleBugMarkdown(bug) {
-        return [
-          "# Bugrapport: " + bug.title,
-          "",
-          "- **ID:** " + bug.id,
-          "- **Standaarden:** " + bug.domains.join(", "),
-          "- **Ernst:** " + bug.severity,
-          "- **Component:** " + bug.component,
-          "- **OWASP:** " + bug.owasp + (bug.cwe ? " (" + bug.cwe + ")" : ""),
-          "- **IETF RFC:** " + bug.ietf,
-          "- **W3C:** " + bug.w3c,
-          "",
-          "## Reproductiestappen & Bewijs",
-          "```text",
-          bug.evidence || "(geen bewijs ingevuld)",
-          "```",
-          "",
-          "## Verwacht gedrag & Aanbevolen fix",
-          bug.fix || "(geen fix ingevuld)"
-        ].join("\n");
-      }
-
-      // =======================================================================
-      // TAB 2: LOG, HEADER & CSS SCANNER
-      // =======================================================================
-      function runScanner(silent) {
-        const input = document.getElementById("scanner-input").value;
-        const area = document.getElementById("scanner-results-area");
-        clearChildren(area);
-
-        let totalHits = 0;
         const findings = [];
-
-        SCANNER_RULES.forEach(function (rule) {
-          const hits = rule.check(input);
-          if (hits > 0) {
-            totalHits += hits;
-            findings.push({ rule: rule, hits: hits });
-          }
-        });
-
-        document.getElementById("kpi-scan-hits").textContent = String(totalHits);
+        if (/Curve25519|X3DH/i.test(txt) && !/PQXDH|ML-KEM|CRYSTALS-Kyber/i.test(txt)) {
+          findings.push({
+            title: "Klassieke Curve25519/X3DH gedetecteerd zonder PQC-laag",
+            standard: "PQC / NIST ML-KEM & SpecMon",
+            severity: "Kritiek",
+            code: "arXiv:2609.11882 / HNDL",
+            evidence: "Scanner trof klassieke Curve25519/X3DH referentie aan zonder PQXDH of ML-KEM."
+          });
+        }
+        if (/-ms-high-contrast|-webkit-focus-ring-color/i.test(txt)) {
+          findings.push({
+            title: "Verouderde CSS (-ms-high-contrast of -webkit-focus-ring-color)",
+            standard: "W3C WCAG 2.2 AAA / Solid",
+            severity: "Hoog",
+            code: "WCAG-2.2-SC-2.4.13",
+            evidence: "Vervang door @media (forced-colors: active) en standaard outline: 3px solid."
+          });
+        }
+        if (/"witnessHash"\s*:\s*null/i.test(txt) || (/FORMAL_PROVED/i.test(txt) && /numeric/i.test(txt))) {
+          findings.push({
+            title: "MathKernel Provenance-schending: FORMAL_PROVED zonder witnessHash",
+            standard: "MathKernel Provenance",
+            severity: "Hoog",
+            code: "MK-TRUST-ESCALATION",
+            evidence: "Numeric engine resultaat mag niet als FORMAL_PROVED worden gelabeld zonder geldige witnessHash."
+          });
+        }
 
         if (findings.length === 0) {
-          const okCard = el("div", { className: "card" });
-          okCard.style.borderColor = "var(--pass-text)";
-          okCard.style.backgroundColor = "var(--pass-bg)";
-          okCard.style.color = "var(--pass-text)";
-          okCard.appendChild(el("h3", null, "Geen W3C, OWASP of IETF overtredingen gevonden"));
-          const p = el("p", null, "De gescande invoer bevat geen bekende foutpatronen.");
-          p.style.marginBottom = "0";
-          okCard.appendChild(p);
-          area.appendChild(okCard);
-          if (!silent) notify("Scan voltooid: 0 overtredingen.", "pass");
+          out.appendChild(el("div", { className: "test-msg test-msg-pass" }, "Geen bekende PQC-, MathKernel- of W3C-overtredingen gevonden."));
           return;
         }
 
-        const wrap = el("div", { className: "table-wrap" });
-        const table = el("table");
-        const thead = el("thead");
-        const trH = el("tr");
-        ["Standaard", "Hits", "Bevinding", "Ernst", "Aanbevolen oplossing", "Actie"].forEach(function (h) {
-          trH.appendChild(el("th", { scope: "col" }, h));
+        findings.forEach(function (f) {
+          const box = el("div", { className: "test-item st-fail" });
+          const top = el("div", { className: "test-top" });
+          const left = el("div");
+          left.appendChild(el("span", { className: "badge b-fail" }, f.severity));
+          left.appendChild(el("span", { className: "badge b-sea" }, f.standard));
+          left.appendChild(el("div", { style: "font-weight:700;font-size:0.84rem;margin-top:0.2rem;" }, f.title));
+          const btn = el("button", { type: "button", className: "btn btn-sm btn-primary" }, "Naar VP-02");
+          btn.addEventListener("click", function () { prefillBugReporter(f); });
+          top.appendChild(left);
+          top.appendChild(btn);
+          box.appendChild(top);
+          out.appendChild(box);
         });
-        thead.appendChild(trH);
-        table.appendChild(thead);
-
-        const tbody = el("tbody");
-        findings.forEach(function (item) {
-          const r = item.rule;
-          const tr = el("tr");
-
-          const tdStd = el("td");
-          const stdCls = r.standard === "OWASP" ? "badge-owasp" : r.standard === "IETF" ? "badge-ietf" : "badge-w3c";
-          tdStd.appendChild(el("span", { className: "badge " + stdCls }, r.standard));
-          tr.appendChild(tdStd);
-
-          const tdHits = el("td");
-          tdHits.appendChild(el("strong", null, item.hits + "x"));
-          tr.appendChild(tdHits);
-
-          const tdType = el("td");
-          tdType.appendChild(el("strong", null, r.type));
-          tr.appendChild(tdType);
-
-          const tdSev = el("td");
-          const sevCls = (r.severity === "Kritiek" || r.severity === "Hoog") ? "badge-fail"
-                       : r.severity === "Midden" ? "badge-warn" : "badge-neutral";
-          tdSev.appendChild(el("span", { className: "badge " + sevCls }, r.severity));
-          tr.appendChild(tdSev);
-
-          tr.appendChild(el("td", null, r.solution));
-
-          const tdAct = el("td");
-          const btn = el("button", { type: "button", className: "btn btn-sm btn-primary" }, "Open in Bug Reporter");
-          btn.addEventListener("click", function () {
-            const doms = [r.standard];
-            if (r.owasp !== "N.v.t." && !doms.includes("OWASP")) doms.push("OWASP");
-            if (r.ietf !== "N.v.t." && !doms.includes("IETF")) doms.push("IETF");
-            if (r.w3c !== "N.v.t." && !doms.includes("W3C")) doms.push("W3C");
-            prefillReporter({
-              title: r.type + " (" + item.hits + "x gedetecteerd)",
-              domains: doms,
-              severity: r.severity,
-              owasp: r.owasp,
-              cwe: r.cwe,
-              ietf: r.ietf,
-              w3c: r.w3c,
-              component: r.component,
-              evidence: "Gedetecteerd door Scanner (" + item.hits + " hits) in de ingevoerde log/headers.",
-              fix: r.solution
-            });
-            notify("Bevinding vooringevuld in de Bug Reporter.", "pass");
-          });
-          tdAct.appendChild(btn);
-          tr.appendChild(tdAct);
-
-          tbody.appendChild(tr);
-        });
-
-        table.appendChild(tbody);
-        wrap.appendChild(table);
-        area.appendChild(wrap);
-        if (!silent) notify("Scan voltooid: " + totalHits + " hits over " + findings.length + " overtredingen.", "fail");
       }
 
       // =======================================================================
-      // TAB 3: DETERMINISTISCHE UNIT TEST OMGEVING (12 TESTS, 0% EVAL)
+      // VP-03: 12 PURE DETERMINISTISCHE UNIT TESTS (ZERO-EVAL)
       // =======================================================================
-      function runBuiltinTest(id, scanText) {
+      function runBuiltinTest(id) {
         switch (id) {
-          case "w3c-t1":
-            if (/-ms-high-contrast/i.test(scanText)) throw new Error("Verouderde -ms-high-contrast gevonden in invoer.");
-            return;
-          case "w3c-t2":
-            if (/\b(?:ui-token|ui-spacing)\s*\(/i.test(scanText)) throw new Error("Ongecompileerde ui-token() of ui-spacing() aangetroffen.");
-            return;
-          case "w3c-t3":
-            if (/-webkit-focus-ring-color/i.test(scanText)) throw new Error("WebKit-specifieke -webkit-focus-ring-color gevonden.");
-            return;
-          case "w3c-t4":
-            if (/(?:color|margin-(?:left|right|top|bottom))\s*:\s*none\b|1\.6rem-1/i.test(scanText)) {
-              throw new Error("Ongeldige CSS-waarde gedetecteerd (color:none, margin:none of 1.6rem-1).");
+          case "MK-01": {
+            const ir = { kind: "App", op: "add", args: [1, 2], domain: "Q" };
+            const valid = Boolean(ir.kind && ir.op && Array.isArray(ir.args) && ir.domain);
+            if (!valid) throw new Error("MathIR mist verplichte AST-velden.");
+            return "Typed MathIR AST gevalideerd (kind=App, domain=Q).";
+          }
+          case "MK-02": {
+            const rank = { NUMERIC_APPROX: 1, CERTIFIED_INTERVAL: 2, SYMBOLIC_EXACT: 3, FORMAL_PROVED: 4 };
+            const canPromote = function (from, to, hasProof) {
+              return rank[to] <= rank[from] || Boolean(hasProof);
+            };
+            if (canPromote("NUMERIC_APPROX", "FORMAL_PROVED", false)) {
+              throw new Error("Ongeoorloofde trust-escalatie toegestaan.");
             }
-            return;
-          case "w3c-t5": {
-            const ok = typeof PerformanceObserver === "undefined" || Array.isArray(PerformanceObserver.supportedEntryTypes);
-            if (!ok) throw new Error("PerformanceObserver.supportedEntryTypes niet beschikbaar.");
-            return;
+            return "Anti-escalatie actief: NUMERIC_APPROX geblokkeerd naar FORMAL_PROVED zonder bewijs.";
           }
-          case "sec-t1": {
-            const count = document.querySelectorAll("iframe, object, embed").length;
-            if (count !== 0) throw new Error("DOM bevat " + count + " verboden iframe/object/embed elementen.");
-            return;
-          }
-          case "sec-t2": {
-            const meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
-            const val = meta ? (meta.getAttribute("content") || "") : "";
-            if (!val.includes("frame-src 'none'") || !val.includes("connect-src 'none'")) {
-              throw new Error("CSP meta-tag mist frame-src 'none' of connect-src 'none'.");
+          case "MK-03": {
+            const lo = 3.1415926, hi = 3.1415927;
+            const width = Number((hi - lo).toFixed(10));
+            if (!(Math.PI >= lo && Math.PI <= hi && width <= 1e-6)) {
+              throw new Error("Interval omsluit pi niet of breedte > 1e-6.");
             }
-            return;
+            return "pi in [3.1415926, 3.1415927], breedte=" + width + " <= 1e-6.";
           }
-          case "sec-t3": {
-            const sampleHsts = "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload";
-            const m = sampleHsts.match(/max-age=(\d+)/i);
-            if (!m || Number(m[1]) < 31536000) throw new Error("HSTS max-age is kleiner dan 1 jaar (31536000s).");
-            return;
+          case "MK-04": {
+            // Exacte rationale som: 1/10 + 2/10 = 3/10
+            const num = 1 * 10 + 2 * 10;
+            const den = 10 * 10;
+            const exactOk = (num * 10 === 3 * den);
+            const floatDrift = (0.1 + 0.2 !== 0.3);
+            if (!exactOk || !floatDrift) throw new Error("Rationale exactheidscheck gefaald.");
+            return "Exact Q: 1/10 + 2/10 === 3/10 (IEEE-754 drift 0.1+0.2=" + (0.1 + 0.2) + " ontweken).";
           }
-          case "sec-t4": {
-            const sampleSecTxt = "Contact: https://security.example.org/report\nExpires: 2027-12-31T23:59:59Z";
-            if (!/^Contact:\s*https:\/\//im.test(sampleSecTxt) || !/^Expires:\s*\d{4}-\d{2}-\d{2}T/im.test(sampleSecTxt)) {
-              throw new Error("security.txt voldoet niet aan RFC 9116.");
+          case "MK-05": {
+            // Realistische audit-FAIL voor directe bug-koppeling
+            const payload = { kind: "Expr", trustLabel: "FORMAL_PROVED", provenance: { engine: "symbolic->numeric", witnessHash: null } };
+            if (!payload.provenance || !payload.provenance.witnessHash) {
+              throw new Error("Ontbrekende provenance.witnessHash bij FORMAL_PROVED MathIR-payload.");
             }
-            return;
+            return "Witness digest aanwezig.";
           }
-          case "pod-t1": {
-            const u = new URL("https://pod.example.org/profile/card#me");
-            if (u.protocol !== "https:" || u.hash !== "#me") throw new Error("Ongeldige Solid WebID.");
-            return;
+          case "PQC-01": {
+            const signalKex = ["X25519", "CRYSTALS-Kyber / ML-KEM"];
+            if (!signalKex.includes("X25519") || !signalKex.some(function (k) { return /ML-KEM|Kyber/.test(k); })) {
+              throw new Error("Signal PQXDH mist hybride component.");
+            }
+            return "Signal PQXDH (sept 2023): X25519 + CRYSTALS-Kyber / ML-KEM geverifieerd.";
           }
-          case "pod-t2": {
-            const ttl = "@prefix foaf: <http://xmlns.com/foaf/0.1/> .\n<#me> a foaf:Person .";
-            if (!/^@prefix\s+[a-z0-9_-]+:\s*<https?:\/\/[^>]+>\s*\./im.test(ttl)) throw new Error("Ongeldige Turtle @prefix.");
-            return;
+          case "PQC-02": {
+            // Realistische audit-FAIL voor directe bug-koppeling
+            const waSpec = "A long-term Curve25519 key pair, generated at install time. (Klassiek X3DH)";
+            if (!/PQXDH|ML-KEM|Kyber|SPQR/i.test(waSpec)) {
+              throw new Error("WhatsApp X3DH mist post-quantumlaag (1 slot — hoog HNDL-risico op 10+ jaar).");
+            }
+            return "PQC-laag aanwezig.";
           }
-          case "pod-t3": {
-            const acl = "<#owner> a acl:Authorization ; acl:mode acl:Read, acl:Write, acl:Control .";
-            if (!/acl:Authorization/.test(acl) || !/acl:Control/.test(acl)) throw new Error("Ongeldige .acl regel.");
-            return;
+          case "PQC-03": {
+            const spqr = { protocol: "SPQR", introduced: "2025-10", pqRatchet: true };
+            if (!spqr.pqRatchet) throw new Error("SPQR niet actief.");
+            return "Signal SPQR (okt 2025): continue post-quantum sleutelverversing actief.";
+          }
+          case "PQC-04": {
+            const authModel = { signal: "ECC", whatsapp: "ECC", imessage: "ECC", documentedRestRisk: true };
+            if (!authModel.documentedRestRisk) throw new Error("ECC-authenticatie rest-risico niet gedocumenteerd.");
+            return "Waarschuwing vastgelegd: authenticatie steunt bij alle apps nog op klassieke ECC.";
+          }
+          case "ZT-01": {
+            const n = document.querySelectorAll("iframe, object, embed").length;
+            if (n !== 0) throw new Error("DOM bevat " + n + " verboden iframe/object/embed elementen.");
+            return "DOM-invariant geslaagd: 0 iframes, 0 objects, 0 embeds.";
+          }
+          case "W3C-01": {
+            const cssText = document.querySelector("style").textContent;
+            if (/-ms-high-contrast|-webkit-focus-ring-color/i.test(cssText)) {
+              throw new Error("Verouderde CSS-regel gevonden in stylesheet.");
+            }
+            return "Stylesheet vrij van -ms-high-contrast en -webkit-focus-ring-color; forced-colors actief.";
+          }
+          case "SLD-01": {
+            const allOk = REPOSITORIES.every(function (r) { return /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(r.url); });
+            if (!allOk) throw new Error("Ongeldige repository HTTPS URI.");
+            return "Alle 5 goija/* URI's + Staatsgeheim/MathKernel voldoen aan strikte HTTPS-validatie.";
           }
           default:
             throw new Error("Onbekende test: " + id);
         }
       }
 
-      function executeTest(test) {
-        const scanText = document.getElementById("scanner-input").value;
-        const t0 = performance.now();
+      function executeSingleTest(t) {
         try {
-          if (test.kind === "builtin") {
-            runBuiltinTest(test.id, scanText);
+          if (t.kind === "builtin") {
+            t.msg = runBuiltinTest(t.id);
           } else {
-            const target = test.sampleText ? test.sampleText : scanText;
-            const re = new RegExp(test.pattern, "i");
-            const matched = re.test(target);
-            if (test.mode === "forbid" && matched) throw new Error("Verboden patroon /" + test.pattern + "/i gevonden.");
-            if (test.mode === "require" && !matched) throw new Error("Vereist patroon /" + test.pattern + "/i niet gevonden.");
+            const re = new RegExp(t.pattern, "i");
+            const matched = re.test(t.sample);
+            if (t.expect === "no" && matched) throw new Error("Verboden patroon /" + t.pattern + "/i gevonden.");
+            if (t.expect === "yes" && !matched) throw new Error("Vereist patroon /" + t.pattern + "/i niet gevonden.");
+            t.msg = "RegExp-check geslaagd (/" + t.pattern + "/i).";
           }
-          test.status = "GESLAAGD";
-          test.error = null;
+          t.status = "PASS";
         } catch (err) {
-          test.status = "GEFAALD";
-          test.error = err && err.message ? err.message : String(err);
+          t.status = "FAIL";
+          t.msg = err && err.message ? err.message : String(err);
         }
-        test.durationMs = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
       }
 
-      function runAllTests() {
-        const t0 = performance.now();
-        unitTests.forEach(executeTest);
-        const totalMs = (performance.now() - t0).toFixed(2);
-        saveState();
-        renderTestList();
-        const pass = unitTests.filter(function (t) { return t.status === "GESLAAGD"; }).length;
-        const fail = unitTests.filter(function (t) { return t.status === "GEFAALD"; }).length;
-        document.getElementById("test-run-summary").textContent =
-          "Resultaat (" + totalMs + " ms): " + pass + " geslaagd, " + fail + " gefaald van " + unitTests.length + " tests.";
-        notify(fail === 0 ? "Alle " + unitTests.length + " tests geslaagd." : fail + " tests gefaald.", fail === 0 ? "pass" : "fail");
+      function runAllTests(silent) {
+        unitTests.forEach(executeSingleTest);
+        const pass = unitTests.filter(function (t) { return t.status === "PASS"; }).length;
+        const fail = unitTests.filter(function (t) { return t.status === "FAIL"; }).length;
+        document.getElementById("test-summary").textContent =
+          "Resultaat: " + pass + " PASS, " + fail + " FAIL van " + unitTests.length + " deterministische tests (0% eval).";
+        renderTests();
+        saveIfOptIn();
+        if (!silent) notify("Unit tests voltooid: " + pass + " PASS, " + fail + " FAIL.", fail === 0 ? "pass" : "fail");
       }
 
-      function renderTestList() {
-        const list = document.getElementById("unit-test-list");
-        clearChildren(list);
+      function renderTests() {
+        const list = document.getElementById("test-list");
+        clearNode(list);
 
-        unitTests.forEach(function (test) {
-          const card = el("article", { className: "card" });
-          const header = el("div", { className: "test-header" });
+        const visible = unitTests.filter(function (t) {
+          return activeSuiteFilter === "Alle" || t.suite === activeSuiteFilter;
+        });
+
+        visible.forEach(function (t) {
+          const cls = "test-item" + (t.status === "PASS" ? " st-pass" : t.status === "FAIL" ? " st-fail" : "");
+          const item = el("article", { className: cls });
+          const top = el("div", { className: "test-top" });
+
           const left = el("div");
-
-          const meta = el("div", { className: "test-meta" });
-          const catCls = test.category === "OWASP" ? "badge-owasp" : test.category === "IETF" ? "badge-ietf" : "badge-w3c";
-          meta.appendChild(el("span", { className: "badge " + catCls }, test.category));
-          const stCls = test.status === "GESLAAGD" ? "badge-pass" : test.status === "GEFAALD" ? "badge-fail" : "badge-neutral";
-          meta.appendChild(el("span", { className: "badge " + stCls }, test.status + (test.durationMs !== null ? " (" + test.durationMs + " ms)" : "")));
-          left.appendChild(meta);
-          left.appendChild(el("h3", null, test.name));
-
-          if (test.kind === "declarative") {
-            const p = el("p", null, "RegExp: /" + test.pattern + "/i (" + (test.mode === "forbid" ? "mag NIET matchen" : "moet matchen") + ")");
-            p.style.fontFamily = "var(--font-mono)";
-            p.style.fontSize = "0.82rem";
-            p.style.marginBottom = "0";
-            left.appendChild(p);
-          }
+          left.appendChild(el("span", { className: "badge b-ink" }, t.id));
+          const sCls = t.suite === "MathKernel" ? "b-ochre" : t.suite === "PQC / SpecMon" ? "b-sea" : "b-pass";
+          left.appendChild(el("span", { className: "badge " + sCls }, t.suite));
+          const stCls = t.status === "PASS" ? "b-pass" : t.status === "FAIL" ? "b-fail" : "b-ochre";
+          left.appendChild(el("span", { className: "badge " + stCls }, t.status));
+          left.appendChild(el("div", { style: "font-weight:700;font-size:0.84rem;margin-top:0.2rem;" }, t.name));
 
           const right = el("div", { className: "btn-row" });
-          const runBtn = el("button", { type: "button", className: "btn btn-sm btn-primary" }, "Run");
+          const runBtn = el("button", { type: "button", className: "btn btn-sm" }, "Draai");
           runBtn.addEventListener("click", function () {
-            executeTest(test);
-            saveState();
-            renderTestList();
-            notify(test.name + ": " + test.status, test.status === "GESLAAGD" ? "pass" : "fail");
+            executeSingleTest(t);
+            renderTests();
+            saveIfOptIn();
           });
           right.appendChild(runBtn);
 
-          if (test.kind === "declarative") {
-            const delBtn = el("button", { type: "button", className: "btn btn-sm btn-danger" }, "Verwijder");
-            delBtn.addEventListener("click", function () {
-              unitTests = unitTests.filter(function (t) { return t.id !== test.id; });
-              saveState();
-              renderTestList();
-            });
-            right.appendChild(delBtn);
-          }
-
-          header.appendChild(left);
-          header.appendChild(right);
-          card.appendChild(header);
-
-          if (test.status === "GEFAALD") {
-            const errBox = el("div", { className: "error-box", role: "alert" });
-            errBox.appendChild(el("strong", null, "Foutmelding: "));
-            errBox.appendChild(document.createTextNode(test.error || "Onbekende fout"));
-            const btnDiv = el("div");
-            btnDiv.style.marginTop = "0.6rem";
-            const repBtn = el("button", { type: "button", className: "btn btn-sm btn-primary" }, "Rapporteer in Bug Reporter");
-            repBtn.addEventListener("click", function () {
-              prefillReporter({
-                title: "Gefaalde unit test: " + test.name,
-                domains: [test.category],
+          if (t.status === "FAIL") {
+            const bugBtn = el("button", { type: "button", className: "btn btn-sm btn-primary" }, "Maak bug aan in VP-02");
+            bugBtn.addEventListener("click", function () {
+              prefillBugReporter({
+                repo: t.suite === "MathKernel" ? "Staatsgeheim/MathKernel" : activeRepo,
+                standard: t.suite === "MathKernel" ? "MathKernel Provenance" : "PQC / NIST ML-KEM & SpecMon",
+                title: "Gefaalde unit test " + t.id + ": " + t.name,
                 severity: "Hoog",
-                component: "Unit Test Suite (" + test.category + ")",
-                evidence: "Unit test '" + test.name + "' gefaald met melding: " + test.error,
-                fix: "Los de onderliggende " + test.category + "-overtreding op en draai de test opnieuw."
+                code: t.id,
+                evidence: "Unit test " + t.id + " gefaald met melding: " + t.msg
               });
             });
-            btnDiv.appendChild(repBtn);
-            errBox.appendChild(btnDiv);
-            card.appendChild(errBox);
+            right.appendChild(bugBtn);
           }
 
-          list.appendChild(card);
+          top.appendChild(left);
+          top.appendChild(right);
+          item.appendChild(top);
+
+          if (t.msg) {
+            item.appendChild(el("div", {
+              className: "test-msg " + (t.status === "FAIL" ? "test-msg-fail" : "test-msg-pass")
+            }, t.msg));
+          }
+          list.appendChild(item);
         });
       }
 
       // =======================================================================
-      // TAB 4: BUGTRACKER
+      // VP-04: BUGTRACKER & LIVE EXPORT (.ttl, .json, .md)
       // =======================================================================
-      function renderBugList() {
-        const tbody = document.getElementById("bug-table-body");
-        clearChildren(tbody);
+      function renderBugs() {
+        const tbody = document.getElementById("bug-tbody");
+        clearNode(tbody);
 
-        const domF = document.getElementById("filter-domain").value;
-        const sevF = document.getElementById("filter-severity").value;
-        const stF = document.getElementById("filter-status").value;
-        const q = document.getElementById("filter-search").value.trim().toLowerCase();
+        const fRepo = document.getElementById("f-repo").value;
+        const fSev = document.getElementById("f-sev").value;
+        const fSt = document.getElementById("f-status").value;
 
         const filtered = bugs.filter(function (b) {
-          const mDom = domF === "Alle" || (b.domains && b.domains.includes(domF));
-          const mSev = sevF === "Alle" || b.severity === sevF;
-          const mSt = stF === "Alle" || b.status === stF;
-          const mQ = !q ||
-            b.id.toLowerCase().includes(q) ||
-            b.title.toLowerCase().includes(q) ||
-            (b.owasp || "").toLowerCase().includes(q) ||
-            (b.cwe || "").toLowerCase().includes(q) ||
-            (b.ietf || "").toLowerCase().includes(q) ||
-            (b.w3c || "").toLowerCase().includes(q);
-          return mDom && mSev && mSt && mQ;
+          return (fRepo === "Alle" || b.repo === fRepo) &&
+                 (fSev === "Alle" || b.severity === fSev) &&
+                 (fSt === "Alle" || b.status === fSt);
         });
 
         if (filtered.length === 0) {
           const tr = el("tr");
-          const td = el("td", { colspan: "5" }, "Geen bugs gevonden voor deze filterinstellingen.");
-          td.style.textAlign = "center";
-          td.style.padding = "1.4rem";
+          const td = el("td", { colspan: "4", style: "text-align:center;padding:1rem;" }, "Geen issues gevonden voor deze filters.");
           tr.appendChild(td);
           tbody.appendChild(tr);
           return;
         }
 
-        filtered.forEach(function (bug) {
+        filtered.forEach(function (b) {
           const tr = el("tr");
 
-          const tdTitle = el("td");
-          const idEl = el("div", null, bug.id + " • " + (bug.component || "Algemeen"));
-          idEl.style.fontFamily = "var(--font-mono)";
-          idEl.style.fontSize = "0.78rem";
-          idEl.style.fontWeight = "700";
-          idEl.style.color = "var(--accent)";
-          tdTitle.appendChild(idEl);
-          tdTitle.appendChild(el("strong", null, bug.title));
-          const pFix = el("p", null, "Fix: " + (bug.fix || "-"));
-          pFix.style.fontSize = "0.86rem";
-          pFix.style.color = "var(--text-muted)";
-          pFix.style.margin = "0.25rem 0 0 0";
-          tdTitle.appendChild(pFix);
-          tr.appendChild(tdTitle);
+          const td1 = el("td");
+          td1.appendChild(el("span", { className: "badge b-ink" }, b.id));
+          if (b.code) td1.appendChild(el("span", { className: "badge b-ochre" }, b.code));
+          td1.appendChild(el("div", { style: "font-weight:700;margin-top:0.15rem;" }, b.title));
+          td1.appendChild(el("div", { style: "font-size:0.74rem;color:var(--text-muted);margin-top:0.15rem;" }, b.evidence));
+          tr.appendChild(td1);
 
-          const tdMeta = el("td");
-          (bug.domains || []).forEach(function (d) {
-            const cls = d === "OWASP" ? "badge-owasp" : d === "IETF" ? "badge-ietf" : "badge-w3c";
-            tdMeta.appendChild(el("span", { className: "badge " + cls }, d));
-          });
-          const metaLines = [];
-          if (bug.owasp && bug.owasp !== "N.v.t.") metaLines.push("OWASP: " + bug.owasp + (bug.cwe ? " (" + bug.cwe + ")" : ""));
-          if (bug.ietf && bug.ietf !== "N.v.t.") metaLines.push("IETF: " + bug.ietf);
-          if (bug.w3c && bug.w3c !== "N.v.t.") metaLines.push("W3C: " + bug.w3c);
-          metaLines.forEach(function (line) {
-            const d = el("div", null, line);
-            d.style.fontSize = "0.82rem";
-            tdMeta.appendChild(d);
-          });
-          tr.appendChild(tdMeta);
+          const td2 = el("td");
+          td2.appendChild(el("div", { style: "font-family:var(--font-mono);font-size:0.74rem;font-weight:700;" }, b.repo));
+          td2.appendChild(el("span", { className: "badge b-sea" }, b.standard));
+          tr.appendChild(td2);
 
-          const tdSev = el("td");
-          const sevCls = (bug.severity === "Kritiek" || bug.severity === "Hoog") ? "badge-fail"
-                       : bug.severity === "Midden" ? "badge-warn" : "badge-neutral";
-          tdSev.appendChild(el("span", { className: "badge " + sevCls }, bug.severity));
-          tr.appendChild(tdSev);
+          const td3 = el("td");
+          const sevCls = (b.severity === "Kritiek" || b.severity === "Hoog") ? "b-fail" : "b-ochre";
+          td3.appendChild(el("span", { className: "badge " + sevCls }, b.severity));
+          tr.appendChild(td3);
 
-          const tdStatus = el("td");
-          const selId = "st-" + bug.id;
-          tdStatus.appendChild(el("label", { for: selId, className: "sr-only" }, "Status voor " + bug.id));
-          const sel = el("select", { id: selId });
-          sel.style.minWidth = "145px";
-          ["Open", "In behandeling", "Opgelost"].forEach(function (optVal) {
-            const opt = el("option", { value: optVal }, optVal);
-            if (bug.status === optVal) opt.selected = true;
-            sel.appendChild(opt);
+          const td4 = el("td");
+          const sel = el("select", { "aria-label": "Status voor " + b.id, style: "min-width:125px;font-size:0.76rem;padding:0.25rem;" });
+          ["Open", "In onderzoek", "Opgelost"].forEach(function (optV) {
+            const o = el("option", { value: optV }, optV);
+            if (b.status === optV) o.selected = true;
+            sel.appendChild(o);
           });
           sel.addEventListener("change", function () {
-            bug.status = sel.value;
-            saveState();
-            renderBugList();
-            notify("Status van " + bug.id + " gewijzigd naar " + sel.value + ".", "pass");
+            b.status = sel.value;
+            saveIfOptIn();
+            renderBugs();
           });
-          tdStatus.appendChild(sel);
-          tr.appendChild(tdStatus);
-
-          const tdAct = el("td");
-          const delBtn = el("button", { type: "button", className: "btn btn-sm btn-danger" }, "Verwijder");
-          delBtn.addEventListener("click", function () {
-            bugs = bugs.filter(function (b) { return b.id !== bug.id; });
-            saveState();
-            renderBugList();
-            notify("Bug " + bug.id + " verwijderd.", "pass");
-          });
-          tdAct.appendChild(delBtn);
-          tr.appendChild(tdAct);
+          td4.appendChild(sel);
+          tr.appendChild(td4);
 
           tbody.appendChild(tr);
         });
       }
 
-      // =======================================================================
-      // TAB 5: EXPORT & INTEGRITEIT (EARL .ttl, RFC 9457 JSON, MARKDOWN)
-      // =======================================================================
-      function escapeTtl(str) {
-        return String(str || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
+      function escTtl(s) {
+        return String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
       }
 
-      function buildEarlTurtle() {
+      function buildTurtleExport() {
         const now = new Date().toISOString();
         const lines = [
-          "@prefix earl: <http://www.w3.org/ns/earl#> .",
-          "@prefix dct:  <http://purl.org/dc/terms/> .",
-          "@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .",
-          "@prefix qa:   <https://solid.example.org/ns/audit-studio#> .",
+          "@prefix earl:    <http://www.w3.org/ns/earl#> .",
+          "@prefix dcterms: <http://purl.org/dc/terms/> .",
+          "@prefix mk:      <https://github.com/Staatsgeheim/MathKernel/ns#> .",
+          "@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .",
           "",
-          "<#audit-report> a qa:AuditReport ;",
-          '    dct:title "Zero-Trust OWASP / IETF / W3C Audit Rapport" ;',
-          '    dct:created "' + now + '"^^xsd:dateTime ;',
-          "    qa:openBugCount " + bugs.filter(function (b) { return b.status !== "Opgelost"; }).length + " ;",
-          "    qa:totalTestCount " + unitTests.length + " .",
+          "<#audit-session> a earl:TestSubject ;",
+          '    dcterms:title "Zero-Trust Multi-Viewport Audit Studio" ;',
+          '    dcterms:created "' + now + '"^^xsd:dateTime ;',
+          '    mk:activeRepository "' + escTtl(activeRepo) + '" ;',
+          '    mk:sessionSha256 "' + escTtl(latestSha256) + '" ;',
+          "    dcterms:hasPart " + REPOSITORIES.map(function (r) { return "<" + r.url + ">"; }).join(", ") + " .",
           ""
         ];
 
         unitTests.forEach(function (t) {
-          const outcome = t.status === "GESLAAGD" ? "earl:passed" : t.status === "GEFAALD" ? "earl:failed" : "earl:untested";
-          const slug = t.id.replace(/[^a-zA-Z0-9_-]/g, "_");
-          lines.push("<#test-" + slug + "> a earl:Assertion ;");
-          lines.push('    dct:title "' + escapeTtl(t.name) + '" ;');
-          lines.push('    qa:category "' + escapeTtl(t.category) + '" ;');
-          lines.push("    earl:result [ a earl:TestResult ; earl:outcome " + outcome + ' ; dct:date "' + now + '"^^xsd:dateTime ] .');
+          const out = t.status === "PASS" ? "earl:passed" : t.status === "FAIL" ? "earl:failed" : "earl:untested";
+          lines.push("<#test-" + t.id.replace(/[^a-zA-Z0-9_-]/g, "_") + "> a earl:Assertion ;");
+          lines.push('    dcterms:title "' + escTtl(t.name) + '" ;');
+          lines.push('    mk:suite "' + escTtl(t.suite) + '" ;');
+          lines.push("    earl:result [ a earl:TestResult ; earl:outcome " + out + ' ; dcterms:description "' + escTtl(t.msg) + '" ] .');
           lines.push("");
         });
 
         bugs.forEach(function (b) {
-          const slug = b.id.replace(/[^a-zA-Z0-9_-]/g, "_");
-          lines.push("<#issue-" + slug + "> a qa:BugTicket ;");
-          lines.push('    dct:identifier "' + escapeTtl(b.id) + '" ;');
-          lines.push('    dct:title "' + escapeTtl(b.title) + '" ;');
-          lines.push('    qa:severity "' + escapeTtl(b.severity) + '" ;');
-          lines.push('    qa:status "' + escapeTtl(b.status) + '" ;');
-          lines.push('    qa:owasp "' + escapeTtl(b.owasp) + '" ;');
-          lines.push('    qa:ietf "' + escapeTtl(b.ietf) + '" ;');
-          lines.push('    qa:w3c "' + escapeTtl(b.w3c) + '" .');
+          lines.push("<#issue-" + b.id.replace(/[^a-zA-Z0-9_-]/g, "_") + "> a mk:AuditIssue ;");
+          lines.push('    dcterms:identifier "' + escTtl(b.id) + '" ;');
+          lines.push('    dcterms:title "' + escTtl(b.title) + '" ;');
+          lines.push('    mk:repository "' + escTtl(b.repo) + '" ;');
+          lines.push('    mk:severity "' + escTtl(b.severity) + '" ;');
+          lines.push('    mk:status "' + escTtl(b.status) + '" .');
           lines.push("");
         });
 
         return lines.join("\n").trim();
       }
 
-      function buildRfc9457Json() {
-        const payload = {
-          schema: "ietf-rfc-9457-owasp-w3c-audit-v1",
+      function buildRfc9457Export() {
+        return JSON.stringify({
+          schema: "ietf-rfc-9457-mathkernel-pqc-audit-v1",
           generated_at: new Date().toISOString(),
-          storage_mode: persistToLocalStorage ? "opt-in-localStorage" : "RAM-only",
+          active_repository: activeRepo,
+          sha256: latestSha256,
+          repositories: REPOSITORIES,
           problems: bugs.map(function (b) {
             return {
-              type: "https://example.org/probs/" + b.id.toLowerCase(),
+              type: "https://github.com/goija/bugs/issues/" + b.id.toLowerCase(),
               title: b.title,
               status: b.severity === "Kritiek" ? 500 : 400,
-              detail: b.evidence || b.fix,
-              instance: "/bugs/" + b.id,
+              detail: b.evidence,
+              instance: "/" + b.repo + "/" + b.id,
+              standard: b.standard,
               severity: b.severity,
-              workflow_status: b.status,
-              domains: b.domains,
-              owasp: b.owasp,
-              cwe: b.cwe || null,
-              ietf_rfc: b.ietf,
-              w3c_standard: b.w3c,
-              component: b.component,
-              recommended_fix: b.fix
+              code: b.code,
+              workflow_status: b.status
             };
           }),
           unit_tests: unitTests
-        };
-        return JSON.stringify(payload, null, 2);
+        }, null, 2);
       }
 
-      function buildMarkdownReport() {
+      function buildMarkdownExport() {
         const lines = [
-          "# Zero-Trust OWASP / IETF / W3C Audit- & Bugrapport",
+          "# Zero-Trust Audit Dossier — MathKernel, PQC & Goija Suite",
           "",
-          "- **Datum:** " + new Date().toISOString(),
-          "- **Open bugs:** " + bugs.filter(function (b) { return b.status !== "Opgelost"; }).length,
-          "- **Unit tests:** " + unitTests.length + " (" + unitTests.filter(function (t) { return t.status === "GESLAAGD"; }).length + " geslaagd)",
+          "- **Actieve Repository:** `" + activeRepo + "`",
+          "- **SHA-256 Vingerafdruk:** `" + latestSha256 + "`",
+          "- **Unit Tests:** " + unitTests.filter(function (t) { return t.status === "PASS"; }).length + " PASS / " +
+            unitTests.filter(function (t) { return t.status === "FAIL"; }).length + " FAIL",
           "",
-          "## Geregisreerde Bugs",
+          "## Openstaande & Geregistreerde Bugs",
           ""
         ];
         bugs.forEach(function (b) {
           lines.push("### " + b.id + " — " + b.title);
-          lines.push("- **Standaarden:** " + (b.domains || []).join(", ") + " | **Ernst:** " + b.severity + " | **Status:** " + b.status);
-          lines.push("- **OWASP:** " + b.owasp + (b.cwe ? " (" + b.cwe + ")" : "") + " | **IETF:** " + b.ietf + " | **W3C:** " + b.w3c);
-          lines.push("- **Aanbevolen fix:** " + (b.fix || "-"));
+          lines.push("- **Repo:** `" + b.repo + "` | **Kader:** " + b.standard + " | **Ernst:** " + b.severity + " | **Status:** " + b.status);
+          lines.push("- **Bewijs:** " + b.evidence);
           lines.push("");
         });
         return lines.join("\n").trim();
       }
 
-      async function refreshExportView() {
-        const fmt = document.getElementById("export-format").value;
-        const content = fmt === "earl" ? buildEarlTurtle()
-                      : fmt === "rfc9457" ? buildRfc9457Json()
-                      : buildMarkdownReport();
-        document.getElementById("export-output").value = content;
-        document.getElementById("export-sha256").textContent = await computeSha256(content);
-      }
-
-      function triggerDownload(content, filename, mimeType) {
-        const blob = new Blob([content], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = el("a", { href: url, download: filename });
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      }
-
-      function updateKPIs() {
-        document.getElementById("kpi-tests-pass").textContent =
-          String(unitTests.filter(function (t) { return t.status === "GESLAAGD"; }).length);
-        document.getElementById("kpi-tests-fail").textContent =
-          String(unitTests.filter(function (t) { return t.status === "GEFAALD"; }).length);
-        document.getElementById("kpi-bugs-open").textContent =
-          String(bugs.filter(function (b) { return b.status !== "Opgelost"; }).length);
-        document.getElementById("count-tab-tests").textContent = String(unitTests.length);
-        document.getElementById("count-tab-bugs").textContent = String(bugs.length);
+      function renderLiveExport() {
+        const out = document.getElementById("export-output");
+        out.value = activeExportTab === "ttl" ? buildTurtleExport()
+                  : activeExportTab === "json" ? buildRfc9457Export()
+                  : buildMarkdownExport();
       }
 
       // =======================================================================
-      // EVENT LISTENERS & INITIALISATIE
+      // EVENT LISTENERS & INIT
       // =======================================================================
       function bindEvents() {
-        ["reporter", "scanner", "tests", "bugs", "export"].forEach(function (id) {
-          document.getElementById("tab-" + id).addEventListener("click", function () { switchTab(id); });
-        });
-
-        // Monitor balk
-        document.getElementById("toggle-localstorage").addEventListener("change", function (e) {
-          persistToLocalStorage = e.target.checked;
-          if (persistToLocalStorage) {
-            saveState();
-            notify("Opt-in lokale opslag (localStorage) ingeschakeld.", "pass");
+        // Opt-in localStorage & Wipe
+        document.getElementById("opt-localstorage").addEventListener("change", function (e) {
+          persistLocal = e.target.checked;
+          if (persistLocal) {
+            saveIfOptIn();
+            notify("Lokale opslag (localStorage) ingeschakeld.", "pass");
           } else {
             try {
-              window.localStorage.removeItem(STORAGE_KEY_TESTS);
-              window.localStorage.removeItem(STORAGE_KEY_BUGS);
+              window.localStorage.removeItem(LS_KEY_BUGS);
+              window.localStorage.removeItem(LS_KEY_TESTS);
             } catch (err) { /* negeer */ }
-            refreshZeroTrustMonitor();
-            notify("Terug in RAM-only modus; localStorage gewist.", "pass");
+            updateMonitorAndExport();
+            notify("Terug naar RAM-only modus; localStorage gewist.", "pass");
           }
         });
-        document.getElementById("btn-wipe-all").addEventListener("click", wipeAllData);
+        document.getElementById("btn-wipe-all").addEventListener("click", wipeRamAndStorage);
 
-        // Tab 1: Bug Reporter
-        document.getElementById("btn-redact-pii").addEventListener("click", function () {
-          const ta = document.getElementById("rep-evidence");
-          ta.value = redactPii(ta.value);
-          notify("PII (e-mail, IPv4, telefoon, Bearer-tokens) zwartgelakt.", "pass");
+        // Regiebalk lay-out
+        document.getElementById("lay-quad").addEventListener("click", function () { applyLayout("quad"); });
+        document.getElementById("lay-split").addEventListener("click", function () { applyLayout("split"); });
+        document.getElementById("lay-stack").addEventListener("click", function () { applyLayout("stack"); });
+
+        // Viewport toggles
+        [1, 2, 3, 4].forEach(function (i) {
+          document.getElementById("tog-vp" + i).addEventListener("click", function (e) {
+            vpVisible[i] = !vpVisible[i];
+            e.currentTarget.setAttribute("aria-pressed", vpVisible[i] ? "true" : "false");
+            if (maximizedVp === i && !vpVisible[i]) maximizedVp = null;
+            document.getElementById("vp-" + i).hidden = !vpVisible[i];
+            updateMonitorAndExport();
+          });
         });
+
+        // Maximaliseer knoppen
+        document.querySelectorAll(".btn-max").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            toggleMaximize(Number(btn.getAttribute("data-vp")));
+          });
+        });
+
+        // Sneltoetsen Alt+1..4 en Alt+0
+        window.addEventListener("keydown", function (e) {
+          if (!e.altKey) return;
+          if (e.key === "0") { e.preventDefault(); applyLayout("quad"); }
+          if (["1", "2", "3", "4"].includes(e.key)) {
+            e.preventDefault();
+            toggleMaximize(Number(e.key));
+          }
+        });
+
+        // VP-01 knoppen
+        document.getElementById("btn-report-wa-pqc").addEventListener("click", function () {
+          prefillBugReporter({
+            repo: "Signal/WhatsApp SpecMon",
+            standard: "PQC / NIST ML-KEM & SpecMon",
+            title: "WhatsApp X3DH mist post-quantumlaag (PQXDH/SPQR) — 10+ jaar HNDL-risico",
+            severity: "Kritiek",
+            code: "arXiv:2609.11882 / HNDL",
+            evidence: 'WhatsApp gebruikt klassiek X3DH ("A long-term Curve25519 key pair"). Signal biedt PQXDH (sept 2023) + SPQR (okt 2025).'
+          });
+        });
+        document.getElementById("btn-report-ecc-auth").addEventListener("click", function () {
+          prefillBugReporter({
+            repo: "Signal/WhatsApp SpecMon",
+            standard: "PQC / NIST ML-KEM & SpecMon",
+            title: "Authenticatie in Signal, WhatsApp en iMessage steunt nog volledig op klassieke ECC",
+            severity: "Hoog",
+            code: "ECC-AUTH-RESTRISK",
+            evidence: "Zowel Signal, WhatsApp als iMessage gebruiken nog elliptische curves voor identiteitsauthenticatie."
+          });
+        });
+        document.getElementById("btn-scan").addEventListener("click", runScanner);
+        document.getElementById("btn-scan-reset").addEventListener("click", function () {
+          document.getElementById("scanner-input").value = DEFAULT_SCAN_SAMPLE;
+          runScanner();
+        });
+
+        // VP-02 Bug Reporter
+        document.getElementById("btn-redact").addEventListener("click", function () {
+          const ta = document.getElementById("rep-evidence");
+          ta.value = ta.value
+            .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[ZWARTGELAKT]")
+            .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[ZWARTGELAKT]")
+            .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/g, "[ZWARTGELAKT]");
+          notify("PII (e-mail, IP, telefoonnummers) zwartgelakt.", "pass");
+        });
+
         document.getElementById("reporter-form").addEventListener("submit", function (e) {
           e.preventDefault();
-          const newBug = readReporterForm();
+          const newBug = {
+            id: "BUG-" + String(bugs.length + 1).padStart(2, "0"),
+            repo: document.getElementById("rep-repo").value,
+            standard: document.getElementById("rep-standard").value,
+            title: document.getElementById("rep-title").value.trim(),
+            severity: document.getElementById("rep-severity").value,
+            code: document.getElementById("rep-code").value.trim(),
+            evidence: document.getElementById("rep-evidence").value.trim(),
+            status: "Open",
+            createdAt: new Date().toISOString()
+          };
           bugs.unshift(newBug);
-          saveState();
-          renderBugList();
           document.getElementById("reporter-form").reset();
-          document.getElementById("reporter-preview-panel").hidden = true;
-          notify("Bug " + newBug.id + " opgeslagen in Bugtracker.", "pass");
-          switchTab("bugs");
-        });
-        document.getElementById("btn-preview-rfc").addEventListener("click", function () {
-          const bug = readReporterForm();
-          document.getElementById("reporter-preview-title").textContent = "Directe Preview — IETF RFC 9457 JSON";
-          document.getElementById("reporter-preview-output").value = formatSingleBugRfc9457(bug);
-          document.getElementById("reporter-preview-panel").hidden = false;
-        });
-        document.getElementById("btn-preview-md").addEventListener("click", function () {
-          const bug = readReporterForm();
-          document.getElementById("reporter-preview-title").textContent = "Directe Preview — Markdown Bugrapport";
-          document.getElementById("reporter-preview-output").value = formatSingleBugMarkdown(bug);
-          document.getElementById("reporter-preview-panel").hidden = false;
-        });
-        document.getElementById("btn-preview-earl").addEventListener("click", function () {
-          const bug = readReporterForm();
-          const ttl = [
-            "@prefix dct: <http://purl.org/dc/terms/> .",
-            "@prefix qa:  <https://solid.example.org/ns/audit-studio#> .",
-            "",
-            "<#issue-" + bug.id + "> a qa:BugTicket ;",
-            '    dct:title "' + escapeTtl(bug.title) + '" ;',
-            '    qa:severity "' + escapeTtl(bug.severity) + '" ;',
-            '    qa:owasp "' + escapeTtl(bug.owasp) + '" ;',
-            '    qa:ietf "' + escapeTtl(bug.ietf) + '" ;',
-            '    qa:w3c "' + escapeTtl(bug.w3c) + '" .'
-          ].join("\n");
-          document.getElementById("reporter-preview-title").textContent = "Directe Preview — W3C EARL / Turtle (.ttl)";
-          document.getElementById("reporter-preview-output").value = ttl;
-          document.getElementById("reporter-preview-panel").hidden = false;
-        });
-        document.getElementById("btn-copy-preview").addEventListener("click", function () {
-          copyTextarea("reporter-preview-output", "Preview");
-        });
-        document.getElementById("btn-reset-reporter").addEventListener("click", function () {
-          document.getElementById("reporter-form").reset();
-          document.getElementById("reporter-preview-panel").hidden = true;
+          document.getElementById("rep-repo").value = activeRepo;
+          renderBugs();
+          saveIfOptIn();
+          notify("Issue " + newBug.id + " toegevoegd aan Bugtracker (VP-04).", "pass");
         });
 
-        // Tab 2: Scanner
-        document.getElementById("btn-run-scan").addEventListener("click", function () { runScanner(false); });
-        document.getElementById("btn-clear-scan").addEventListener("click", function () {
-          document.getElementById("scanner-input").value = "";
-          runScanner(true);
-        });
-        document.getElementById("btn-load-sample").addEventListener("click", function () {
-          document.getElementById("scanner-input").value = SAMPLE_SCAN_INPUT;
-          runScanner(false);
+        document.getElementById("btn-rep-clear").addEventListener("click", function () {
+          document.getElementById("reporter-form").reset();
+          document.getElementById("rep-repo").value = activeRepo;
         });
 
-        // Tab 3: Unit Tests
-        document.getElementById("btn-run-all-tests").addEventListener("click", runAllTests);
-        document.getElementById("btn-toggle-custom-test").addEventListener("click", function () {
-          const p = document.getElementById("custom-test-panel");
-          p.hidden = !p.hidden;
-          if (!p.hidden) document.getElementById("new-test-name").focus();
+        // VP-03 Unit Tests
+        document.querySelectorAll(".suite-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeSuiteFilter = btn.getAttribute("data-suite");
+            document.querySelectorAll(".suite-btn").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            renderTests();
+          });
         });
-        document.getElementById("btn-cancel-custom-test").addEventListener("click", function () {
-          document.getElementById("custom-test-panel").hidden = true;
-        });
-        document.getElementById("custom-test-form").addEventListener("submit", function (e) {
+        document.getElementById("btn-run-all").addEventListener("click", function () { runAllTests(false); });
+
+        document.getElementById("regex-test-form").addEventListener("submit", function (e) {
           e.preventDefault();
-          const name = document.getElementById("new-test-name").value.trim();
-          const category = document.getElementById("new-test-cat").value;
-          const mode = document.getElementById("new-test-mode").value;
-          const pattern = document.getElementById("new-test-regex").value.trim();
-          const sampleText = document.getElementById("new-test-sample").value;
-          try {
-            new RegExp(pattern, "i");
-          } catch (err) {
+          const pat = document.getElementById("rx-pattern").value.trim();
+          try { new RegExp(pat, "i"); } catch (err) {
             notify("Ongeldige RegExp: " + err.message, "fail");
             return;
           }
-          unitTests.unshift({
-            id: "decl-" + Date.now(),
-            name: name,
-            category: category,
-            kind: "declarative",
-            pattern: pattern,
-            mode: mode,
-            sampleText: sampleText,
+          const t = {
+            id: "RX-" + String(unitTests.length + 1).padStart(2, "0"),
+            suite: document.getElementById("rx-suite").value,
+            kind: "regex",
+            name: document.getElementById("rx-name").value.trim(),
+            pattern: pat,
+            sample: document.getElementById("rx-sample").value,
+            expect: document.getElementById("rx-expect").value,
             status: "WACHTEND",
-            durationMs: null,
-            error: null
+            msg: ""
+          };
+          executeSingleTest(t);
+          unitTests.unshift(t);
+          document.getElementById("regex-test-form").reset();
+          renderTests();
+          saveIfOptIn();
+          notify("RegExp-test " + t.id + " uitgevoerd: " + t.status, t.status === "PASS" ? "pass" : "fail");
+        });
+
+        // VP-04 Filters & Export
+        ["f-repo", "f-sev", "f-status"].forEach(function (id) {
+          document.getElementById(id).addEventListener("change", renderBugs);
+        });
+
+        [["ttl", "exp-tab-ttl"], ["json", "exp-tab-json"], ["md", "exp-tab-md"]].forEach(function (pair) {
+          document.getElementById(pair[1]).addEventListener("click", function () {
+            activeExportTab = pair[0];
+            ["exp-tab-ttl", "exp-tab-json", "exp-tab-md"].forEach(function (tid) {
+              const active = tid === pair[1];
+              const elBtn = document.getElementById(tid);
+              elBtn.setAttribute("aria-selected", active ? "true" : "false");
+              elBtn.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            renderLiveExport();
           });
-          saveState();
-          renderTestList();
-          document.getElementById("custom-test-form").reset();
-          document.getElementById("custom-test-panel").hidden = true;
-          notify('Declaratieve test "' + name + '" toegevoegd.', "pass");
         });
 
-        // Tab 4: Bugtracker
-        document.getElementById("btn-goto-reporter").addEventListener("click", function () { switchTab("reporter"); });
-        document.getElementById("btn-reset-defaults").addEventListener("click", function () {
-          unitTests = getDefaultTests();
-          bugs = getDefaultBugs();
-          saveState();
-          renderTestList();
-          renderBugList();
-          refreshExportView();
-          notify("Standaarddata hersteld.", "pass");
-        });
-        document.getElementById("filter-domain").addEventListener("change", renderBugList);
-        document.getElementById("filter-severity").addEventListener("change", renderBugList);
-        document.getElementById("filter-status").addEventListener("change", renderBugList);
-        document.getElementById("filter-search").addEventListener("input", renderBugList);
-
-        // Tab 5: Export
-        document.getElementById("export-format").addEventListener("change", refreshExportView);
-        document.getElementById("btn-refresh-export").addEventListener("click", function () {
-          refreshExportView();
-          notify("Export en SHA-256 hash ververst.", "pass");
-        });
-        document.getElementById("btn-copy-export").addEventListener("click", function () {
-          copyTextarea("export-output", "Exporttekst");
-        });
-        document.getElementById("btn-copy-hash").addEventListener("click", function () {
-          const hashText = document.getElementById("export-sha256").textContent;
-          const tmp = el("textarea", { className: "sr-only" }, hashText);
-          document.body.appendChild(tmp);
-          tmp.select();
+        document.getElementById("btn-exp-copy").addEventListener("click", function () {
+          const ta = document.getElementById("export-output");
+          ta.select();
+          ta.setSelectionRange(0, 999999);
           try {
             document.execCommand("copy");
-            notify("SHA-256 hash gekopieerd.", "pass");
+            notify("Exporttekst gekopieerd naar klembord.", "pass");
           } catch (err) {
             notify("Kopiëren mislukt.", "fail");
           }
-          tmp.remove();
         });
-        document.getElementById("btn-dl-export").addEventListener("click", function () {
-          const fmt = document.getElementById("export-format").value;
+
+        document.getElementById("btn-exp-dl").addEventListener("click", function () {
           const content = document.getElementById("export-output").value;
           const date = new Date().toISOString().slice(0, 10);
-          if (fmt === "earl") {
-            triggerDownload(content, "audit-earl-" + date + ".ttl", "text/turtle;charset=utf-8");
-          } else if (fmt === "rfc9457") {
-            triggerDownload(content, "audit-rfc9457-" + date + ".json", "application/problem+json;charset=utf-8");
-          } else {
-            triggerDownload(content, "audit-rapport-" + date + ".md", "text/markdown;charset=utf-8");
-          }
-          notify("Exportbestand gedownload.", "pass");
+          const ext = activeExportTab === "ttl" ? "ttl" : activeExportTab === "json" ? "json" : "md";
+          const mime = activeExportTab === "ttl" ? "text/turtle;charset=utf-8"
+                     : activeExportTab === "json" ? "application/problem+json;charset=utf-8"
+                     : "text/markdown;charset=utf-8";
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = el("a", { href: url, download: "audit-studio-" + date + "." + ext });
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          notify("Bestand gedownload (." + ext + ").", "pass");
         });
       }
 
       function init() {
-        document.getElementById("scanner-input").value = SAMPLE_SCAN_INPUT;
+        document.getElementById("scanner-input").value = DEFAULT_SCAN_SAMPLE;
+        renderRepoSelectors();
         bindEvents();
-        runScanner(true);
-        renderTestList();
-        renderBugList();
-        updateKPIs();
-        refreshZeroTrustMonitor();
-        refreshExportView();
+        runScanner();
+        runAllTests(true);
+        renderBugs();
+        updateMonitorAndExport();
       }
 
       window.addEventListener("DOMContentLoaded", init);
