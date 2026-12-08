@@ -4,14 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>Onderzoeksplatform — Afwijkingen, Reader, Werkbank &amp; Dicteerstudio (WCAG 2.2 AAA)</title>
+  <title>Onderzoeksplatform Pro — Dossiers, Bugtracker, Jupyter/Pyodide, IndexedDB, Solid POD &amp; Office (WCAG 2.2 AAA)</title>
   <style>
-    /* ==========================================================================
-       WCAG 2.2 Level AAA Design Tokens (alle contrastverhoudingen >= 7.0:1)
-       - #111111 op #FFFFFF = 18.88:1 (AAA)
-       - #A31C1C op #FFFFFF = 7.66:1 (AAA)
-       - #FFFFFF op #851414 = 9.72:1 (AAA)
-       ========================================================================== */
     :root {
       --bg: #FFFFFF;
       --surface: #F7F7F7;
@@ -36,7 +30,7 @@
       --mark-active: #FFD24C;
       --font-size: 19px;
       --radius: 6px;
-      --sidebar-w: 300px;
+      --sidebar-w: 310px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif;
       --font-mono: ui-monospace, "Cascadia Mono", "Liberation Mono", Consolas, monospace;
     }
@@ -71,429 +65,154 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    :focus-visible {
-      outline: 3px solid var(--ink);
-      outline-offset: 2px;
-    }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
     .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--accent-btn);
-      color: #FFFFFF;
-      padding: 0.7rem 1.2rem;
-      font-weight: 700;
-      z-index: 1000;
-      border-radius: var(--radius);
+      position: absolute; left: -9999px; top: 0;
+      background: var(--accent-btn); color: #FFFFFF;
+      padding: 0.7rem 1.2rem; font-weight: 700; z-index: 1000; border-radius: var(--radius);
     }
     .skip-link:focus { left: 0.5rem; top: 0.5rem; }
 
     .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
 
     .mono { font-family: var(--font-mono); font-size: 0.84em; }
 
-    /* ==========================================================================
-       APP SHELL: DESKTOP (ZIJBLAK) + MOBIEL (< 860px ONDERSTE NAVIGATIEBALK)
-       ========================================================================== */
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-    }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
 
     .topbar {
-      flex: 0 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.45rem 0.65rem;
-      padding: 0.45rem 0.85rem;
-      background: var(--surface);
-      border-bottom: 3px solid var(--accent);
-      z-index: 30;
+      flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.45rem 0.65rem; padding: 0.45rem 0.85rem;
+      background: var(--surface); border-bottom: 3px solid var(--accent); z-index: 30;
     }
-
-    .topbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 1em;
-      color: var(--accent);
-      white-space: nowrap;
-    }
+    .topbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .brand-title { font-weight: 800; font-size: 1em; color: var(--accent); white-space: nowrap; }
 
     .hash-chip {
-      font-family: var(--font-mono);
-      font-size: 0.72em;
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-radius: 4px;
-      padding: 0.3rem 0.5rem;
-      max-width: 190px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-family: var(--font-mono); font-size: 0.72em; background: var(--bg);
+      border: 2px solid var(--border); border-radius: 4px; padding: 0.3rem 0.5rem;
+      max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
-    .shell-body {
-      flex: 1 1 auto;
-      display: flex;
-      min-height: 0;
-      overflow: hidden;
-    }
+    .shell-body { flex: 1 1 auto; display: flex; min-height: 0; overflow: hidden; }
 
     .sidebar {
-      flex: 0 0 var(--sidebar-w);
-      width: var(--sidebar-w);
-      background: var(--surface);
-      border-right: 2px solid var(--border);
-      overflow-y: auto;
-      padding: 0.85rem 0.7rem 1.5rem 0.7rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
+      flex: 0 0 var(--sidebar-w); width: var(--sidebar-w);
+      background: var(--surface); border-right: 2px solid var(--border);
+      overflow-y: auto; padding: 0.75rem 0.65rem 1.5rem 0.65rem;
+      display: flex; flex-direction: column; gap: 0.35rem;
     }
 
     .nav-item {
-      width: 100%;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.45rem;
-      background: var(--bg);
-      color: var(--ink);
-      border: 2px solid var(--border-soft);
-      border-radius: var(--radius);
-      padding: 0.55rem 0.75rem;
-      min-height: 50px;
-      font-size: 0.88em;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between;
+      gap: 0.4rem; background: var(--bg); color: var(--ink);
+      border: 2px solid var(--border-soft); border-radius: var(--radius);
+      padding: 0.5rem 0.7rem; min-height: 48px; font-size: 0.84em; font-weight: 700; cursor: pointer;
     }
     .nav-item:hover { background: var(--surface-hover); border-color: var(--border); }
-    .nav-item[aria-current="page"] {
-      background: var(--accent-btn);
-      color: #FFFFFF;
-      border-color: var(--accent-btn);
-    }
-    .nav-item[aria-current="page"] .nav-count {
-      background: #FFFFFF;
-      color: var(--accent-btn);
-      border-color: #FFFFFF;
-    }
+    .nav-item[aria-current="page"] { background: var(--accent-btn); color: #FFFFFF; border-color: var(--accent-btn); }
+    .nav-item[aria-current="page"] .nav-count { background: #FFFFFF; color: var(--accent-btn); border-color: #FFFFFF; }
 
     .nav-count {
-      font-family: var(--font-mono);
-      font-size: 0.78em;
-      padding: 0.08rem 0.42rem;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      flex-shrink: 0;
+      font-family: var(--font-mono); font-size: 0.76em; padding: 0.08rem 0.4rem;
+      border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); flex-shrink: 0;
     }
 
-    .workspace {
-      flex: 1 1 auto;
-      overflow-y: auto;
-      padding: 1.25rem 1.5rem 3rem 1.5rem;
-      min-width: 0;
-      background: var(--bg);
-    }
-
-    .module-view { display: none; max-width: 1360px; margin: 0 auto; }
+    .workspace { flex: 1 1 auto; overflow-y: auto; padding: 1.25rem 1.5rem 3.5rem 1.5rem; min-width: 0; background: var(--bg); }
+    .module-view { display: none; max-width: 1400px; margin: 0 auto; }
     .module-view.active { display: block; }
 
-    /* Mobiele onderste navigatiebalk (standaard verborgen op desktop) */
-    .mobile-nav {
-      display: none;
-    }
-
-    @media (max-width: 860px) {
+    .mobile-nav { display: none; }
+    @media (max-width: 900px) {
       .sidebar { display: none; }
       .topbar-desktop-only { display: none; }
       .workspace { padding: 0.9rem 0.9rem 5.5rem 0.9rem; }
       .mobile-nav {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 0.25rem;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: var(--surface);
-        border-top: 3px solid var(--accent);
-        padding: 0.35rem 0.3rem;
-        z-index: 40;
+        display: flex; overflow-x: auto; gap: 0.25rem;
+        position: fixed; bottom: 0; left: 0; right: 0;
+        background: var(--surface); border-top: 3px solid var(--accent); padding: 0.3rem; z-index: 40;
       }
       .mobile-nav button {
-        min-height: 52px;
-        padding: 0.25rem 0.15rem;
-        font-size: 0.7em;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.1rem;
-        border-width: 2px;
+        flex: 0 0 auto; min-width: 72px; min-height: 50px; padding: 0.2rem 0.35rem; font-size: 0.68em;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
       }
-      .mobile-nav button[aria-current="page"] {
-        background: var(--accent-btn);
-        color: #FFFFFF;
-        border-color: var(--accent-btn);
-      }
+      .mobile-nav button[aria-current="page"] { background: var(--accent-btn); color: #FFFFFF; border-color: var(--accent-btn); }
     }
 
-    /* ==========================================================================
-       TYPOGRAFIE & BEDIENINGSELEMENTEN (MIN 48PX TOUCH TARGETS)
-       ========================================================================== */
     h1, h2, h3, h4 { margin-top: 0; line-height: 1.3; color: var(--ink); font-weight: 700; }
-    h2 { font-size: 1.35em; margin-bottom: 0.85rem; padding-bottom: 0.35rem; border-bottom: 3px solid var(--accent); }
-    h3 { font-size: 1.1em; margin-bottom: 0.5rem; }
-    p { margin: 0 0 0.75rem 0; }
+    h2 { font-size: 1.32em; margin-bottom: 0.85rem; padding-bottom: 0.35rem; border-bottom: 3px solid var(--accent); }
+    h3 { font-size: 1.08em; margin-bottom: 0.5rem; }
+    p { margin: 0 0 0.7rem 0; }
 
-    button, select, input[type="search"], input[type="text"], textarea {
-      font: inherit;
-      color: var(--ink);
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      min-height: 48px;
-      padding: 0.35rem 0.7rem;
+    button, select, input[type="search"], input[type="text"], input[type="number"], input[type="file"], textarea {
+      font: inherit; color: var(--ink); background: var(--bg);
+      border: 2px solid var(--border); border-radius: var(--radius);
+      min-height: 48px; padding: 0.35rem 0.65rem;
     }
-
-    textarea { width: 100%; min-height: 120px; resize: vertical; }
-
-    button { cursor: pointer; font-weight: 700; font-size: 0.86em; line-height: 1.2; }
+    textarea { width: 100%; min-height: 110px; resize: vertical; }
+    button { cursor: pointer; font-weight: 700; font-size: 0.84em; line-height: 1.2; }
     button:hover:not(:disabled) { background: var(--surface-hover); }
-
-    button.primary {
-      background: var(--accent-btn);
-      color: #FFFFFF;
-      border-color: var(--accent-btn);
-    }
-    button.primary:hover:not(:disabled) {
-      background: var(--accent-btn-hover);
-      border-color: var(--accent-btn-hover);
-    }
-
-    button.danger {
-      background: var(--accent-tint);
-      color: var(--accent-btn);
-      border-color: var(--accent-btn);
-    }
-    button.danger:hover:not(:disabled) {
-      background: var(--accent-btn);
-      color: #FFFFFF;
-    }
-
-    button[aria-pressed="true"] {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
-
+    button.primary { background: var(--accent-btn); color: #FFFFFF; border-color: var(--accent-btn); }
+    button.primary:hover:not(:disabled) { background: var(--accent-btn-hover); border-color: var(--accent-btn-hover); }
+    button.danger { background: var(--accent-tint); color: var(--accent-btn); border-color: var(--accent-btn); }
+    button.danger:hover:not(:disabled) { background: var(--accent-btn); color: #FFFFFF; }
+    button[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* ==========================================================================
-       GRIDS, KAARTEN, BADGES & COMPONENTEN
-       ========================================================================== */
     .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.15rem; margin-bottom: 1.15rem; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1.15rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.1rem; margin-bottom: 1.1rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; margin-bottom: 1.1rem; }
 
-    .panel {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.15rem;
-      margin-bottom: 1.1rem;
-    }
+    .panel { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 1.05rem; }
+    .card { background: var(--bg); border: 2px solid var(--border); border-left: 6px solid var(--accent); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 0.85rem; }
 
-    .card {
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-left: 6px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 0.85rem 1rem;
-      margin-bottom: 0.85rem;
-    }
+    .kpi-val { font-family: var(--font-mono); font-size: 1.4em; font-weight: 800; color: var(--accent-btn); margin: 0.15rem 0; }
 
-    .kpi-val {
-      font-family: var(--font-mono);
-      font-size: 1.45em;
-      font-weight: 800;
-      color: var(--accent-btn);
-      margin: 0.15rem 0;
-    }
-
-    .badge {
-      display: inline-block;
-      font-weight: 700;
-      font-size: 0.75em;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      margin: 0 0.2rem 0.2rem 0;
-    }
+    .badge { display: inline-block; font-weight: 700; font-size: 0.75em; padding: 0.15rem 0.5rem; border-radius: 4px; border: 2px solid var(--border); background: var(--surface); margin: 0 0.2rem 0.2rem 0; }
     .badge-hoog { color: var(--crit-fg); background: var(--crit-bg); border-color: var(--crit-fg); }
     .badge-midden { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-fg); }
     .badge-ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-fg); }
     .badge-info { color: var(--info-fg); background: var(--info-bg); border-color: var(--info-fg); }
 
-    .dossier-link-badge {
-      min-height: 36px;
-      padding: 0.2rem 0.55rem;
-      font-size: 0.78em;
-      background: var(--info-bg);
-      color: var(--info-fg);
-      border-color: var(--info-fg);
-    }
-    .dossier-link-badge:hover {
-      background: var(--info-fg);
-      color: #FFFFFF;
-    }
+    .inline-confirm { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; background: var(--warn-bg); border: 2px solid var(--warn-fg); border-radius: 4px; padding: 0.2rem 0.45rem; }
 
-    .inline-confirm {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      align-items: center;
-      background: var(--warn-bg);
-      border: 2px solid var(--warn-fg);
-      border-radius: 4px;
-      padding: 0.2rem 0.45rem;
-    }
+    .reader-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1.1rem; align-items: start; }
+    @media (max-width: 980px) { .reader-layout { grid-template-columns: 1fr; } }
+    .reader-article { background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.4rem; line-height: 1.75; }
+    .reader-notes-col { background: var(--surface); border: 2px solid var(--border); border-top: 6px solid var(--accent); border-radius: var(--radius); padding: 1rem; position: sticky; top: 0.5rem; max-height: 76vh; overflow-y: auto; }
 
-    /* ==========================================================================
-       READER MET RECHTER NOTITIEKOLOM & KLIKBARE HIGHLIGHTS
-       ========================================================================== */
-    .reader-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
-      gap: 1.15rem;
-      align-items: start;
-    }
-    @media (max-width: 980px) {
-      .reader-layout { grid-template-columns: 1fr; }
-    }
+    mark { background: var(--mark-bg); color: var(--ink); padding: 0.05rem 0.2rem; border-radius: 3px; font-weight: 700; }
+    mark.anomaly-mark { background: var(--mark-bg); border-bottom: 3px solid var(--accent); cursor: pointer; padding: 0.08rem 0.25rem; }
+    mark.anomaly-mark:hover, mark.anomaly-mark.active { background: var(--mark-active); outline: 2px solid var(--accent-btn); }
+    .note-tag { font-family: var(--font-mono); font-size: 0.8em; background: var(--accent-btn); color: #FFFFFF; padding: 0.05rem 0.3rem; border-radius: 3px; margin-left: 0.2rem; }
+    .note-card-active { border-color: var(--accent-btn); background: var(--accent-tint); outline: 2px solid var(--accent-btn); }
 
-    .reader-article {
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.45rem;
-      line-height: 1.75;
-    }
+    .rec-indicator { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--font-mono); font-weight: 800; padding: 0.35rem 0.7rem; border-radius: 4px; border: 2px solid var(--border); background: var(--bg); }
+    .rec-indicator.recording { background: var(--crit-bg); color: var(--crit-fg); border-color: var(--crit-fg); }
 
-    .reader-notes-col {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-top: 6px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 1rem;
-      position: sticky;
-      top: 0.5rem;
-      max-height: 76vh;
-      overflow-y: auto;
-    }
+    audio, video { width: 100%; border: 2px solid var(--border); border-radius: 4px; margin: 0.5rem 0; background: #000; }
 
-    mark {
-      background: var(--mark-bg);
-      color: var(--ink);
-      padding: 0.05rem 0.2rem;
-      border-radius: 3px;
-      font-weight: 700;
-    }
+    .nb-cell { background: var(--bg); border: 2px solid var(--border); border-left: 6px solid var(--info-fg); border-radius: var(--radius); padding: 0.8rem; margin-bottom: 0.85rem; }
+    .nb-output { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.6rem; font-family: var(--font-mono); font-size: 0.85em; white-space: pre-wrap; margin-top: 0.5rem; max-height: 260px; overflow: auto; }
 
-    mark.anomaly-mark {
-      background: var(--mark-bg);
-      border-bottom: 3px solid var(--accent);
-      cursor: pointer;
-      padding: 0.08rem 0.25rem;
-    }
-    mark.anomaly-mark:hover,
-    mark.anomaly-mark.active {
-      background: var(--mark-active);
-      outline: 2px solid var(--accent-btn);
-    }
+    .subtabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: block; }
 
-    .note-tag {
-      font-family: var(--font-mono);
-      font-size: 0.8em;
-      background: var(--accent-btn);
-      color: #FFFFFF;
-      padding: 0.05rem 0.3rem;
-      border-radius: 3px;
-      margin-left: 0.2rem;
-    }
+    .calc-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-family: var(--font-mono); font-size: 0.85em; }
+    .calc-table th, .calc-table td { border: 2px solid var(--border); padding: 0.25rem; min-width: 90px; }
+    .calc-table th { background: var(--surface); text-align: center; }
+    .calc-table input { width: 100%; border: none; min-height: 36px; padding: 0.2rem 0.35rem; background: transparent; }
 
-    .note-card-active {
-      border-color: var(--accent-btn);
-      background: var(--accent-tint);
-      outline: 2px solid var(--accent-btn);
-    }
+    .rich-editor { min-height: 240px; border: 2px solid var(--border); border-radius: var(--radius); padding: 1rem; background: var(--bg); overflow-y: auto; }
+    .slide-stage { border: 3px solid var(--accent); border-radius: var(--radius); padding: 2rem; min-height: 280px; background: var(--bg); display: flex; flex-direction: column; justify-content: center; }
+    canvas.viz-canvas { width: 100%; height: 160px; border: 2px solid var(--border); border-radius: var(--radius); background: #FFFFFF; display: block; }
+    canvas.draw-canvas { width: 100%; height: 320px; border: 2px solid var(--border); border-radius: var(--radius); background: #FFFFFF; cursor: crosshair; touch-action: none; }
 
-    /* Dicteer & Opname Studio */
-    .rec-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-family: var(--font-mono);
-      font-weight: 800;
-      padding: 0.35rem 0.7rem;
-      border-radius: 4px;
-      border: 2px solid var(--border);
-      background: var(--bg);
-    }
-    .rec-indicator.recording {
-      background: var(--crit-bg);
-      color: var(--crit-fg);
-      border-color: var(--crit-fg);
-    }
-
-    audio {
-      width: 100%;
-      border: 2px solid var(--border);
-      border-radius: 4px;
-      margin: 0.5rem 0;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 4.5rem;
-      right: 1rem;
-      background: var(--ink);
-      color: #FFFFFF;
-      padding: 0.75rem 1.15rem;
-      border-left: 6px solid var(--accent);
-      border-radius: var(--radius);
-      font-weight: 700;
-      max-width: 430px;
-      z-index: 999;
-      display: none;
-    }
+    .toast { position: fixed; bottom: 4.5rem; right: 1rem; background: var(--ink); color: #FFFFFF; padding: 0.75rem 1.15rem; border-left: 6px solid var(--accent); border-radius: var(--radius); font-weight: 700; max-width: 440px; z-index: 999; display: none; }
     .toast.visible { display: block; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -505,13 +224,11 @@
   <a class="skip-link" href="#hoofdwerkruimte">Direct naar hoofdwerkruimte</a>
 
   <div class="app-shell">
-    <!-- ====================================================================
-         BOVENBALK
-         ==================================================================== -->
     <header class="topbar" role="banner">
       <div class="topbar-group">
-        <span class="brand-title">Afwijkingen &amp; Dossier Werkbank</span>
-        <button type="button" id="top-dictate-btn" class="primary">🎙 Dicteren / Opnemen</button>
+        <span class="brand-title">Onderzoeksplatform Pro</span>
+        <button type="button" id="top-dictate-btn" class="primary">🎙 Dicteren</button>
+        <button type="button" id="top-reset-btn" class="danger" title="Herstel standaarddata en wis IndexedDB">↺ Reset</button>
       </div>
 
       <div class="topbar-group" style="flex:1 1 200px; max-width:340px;">
@@ -532,82 +249,90 @@
     </header>
 
     <div class="shell-body">
-      <!-- ==================================================================
-           DESKTOP ZIJBLAK (5 LOGISCHE HOOFDONDERDELEN)
-           ================================================================== -->
       <nav class="sidebar" aria-label="Hoofdnavigatie desktop">
         <button type="button" class="nav-item" data-mod="mod-afwijkingen" aria-current="page">
-          <span>1. Afwijkingen &amp; Dossiers</span><span class="nav-count" id="cnt-afw">17</span>
+          <span>1. Afwijkingen</span><span class="nav-count" id="cnt-afw">17</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-reader">
-          <span>2. Dossier Reader</span><span class="nav-count" id="cnt-dos">7</span>
+          <span>2. Dossiers &amp; Reader</span><span class="nav-count" id="cnt-dos">7</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-werkbank">
-          <span>3. Werkbank (Notities)</span><span class="nav-count" id="cnt-wb">17</span>
+          <span>3. Werkbank &amp; Solid POD</span><span class="nav-count" id="cnt-wb">17</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-search">
-          <span>4. Zoekmachine</span><span class="nav-count" id="cnt-srch">0</span>
+          <span>4. Zoekmachine (Alles)</span><span class="nav-count" id="cnt-srch">0</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-studio">
-          <span>5. Dicteer- &amp; Opnamestudio</span><span class="nav-count" id="cnt-rec">0</span>
+          <span>5. Dicteer &amp; IndexedDB</span><span class="nav-count" id="cnt-rec">0</span>
+        </button>
+        <button type="button" class="nav-item" data-mod="mod-bugs">
+          <span>6. Bugtracker</span><span class="nav-count" id="cnt-bugs">7</span>
+        </button>
+        <button type="button" class="nav-item" data-mod="mod-notebook">
+          <span>7. Jupyter / Pyodide</span><span class="nav-count" id="cnt-nb">2</span>
+        </button>
+        <button type="button" class="nav-item" data-mod="mod-media">
+          <span>8. Media, WebRTC &amp; API's</span><span class="nav-count" id="cnt-med">API</span>
+        </button>
+        <button type="button" class="nav-item" data-mod="mod-office">
+          <span>9. Office Suite (Libre)</span><span class="nav-count" id="cnt-off">4</span>
         </button>
       </nav>
 
-      <!-- ==================================================================
-           HOOFDWERKRUIMTE
-           ================================================================== -->
       <main id="hoofdwerkruimte" class="workspace" tabindex="-1">
 
-        <!-- ================================================================
-             MODULE 1 — AFWIJKINGEN & GEKOPPELDE DOSSIERS (17 AFWIJKINGEN)
-             ================================================================ -->
+        <!-- MODULE 1: AFWIJKINGEN -->
         <section id="mod-afwijkingen" class="module-view active" aria-label="Afwijkingen en gekoppelde dossiers">
-          <h2>1. Afwijkingen &amp; Gekoppelde Dossiers (17 Afwijkingen)</h2>
-
+          <h2>1. Afwijkingen &amp; Gekoppelde Dossiers</h2>
           <div class="kpi-grid" id="afw-kpis"></div>
-
           <div class="panel" role="search" aria-label="Filter afwijkingen">
             <div class="row" style="margin-bottom:0;">
-              <label for="afw-cat-filter" class="sr-only">Filter op categorie</label>
-              <select id="afw-cat-filter" style="flex:1 1 260px;">
+              <select id="afw-cat-filter" aria-label="Filter op categorie" style="flex:1 1 260px;">
                 <option value="ALL">Alle 4 categorieën (17)</option>
                 <option value="01">01. Cijfer-, Tekst- en Datumafwijkingen (6)</option>
                 <option value="02">02. Beleid op Papier vs. Uitvoeringspraktijk (3)</option>
                 <option value="03">03. Financiële Onrechtmatigheden &amp; Normoverschrijdingen (4)</option>
                 <option value="04">04. Juridische en Bestuurlijke Inconsistenties (4)</option>
               </select>
-
-              <label for="afw-sev-filter" class="sr-only">Filter op ernst</label>
-              <select id="afw-sev-filter">
+              <select id="afw-sev-filter" aria-label="Filter op ernst">
                 <option value="ALL">Alle ernstniveaus</option>
                 <option value="Hoog">Hoog</option>
                 <option value="Midden">Midden</option>
               </select>
-
-              <label for="afw-dos-filter" class="sr-only">Filter op dossier</label>
-              <select id="afw-dos-filter" style="flex:1 1 220px;"></select>
-
+              <select id="afw-dos-filter" aria-label="Filter op dossier" style="flex:1 1 220px;"></select>
               <span id="afw-shown-count" class="badge mono" aria-live="polite">17 / 17</span>
             </div>
           </div>
-
           <div id="afw-list"></div>
         </section>
 
-        <!-- ================================================================
-             MODULE 2 — DOSSIER READER MET INLINE HIGHLIGHTS & NOTITIES
-             ================================================================ -->
-        <section id="mod-reader" class="module-view" aria-label="Dossier Reader met inline highlights en notities">
-          <h2>2. Dossier Reader met Inline Highlights &amp; Notities</h2>
-
+        <!-- MODULE 2: DOSSIERS & READER -->
+        <section id="mod-reader" class="module-view" aria-label="Dossiers en Reader">
+          <h2>2. Dossiers Invoeren, Beheren &amp; Reader</h2>
           <div class="panel">
-            <div class="row" style="margin-bottom:0;">
+            <div class="row">
               <label for="reader-dossier-select" style="font-weight:700;">Dossier:</label>
-              <select id="reader-dossier-select" style="flex:1 1 280px;"></select>
-              <button type="button" id="reader-tts-play" class="primary">▶ Voorlezen (nl-NL)</button>
+              <select id="reader-dossier-select" style="flex:1 1 260px;"></select>
+              <button type="button" id="reader-tts-play" class="primary">▶ Voorlezen</button>
               <button type="button" id="reader-tts-stop">⏹ Stop</button>
-              <button type="button" id="reader-save-sel" class="primary">+ Selectie als notitie naar Werkbank</button>
+              <button type="button" id="reader-save-sel">+ Selectie → Werkbank</button>
+              <button type="button" id="dos-exp-btn">⬇ Exporteer dossier</button>
+              <button type="button" id="dos-del-btn" class="danger">🗑 Verwijder dossier</button>
             </div>
+            <details style="margin-top:0.5rem;">
+              <summary style="cursor:pointer; font-weight:700; padding:0.35rem 0;">+ Nieuw dossier invoeren of bestand importeren (.txt, .md, .json, .csv)</summary>
+              <form id="dos-add-form" style="margin-top:0.65rem;">
+                <div class="row">
+                  <input type="text" id="dos-new-title" style="flex:2 1 240px;" required placeholder="Titel van nieuw dossier...">
+                  <input type="text" id="dos-new-date" style="flex:1 1 140px;" placeholder="Datum (bijv. 2026-12-08)">
+                  <input type="file" id="dos-file-import" accept=".txt,.md,.json,.csv,.html" aria-label="Importeer lokaal bestand">
+                </div>
+                <textarea id="dos-new-text" required placeholder="Plak of typ de volledige dossiertekst..."></textarea>
+                <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
+                  <button type="submit" class="primary">Dossier opslaan &amp; indexeren</button>
+                </div>
+              </form>
+            </details>
           </div>
 
           <div class="reader-layout">
@@ -619,139 +344,286 @@
           </div>
         </section>
 
-        <!-- ================================================================
-             MODULE 3 — WERKBANK (NOTITIES & BEVINDINGEN)
-             ================================================================ -->
-        <section id="mod-werkbank" class="module-view" aria-label="Werkbank: Notities en Bevindingen">
-          <h2>3. Werkbank (Notities, Afwijkingen &amp; Spraak-transcripties)</h2>
-
+        <!-- MODULE 3: WERKBANK & SOLID POD EXPORT -->
+        <section id="mod-werkbank" class="module-view" aria-label="Werkbank">
+          <h2>3. Werkbank (Notities, Afwijkingen &amp; Solid POD Export)</h2>
           <div class="panel">
             <div class="row">
-              <label for="wb-type-filter" class="sr-only">Filter op notitietype</label>
-              <select id="wb-type-filter">
+              <select id="wb-type-filter" aria-label="Filter op type">
                 <option value="ALL">Alle typen</option>
                 <option value="Afwijking">Afwijking</option>
                 <option value="Eigen notitie">Eigen notitie</option>
                 <option value="Spraak-transcriptie">Spraak-transcriptie</option>
               </select>
-
-              <label for="wb-dos-filter" class="sr-only">Filter op dossier</label>
-              <select id="wb-dos-filter" style="flex:1 1 220px;"></select>
-
-              <button type="button" id="wb-exp-md" class="primary">⬇ .md</button>
-              <button type="button" id="wb-exp-json" class="primary">⬇ .json (+ SHA-256)</button>
+              <select id="wb-dos-filter" aria-label="Filter op dossier" style="flex:1 1 200px;"></select>
+              <button type="button" id="wb-exp-md">⬇ .md</button>
+              <button type="button" id="wb-exp-json">⬇ .json</button>
               <button type="button" id="wb-exp-csv">⬇ .csv</button>
+              <button type="button" id="wb-exp-ttl" class="primary">⬇ Solid POD (.ttl)</button>
+              <button type="button" id="wb-exp-acl">⬇ Solid .acl</button>
             </div>
-
             <form id="wb-add-form" style="border-top:2px solid var(--border-soft); padding-top:0.85rem;">
               <h3 id="wb-form-heading">Nieuwe notitie toevoegen</h3>
               <input type="hidden" id="wb-edit-id" value="">
               <div class="row">
-                <input type="text" id="wb-title" style="flex:2 1 220px;" required placeholder="Titel van notitie of bevinding...">
+                <input type="text" id="wb-title" style="flex:2 1 220px;" required placeholder="Titel van notitie...">
                 <select id="wb-dossier" aria-label="Koppel aan dossier" style="flex:1 1 200px;"></select>
               </div>
-              <div class="row">
-                <textarea id="wb-body" required placeholder="Schrijf hier uw notitie of bevinding..."></textarea>
-              </div>
-              <div class="row" style="margin-bottom:0;">
+              <textarea id="wb-body" required placeholder="Inhoud van notitie..."></textarea>
+              <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
                 <button type="submit" id="wb-submit-btn" class="primary">Notitie opslaan</button>
                 <button type="button" id="wb-cancel-edit" style="display:none;">Annuleer bewerken</button>
               </div>
             </form>
           </div>
-
           <div id="wb-list"></div>
         </section>
 
-        <!-- ================================================================
-             MODULE 4 — ALLES-IN-1 ZOEKMACHINE
-             ================================================================ -->
-        <section id="mod-search" class="module-view" aria-label="Alles-in-1 Zoekmachine">
-          <h2>4. Alles-in-1 Zoekmachine (Dossiers, Afwijkingen, Werkbank &amp; Transcripties)</h2>
-
+        <!-- MODULE 4: UITGEBREIDE ZOEKMACHINE -->
+        <section id="mod-search" class="module-view" aria-label="Uitgebreide Zoekmachine">
+          <h2>4. Uitgebreide Alles-in-1 Zoekmachine</h2>
           <div class="panel" role="search">
-            <div class="row" style="margin-bottom:0;">
-              <label for="srch-q" class="sr-only">Zoekterm of exacte zinsnede</label>
-              <input type="search" id="srch-q" style="flex:1 1 260px;" placeholder='Zoek full-text of "exacte zinsnede"...'>
+            <div class="row">
+              <input type="search" id="srch-q" style="flex:2 1 280px;" placeholder='Zoek: woord, "exacte zin", -uitsluiten, of Regex...'>
               <select id="srch-src" aria-label="Filter op bron">
                 <option value="ALL">Alle bronnen</option>
-                <option value="DOSSIER">Dossiers (7)</option>
-                <option value="AFWIJKING">Afwijkingen (17)</option>
-                <option value="WERKBANK">Werkbank-notities</option>
-                <option value="OPNAME">Opnames &amp; Transcripties</option>
+                <option value="DOSSIER">Dossiers</option>
+                <option value="AFWIJKING">Afwijkingen</option>
+                <option value="WERKBANK">Werkbank</option>
+                <option value="OPNAME">Opnames</option>
+                <option value="BUG">Bugtracker</option>
+                <option value="NOTEBOOK">Jupyter Notebook</option>
+                <option value="OFFICE">Office (Writer/Calc/Impress)</option>
               </select>
+              <label style="display:inline-flex; align-items:center; gap:0.3rem; font-weight:700;">
+                <input type="checkbox" id="srch-regex" style="width:22px; height:22px;"> Regex
+              </label>
               <button type="button" id="srch-clear">Wissen</button>
+              <button type="button" id="srch-exp-json" class="primary">⬇ Export resultaten</button>
               <span id="srch-count-lbl" class="badge mono" aria-live="polite">0 resultaten</span>
             </div>
           </div>
-
           <div id="srch-results" aria-live="polite"></div>
         </section>
 
-        <!-- ================================================================
-             MODULE 5 — MOBIELE & DESKTOP DICTEER-, OPNAME- & TRANSCRIPTIESTUDIO
-             ================================================================ -->
-        <section id="mod-studio" class="module-view" aria-label="Dicteer-, Opname- en Transcriptiestudio">
-          <h2>5. Dicteer-, Opname- &amp; Transcriptiestudio (100% Lokaal)</h2>
-
+        <!-- MODULE 5: DICTEER- & OPNAMESTUDIO (MET INDEXEDDB) -->
+        <section id="mod-studio" class="module-view" aria-label="Dicteer- en Opnamestudio">
+          <h2>5. Dicteer-, Opname- &amp; Transcriptiestudio (IndexedDB Opslag)</h2>
           <div class="grid-2">
-            <!-- Live Dicteren (Web Speech API) -->
             <div class="panel">
-              <h3>1. Live Dicteren (<code>SpeechRecognition</code> nl-NL)</h3>
+              <h3>Live Dicteren (<code>SpeechRecognition</code> nl-NL)</h3>
               <p id="dictate-support-msg" style="font-size:0.9em; color:var(--muted);"></p>
               <div class="row">
                 <button type="button" id="dictate-start" class="primary">🎙 Start dicteren</button>
-                <button type="button" id="dictate-stop" disabled>⏹ Stop dicteren</button>
+                <button type="button" id="dictate-stop" disabled>⏹ Stop</button>
                 <span id="dictate-status" class="badge" aria-live="polite">Gereed</span>
               </div>
-              <div id="dictate-interim" class="mono" style="min-height:1.5em; color:var(--accent); margin-bottom:0.4rem;" aria-live="polite"></div>
+              <div id="dictate-interim" class="mono" style="min-height:1.4em; color:var(--accent);"></div>
             </div>
-
-            <!-- Audio-opname (MediaRecorder API) -->
             <div class="panel">
-              <h3>2. Audio-opname (<code>MediaRecorder</code>, 0 bytes upload)</h3>
+              <h3>Audio-opname (<code>MediaRecorder</code> → IndexedDB)</h3>
               <div class="row">
                 <button type="button" id="rec-start" class="primary">● Start opname</button>
                 <button type="button" id="rec-pause" disabled>⏸ Pauzeer</button>
-                <button type="button" id="rec-stop" disabled>⏹ Stop opname</button>
-                <span id="rec-timer" class="rec-indicator" aria-live="polite">00:00</span>
+                <button type="button" id="rec-stop" disabled>⏹ Stop</button>
+                <span id="rec-timer" class="rec-indicator">00:00</span>
               </div>
               <div id="rec-preview-slot"></div>
             </div>
           </div>
-
-          <!-- Transcriptie-editor & Opslaan -->
           <div class="panel">
-            <h3>3. Transcriptie-editor &amp; Indexeren in Werkbank en Zoekmachine</h3>
+            <h3>Transcriptie &amp; Audio permanent opslaan</h3>
             <div class="row">
-              <input type="text" id="tr-title" style="flex:2 1 220px;" placeholder="Titel van spraaknotitie / opname...">
-              <select id="tr-dossier" aria-label="Koppel aan dossier" style="flex:1 1 200px;"></select>
-              <select id="tr-afwijking" aria-label="Optionele afwijking" style="flex:1 1 200px;"></select>
+              <input type="text" id="tr-title" style="flex:2 1 200px;" placeholder="Titel spraaknotitie...">
+              <select id="tr-dossier" aria-label="Koppel aan dossier" style="flex:1 1 180px;"></select>
+              <select id="tr-afwijking" aria-label="Koppel aan afwijking" style="flex:1 1 180px;"></select>
             </div>
-            <label for="tr-text" class="sr-only">Transcriptietekst</label>
-            <textarea id="tr-text" style="min-height:150px;" placeholder="Gedicteerde tekst verschijnt hier live. U kunt ook handmatig typen of corrigeren..."></textarea>
-            <div class="row" style="margin-top:0.65rem; margin-bottom:0;">
-              <button type="button" id="tr-save-btn" class="primary">💾 Opslaan in Werkbank &amp; Indexeren in Zoekmachine</button>
+            <textarea id="tr-text" placeholder="Gedicteerde tekst verschijnt hier live..."></textarea>
+            <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
+              <button type="button" id="tr-save-btn" class="primary">💾 Opslaan in IndexedDB &amp; Werkbank</button>
               <button type="button" id="tr-clear-btn">Leeg editor</button>
             </div>
           </div>
-
-          <h3>Opgeslagen Opnames &amp; Transcripties (<span id="rec-list-count">0</span>)</h3>
+          <h3>Opgeslagen Opnames (<span id="rec-list-count">0</span>)</h3>
           <div id="rec-list"></div>
+        </section>
+
+        <!-- MODULE 6: BUGTRACKER -->
+        <section id="mod-bugs" class="module-view" aria-label="Bugtracker">
+          <h2>6. Bugtracker (Gevonden &amp; Opgeloste Bugs)</h2>
+          <div class="panel">
+            <form id="bug-form">
+              <div class="row">
+                <input type="text" id="bug-title" style="flex:2 1 220px;" required placeholder="Bug omschrijving...">
+                <select id="bug-sev" aria-label="Ernst">
+                  <option value="Hoog">Hoog</option>
+                  <option value="Midden">Midden</option>
+                  <option value="Laag">Laag</option>
+                </select>
+                <select id="bug-status" aria-label="Status">
+                  <option value="Open">Open</option>
+                  <option value="Opgelost">Opgelost</option>
+                </select>
+                <button type="submit" class="primary">+ Bug registreren</button>
+              </div>
+              <textarea id="bug-desc" style="min-height:70px;" placeholder="Reproductiestappen of oplossing..."></textarea>
+            </form>
+          </div>
+          <div id="bug-list"></div>
+        </section>
+
+        <!-- MODULE 7: JUPYTER / PYODIDE NOTEBOOK -->
+        <section id="mod-notebook" class="module-view" aria-label="Rekenwerkbank Jupyter Notebook">
+          <h2>7. Rekenwerkbank — Jupyter (JavaScript &amp; Optionele Pyodide Python)</h2>
+          <div class="panel">
+            <div class="row" style="margin-bottom:0;">
+              <button type="button" id="nb-add-code" class="primary">+ Code-cel</button>
+              <button type="button" id="nb-add-md">+ Markdown-cel</button>
+              <button type="button" id="nb-run-all" class="primary">▶ Alles uitvoeren</button>
+              <button type="button" id="nb-load-py">🐍 Laad Python (Pyodide)</button>
+              <button type="button" id="nb-exp-ipynb">⬇ Exporteer .ipynb</button>
+              <input type="file" id="nb-imp-ipynb" accept=".ipynb,.json" aria-label="Importeer .ipynb">
+            </div>
+            <p class="mono" style="margin-top:0.5rem; margin-bottom:0; color:var(--muted);">
+              JS verwerkers: <code>sum(a)</code>, <code>mean(a)</code>, <code>median(a)</code>, <code>std(a)</code>, <code>DOSSIERS</code>, <code>ANOMALIES</code>, <code>print(...)</code>. Voor Python: laad Pyodide en begin cel met <code>#py</code>.
+            </p>
+          </div>
+          <div id="nb-cells"></div>
+        </section>
+
+        <!-- MODULE 8: MEDIA, WEBRTC, WEBAUDIO & BROWSER API'S -->
+        <section id="mod-media" class="module-view" aria-label="Media, WebRTC en Browser APIs">
+          <h2>8. Video/Audio Kijker, Web Audio API, WebRTC P2P &amp; Browser API's</h2>
+          <div class="grid-2">
+            <div class="panel">
+              <h3>Video &amp; Audio Speler (Lokaal)</h3>
+              <div class="row">
+                <input type="file" id="media-file-in" accept="video/*,audio/*" aria-label="Laad lokaal video of audiobestand">
+                <select id="media-speed" aria-label="Afspeelsnelheid">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1.0x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2.0x</option>
+                </select>
+              </div>
+              <video id="media-video" controls style="max-height:240px;"></video>
+            </div>
+
+            <div class="panel">
+              <h3>Web Audio API Toongenerator &amp; Oscilloscoop</h3>
+              <div class="row">
+                <label for="wa-freq">Hz:</label>
+                <input type="number" id="wa-freq" value="440" min="60" max="2000" style="width:110px;">
+                <select id="wa-wave" aria-label="Golfvorm">
+                  <option value="sine">Sine</option>
+                  <option value="square">Square</option>
+                  <option value="triangle">Triangle</option>
+                </select>
+                <button type="button" id="wa-toggle" class="primary">▶ Start WebAudio</button>
+              </div>
+              <canvas id="wa-canvas" class="viz-canvas" width="500" height="160" aria-label="Web Audio oscilloscoop"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3>WebRTC P2P Samenwerk-kanaal (Zero-Cloud SDP)</h3>
+              <div class="row">
+                <button type="button" id="rtc-offer-btn" class="primary">1. Maak Offer</button>
+                <button type="button" id="rtc-answer-btn">2. Verwerk Offer → Answer</button>
+                <button type="button" id="rtc-accept-btn">3. Accepteer Answer</button>
+              </div>
+              <textarea id="rtc-sdp" class="mono" style="min-height:85px;" placeholder="Plak of kopieer hier de SDP JSON..."></textarea>
+              <div class="row" style="margin-top:0.5rem;">
+                <input type="text" id="rtc-msg-in" style="flex:1;" placeholder="Bericht via P2P DataChannel...">
+                <button type="button" id="rtc-send-btn" class="primary">Verzend</button>
+              </div>
+              <div id="rtc-log" class="nb-output" style="min-height:60px;">Status: Niet verbonden</div>
+            </div>
+
+            <div class="panel">
+              <h3>Browser API Interfaces</h3>
+              <div class="row">
+                <button type="button" id="api-scan-btn" class="primary">Inspecteer Browser API's</button>
+                <button type="button" id="api-clip-btn">Kopieer SHA-256</button>
+              </div>
+              <div id="api-output" class="nb-output">Klik op 'Inspecteer Browser API's' voor live status.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MODULE 9: OFFICE SUITE -->
+        <section id="mod-office" class="module-view" aria-label="Office Suite">
+          <h2>9. Office &amp; Samenwerk-Suite (Writer, Calc, Impress &amp; Draw)</h2>
+          <div class="subtabs" role="tablist">
+            <button type="button" class="off-tab primary" data-tab="off-writer">📝 Writer (Tekst)</button>
+            <button type="button" class="off-tab" data-tab="off-calc">📊 Calc (Rekenblad)</button>
+            <button type="button" class="off-tab" data-tab="off-impress">📽 Impress (Presentatie)</button>
+            <button type="button" class="off-tab" data-tab="off-draw">🎨 Draw (Tekenbord)</button>
+          </div>
+
+          <div id="off-writer" class="subtab-panel active panel">
+            <div class="row">
+              <input type="text" id="wr-title" value="Onderzoeksrapport BZK 2025" style="flex:1 1 220px;" aria-label="Documenttitel">
+              <button type="button" class="wr-cmd" data-cmd="bold"><strong>B</strong></button>
+              <button type="button" class="wr-cmd" data-cmd="italic"><em>I</em></button>
+              <button type="button" class="wr-cmd" data-cmd="insertUnorderedList">• Lijst</button>
+              <button type="button" id="wr-save-btn" class="primary">💾 Opslaan &amp; Indexeren</button>
+              <button type="button" id="wr-exp-doc">⬇ .doc (LibreOffice)</button>
+            </div>
+            <div id="wr-editor" class="rich-editor" contenteditable="true" aria-label="Tekstverwerker"></div>
+          </div>
+
+          <div id="off-calc" class="subtab-panel panel">
+            <div class="row">
+              <button type="button" id="calc-recalc" class="primary">▶ Herbereken formules (=SUM)</button>
+              <button type="button" id="calc-exp-csv">⬇ Exporteer .csv (Calc)</button>
+            </div>
+            <div style="overflow-x:auto;"><table class="calc-table" id="calc-grid"></table></div>
+          </div>
+
+          <div id="off-impress" class="subtab-panel panel">
+            <div class="row">
+              <button type="button" id="imp-prev">◀ Vorige</button>
+              <span id="imp-counter" class="badge mono">Slide 1 / 2</span>
+              <button type="button" id="imp-next">Volgende ▶</button>
+              <button type="button" id="imp-add" class="primary">+ Nieuwe slide</button>
+              <button type="button" id="imp-exp-html">⬇ Exporteer Presentatie (.html)</button>
+            </div>
+            <div class="row"><input type="text" id="imp-title" style="flex:1;" placeholder="Slidetitel..."></div>
+            <textarea id="imp-body" style="min-height:90px;" placeholder="Slide-inhoud (1 punt per regel)..."></textarea>
+            <div class="slide-stage" id="imp-stage" style="margin-top:0.75rem;"></div>
+          </div>
+
+          <div id="off-draw" class="subtab-panel panel">
+            <div class="row">
+              <label for="draw-color">Kleur:</label>
+              <select id="draw-color">
+                <option value="#111111">Zwart (#111111)</option>
+                <option value="#A31C1C">Meekrab Rood (#A31C1C)</option>
+                <option value="#093759">Blauw (#093759)</option>
+              </select>
+              <button type="button" id="draw-clear" class="danger">Wis canvas</button>
+              <button type="button" id="draw-exp-png" class="primary">⬇ Exporteer PNG</button>
+            </div>
+            <canvas id="draw-canvas" class="draw-canvas" width="900" height="320" aria-label="Tekenbord"></canvas>
+          </div>
         </section>
 
       </main>
     </div>
 
-    <!-- ====================================================================
-         MOBIELE ONDERSTE NAVIGATIEBALK (< 860px)
-         ==================================================================== -->
     <nav class="mobile-nav" aria-label="Mobiele navigatie">
       <button type="button" class="mob-item" data-mod="mod-afwijkingen" aria-current="page"><span>⚠</span><span>Afwijk.</span></button>
-      <button type="button" class="mob-item" data-mod="mod-reader"><span>📖</span><span>Reader</span></button>
-      <button type="button" class="mob-item" data-mod="mod-studio"><span>🎙</span><span>Dicteer</span></button>
-      <button type="button" class="mob-item" data-mod="mod-werkbank"><span>📝</span><span>Werkbank</span></button>
+      <button type="button" class="mob-item" data-mod="mod-reader"><span>📖</span><span>Dossiers</span></button>
+      <button type="button" class="mob-item" data-mod="mod-werkbank"><span>📝</span><span>Werkb.</span></button>
       <button type="button" class="mob-item" data-mod="mod-search"><span>🔍</span><span>Zoek</span></button>
+      <button type="button" class="mob-item" data-mod="mod-studio"><span>🎙</span><span>Dicteer</span></button>
+      <button type="button" class="mob-item" data-mod="mod-bugs"><span>🐞</span><span>Bugs</span></button>
+      <button type="button" class="mob-item" data-mod="mod-notebook"><span>📓</span><span>Jupyter</span></button>
+      <button type="button" class="mob-item" data-mod="mod-media"><span>📡</span><span>Media</span></button>
+      <button type="button" class="mob-item" data-mod="mod-office"><span>📊</span><span>Office</span></button>
     </nav>
   </div>
 
@@ -760,147 +632,149 @@
   <script>
     (function () {
       "use strict";
+      const STORE_KEY = "onderzoeksplatform_pro_v2";
 
-      /* ========================================================================
-         1. DE 7 HOOFDDOSSIERS (VOLLEDIGE TEKSTEN VOOR DE READER)
-         ======================================================================== */
-      const DOSSIERS = [
-        {
-          id: "DOS-BZK",
-          title: "Jaarverslag BZK 2025 (Kamerstuk 36945-VII nr. 1)",
-          date: "20 mei 2026",
-          text: `Jaarverslag en Slotwet Ministerie van Binnenlandse Zaken en Koninkrijksrelaties 2025 (Kamerstuk 36945-VII, nr. 1).
-
-In Tabel 35 (Logius baten en lasten) staat bij Logius Doorontwikkeling € 39.632k begroot tegenover € 43.036k gerealiseerd (+€ 3.404k hoger), terwijl de toelichting onder de tabel tegenstrijdig spreekt van "lagere realisatie van € 3,4 mln.".
-
-Bij de Logius Omzet Optelling in Tabel 35 tellen de subregels op tot € 380.149k begroot en € 376.070k realisatie, terwijl de gepubliceerde totaalregel € 380.146k begroot en € 376.072k realisatie vermeldt (afrondingsverschil). De totale Logius-omzet komt uit op € 380,1 mln. begroot vs. € 376,1 mln. gerealiseerd (-€ 4,1 mln.), met een resultaat van -€ 0,6 mln. (-€ 634k).
-
-Op BZK Artikel 6 werd € 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd (+€ 66,5 mln.).
-
-Voor de onrechtmatigheden bij Logius in 2025 is een totaal verantwoord van € 80.545k (ca. € 80,5 mln.). De som van de 3 hoofdcategorieën bedraagt € 38,6 mln. (infra) + € 24,8 mln. (Digipoort/Globe) + € 15,5 mln. (DigiD) = € 78,9 mln. (verschil ca. € 1,6 mln.).
-
-Het Jaarverslag BZK 2025 meldt dat SSC-ICT diensten levert aan 59.000 ambtenaren verspreid over 9 ministeries. In het Jaarverslag Logius 2025 worden 645 mln. gebruiksmomenten voor DigiD en 11,7 mln. MijnOverheid-accounts gerapporteerd.
-
-Operationele normen: de Logius betaalnorm bedroeg 84,3% op tijd (norm: 95%, een daling van 6,1 procentpunt t.o.v. 2024). De externe inhuur lag boven de Roemernorm: Logius 38% (2024: 48%) en RvIG 31% (2024: 35%). Bij SSC-ICT bedroeg Software in Support 43,8% (norm: 80,0%).
-
-Volgens het Jaarverslag BZK 2025 stelde de Ministerraad de ABRO vast in nov 2025.`
-        },
-        {
-          id: "DOS-VO",
-          title: "Verantwoordingsonderzoek 2025 BZK (Algemene Rekenkamer)",
-          date: "20 mei 2026",
-          text: `Algemene Rekenkamer — Resultaten Verantwoordingsonderzoek 2025 BZK, Gemeentefonds en Provinciefonds.
-
-De Algemene Rekenkamer geeft negatieve oordelen door tolerantie-overschrijdingen bij het kerndepartement en de agentschappen. Bij het Kerndepartement verplichtingen bedragen de fouten en onzekerheden € 120,4 mln. (tolerantie € 93,5 mln., o.a. € 89,6 mln. Art. 11 & € 18,1 mln. Art. 15).
-
-Bij de Agentschappen bedragen de fouten en onzekerheden € 164,8 mln. (tolerantie € 37,2 mln., overschrijding € 127,6 mln.), opgebouwd uit onder meer Logius € 80,5 mln., SSC-ICT € 55,7 mln. en RvIG € 20,5 mln.
-
-Volgens de Algemene Rekenkamer (VO 2025) levert SSC-ICT ca. 58.000 digitale werkplekken aan 9 ministeries. De hersteltijd na langdurige cyberverstoring voor ca. 58.000 werkplekken is onduidelijk. Daarnaast registreert de Rekenkamer een nieuwe onvolkomenheid inkoopbeheer bij SSC-ICT en 51 grote incidenten.`
-        },
-        {
-          id: "DOS-CLOUD",
-          title: "Het Rijk in de cloud (Algemene Rekenkamer, 2025)",
-          date: "15 jan 2025",
-          text: `Algemene Rekenkamer — Het Rijk in de cloud: Donkere wolken pakken samen (15 januari 2025) & Verslag van werkzaamheden 2025.
-
-In het onderzoek zijn 1.588 clouddiensten bij het Rijk geïnventariseerd: bij 26% is de cloudvorm onbekend.
-
-Van de 126 belangrijkste public cloud-diensten is bij 84 (67%) geen voorafgaande risicoafweging gemaakt. Een centraal rijksbreed overzicht van kritieke voorzieningen en niet-EU-leveranciers ontbreekt.
-
-Ook de Algemene Rekenkamer moest in 2025 haar eigen IT-beleid herijken vanwege Amerikaanse cloudafhankelijkheid.`
-        },
-        {
-          id: "DOS-NAFIN",
-          title: "Defensienetwerk NAFIN (Algemene Rekenkamer, 2024)",
-          date: "7 nov 2024",
-          text: `Algemene Rekenkamer — De kracht en kwetsbaarheid van het digitale krijgsmachtnetwerk NAFIN (7 november 2024).
-
-Bij praktijktests bleken 3 van 4 beveiligingspunten kwetsbaar (kazerne-toegang, netwerkkast/router/alarm, IT Operations Center).
-
-Door ketenverlies via KPN werkte een onderaannemer 2 jaar zonder geldige (ABDO-)autorisatie aan het netwerk. Er is geen controle door Defensie op naleving door aangesloten overheidspartijen, en het netwerk mist de formele status van 'vitale infrastructuur'.`
-        },
-        {
-          id: "DOS-SOLV",
-          title: "Kamerstukken Solvinity / Kyndryl (nrs. 764, 1463, 2359, 1572)",
-          date: "2025–2026",
-          text: `Geconsolideerde Kamerstukken rond DigiD, Solvinity en Kyndryl (Aanhangsel nr. 764 & nr. 2359; Kamerstukken 26643 nrs. 1463 & 1572).
-
-In Kamervragen nr. 764 (19 dec 2025) stelt het kabinet dat de Staat eigenaar blijft van software en data en dat beheer slechts uitvoerend is. Solvinity beheert niet de applicatie DigiD (Logius), maar het onderliggende platform PICARD in een overheidsdatacenter.
-
-Datumverschillen tussen stukken: Kamerstuk 26643 nr. 1463 draagt officieel de datum 10 feb 2026, terwijl het onderzoeksrapport 11 feb 2026 vermeldt. De ABRO-vaststelling wordt in Kamervragen nr. 2359 genoemd als dec 2025 (tegenover nov 2025 in het Jaarverslag BZK). Bij de Kyndryl-crisis was het vertrek van CFO/GC effectief op 5 feb 2026 volgens de SEC-filing, maar publiek bekend op 9 feb 2026.`
-        },
-        {
-          id: "DOS-ICTRECHT",
-          title: "ICTRecht — Juridische Analyse WOZT & Solvinity-verbod",
-          date: "Mei 2026",
-          text: `ICTRecht (Arnoud Engelfriet) — Het Solvinity-verbod en de grenzen van het publiek belang.
-
-ICTRecht wijst op een ongelijke maatstaf bij Amerikaanse leveranciers: de overname van Solvinity door Kyndryl is verboden, terwijl Rijk en gemeenten massaal Microsoft 365/Azure gebruiken en Kyndryl elders Defensie-IT ombouwt.
-
-Daarnaast schetst ICTRecht knelpunten in de WOZT-onderbouwing: de drempelwaarden (>100.000 eindgebruikers, >50 MW, >400.000 .nl-domeinen) passen niet evident (wel relevant: diensten aan AIVD/Defensie/Politie). De Kyndryl-crisis (koersval 55%, SEC-onderzoek) vergroot het risico op onbedoelde uitval/spionage, niet op opzettelijk misbruik door Kyndryl zelf.`
-        },
-        {
-          id: "DOS-IBESTUUR",
-          title: "iBestuur — DigiD en Solvinity: Mitigatie vs. Zeggenschap",
-          date: "27 jan 2026",
-          text: `iBestuur (Ronald Scherpenisse) — DigiD en Solvinity: Waarom mitigatie geen vervanging is voor zeggenschap.
-
-In het artikel wordt gesproken over ruim 16,5 miljoen gebruikers van DigiD (waarbij onduidelijk blijft welke teller achter 16,5 mln. zit ten opzichte van de Logius-cijfers).
-
-Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moederbedrijf de dienstverlener onder CLOUD Act, FISA 702 & EO 12333 brengt en dat mitigatie het risico niet uitsluit.`
+      /* ======================================================================
+         INDEXEDDB: LOKALE BLOB-OPSLAG VOOR AUDIO & VIDEO
+         ====================================================================== */
+      const MediaDB = (() => {
+        const DB_NAME = "OnderzoeksplatformMediaDB";
+        const STORE = "blobs";
+        function open() {
+          return new Promise((res, rej) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+          });
         }
+        return {
+          async put(id, blob) {
+            const db = await open();
+            return new Promise((res, rej) => {
+              const tx = db.transaction(STORE, "readwrite");
+              tx.objectStore(STORE).put(blob, id);
+              tx.oncomplete = () => res(true);
+              tx.onerror = () => rej(tx.error);
+            });
+          },
+          async get(id) {
+            const db = await open();
+            return new Promise((res, rej) => {
+              const tx = db.transaction(STORE, "readonly");
+              const req = tx.objectStore(STORE).get(id);
+              req.onsuccess = () => res(req.result || null);
+              req.onerror = () => rej(req.error);
+            });
+          },
+          async clear() {
+            const db = await open();
+            return new Promise((res, rej) => {
+              const tx = db.transaction(STORE, "readwrite");
+              tx.objectStore(STORE).clear();
+              tx.oncomplete = () => res(true);
+              tx.onerror = () => rej(tx.error);
+            });
+          }
+        };
+      })();
+
+      const DEFAULT_DOSSIERS = [
+        { id: "DOS-BZK", title: "Jaarverslag BZK 2025 (Kamerstuk 36945-VII nr. 1)", date: "20 mei 2026", text: `Jaarverslag en Slotwet Ministerie van Binnenlandse Zaken en Koninkrijksrelaties 2025 (Kamerstuk 36945-VII, nr. 1).\n\nIn Tabel 35 (Logius baten en lasten) staat bij Logius Doorontwikkeling € 39.632k begroot tegenover € 43.036k gerealiseerd (+€ 3.404k hoger), terwijl de toelichting onder de tabel tegenstrijdig spreekt van "lagere realisatie van € 3,4 mln.".\n\nBij de Logius Omzet Optelling in Tabel 35 tellen de subregels op tot € 380.149k begroot en € 376.070k realisatie, terwijl de gepubliceerde totaalregel € 380.146k begroot en € 376.072k realisatie vermeldt.\n\nOp BZK Artikel 6 werd € 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd (+€ 66,5 mln.). Voor de onrechtmatigheden bij Logius in 2025 is een totaal verantwoord van € 80.545k (ca. € 80,5 mln.).\n\nOperationele normen: de Logius betaalnorm bedroeg 84,3% op tijd (norm: 95%). Bij SSC-ICT bedroeg Software in Support 43,8% (norm: 80,0%).` },
+        { id: "DOS-VO", title: "Verantwoordingsonderzoek 2025 BZK (Algemene Rekenkamer)", date: "20 mei 2026", text: `Algemene Rekenkamer — Resultaten Verantwoordingsonderzoek 2025 BZK.\n\nBij het Kerndepartement verplichtingen bedragen de fouten en onzekerheden € 120,4 mln. (tolerantie € 93,5 mln.). Bij de Agentschappen bedragen de fouten en onzekerheden € 164,8 mln. (tolerantie € 37,2 mln., overschrijding € 127,6 mln.).\n\nSSC-ICT levert ca. 58.000 digitale werkplekken aan 9 ministeries. De hersteltijd na langdurige cyberverstoring voor ca. 58.000 werkplekken is onduidelijk.` },
+        { id: "DOS-CLOUD", title: "Het Rijk in de cloud (Algemene Rekenkamer, 2025)", date: "15 jan 2025", text: `Algemene Rekenkamer — Het Rijk in de cloud (15 januari 2025).\n\n1.588 clouddiensten geïnventariseerd: bij 26% is de cloudvorm onbekend. Van de 126 belangrijkste public cloud-diensten is bij 84 (67%) geen voorafgaande risicoafweging gemaakt.` },
+        { id: "DOS-NAFIN", title: "Defensienetwerk NAFIN (Algemene Rekenkamer, 2024)", date: "7 nov 2024", text: `Algemene Rekenkamer — Defensienetwerk NAFIN (7 november 2024).\n\nBij praktijktests bleken 3 van 4 beveiligingspunten kwetsbaar. Door ketenverlies via KPN werkte een onderaannemer 2 jaar zonder geldige ABDO-autorisatie.` },
+        { id: "DOS-SOLV", title: "Kamerstukken Solvinity / Kyndryl (nrs. 764, 1463, 2359)", date: "2025–2026", text: `Kamerstukken rond DigiD, Solvinity en Kyndryl.\n\nSolvinity beheert niet de applicatie DigiD (Logius), maar het onderliggende platform PICARD in een overheidsdatacenter. Datumverschillen tussen stukken: 10 feb vs. 11 feb 2026; ABRO nov vs. dec 2025.` },
+        { id: "DOS-ICTRECHT", title: "ICTRecht — Juridische Analyse WOZT & Solvinity-verbod", date: "Mei 2026", text: `ICTRecht wijst op een ongelijke maatstaf bij Amerikaanse leveranciers en knelpunten in de WOZT-onderbouwing.` },
+        { id: "DOS-IBESTUUR", title: "iBestuur — DigiD en Solvinity: Mitigatie vs. Zeggenschap", date: "27 jan 2026", text: `iBestuur noemt ruim 16,5 miljoen gebruikers van DigiD. Het advies van de Landsadvocaat bevestigt dat een Amerikaans moederbedrijf onder CLOUD Act, FISA 702 & EO 12333 valt.` }
       ];
 
-      /* ========================================================================
-         2. ALLE 17 AFWIJKINGEN (EXACT CONFORM OPGEGEVEN BOOMSTRUCTUUR)
-         ======================================================================== */
       const ANOMALIES = [
-        { id: "N1",  cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Hoog",   title: "Logius Doorontwikkeling (Tabel 35 Jaarverslag BZK 2025)", desc: "Tabel toont € 39.632k begroot vs. € 43.036k gerealiseerd (+€ 3.404k hoger), terwijl toelichting onder tabel tegenstrijdig spreekt van \"lagere realisatie van € 3,4 mln.\".", dossiers: ["DOS-BZK"], highlight: "€ 39.632k begroot tegenover € 43.036k gerealiseerd" },
-        { id: "N2",  cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Logius Omzet Optelling (Tabel 35)", desc: "Opgetelde subregels € 380.149k begroot / € 376.070k realisatie vs. gepubliceerde totaalregel € 380.146k begroot / € 376.072k realisatie (afrondingsverschil).", dossiers: ["DOS-BZK"], highlight: "€ 380.149k begroot en € 376.070k realisatie" },
-        { id: "N3",  cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Hoog",   title: "Onrechtmatigheden Logius 2025", desc: "Totaal verantwoord € 80.545k (ca. € 80,5 mln.) vs. som 3 hoofdcategorieën € 38,6 mln. (infra) + € 24,8 mln. (Digipoort/Globe) + € 15,5 mln. (DigiD) = € 78,9 mln. (verschil ca. € 1,6 mln.).", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "€ 80.545k (ca. € 80,5 mln.)" },
-        { id: "N4",  cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Werkplekken SSC-ICT (9 ministeries)", desc: "Algemene Rekenkamer (VO 2025) noemt ca. 58.000 digitale werkplekken vs. Jaarverslag BZK 2025 noemt 59.000 ambtenaren.", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "ca. 58.000 digitale werkplekken" },
-        { id: "N5",  cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "DigiD Gebruikersaantallen", desc: "iBestuur noemt ruim 16,5 miljoen gebruikers vs. Jaarverslag Logius 2025 noemt 645 mln. gebruiksmomenten & 11,7 mln. MijnOverheid-accounts (onduidelijk welke teller achter 16,5 mln. zit).", dossiers: ["DOS-IBESTUUR", "DOS-BZK"], highlight: "ruim 16,5 miljoen gebruikers" },
-        { id: "N6",  cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Datumverschillen tussen Stukken", desc: "Kamerstuk 26643 nr. 1463 (10 feb 2026 officieel vs. 11 feb 2026 onderzoeksrapport); ABRO-vaststelling (nov 2025 Jaarverslag BZK vs. dec 2025 Kamervragen nr. 2359); Kyndryl-crisis (vertrek CFO/GC effectief 5 feb 2026 SEC-filing vs. publiek 9 feb 2026).", dossiers: ["DOS-SOLV", "DOS-BZK"], highlight: "Datumverschillen tussen stukken" },
-
-        { id: "N7",  cat: "02", catName: "02. Beleid op Papier vs. Uitvoeringspraktijk", sev: "Hoog", title: "Rijksbreed Cloudgebruik (Het Rijk in de cloud, 2025)", desc: "1.588 clouddiensten (26% cloudvorm onbekend); 126 belangrijkste public cloud-diensten waarvan 84 (67%) zonder voorafgaande risicoafweging; centraal overzicht ontbreekt; Rekenkamer moest in 2025 eigen IT-beleid herijken.", dossiers: ["DOS-CLOUD"], highlight: "84 (67%) geen voorafgaande risicoafweging" },
-        { id: "N8",  cat: "02", catName: "02. Beleid op Papier vs. Uitvoeringspraktijk", sev: "Hoog", title: "Defensienetwerk NAFIN (2024)", desc: "3 van 4 beveiligingspunten kwetsbaar (kazerne-toegang, netwerkkast/router/alarm, IT Operations Center); ketenverlies via KPN (onderaannemer 2 jaar zonder ABDO-autorisatie); geen controle Defensie; mist formele status 'vitale infrastructuur'.", dossiers: ["DOS-NAFIN"], highlight: "3 van 4 beveiligingspunten kwetsbaar" },
-        { id: "N9",  cat: "02", catName: "02. Beleid op Papier vs. Uitvoeringspraktijk", sev: "Hoog", title: "SSC-ICT Cyberweerbaarheid", desc: "Hersteltijd na langdurige cyberverstoring voor ca. 58.000 werkplekken is onduidelijk.", dossiers: ["DOS-VO"], highlight: "hersteltijd na langdurige cyberverstoring voor ca. 58.000 werkplekken is onduidelijk" },
-
-        { id: "N10", cat: "03", catName: "03. Financiële Onrechtmatigheden & Normoverschrijdingen", sev: "Hoog", title: "Tolerantie-overschrijdingen Kerndepartement BZK", desc: "€ 120,4 mln. fouten/onzekerheden bij verplichtingen (tolerantie € 93,5 mln.; o.a. € 89,6 mln. Art. 11 & € 18,1 mln. Art. 15) — negatief Rekenkamer-oordeel.", dossiers: ["DOS-VO"], highlight: "€ 120,4 mln. (tolerantie € 93,5 mln." },
-        { id: "N11", cat: "03", catName: "03. Financiële Onrechtmatigheden & Normoverschrijdingen", sev: "Hoog", title: "Tolerantie-overschrijdingen Agentschappen BZK", desc: "€ 164,8 mln. fouten/onzekerheden (tolerantie € 37,2 mln.; overschrijding € 127,6 mln.) — Logius € 80,5 mln., SSC-ICT € 55,7 mln., RvIG € 20,5 mln.", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "€ 164,8 mln. (tolerantie € 37,2 mln." },
-        { id: "N12", cat: "03", catName: "03. Financiële Onrechtmatigheden & Normoverschrijdingen", sev: "Midden", title: "Begroting vs. Realisatie (BZK Art. 6 & Logius)", desc: "BZK Artikel 6: € 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd (+€ 66,5 mln.); Logius-omzet: € 380,1 mln. begroot vs. € 376,1 mln. gerealiseerd (-€ 4,1 mln.), resultaat -€ 0,6 mln. (-€ 634k).", dossiers: ["DOS-BZK"], highlight: "€ 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd" },
-        { id: "N13", cat: "03", catName: "03. Financiële Onrechtmatigheden & Normoverschrijdingen", sev: "Hoog", title: "Operationele Normafwijkingen (Logius, RvIG, SSC-ICT)", desc: "Logius betaalnorm 84,3% op tijd (norm 95%, daling 6,1 procentpunt); externe inhuur boven Roemernorm: Logius 38% (2024: 48%) & RvIG 31% (2024: 35%); SSC-ICT Software in Support 43,8% (norm 80,0%), nieuwe onvolkomenheid inkoopbeheer, 51 grote incidenten.", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "Logius betaalnorm bedroeg 84,3% op tijd" },
-
-        { id: "N14", cat: "04", catName: "04. Juridische en Bestuurlijke Inconsistenties", sev: "Midden", title: "Rol Solvinity vs. Beeldvorming", desc: "Solvinity beheert niet de applicatie DigiD (Logius), maar het onderliggende platform PICARD in overheidsdatacenter.", dossiers: ["DOS-SOLV"], highlight: "Solvinity beheert niet de applicatie DigiD (Logius)" },
-        { id: "N15", cat: "04", catName: "04. Juridische en Bestuurlijke Inconsistenties", sev: "Hoog", title: "Ongelijke Maatstaf Amerikaanse Leveranciers (ICTRecht)", desc: "Overname Solvinity door Kyndryl verboden, terwijl Rijk/gemeenten massaal Microsoft 365/Azure gebruiken en Kyndryl elders Defensie-IT ombouwt.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "ongelijke maatstaf bij Amerikaanse leveranciers" },
-        { id: "N16", cat: "04", catName: "04. Juridische en Bestuurlijke Inconsistenties", sev: "Hoog", title: "Knelpunten WOZT Onderbouwing (ICTRecht)", desc: "Drempelwaarden (>100.000 eindgebruikers, >50 MW, >400.000 .nl-domeinen) passen niet evident (wel relevant: diensten aan AIVD/Defensie/Politie); Kyndryl-crisis vergroot risico op onbedoelde uitval/spionage, niet opzettelijk misbruik.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "knelpunten in de WOZT-onderbouwing" },
-        { id: "N17", cat: "04", catName: "04. Juridische en Bestuurlijke Inconsistenties", sev: "Hoog", title: "Formeel Eigendom vs. Feitelijke Zeggenschap", desc: "Kabinet (nr. 764) stelt dat de Staat eigenaar blijft van software/data en beheer slechts uitvoerend is vs. Landsadvocaat (via iBestuur) stelt dat Amerikaans moederbedrijf onder CLOUD Act, FISA 702 & EO 12333 valt en mitigatie risico niet uitsluit.", dossiers: ["DOS-IBESTUUR", "DOS-SOLV"], highlight: "CLOUD Act, FISA 702 & EO 12333" }
+        { id: "N1", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Hoog", title: "Logius Doorontwikkeling (Tabel 35)", desc: "€ 39.632k begroot vs. € 43.036k gerealiseerd (+€ 3.404k), terwijl toelichting spreekt van lagere realisatie.", dossiers: ["DOS-BZK"], highlight: "€ 39.632k begroot tegenover € 43.036k gerealiseerd" },
+        { id: "N2", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Logius Omzet Optelling", desc: "Subregels € 380.149k / € 376.070k vs. totaalregel € 380.146k / € 376.072k.", dossiers: ["DOS-BZK"], highlight: "€ 380.149k begroot en € 376.070k realisatie" },
+        { id: "N3", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Hoog", title: "Onrechtmatigheden Logius 2025", desc: "Totaal € 80.545k vs. som 3 hoofdcategorieën € 78,9 mln.", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "€ 80.545k (ca. € 80,5 mln.)" },
+        { id: "N4", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Werkplekken SSC-ICT", desc: "VO 2025 noemt ca. 58.000 werkplekken vs. BZK 59.000 ambtenaren.", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "ca. 58.000 digitale werkplekken" },
+        { id: "N5", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "DigiD Gebruikersaantallen", desc: "iBestuur noemt ruim 16,5 miljoen gebruikers vs. Logius cijfers.", dossiers: ["DOS-IBESTUUR", "DOS-BZK"], highlight: "ruim 16,5 miljoen gebruikers" },
+        { id: "N6", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Datumverschillen tussen Stukken", desc: "Kamerstuk 1463 (10 vs. 11 feb), ABRO (nov vs. dec 2025).", dossiers: ["DOS-SOLV", "DOS-BZK"], highlight: "Datumverschillen tussen stukken" },
+        { id: "N7", cat: "02", catName: "02. Beleid vs. Uitvoering", sev: "Hoog", title: "Rijksbreed Cloudgebruik", desc: "84 (67%) van 126 public cloud-diensten zonder voorafgaande risicoafweging.", dossiers: ["DOS-CLOUD"], highlight: "84 (67%) geen voorafgaande risicoafweging" },
+        { id: "N8", cat: "02", catName: "02. Beleid vs. Uitvoering", sev: "Hoog", title: "Defensienetwerk NAFIN", desc: "3 van 4 beveiligingspunten kwetsbaar; ketenverlies via KPN.", dossiers: ["DOS-NAFIN"], highlight: "3 van 4 beveiligingspunten kwetsbaar" },
+        { id: "N9", cat: "02", catName: "02. Beleid vs. Uitvoering", sev: "Hoog", title: "SSC-ICT Cyberweerbaarheid", desc: "Hersteltijd na langdurige cyberverstoring onduidelijk.", dossiers: ["DOS-VO"], highlight: "hersteltijd na langdurige cyberverstoring" },
+        { id: "N10", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Hoog", title: "Tolerantie Kerndepartement BZK", desc: "€ 120,4 mln. fouten/onzekerheden (tolerantie € 93,5 mln.).", dossiers: ["DOS-VO"], highlight: "€ 120,4 mln. (tolerantie € 93,5 mln.)" },
+        { id: "N11", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Hoog", title: "Tolerantie Agentschappen BZK", desc: "€ 164,8 mln. fouten/onzekerheden (tolerantie € 37,2 mln.).", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "€ 164,8 mln. (tolerantie € 37,2 mln." },
+        { id: "N12", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Midden", title: "Begroting vs. Realisatie Art. 6", desc: "€ 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd.", dossiers: ["DOS-BZK"], highlight: "€ 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd" },
+        { id: "N13", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Hoog", title: "Operationele Normafwijkingen", desc: "Logius betaalnorm 84,3% (norm 95%); SSC-ICT 43,8% (norm 80%).", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "Logius betaalnorm bedroeg 84,3% op tijd" },
+        { id: "N14", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Midden", title: "Rol Solvinity vs. Beeldvorming", desc: "Beheert platform PICARD, niet applicatie DigiD.", dossiers: ["DOS-SOLV"], highlight: "Solvinity beheert niet de applicatie DigiD (Logius)" },
+        { id: "N15", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Hoog", title: "Ongelijke Maatstaf VS-Leveranciers", desc: "Solvinity verboden, Microsoft 365/Azure massaal gebruikt.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "ongelijke maatstaf bij Amerikaanse leveranciers" },
+        { id: "N16", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Hoog", title: "Knelpunten WOZT Onderbouwing", desc: "Drempelwaarden passen niet evident.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "knelpunten in de WOZT-onderbouwing" },
+        { id: "N17", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Hoog", title: "Formeel Eigendom vs. Zeggenschap", desc: "CLOUD Act, FISA 702 & EO 12333 ondermijnen mitigatie.", dossiers: ["DOS-IBESTUUR", "DOS-SOLV"], highlight: "CLOUD Act, FISA 702 & EO 12333" }
       ];
 
-      /* ========================================================================
-         3. APPLICATIESTATE
-         ======================================================================== */
-      const state = {
-        activeDossierId: "DOS-BZK",
-        activeNoteId: null,
-        pendingDeleteId: null,
-        liveHash: "",
-        notes: ANOMALIES.map(a => ({
-          id: a.id,
-          type: "Afwijking",
-          sev: a.sev,
-          title: a.title,
-          body: a.desc,
-          dossierId: a.dossiers[0],
-          dossiers: a.dossiers,
-          date: "2026-12-08"
-        })),
-        recordings: [] // { id, title, dossierId, anomalyId, transcript, audioUrl, mime, duration, date }
-      };
+      const DEFAULT_BUGS = [
+        { id: "BUG-1", sev: "Hoog", status: "Opgelost", title: "CSS typo in prefers-reduced-motion (- i.p.v. *)", desc: "Vervangen door universele selector *." },
+        { id: "BUG-2", sev: "Hoog", status: "Opgelost", title: "Geen toetsenbord-support op Reader highlights", desc: "Keydown handler voor Enter en Spatie toegevoegd (WCAG 2.2 AAA)." },
+        { id: "BUG-3", sev: "Hoog", status: "Opgelost", title: "HTML-entity corruptie in zoekmachine highlighter", desc: "Veilige tekst-segmentatie toegepast." },
+        { id: "BUG-4", sev: "Midden", status: "Opgelost", title: "Geen persistentie voor grote media", desc: "IndexedDB blob-opslag + localStorage toegevoegd." },
+        { id: "BUG-5", sev: "Midden", status: "Opgelost", title: "MediaRecorder crash op Safari/WebKit MIME", desc: "Dynamische MIME-detectie met veilige fallback." },
+        { id: "BUG-6", sev: "Laag", status: "Opgelost", title: "Werkbank edit werkte dossiers-array niet bij", desc: "existing.dossiers = [dosId] toegevoegd." },
+        { id: "BUG-7", sev: "Midden", status: "Opgelost", title: "Dossiers niet aanpasbaar/verwijderbaar", desc: "Volledig CRUD + bestandsimport toegevoegd." }
+      ];
 
-      /* ========================================================================
-         4. HULPFUNCTIES
-         ======================================================================== */
+      const DEFAULT_CELLS = [
+        { id: "C1", type: "markdown", content: "# Rekenwerkbank — BZK 2025 Onrechtmatigheden\nBereken direct met JS of laad Pyodide voor Python (#py).", output: "" },
+        { id: "C2", type: "code", content: "const fouten = [80.5, 55.7, 20.5];\nprint('Som (mln):', sum(fouten).toFixed(1));\nprint('Gemiddelde:', mean(fouten).toFixed(2));\nprint('Standaardafwijking:', std(fouten).toFixed(2));", output: "" }
+      ];
+
+      const DEFAULT_SLIDES = [
+        { title: "Onderzoeksplatform Pro — Overzicht", body: "17 gedocumenteerde afwijkingen\nIndexedDB media-opslag & Solid POD (.ttl/.acl)\n100% lokaal & WCAG 2.2 AAA" },
+        { title: "Belangrijkste Financiële Bevindingen", body: "Kerndepartement: € 120,4 mln. (tolerantie € 93,5 mln.)\nAgentschappen: € 164,8 mln. (tolerantie € 37,2 mln.)\nLogius betaalnorm: 84,3% (norm 95%)" }
+      ];
+
+      function createDefaultState() {
+        return {
+          activeDossierId: "DOS-BZK",
+          activeNoteId: null,
+          pendingDeleteId: null,
+          liveHash: "",
+          dossiers: JSON.parse(JSON.stringify(DEFAULT_DOSSIERS)),
+          notes: ANOMALIES.map(a => ({ id: a.id, type: "Afwijking", sev: a.sev, title: a.title, body: a.desc, dossierId: a.dossiers[0], dossiers: a.dossiers, date: "2026-12-08" })),
+          recordings: [],
+          bugs: JSON.parse(JSON.stringify(DEFAULT_BUGS)),
+          cells: JSON.parse(JSON.stringify(DEFAULT_CELLS)),
+          writer: { title: "Onderzoeksrapport BZK 2025", html: "<h3>Samenvatting Bevindingen</h3><p>Typ of plak hier uw rapportage.</p>" },
+          calc: [
+            ["Post", "Begroot", "Realisatie", "Verschil"],
+            ["Logius Doorontw.", "39632", "43036", "=C2-B2"],
+            ["BZK Art. 6", "536.9", "603.4", "=C3-B3"],
+            ["Totaal", "=SUM(B2:B3)", "=SUM(C2:C3)", "=C4-B4"]
+          ],
+          slides: JSON.parse(JSON.stringify(DEFAULT_SLIDES)),
+          slideIdx: 0
+        };
+      }
+
+      let state = createDefaultState();
+      try {
+        const saved = localStorage.getItem(STORE_KEY);
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {}
+
+      function saveState() {
+        try {
+          const toSave = { ...state, recordings: state.recordings.map(r => ({ ...r, audioUrl: null })) };
+          localStorage.setItem(STORE_KEY, JSON.stringify(toSave));
+        } catch (e) {}
+      }
+
+      async function hydrateMediaBlobs() {
+        for (const r of state.recordings) {
+          try {
+            const blob = await MediaDB.get(r.id);
+            if (blob) r.audioUrl = URL.createObjectURL(blob);
+          } catch (e) {}
+        }
+        renderRecordings();
+      }
+
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
@@ -913,8 +787,17 @@ Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moed
         return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
+      function safeHighlight(text, terms, isRegex) {
+        if (!terms.length) return esc(text);
+        try {
+          const pattern = isRegex ? terms[0] : terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+          const rx = new RegExp(`(${pattern})`, "gi");
+          return String(text).split(rx).map((part, i) => i % 2 === 1 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
+        } catch (e) { return esc(text); }
+      }
+
       async function sha256(input) {
-        const buf = typeof input === "string" ? new TextEncoder().encode(input) : input;
+        const buf = new TextEncoder().encode(String(input));
         const digest = await crypto.subtle.digest("SHA-256", buf);
         return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
       }
@@ -922,7 +805,7 @@ Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moed
       async function updateGlobalHash() {
         const el = document.getElementById("live-sha256");
         try {
-          state.liveHash = await sha256(JSON.stringify({ n: state.notes.length, r: state.recordings.length, a: ANOMALIES.length }));
+          state.liveHash = await sha256(JSON.stringify({ d: state.dossiers.length, n: state.notes.length, b: state.bugs.length, c: state.cells.length, r: state.recordings.length }));
           el.textContent = "SHA-256: " + state.liveHash.slice(0, 14) + "…";
           el.title = state.liveHash;
         } catch (e) { el.textContent = "SHA-256: n.v.t."; }
@@ -939,7 +822,7 @@ Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moed
       }
 
       function getDossierName(dosId) {
-        const d = DOSSIERS.find(x => x.id === dosId);
+        const d = state.dossiers.find(x => x.id === dosId);
         return d ? d.title : dosId;
       }
 
@@ -951,12 +834,10 @@ Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moed
         });
       }
 
-      /* ========================================================================
-         5. MODULE 1: AFWIJKINGEN & GEKOPPELDE DOSSIERS
-         ======================================================================== */
       function populateSelects() {
-        const dosOpts = DOSSIERS.map(d => `<option value="${d.id}">${esc(d.title)}</option>`).join("");
-        document.getElementById("afw-dos-filter").innerHTML = `<option value="ALL">Alle 7 dossiers</option>` + dosOpts;
+        document.getElementById("cnt-dos").textContent = String(state.dossiers.length);
+        const dosOpts = state.dossiers.map(d => `<option value="${d.id}">${esc(d.title)}</option>`).join("");
+        document.getElementById("afw-dos-filter").innerHTML = `<option value="ALL">Alle dossiers (${state.dossiers.length})</option>` + dosOpts;
         document.getElementById("reader-dossier-select").innerHTML = dosOpts;
         document.getElementById("wb-dos-filter").innerHTML = `<option value="ALL">Alle dossiers</option>` + dosOpts;
         document.getElementById("wb-dossier").innerHTML = dosOpts;
@@ -965,63 +846,45 @@ Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moed
           ANOMALIES.map(a => `<option value="${a.id}">[${a.id}] ${esc(a.title)}</option>`).join("");
       }
 
+      /* MODULE 1: AFWIJKINGEN */
       function renderAfwijkingen() {
         const cat = document.getElementById("afw-cat-filter").value;
         const sev = document.getElementById("afw-sev-filter").value;
         const dos = document.getElementById("afw-dos-filter").value;
-
         const hoogCnt = ANOMALIES.filter(a => a.sev === "Hoog").length;
         const midCnt = ANOMALIES.filter(a => a.sev === "Midden").length;
         document.getElementById("afw-kpis").innerHTML = `
-          <article class="card"><div class="badge badge-hoog">Hoog risico</div><div class="kpi-val">${hoogCnt}</div><p style="margin:0;font-size:0.86em;">Kritieke &amp; structurele afwijkingen</p></article>
-          <article class="card"><div class="badge badge-midden">Midden</div><div class="kpi-val">${midCnt}</div><p style="margin:0;font-size:0.86em;">Afrondings-, tel- &amp; datumverschillen</p></article>
-          <article class="card"><div class="badge badge-info">Gekoppelde Dossiers</div><div class="kpi-val">${DOSSIERS.length}</div><p style="margin:0;font-size:0.86em;">Direct leesbaar met inline highlights</p></article>
-          <article class="card"><div class="badge badge-ok">Werkbank Notities</div><div class="kpi-val">${state.notes.length}</div><p style="margin:0;font-size:0.86em;">Incl. eigen &amp; spraaknotities</p></article>
+          <article class="card"><div class="badge badge-hoog">Hoog risico</div><div class="kpi-val">${hoogCnt}</div><p style="margin:0;font-size:0.85em;">Kritieke afwijkingen</p></article>
+          <article class="card"><div class="badge badge-midden">Midden</div><div class="kpi-val">${midCnt}</div><p style="margin:0;font-size:0.85em;">Tel- &amp; datumverschillen</p></article>
+          <article class="card"><div class="badge badge-info">Dossiers</div><div class="kpi-val">${state.dossiers.length}</div><p style="margin:0;font-size:0.85em;">Direct doorzoekbaar</p></article>
+          <article class="card"><div class="badge badge-ok">Werkbank</div><div class="kpi-val">${state.notes.length}</div><p style="margin:0;font-size:0.85em;">Notities &amp; bevindingen</p></article>
         `;
-
-        const filtered = ANOMALIES.filter(a => {
-          if (cat !== "ALL" && a.cat !== cat) return false;
-          if (sev !== "ALL" && a.sev !== sev) return false;
-          if (dos !== "ALL" && !a.dossiers.includes(dos)) return false;
-          return true;
-        });
-
+        const filtered = ANOMALIES.filter(a => (cat === "ALL" || a.cat === cat) && (sev === "ALL" || a.sev === sev) && (dos === "ALL" || a.dossiers.includes(dos)));
         document.getElementById("afw-shown-count").textContent = `${filtered.length} / ${ANOMALIES.length}`;
         document.getElementById("afw-list").innerHTML = filtered.map(a => `
           <article class="card">
-            <div class="row" style="justify-content:space-between; margin-bottom:0.3rem;">
-              <div>
-                <span class="badge mono">[${a.id}]</span>
-                <span class="badge ${a.sev === "Hoog" ? "badge-hoog" : "badge-midden"}">${a.sev}</span>
-                <span class="badge">${esc(a.catName)}</span>
-              </div>
-            </div>
-            <h3 style="margin:0.15rem 0 0.35rem 0;">${esc(a.title)}</h3>
-            <p style="margin:0 0 0.55rem 0; font-size:0.94em;">${esc(a.desc)}</p>
-            <div class="row" style="margin-bottom:0.55rem;">
-              <span style="font-size:0.84em; font-weight:700;">Gekoppeld:</span>
-              ${a.dossiers.map(dId => `<button type="button" class="dossier-link-badge open-reader-dos" data-dos="${dId}" data-note="${a.id}">${esc(getDossierName(dId))}</button>`).join("")}
-            </div>
+            <div style="margin-bottom:0.3rem;"><span class="badge mono">[${a.id}]</span><span class="badge ${a.sev === "Hoog" ? "badge-hoog" : "badge-midden"}">${a.sev}</span><span class="badge">${esc(a.catName)}</span></div>
+            <h3 style="margin:0.15rem 0 0.3rem 0;">${esc(a.title)}</h3>
+            <p style="margin:0 0 0.5rem 0; font-size:0.93em;">${esc(a.desc)}</p>
             <div class="row" style="margin-bottom:0;">
-              <button type="button" class="primary open-reader-dos" data-dos="${a.dossiers[0]}" data-note="${a.id}">Open gehighlight in Reader</button>
+              <button type="button" class="primary open-reader-dos" data-dos="${a.dossiers[0]}" data-note="${a.id}">Open in Reader</button>
               <button type="button" class="open-wb-note" data-note="${a.id}">Bekijk in Werkbank</button>
             </div>
           </article>
         `).join("") || `<div class="card">Geen afwijkingen voor deze filterselectie.</div>`;
       }
 
-      /* ========================================================================
-         6. MODULE 2: DOSSIER READER MET INLINE HIGHLIGHTS & NOTITIES
-         ======================================================================== */
+      /* MODULE 2: READER */
       function renderReader(focusNoteId) {
         if ("speechSynthesis" in window) speechSynthesis.cancel();
-        const dos = DOSSIERS.find(d => d.id === state.activeDossierId) || DOSSIERS[0];
+        const dos = state.dossiers.find(d => d.id === state.activeDossierId) || state.dossiers[0];
+        if (!dos) { document.getElementById("reader-article").innerHTML = "<p>Geen dossiers aanwezig.</p>"; return; }
+        state.activeDossierId = dos.id;
         document.getElementById("reader-dossier-select").value = dos.id;
 
         const relatedAnomalies = ANOMALIES.filter(a => a.dossiers.includes(dos.id));
         const relatedNotes = state.notes.filter(n => n.dossierId === dos.id || (n.dossiers && n.dossiers.includes(dos.id)));
 
-        // Injecteer klikbare <mark class="anomaly-mark"> in de tekst
         let safeText = esc(dos.text);
         relatedAnomalies.forEach(a => {
           if (!a.highlight) return;
@@ -1030,232 +893,309 @@ Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moed
           safeText = safeText.replace(rx, `<mark class="anomaly-mark ${focusNoteId === a.id ? "active" : ""}" tabindex="0" role="button" data-note="${a.id}">$1<span class="note-tag">[${a.id}]</span></mark>`);
         });
 
-        const paras = safeText.split(/\n{2,}/).map(p => `<p>${p}</p>`).join("");
         document.getElementById("reader-article").innerHTML = `
           <div class="badge badge-info" style="margin-bottom:0.5rem;">${esc(dos.date)}</div>
-          <h3 style="font-size:1.3em; margin-bottom:0.85rem;">${esc(dos.title)}</h3>
-          ${paras}
+          <h3 style="font-size:1.25em; margin-bottom:0.8rem;">${esc(dos.title)}</h3>
+          ${safeText.split(/\n{2,}/).map(p => `<p>${p}</p>`).join("")}
         `;
-
         document.getElementById("reader-notes-count").textContent = String(relatedNotes.length);
         document.getElementById("reader-notes-list").innerHTML = relatedNotes.map(n => `
           <div class="card ${focusNoteId === n.id ? "note-card-active" : ""}" id="rnote-${n.id}">
-            <div style="margin-bottom:0.25rem;">
-              <span class="badge mono">[${esc(n.id)}]</span>
-              <span class="badge ${n.type === "Spraak-transcriptie" ? "badge-ok" : "badge-info"}">${esc(n.type)}</span>
-            </div>
+            <div><span class="badge mono">[${esc(n.id)}]</span><span class="badge badge-info">${esc(n.type)}</span></div>
             <strong>${esc(n.title)}</strong>
             <p style="margin:0.3rem 0 0 0; font-size:0.88em;">${esc(n.body)}</p>
           </div>
-        `).join("") || `<p style="color:var(--muted);">Geen notities gekoppeld aan dit dossier.</p>`;
-
-        if (focusNoteId) {
-          setTimeout(() => {
-            const mark = document.querySelector(`#reader-article mark[data-note="${focusNoteId}"]`);
-            if (mark) mark.scrollIntoView({ behavior: "smooth", block: "center" });
-            const rnote = document.getElementById("rnote-" + focusNoteId);
-            if (rnote) rnote.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }, 80);
-        }
+        `).join("") || `<p style="color:var(--muted);">Geen notities bij dit dossier.</p>`;
       }
 
-      /* ========================================================================
-         7. MODULE 3: WERKBANK (NOTITIES & BEVINDINGEN)
-         ======================================================================== */
+      /* MODULE 3: WERKBANK */
       function renderWerkbank() {
         document.getElementById("cnt-wb").textContent = String(state.notes.length);
         const typeF = document.getElementById("wb-type-filter").value;
         const dosF = document.getElementById("wb-dos-filter").value;
-
-        const filtered = state.notes.filter(n => {
-          if (typeF !== "ALL" && n.type !== typeF) return false;
-          if (dosF !== "ALL" && n.dossierId !== dosF && !(n.dossiers && n.dossiers.includes(dosF))) return false;
-          return true;
-        });
-
-        document.getElementById("wb-list").innerHTML = filtered.map(n => {
-          const isConf = state.pendingDeleteId === n.id;
-          const isActive = state.activeNoteId === n.id;
-          return `
-            <article class="card ${isActive ? "note-card-active" : ""}" id="wb-card-${n.id}">
-              <div class="row" style="justify-content:space-between; margin-bottom:0.3rem;">
-                <div>
-                  <span class="badge mono">[${esc(n.id)}]</span>
-                  <span class="badge ${n.type === "Afwijking" ? "badge-hoog" : (n.type === "Spraak-transcriptie" ? "badge-ok" : "badge-info")}">${esc(n.type)}</span>
-                  <span class="badge">${esc(getDossierName(n.dossierId))}</span>
-                </div>
-                <span class="mono" style="font-size:0.8em; color:var(--muted);">${esc(n.date)}</span>
-              </div>
-              <h3 style="margin:0.1rem 0 0.35rem 0;">${esc(n.title)}</h3>
-              <p style="margin:0 0 0.55rem 0; font-size:0.94em; white-space:pre-wrap;">${esc(n.body)}</p>
-              <div class="row" style="margin-bottom:0;">
-                <button type="button" class="open-reader-dos" data-dos="${n.dossierId}" data-note="${n.id}">Open in Reader</button>
-                <button type="button" class="wb-edit-btn" data-id="${n.id}">Bewerken</button>
-                ${isConf
-                  ? `<span class="inline-confirm"><button type="button" class="primary wb-conf-del" data-id="${n.id}">Bevestig verwijderen</button><button type="button" class="wb-cancel-del">Annuleer</button></span>`
-                  : `<button type="button" class="danger wb-ask-del" data-id="${n.id}">Verwijder</button>`}
-              </div>
-            </article>
-          `;
-        }).join("") || `<div class="card">Geen notities gevonden voor deze filter.</div>`;
+        const filtered = state.notes.filter(n => (typeF === "ALL" || n.type === typeF) && (dosF === "ALL" || n.dossierId === dosF || (n.dossiers && n.dossiers.includes(dosF))));
+        document.getElementById("wb-list").innerHTML = filtered.map(n => `
+          <article class="card ${state.activeNoteId === n.id ? "note-card-active" : ""}" id="wb-card-${n.id}">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+              <div><span class="badge mono">[${esc(n.id)}]</span><span class="badge badge-info">${esc(n.type)}</span><span class="badge">${esc(getDossierName(n.dossierId))}</span></div>
+              <span class="mono" style="font-size:0.8em; color:var(--muted);">${esc(n.date)}</span>
+            </div>
+            <h3 style="margin:0.1rem 0 0.3rem 0;">${esc(n.title)}</h3>
+            <p style="margin:0 0 0.5rem 0; font-size:0.93em; white-space:pre-wrap;">${esc(n.body)}</p>
+            <div class="row" style="margin-bottom:0;">
+              <button type="button" class="open-reader-dos" data-dos="${n.dossierId}" data-note="${n.id}">Open in Reader</button>
+              <button type="button" class="wb-edit-btn" data-id="${n.id}">Bewerken</button>
+              ${state.pendingDeleteId === n.id
+                ? `<span class="inline-confirm"><button type="button" class="primary wb-conf-del" data-id="${n.id}">Bevestig</button><button type="button" class="wb-cancel-del">Annuleer</button></span>`
+                : `<button type="button" class="danger wb-ask-del" data-id="${n.id}">Verwijder</button>`}
+            </div>
+          </article>
+        `).join("") || `<div class="card">Geen notities gevonden.</div>`;
       }
 
-      /* ========================================================================
-         8. MODULE 4: ALLES-IN-1 ZOEKMACHINE
-         ======================================================================== */
+      /* MODULE 4: ZOEKMACHINE */
+      let lastSearchHits = [];
       function renderSearch() {
         const raw = (document.getElementById("srch-q").value || "").trim();
         const srcF = document.getElementById("srch-src").value;
-        const exact = raw.match(/^"(.+)"$/);
-        const terms = exact ? [exact[1].toLowerCase()] : raw.toLowerCase().split(/\s+/).filter(Boolean);
+        const useRegex = document.getElementById("srch-regex").checked;
 
         const corpus = [
-          ...DOSSIERS.map(d => ({ src: "DOSSIER", id: d.id, dosId: d.id, title: d.title, body: d.text })),
-          ...ANOMALIES.map(a => ({ src: "AFWIJKING", id: a.id, dosId: a.dossiers[0], title: `[${a.id}] ${a.title}`, body: a.desc })),
-          ...state.notes.map(n => ({ src: "WERKBANK", id: n.id, dosId: n.dossierId, title: `[${n.type}] ${n.title}`, body: n.body })),
-          ...state.recordings.map(r => ({ src: "OPNAME", id: r.id, dosId: r.dossierId, title: `🎙 ${r.title} (${r.duration})`, body: r.transcript }))
+          ...state.dossiers.map(d => ({ src: "DOSSIER", id: d.id, mod: "mod-reader", dosId: d.id, title: d.title, body: d.text })),
+          ...ANOMALIES.map(a => ({ src: "AFWIJKING", id: a.id, mod: "mod-reader", dosId: a.dossiers[0], title: `[${a.id}] ${a.title}`, body: a.desc })),
+          ...state.notes.map(n => ({ src: "WERKBANK", id: n.id, mod: "mod-werkbank", dosId: n.dossierId, title: `[${n.type}] ${n.title}`, body: n.body })),
+          ...state.recordings.map(r => ({ src: "OPNAME", id: r.id, mod: "mod-studio", dosId: r.dossierId, title: `🎙 ${r.title}`, body: r.transcript })),
+          ...state.bugs.map(b => ({ src: "BUG", id: b.id, mod: "mod-bugs", dosId: "", title: `[${b.id}] ${b.title} (${b.status})`, body: b.desc })),
+          ...state.cells.map(c => ({ src: "NOTEBOOK", id: c.id, mod: "mod-notebook", dosId: "", title: `Jupyter Cel ${c.id} (${c.type})`, body: c.content + "\n" + c.output })),
+          { src: "OFFICE", id: "WRITER", mod: "mod-office", dosId: "", title: `Writer: ${state.writer.title}`, body: state.writer.html.replace(/<[^>]+>/g, " ") },
+          ...state.slides.map((s, i) => ({ src: "OFFICE", id: `SLIDE-${i+1}`, mod: "mod-office", dosId: "", title: `Impress Slide ${i+1}: ${s.title}`, body: s.body }))
         ];
 
-        const hits = corpus.filter(item => {
+        const exact = !useRegex && raw.match(/^"(.+)"$/);
+        const tokens = useRegex ? (raw ? [raw] : []) : (exact ? [exact[1]] : raw.split(/\s+/).filter(Boolean));
+        const posTerms = tokens.filter(t => !t.startsWith("-") || useRegex);
+        const negTerms = useRegex ? [] : tokens.filter(t => t.startsWith("-") && t.length > 1).map(t => t.slice(1).toLowerCase());
+
+        let rx = null;
+        if (useRegex && raw) { try { rx = new RegExp(raw, "i"); } catch (e) {} }
+
+        lastSearchHits = corpus.filter(item => {
           if (srcF !== "ALL" && item.src !== srcF) return false;
-          if (!terms.length) return true;
-          const hay = (item.title + "\n" + item.body).toLowerCase();
-          return terms.every(t => hay.includes(t));
+          const hay = item.title + "\n" + item.body;
+          if (useRegex) return rx ? rx.test(hay) : true;
+          const low = hay.toLowerCase();
+          if (negTerms.some(nt => low.includes(nt))) return false;
+          return posTerms.every(pt => low.includes(pt.toLowerCase()));
         });
 
-        document.getElementById("cnt-srch").textContent = String(hits.length);
-        document.getElementById("srch-count-lbl").textContent = `${hits.length} resultaten`;
+        document.getElementById("cnt-srch").textContent = String(lastSearchHits.length);
+        document.getElementById("srch-count-lbl").textContent = `${lastSearchHits.length} resultaten`;
 
-        document.getElementById("srch-results").innerHTML = hits.slice(0, 50).map(h => {
-          let snip = esc(h.body.slice(0, 210)) + (h.body.length > 210 ? "…" : "");
-          terms.forEach(t => { if (t.length > 1) snip = snip.replace(new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>"); });
-          return `<article class="card">
-            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
-              <strong>${esc(h.title)}</strong>
+        document.getElementById("srch-results").innerHTML = lastSearchHits.slice(0, 60).map(h => `
+          <article class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.2rem;">
+              <strong>${safeHighlight(h.title, posTerms, useRegex)}</strong>
               <span class="badge mono">${esc(h.src)}</span>
             </div>
-            <p style="font-size:0.9em; margin-bottom:0.5rem;">${snip}</p>
-            <div class="row" style="margin-bottom:0;">
-              <button type="button" class="primary open-reader-dos" data-dos="${h.dosId}" data-note="${h.src === "AFWIJKING" || h.src === "WERKBANK" ? h.id : ""}">Open in Reader</button>
-              <button type="button" class="open-wb-note" data-note="${h.id}">Bekijk in Werkbank</button>
-            </div>
-          </article>`;
-        }).join("") || `<div class="card">Geen resultaten gevonden.</div>`;
+            <p style="font-size:0.9em; margin-bottom:0.45rem;">${safeHighlight(h.body.slice(0, 220) + (h.body.length > 220 ? "…" : ""), posTerms, useRegex)}</p>
+            <button type="button" class="primary srch-jump" data-mod="${h.mod}" data-dos="${h.dosId}" data-id="${h.id}">Open in module</button>
+          </article>
+        `).join("") || `<div class="card">Geen resultaten gevonden.</div>`;
       }
 
-      /* ========================================================================
-         9. MODULE 5: DICTEER-, OPNAME- & TRANSCRIPTIESTUDIO
-         ======================================================================== */
-      // A. Live Dicteren (Web Speech API)
+      /* MODULE 5: DICTEER & OPNAME */
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let recognition = null;
-      let isDictating = false;
-
+      let recognition = null, isDictating = false;
       function initDictation() {
         const msg = document.getElementById("dictate-support-msg");
-        if (!SpeechRec) {
-          msg.textContent = "Uw browser ondersteunt geen ingebouwde Web Speech spraakherkenning. U kunt direct handmatig typen in de transcriptie-editor of audio opnemen.";
-          document.getElementById("dictate-start").disabled = true;
-          return;
-        }
-        msg.textContent = "Spraakherkenning (nl-NL) is beschikbaar. Klik op 'Start dicteren' en spreek duidelijk in.";
+        if (!SpeechRec) { msg.textContent = "Web Speech niet ondersteund. Gebruik audio-opname of typ handmatig."; document.getElementById("dictate-start").disabled = true; return; }
+        msg.textContent = "Spraakherkenning (nl-NL) gereed.";
         recognition = new SpeechRec();
-        recognition.lang = "nl-NL";
-        recognition.continuous = true;
-        recognition.interimResults = true;
-
-        recognition.onstart = () => {
-          isDictating = true;
-          document.getElementById("dictate-start").disabled = true;
-          document.getElementById("dictate-stop").disabled = false;
-          document.getElementById("dictate-status").textContent = "Luistert (nl-NL)...";
-        };
-
+        recognition.lang = "nl-NL"; recognition.continuous = true; recognition.interimResults = true;
+        recognition.onstart = () => { isDictating = true; document.getElementById("dictate-start").disabled = true; document.getElementById("dictate-stop").disabled = false; document.getElementById("dictate-status").textContent = "Luistert..."; };
         recognition.onresult = e => {
           let interim = "", finalTxt = "";
           for (let i = e.resultIndex; i < e.results.length; i++) {
             const tr = e.results[i][0].transcript;
-            if (e.results[i].isFinal) finalTxt += tr + " ";
-            else interim += tr;
+            if (e.results[i].isFinal) finalTxt += tr + " "; else interim += tr;
           }
           document.getElementById("dictate-interim").textContent = interim;
-          if (finalTxt) {
-            const ta = document.getElementById("tr-text");
-            ta.value = (ta.value ? ta.value.trim() + " " : "") + finalTxt.trim();
-          }
+          if (finalTxt) { const ta = document.getElementById("tr-text"); ta.value = (ta.value ? ta.value.trim() + " " : "") + finalTxt.trim(); }
         };
-
-        recognition.onerror = e => {
-          document.getElementById("dictate-status").textContent = "Melding: " + e.error;
-        };
-
-        recognition.onend = () => {
-          isDictating = false;
-          document.getElementById("dictate-start").disabled = false;
-          document.getElementById("dictate-stop").disabled = true;
-          document.getElementById("dictate-interim").textContent = "";
-          document.getElementById("dictate-status").textContent = "Gestopt";
-        };
+        recognition.onend = () => { isDictating = false; document.getElementById("dictate-start").disabled = false; document.getElementById("dictate-stop").disabled = true; document.getElementById("dictate-status").textContent = "Gestopt"; };
       }
 
-      // B. Audio-opname (MediaRecorder API)
-      let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0;
-      let latestAudioBlob = null, latestAudioUrl = null, latestAudioMime = "audio/webm";
-
-      function formatTime(sec) {
-        const m = String(Math.floor(sec / 60)).padStart(2, "0");
-        const s = String(sec % 60).padStart(2, "0");
-        return `${m}:${s}`;
-      }
+      let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0, latestAudioBlob = null, latestAudioUrl = null;
+      const fmtTime = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
 
       function renderRecordings() {
         document.getElementById("cnt-rec").textContent = String(state.recordings.length);
         document.getElementById("rec-list-count").textContent = String(state.recordings.length);
-        const el = document.getElementById("rec-list");
-        if (!state.recordings.length) {
-          el.innerHTML = `<div class="card">Nog geen opnames of transcripties opgeslagen.</div>`;
-          return;
-        }
-        el.innerHTML = state.recordings.map(r => `
+        document.getElementById("rec-list").innerHTML = state.recordings.map(r => `
           <article class="card">
-            <div class="row" style="justify-content:space-between; margin-bottom:0.3rem;">
-              <strong>🎙 ${esc(r.title)}</strong>
+            <strong>🎙 ${esc(r.title)} (${esc(r.duration)})</strong>
+            ${r.audioUrl ? `<audio controls src="${r.audioUrl}"></audio>` : `<p class="mono" style="font-size:0.8em; color:var(--muted);">(Geen audio-blob)</p>`}
+            <p style="font-size:0.9em; white-space:pre-wrap;">${esc(r.transcript)}</p>
+          </article>
+        `).join("") || `<div class="card">Nog geen opnames.</div>`;
+      }
+
+      /* MODULE 6: BUGTRACKER */
+      function renderBugs() {
+        document.getElementById("cnt-bugs").textContent = String(state.bugs.length);
+        document.getElementById("bug-list").innerHTML = state.bugs.map(b => `
+          <article class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
               <div>
-                <span class="badge mono">${esc(r.duration)}</span>
-                <span class="badge badge-info">${esc(getDossierName(r.dossierId))}</span>
-                ${r.anomalyId ? `<span class="badge mono">[${esc(r.anomalyId)}]</span>` : ""}
+                <span class="badge mono">${esc(b.id)}</span>
+                <span class="badge ${b.sev === "Hoog" ? "badge-hoog" : "badge-midden"}">${esc(b.sev)}</span>
+                <span class="badge ${b.status === "Opgelost" ? "badge-ok" : "badge-hoog"}">${esc(b.status)}</span>
+              </div>
+              <div class="row" style="margin:0;">
+                <button type="button" class="bug-toggle" data-id="${b.id}">${b.status === "Opgelost" ? "Heropen" : "✓ Opgelost"}</button>
+                <button type="button" class="danger bug-del" data-id="${b.id}">Verwijder</button>
               </div>
             </div>
-            ${r.audioUrl ? `<audio controls src="${r.audioUrl}"></audio>` : ""}
-            <p style="margin:0.35rem 0 0.55rem 0; font-size:0.92em; white-space:pre-wrap;">${esc(r.transcript)}</p>
-            <div class="row" style="margin-bottom:0;">
-              ${r.audioUrl ? `<a href="${r.audioUrl}" download="${esc(r.title.replace(/[^a-z0-9]+/gi, '_'))}.webm" style="text-decoration:none;"><button type="button">⬇ Download audio</button></a>` : ""}
-              <button type="button" class="open-wb-note" data-note="${r.noteId}">Bekijk in Werkbank</button>
-            </div>
+            <strong>${esc(b.title)}</strong>
+            <p style="margin:0.25rem 0 0 0; font-size:0.9em;">${esc(b.desc)}</p>
           </article>
         `).join("");
       }
 
+      /* MODULE 7: JUPYTER / PYODIDE */
+      let pyodideInstance = null;
+
+      function evalCodeCell(code) {
+        const logs = [];
+        const print = (...args) => logs.push(args.map(a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a)).join(" "));
+        const sum = a => a.reduce((x, y) => x + Number(y), 0);
+        const mean = a => sum(a) / (a.length || 1);
+        const median = a => { const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
+        const std = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+        try {
+          const fn = new Function("print", "sum", "mean", "median", "std", "DOSSIERS", "ANOMALIES", "Math", code);
+          const res = fn(print, sum, mean, median, std, state.dossiers, ANOMALIES, Math);
+          if (res !== undefined) logs.push("=> " + (typeof res === "object" ? JSON.stringify(res) : String(res)));
+          return logs.join("\n") || "(Uitgevoerd zonder uitvoer)";
+        } catch (err) { return "Fout: " + err.message; }
+      }
+
+      async function executeNotebookCell(code) {
+        if (code.trim().startsWith("#py")) {
+          if (!pyodideInstance) return "Pyodide niet geladen. Klik eerst op '🐍 Laad Python (Pyodide)'.";
+          try {
+            const out = await pyodideInstance.runPythonAsync(code);
+            return String(out ?? "(Python uitgevoerd)");
+          } catch (err) { return "Python Fout: " + err.message; }
+        }
+        return evalCodeCell(code);
+      }
+
+      function renderNotebook() {
+        document.getElementById("cnt-nb").textContent = String(state.cells.length);
+        document.getElementById("nb-cells").innerHTML = state.cells.map((c, idx) => `
+          <div class="nb-cell">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.4rem;">
+              <span class="badge mono">[${idx + 1}] ${c.type.toUpperCase()}</span>
+              <div class="row" style="margin:0;">
+                ${c.type === "code" ? `<button type="button" class="primary nb-run" data-idx="${idx}">▶ Uitvoeren</button>` : ""}
+                <button type="button" class="danger nb-del" data-idx="${idx}">Verwijder</button>
+              </div>
+            </div>
+            <textarea class="nb-ta mono" data-idx="${idx}" style="min-height:85px;">${esc(c.content)}</textarea>
+            ${c.type === "code" ? `<div class="nb-output">${esc(c.output || "Klik op Uitvoeren...")}</div>` : `<div class="nb-output" style="font-family:var(--font-sans);">${esc(c.content)}</div>`}
+          </div>
+        `).join("");
+      }
+
+      /* MODULE 8: WEBAUDIO & WEBRTC */
+      let audioCtx = null, osc = null, analyser = null, animId = null;
+      function toggleWebAudio() {
+        const btn = document.getElementById("wa-toggle");
+        if (osc) { osc.stop(); osc.disconnect(); osc = null; cancelAnimationFrame(animId); btn.textContent = "▶ Start WebAudio"; return; }
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        osc = audioCtx.createOscillator(); analyser = audioCtx.createAnalyser();
+        const gain = audioCtx.createGain(); gain.gain.value = 0.15;
+        osc.type = document.getElementById("wa-wave").value;
+        osc.frequency.value = Number(document.getElementById("wa-freq").value) || 440;
+        osc.connect(gain); gain.connect(analyser); analyser.connect(audioCtx.destination);
+        osc.start(); btn.textContent = "⏹ Stop WebAudio";
+        const canvas = document.getElementById("wa-canvas"), ctx = canvas.getContext("2d");
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+        function draw() {
+          animId = requestAnimationFrame(draw);
+          analyser.getByteTimeDomainData(buf);
+          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.lineWidth = 3; ctx.strokeStyle = "#A31C1C"; ctx.beginPath();
+          const slice = canvas.width / buf.length;
+          for (let i = 0; i < buf.length; i++) {
+            const y = (buf[i] / 128.0) * (canvas.height / 2);
+            if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * slice, y);
+          }
+          ctx.stroke();
+        }
+        draw();
+      }
+
+      let pc = null, dc = null;
+      function logRtc(msg) { const el = document.getElementById("rtc-log"); el.textContent += "\n" + msg; el.scrollTop = el.scrollHeight; }
+      function setupPc() {
+        pc = new RTCPeerConnection({ iceServers: [] });
+        pc.ondatachannel = e => { dc = e.channel; bindDc(); };
+        pc.onicecandidate = e => { if (!e.candidate) document.getElementById("rtc-sdp").value = JSON.stringify(pc.localDescription); };
+      }
+      function bindDc() { dc.onopen = () => logRtc("P2P DataChannel GEOPEND!"); dc.onmessage = e => logRtc("Peer: " + e.data); }
+
+      /* MODULE 9: OFFICE SUITE */
+      function evalCalcCell(raw, grid) {
+        if (!String(raw).startsWith("=")) return raw;
+        try {
+          let expr = raw.slice(1).toUpperCase();
+          expr = expr.replace(/SUM\(([A-Z])(\d+):([A-Z])(\d+)\)/g, (_, c1, r1, c2, r2) => {
+            let s = 0;
+            for (let r = Number(r1)-1; r <= Number(r2)-1; r++) for (let c = c1.charCodeAt(0)-65; c <= c2.charCodeAt(0)-65; c++) s += Number(evalCalcCell(grid[r]?.[c] || 0, grid)) || 0;
+            return s;
+          });
+          expr = expr.replace(/([A-Z])(\d+)/g, (_, col, row) => Number(evalCalcCell(grid[Number(row)-1]?.[col.charCodeAt(0)-65] || 0, grid)) || 0);
+          return Number(Function(`"use strict"; return (${expr})`)()).toFixed(2);
+        } catch (e) { return "#FOUT"; }
+      }
+
+      function renderCalc() {
+        const tbl = document.getElementById("calc-grid");
+        const cols = ["A", "B", "C", "D"];
+        tbl.innerHTML = `<tr><th>#</th>${cols.map(c => `<th>${c}</th>`).join("")}</tr>` +
+          state.calc.map((row, r) => `<tr><th>${r + 1}</th>${row.map((val, c) => `<td><input type="text" class="calc-in" data-r="${r}" data-c="${c}" value="${esc(val)}" title="Waarde: ${esc(evalCalcCell(val, state.calc))}"></td>`).join("")}</tr>`).join("");
+      }
+
+      function renderImpress() {
+        const s = state.slides[state.slideIdx] || state.slides[0];
+        document.getElementById("imp-counter").textContent = `Slide ${state.slideIdx + 1} / ${state.slides.length}`;
+        document.getElementById("imp-title").value = s.title;
+        document.getElementById("imp-body").value = s.body;
+        document.getElementById("imp-stage").innerHTML = `
+          <h2 style="border-bottom:3px solid var(--accent); padding-bottom:0.4rem;">${esc(s.title)}</h2>
+          <ul style="font-size:1.1em; line-height:1.8;">${s.body.split("\n").filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+        `;
+      }
+
+      function initDrawCanvas() {
+        const cv = document.getElementById("draw-canvas"), ctx = cv.getContext("2d");
+        let drawing = false;
+        const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
+        cv.addEventListener("pointerdown", e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+        cv.addEventListener("pointermove", e => { if (!drawing) return; const p = pos(e); ctx.strokeStyle = document.getElementById("draw-color").value; ctx.lineWidth = 3; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        window.addEventListener("pointerup", () => { drawing = false; });
+      }
+
       async function refreshAll() {
+        saveState();
+        populateSelects();
         renderAfwijkingen();
         renderReader(state.activeNoteId);
         renderWerkbank();
         renderSearch();
         renderRecordings();
+        renderBugs();
+        renderNotebook();
+        renderCalc();
+        renderImpress();
+        document.getElementById("wr-title").value = state.writer.title;
+        document.getElementById("wr-editor").innerHTML = state.writer.html;
         await updateGlobalHash();
       }
 
-      /* ========================================================================
-         10. EVENT LISTENERS
-         ======================================================================== */
+      /* EVENT LISTENERS */
       document.querySelectorAll(".nav-item, .mob-item").forEach(b => b.addEventListener("click", () => switchModule(b.dataset.mod)));
       document.getElementById("top-dictate-btn").addEventListener("click", () => switchModule("mod-studio"));
-
-      document.getElementById("global-quick-search").addEventListener("input", e => {
-        document.getElementById("srch-q").value = e.target.value;
-        switchModule("mod-search");
-        renderSearch();
+      document.getElementById("top-reset-btn").addEventListener("click", async () => {
+        localStorage.removeItem(STORE_KEY);
+        try { await MediaDB.clear(); } catch (e) {}
+        state = createDefaultState();
+        await refreshAll();
+        showToast("Standaarddata & IndexedDB hersteld.");
       });
+      document.getElementById("global-quick-search").addEventListener("input", e => { document.getElementById("srch-q").value = e.target.value; switchModule("mod-search"); renderSearch(); });
 
       document.querySelectorAll(".scale-btn").forEach(b => b.addEventListener("click", () => {
         document.documentElement.setAttribute("data-scale", b.dataset.scale);
@@ -1267,266 +1207,300 @@ Het advies van de Landsadvocaat (via iBestuur) bevestigt dat een Amerikaans moed
         e.currentTarget.setAttribute("aria-pressed", String(!h));
       });
 
-      // Module 1 filters
       ["afw-cat-filter", "afw-sev-filter", "afw-dos-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderAfwijkingen));
-
-      // Module 2 Reader
-      document.getElementById("reader-dossier-select").addEventListener("change", e => {
-        state.activeDossierId = e.target.value;
-        state.activeNoteId = null;
-        renderReader(null);
-      });
-      document.getElementById("reader-tts-play").addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) return;
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(document.getElementById("reader-article").innerText);
-        u.lang = "nl-NL";
-        speechSynthesis.speak(u);
-      });
+      document.getElementById("reader-dossier-select").addEventListener("change", e => { state.activeDossierId = e.target.value; state.activeNoteId = null; renderReader(null); });
+      document.getElementById("reader-tts-play").addEventListener("click", () => { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(document.getElementById("reader-article").innerText); u.lang = "nl-NL"; speechSynthesis.speak(u); });
       document.getElementById("reader-tts-stop").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
       document.getElementById("reader-save-sel").addEventListener("click", async () => {
         const sel = (window.getSelection ? window.getSelection().toString() : "").trim();
-        if (!sel) { showToast("Selecteer eerst een passage in de Reader."); return; }
-        const newId = "E-" + (state.notes.length + 1);
-        state.notes.unshift({
-          id: newId,
-          type: "Eigen notitie",
-          sev: "Midden",
-          title: `Selectie uit ${getDossierName(state.activeDossierId)}`,
-          body: sel,
-          dossierId: state.activeDossierId,
-          dossiers: [state.activeDossierId],
-          date: new Date().toISOString().slice(0, 10)
-        });
-        await refreshAll();
-        showToast("Selectie opgeslagen als notitie in de Werkbank.");
+        if (!sel) { showToast("Selecteer eerst tekst in de Reader."); return; }
+        state.notes.unshift({ id: "E-" + Date.now().toString().slice(-4), type: "Eigen notitie", sev: "Midden", title: `Selectie uit ${getDossierName(state.activeDossierId)}`, body: sel, dossierId: state.activeDossierId, dossiers: [state.activeDossierId], date: new Date().toISOString().slice(0, 10) });
+        await refreshAll(); showToast("Selectie opgeslagen in Werkbank.");
       });
 
-      // Module 3 Werkbank
+      // Dossier CRUD
+      document.getElementById("dos-file-import").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { document.getElementById("dos-new-title").value = f.name; document.getElementById("dos-new-text").value = String(r.result || ""); };
+        r.readAsText(f);
+      });
+      document.getElementById("dos-add-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const id = "DOS-" + Date.now().toString().slice(-4);
+        state.dossiers.unshift({ id, title: document.getElementById("dos-new-title").value.trim(), date: document.getElementById("dos-new-date").value.trim() || new Date().toISOString().slice(0, 10), text: document.getElementById("dos-new-text").value.trim() });
+        state.activeDossierId = id; e.target.reset(); await refreshAll(); showToast("Dossier toegevoegd.");
+      });
+      document.getElementById("dos-exp-btn").addEventListener("click", () => {
+        const d = state.dossiers.find(x => x.id === state.activeDossierId);
+        if (d) downloadFile(`${d.id}.md`, `# ${d.title}\nDatum: ${d.date}\n\n${d.text}`, "text/markdown;charset=utf-8");
+      });
+      document.getElementById("dos-del-btn").addEventListener("click", async () => {
+        if (state.dossiers.length <= 1) { showToast("Minstens 1 dossier vereist."); return; }
+        state.dossiers = state.dossiers.filter(x => x.id !== state.activeDossierId);
+        state.activeDossierId = state.dossiers[0].id;
+        await refreshAll(); showToast("Dossier verwijderd.");
+      });
+
+      // Werkbank & Solid POD Export
       ["wb-type-filter", "wb-dos-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderWerkbank));
       document.getElementById("wb-add-form").addEventListener("submit", async e => {
         e.preventDefault();
         const editId = document.getElementById("wb-edit-id").value;
-        const title = document.getElementById("wb-title").value.trim();
-        const body = document.getElementById("wb-body").value.trim();
-        const dosId = document.getElementById("wb-dossier").value;
-        if (!title || !body) return;
-
+        const title = document.getElementById("wb-title").value.trim(), body = document.getElementById("wb-body").value.trim(), dosId = document.getElementById("wb-dossier").value;
         if (editId) {
-          const existing = state.notes.find(n => n.id === editId);
-          if (existing) { existing.title = title; existing.body = body; existing.dossierId = dosId; }
-          document.getElementById("wb-edit-id").value = "";
-          document.getElementById("wb-form-heading").textContent = "Nieuwe notitie toevoegen";
-          document.getElementById("wb-cancel-edit").style.display = "none";
+          const ex = state.notes.find(n => n.id === editId);
+          if (ex) { ex.title = title; ex.body = body; ex.dossierId = dosId; ex.dossiers = [dosId]; }
+          document.getElementById("wb-edit-id").value = ""; document.getElementById("wb-cancel-edit").style.display = "none";
           showToast("Notitie bijgewerkt.");
         } else {
-          state.notes.unshift({
-            id: "E-" + Date.now().toString().slice(-4),
-            type: "Eigen notitie",
-            sev: "Midden",
-            title,
-            body,
-            dossierId: dosId,
-            dossiers: [dosId],
-            date: new Date().toISOString().slice(0, 10)
-          });
-          showToast("Nieuwe notitie opgeslagen in Werkbank.");
+          state.notes.unshift({ id: "E-" + Date.now().toString().slice(-4), type: "Eigen notitie", sev: "Midden", title, body, dossierId: dosId, dossiers: [dosId], date: new Date().toISOString().slice(0, 10) });
+          showToast("Notitie opgeslagen.");
         }
-        e.target.reset();
-        await refreshAll();
+        e.target.reset(); await refreshAll();
       });
-      document.getElementById("wb-cancel-edit").addEventListener("click", () => {
-        document.getElementById("wb-edit-id").value = "";
-        document.getElementById("wb-add-form").reset();
-        document.getElementById("wb-form-heading").textContent = "Nieuwe notitie toevoegen";
-        document.getElementById("wb-cancel-edit").style.display = "none";
-      });
-
-      document.getElementById("wb-exp-md").addEventListener("click", () => {
-        const md = `# Werkbank Notities & Afwijkingen (SHA-256: ${state.liveHash})\n\n` +
-          state.notes.map(n => `## [${n.id}] ${n.title}\n- **Type:** ${n.type}\n- **Dossier:** ${getDossierName(n.dossierId)}\n\n${n.body}\n`).join("\n---\n\n");
-        downloadFile("werkbank-afwijkingen.md", md, "text/markdown;charset=utf-8");
-      });
-      document.getElementById("wb-exp-json").addEventListener("click", () => {
-        downloadFile("werkbank-afwijkingen.json", JSON.stringify({ sha256: state.liveHash, notes: state.notes, recordings: state.recordings.map(r => ({ ...r, audioUrl: null })) }, null, 2), "application/json;charset=utf-8");
-      });
+      document.getElementById("wb-cancel-edit").addEventListener("click", () => { document.getElementById("wb-edit-id").value = ""; document.getElementById("wb-add-form").reset(); document.getElementById("wb-cancel-edit").style.display = "none"; });
+      document.getElementById("wb-exp-md").addEventListener("click", () => downloadFile("werkbank.md", state.notes.map(n => `## [${n.id}] ${n.title}\n${n.body}`).join("\n\n"), "text/markdown;charset=utf-8"));
+      document.getElementById("wb-exp-json").addEventListener("click", () => downloadFile("werkbank.json", JSON.stringify({ sha256: state.liveHash, notes: state.notes }, null, 2), "application/json;charset=utf-8"));
       document.getElementById("wb-exp-csv").addEventListener("click", () => {
-        const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
-        const rows = [["ID", "Type", "Dossier", "Datum", "Titel", "Inhoud"].map(q).join(";")];
-        state.notes.forEach(n => rows.push([n.id, n.type, getDossierName(n.dossierId), n.date, n.title, n.body].map(q).join(";")));
-        downloadFile("werkbank-afwijkingen.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+        const q = v => `"${String(v||"").replace(/"/g,'""')}"`;
+        downloadFile("werkbank.csv", "\uFEFF" + ["ID;Type;Titel;Inhoud", ...state.notes.map(n => [n.id, n.type, n.title, n.body].map(q).join(";"))].join("\n"), "text/csv;charset=utf-8");
       });
 
-      // Module 4 Zoekmachine
-      ["srch-q", "srch-src"].forEach(id => document.getElementById(id).addEventListener("input", renderSearch));
-      document.getElementById("srch-clear").addEventListener("click", () => { document.getElementById("srch-q").value = ""; document.getElementById("global-quick-search").value = ""; renderSearch(); });
+      document.getElementById("wb-exp-ttl").addEventListener("click", () => {
+        const escTtl = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
+        const lines = [
+          "@prefix dcterms: <http://purl.org/dc/terms/> .",
+          "@prefix schema:  <https://schema.org/> .",
+          "@prefix ex:      <https://localhost/onderzoek#> .",
+          "",
+          `<#dataset> a schema:Dataset ;`,
+          `  dcterms:title "Onderzoeksplatform Pro Export" ;`,
+          `  dcterms:modified "${new Date().toISOString()}" ;`,
+          `  ex:sha256 "${state.liveHash}" .`,
+          ""
+        ];
+        state.dossiers.forEach(d => {
+          lines.push(`<#${d.id}> a schema:DigitalDocument ;`,
+            `  dcterms:title "${escTtl(d.title)}" ;`,
+            `  dcterms:date "${escTtl(d.date)}" ;`,
+            `  schema:text "${escTtl(d.text)}" .`, "");
+        });
+        state.notes.forEach(n => {
+          lines.push(`<#${n.id}> a schema:Comment ;`,
+            `  dcterms:title "${escTtl(n.title)}" ;`,
+            `  dcterms:type "${escTtl(n.type)}" ;`,
+            `  schema:about <#${n.dossierId}> ;`,
+            `  schema:text "${escTtl(n.body)}" .`, "");
+        });
+        downloadFile("onderzoek-solid-pod.ttl", lines.join("\n"), "text/turtle;charset=utf-8");
+      });
 
-      // Module 5 Dicteer & Opname Studio
+      document.getElementById("wb-exp-acl").addEventListener("click", () => {
+        const acl = `@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n\n<#owner>\n  a acl:Authorization ;\n  acl:agent <./profile/card#me> ;\n  acl:accessTo <./onderzoek-solid-pod.ttl> ;\n  acl:mode acl:Read, acl:Write, acl:Control .\n`;
+        downloadFile("onderzoek-solid-pod.ttl.acl", acl, "text/turtle;charset=utf-8");
+      });
+
+      // Zoekmachine
+      ["srch-q", "srch-src", "srch-regex"].forEach(id => document.getElementById(id).addEventListener("input", renderSearch));
+      document.getElementById("srch-clear").addEventListener("click", () => { document.getElementById("srch-q").value = ""; document.getElementById("global-quick-search").value = ""; renderSearch(); });
+      document.getElementById("srch-exp-json").addEventListener("click", () => downloadFile("zoekresultaten.json", JSON.stringify(lastSearchHits, null, 2), "application/json"));
+
+      // Dicteer & Opname met IndexedDB
       document.getElementById("dictate-start").addEventListener("click", () => { if (recognition && !isDictating) try { recognition.start(); } catch (e) {} });
       document.getElementById("dictate-stop").addEventListener("click", () => { if (recognition && isDictating) recognition.stop(); });
-
       document.getElementById("rec-start").addEventListener("click", async () => {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast("Audio-opname niet ondersteund in deze browser."); return; }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          latestAudioMime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/ogg";
-          mediaRecorder = new MediaRecorder(stream, { mimeType: latestAudioMime });
-          audioChunks = [];
-          recSeconds = 0;
+          const opts = MediaRecorder.isTypeSupported("audio/webm") ? { mimeType: "audio/webm" } : (MediaRecorder.isTypeSupported("audio/ogg") ? { mimeType: "audio/ogg" } : {});
+          mediaRecorder = new MediaRecorder(stream, opts);
+          audioChunks = []; recSeconds = 0;
           mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
           mediaRecorder.onstop = () => {
             stream.getTracks().forEach(t => t.stop());
-            latestAudioBlob = new Blob(audioChunks, { type: latestAudioMime });
+            latestAudioBlob = new Blob(audioChunks, { type: opts.mimeType || "audio/mp4" });
             latestAudioUrl = URL.createObjectURL(latestAudioBlob);
             document.getElementById("rec-preview-slot").innerHTML = `<audio controls src="${latestAudioUrl}"></audio>`;
-            showToast("Audio-opname gereed. Sla op met uw transcriptie.");
           };
           mediaRecorder.start();
-          const timerEl = document.getElementById("rec-timer");
-          timerEl.classList.add("recording");
-          timerEl.textContent = "00:00";
-          recTimerId = setInterval(() => {
-            if (mediaRecorder && mediaRecorder.state === "recording") {
-              recSeconds++;
-              timerEl.textContent = formatTime(recSeconds);
-            }
-          }, 1000);
-          document.getElementById("rec-start").disabled = true;
-          document.getElementById("rec-pause").disabled = false;
-          document.getElementById("rec-stop").disabled = false;
-        } catch (err) { showToast("Microfoontoegang geweigerd of niet beschikbaar."); }
+          document.getElementById("rec-timer").classList.add("recording");
+          recTimerId = setInterval(() => { if (mediaRecorder?.state === "recording") document.getElementById("rec-timer").textContent = fmtTime(++recSeconds); }, 1000);
+          document.getElementById("rec-start").disabled = true; document.getElementById("rec-pause").disabled = false; document.getElementById("rec-stop").disabled = false;
+        } catch (err) { showToast("Microfoon niet beschikbaar."); }
       });
-
       document.getElementById("rec-pause").addEventListener("click", e => {
-        if (!mediaRecorder) return;
-        if (mediaRecorder.state === "recording") { mediaRecorder.pause(); e.currentTarget.textContent = "▶ Hervat"; }
-        else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); e.currentTarget.textContent = "⏸ Pauzeer"; }
+        if (mediaRecorder?.state === "recording") { mediaRecorder.pause(); e.currentTarget.textContent = "▶ Hervat"; }
+        else if (mediaRecorder?.state === "paused") { mediaRecorder.resume(); e.currentTarget.textContent = "⏸ Pauzeer"; }
       });
-
       document.getElementById("rec-stop").addEventListener("click", () => {
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-        clearInterval(recTimerId);
-        document.getElementById("rec-timer").classList.remove("recording");
-        document.getElementById("rec-start").disabled = false;
-        document.getElementById("rec-pause").disabled = true;
-        document.getElementById("rec-pause").textContent = "⏸ Pauzeer";
-        document.getElementById("rec-stop").disabled = true;
+        clearInterval(recTimerId); document.getElementById("rec-timer").classList.remove("recording");
+        document.getElementById("rec-start").disabled = false; document.getElementById("rec-pause").disabled = true; document.getElementById("rec-stop").disabled = true;
       });
-
       document.getElementById("tr-save-btn").addEventListener("click", async () => {
-        const title = document.getElementById("tr-title").value.trim() || `Spraaknotitie ${new Date().toLocaleTimeString("nl-NL")}`;
+        const title = document.getElementById("tr-title").value.trim() || "Spraaknotitie";
         const transcript = document.getElementById("tr-text").value.trim();
         const dosId = document.getElementById("tr-dossier").value;
-        const afwId = document.getElementById("tr-afwijking").value;
-        if (!transcript && !latestAudioUrl) { showToast("Dicteer/typ tekst of maak eerst een audio-opname."); return; }
-
-        const noteId = "SP-" + Date.now().toString().slice(-4);
+        if (!transcript && !latestAudioBlob) { showToast("Geen tekst of audio."); return; }
         const recId = "REC-" + Date.now().toString().slice(-4);
-        const dur = formatTime(recSeconds);
+        if (latestAudioBlob) await MediaDB.put(recId, latestAudioBlob);
+        state.notes.unshift({ id: "SP-" + Date.now().toString().slice(-4), type: "Spraak-transcriptie", sev: "Midden", title: `🎙 ${title}`, body: transcript || "(Audio)", dossierId: dosId, dossiers: [dosId], date: new Date().toISOString().slice(0, 10) });
+        state.recordings.unshift({ id: recId, title, dossierId: dosId, transcript: transcript || "(Audio)", audioUrl: latestAudioUrl, duration: fmtTime(recSeconds) });
+        latestAudioBlob = null; latestAudioUrl = null;
+        document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = ""; document.getElementById("rec-preview-slot").innerHTML = "";
+        await refreshAll(); showToast("Opname permanent opgeslagen in IndexedDB.");
+      });
+      document.getElementById("tr-clear-btn").addEventListener("click", () => { document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = ""; });
 
-        state.notes.unshift({
-          id: noteId,
-          type: "Spraak-transcriptie",
-          sev: "Midden",
-          title: `🎙 ${title}${afwId ? " [" + afwId + "]" : ""}`,
-          body: transcript || "(Audio-opname zonder teksttranscriptie)",
-          dossierId: dosId,
-          dossiers: [dosId],
-          date: new Date().toISOString().slice(0, 10)
-        });
-
-        state.recordings.unshift({
-          id: recId,
-          noteId,
-          title,
-          dossierId: dosId,
-          anomalyId: afwId,
-          transcript: transcript || "(Geen teksttranscriptie)",
-          audioUrl: latestAudioUrl,
-          mime: latestAudioMime,
-          duration: dur,
-          date: new Date().toISOString().slice(0, 10)
-        });
-
-        latestAudioBlob = null;
-        latestAudioUrl = null;
-        recSeconds = 0;
-        document.getElementById("rec-timer").textContent = "00:00";
-        document.getElementById("rec-preview-slot").innerHTML = "";
-        document.getElementById("tr-title").value = "";
-        document.getElementById("tr-text").value = "";
-        await refreshAll();
-        showToast("Opname & transcriptie opgeslagen in Werkbank en geïndexeerd in Zoekmachine.");
+      // Bugtracker
+      document.getElementById("bug-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        state.bugs.unshift({ id: "BUG-" + (state.bugs.length + 1), sev: document.getElementById("bug-sev").value, status: document.getElementById("bug-status").value, title: document.getElementById("bug-title").value.trim(), desc: document.getElementById("bug-desc").value.trim() });
+        e.target.reset(); await refreshAll(); showToast("Bug geregistreerd.");
       });
 
-      document.getElementById("tr-clear-btn").addEventListener("click", () => {
-        document.getElementById("tr-title").value = "";
-        document.getElementById("tr-text").value = "";
+      // Notebook + Pyodide
+      document.getElementById("nb-load-py").addEventListener("click", async e => {
+        const btn = e.currentTarget;
+        btn.disabled = true; btn.textContent = "🐍 Pyodide laden...";
+        try {
+          if (!window.loadPyodide) {
+            await new Promise((res, rej) => {
+              const s = document.createElement("script");
+              s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js";
+              s.onload = res; s.onerror = rej;
+              document.head.appendChild(s);
+            });
+          }
+          pyodideInstance = await window.loadPyodide();
+          btn.textContent = "🐍 Python actief (#py)";
+          showToast("Pyodide geladen. Start een cel met #py.");
+        } catch (err) {
+          btn.disabled = false; btn.textContent = "🐍 Laad Python (mislukt)";
+          showToast("Pyodide laden mislukt.");
+        }
+      });
+      document.getElementById("nb-add-code").addEventListener("click", async () => { state.cells.push({ id: "C" + (state.cells.length + 1), type: "code", content: "print(2 + 2);", output: "" }); await refreshAll(); });
+      document.getElementById("nb-add-md").addEventListener("click", async () => { state.cells.push({ id: "C" + (state.cells.length + 1), type: "markdown", content: "## Analyse-notitie", output: "" }); await refreshAll(); });
+      document.getElementById("nb-run-all").addEventListener("click", async () => {
+        for (const c of state.cells) { if (c.type === "code") c.output = await executeNotebookCell(c.content); }
+        await refreshAll(); showToast("Alle codecellen uitgevoerd.");
+      });
+      document.getElementById("nb-exp-ipynb").addEventListener("click", () => {
+        const ipynb = { nbformat: 4, nbformat_minor: 5, metadata: { kernelspec: { display_name: "JS/Pyodide", language: "javascript", name: "js" } }, cells: state.cells.map(c => ({ cell_type: c.type, metadata: {}, source: c.content.split("\n") })) };
+        downloadFile("rekenwerkbank.ipynb", JSON.stringify(ipynb, null, 2), "application/json");
+      });
+      document.getElementById("nb-imp-ipynb").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = async () => {
+          try {
+            const j = JSON.parse(String(r.result));
+            state.cells = (j.cells || []).map((c, i) => ({ id: "C" + (i + 1), type: c.cell_type === "code" ? "code" : "markdown", content: Array.isArray(c.source) ? c.source.join("") : String(c.source || ""), output: "" }));
+            await refreshAll(); showToast("Notebook geïmporteerd.");
+          } catch (err) { showToast("Ongeldig .ipynb bestand."); }
+        };
+        r.readAsText(f);
       });
 
-      // Delegated clicks (Reader openen, Highlight klikken, Werkbank bewerken/verwijderen)
+      // Media, WebAudio, WebRTC, Browser APIs
+      document.getElementById("media-file-in").addEventListener("change", e => { const f = e.target.files[0]; if (f) document.getElementById("media-video").src = URL.createObjectURL(f); });
+      document.getElementById("media-speed").addEventListener("change", e => { document.getElementById("media-video").playbackRate = Number(e.target.value); });
+      document.getElementById("wa-toggle").addEventListener("click", toggleWebAudio);
+      document.getElementById("rtc-offer-btn").addEventListener("click", async () => { setupPc(); dc = pc.createDataChannel("samenwerk"); bindDc(); const o = await pc.createOffer(); await pc.setLocalDescription(o); logRtc("Offer aangemaakt."); });
+      document.getElementById("rtc-answer-btn").addEventListener("click", async () => { try { setupPc(); await pc.setRemoteDescription(JSON.parse(document.getElementById("rtc-sdp").value)); const a = await pc.createAnswer(); await pc.setLocalDescription(a); logRtc("Answer aangemaakt."); } catch (e) { logRtc("SDP fout: " + e.message); } });
+      document.getElementById("rtc-accept-btn").addEventListener("click", async () => { try { await pc.setRemoteDescription(JSON.parse(document.getElementById("rtc-sdp").value)); logRtc("Answer geaccepteerd."); } catch (e) { logRtc("SDP fout: " + e.message); } });
+      document.getElementById("rtc-send-btn").addEventListener("click", () => { const v = document.getElementById("rtc-msg-in").value; if (dc?.readyState === "open" && v) { dc.send(v); logRtc("Ik: " + v); document.getElementById("rtc-msg-in").value = ""; } else logRtc("Geen open DataChannel."); });
+      document.getElementById("api-scan-btn").addEventListener("click", async () => {
+        const est = navigator.storage?.estimate ? await navigator.storage.estimate() : {};
+        document.getElementById("api-output").textContent = [
+          `IndexedDB: ${!!window.indexedDB}`,
+          `Web Crypto API: ${!!window.crypto?.subtle}`,
+          `WebRTC API: ${!!window.RTCPeerConnection}`,
+          `Web Audio API: ${!!(window.AudioContext || window.webkitAudioContext)}`,
+          `SpeechRecognition: ${!!SpeechRec}`,
+          `Pyodide geladen: ${!!pyodideInstance}`,
+          `Opslag gebruikt: ${((est.usage || 0) / 1024).toFixed(1)} KB / ${((est.quota || 0) / 1048576).toFixed(0)} MB`
+        ].join("\n");
+      });
+      document.getElementById("api-clip-btn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(state.liveHash); showToast("SHA-256 gekopieerd."); } catch (e) { showToast("Klembord geweigerd."); } });
+
+      // Office Suite
+      document.querySelectorAll(".off-tab").forEach(b => b.addEventListener("click", () => {
+        document.querySelectorAll(".off-tab").forEach(x => x.classList.remove("primary"));
+        b.classList.add("primary");
+        document.querySelectorAll(".subtab-panel").forEach(p => p.classList.toggle("active", p.id === b.dataset.tab));
+      }));
+      document.querySelectorAll(".wr-cmd").forEach(b => b.addEventListener("click", () => document.execCommand(b.dataset.cmd, false, null)));
+      document.getElementById("wr-save-btn").addEventListener("click", async () => { state.writer.title = document.getElementById("wr-title").value; state.writer.html = document.getElementById("wr-editor").innerHTML; await refreshAll(); showToast("Writer opgeslagen."); });
+      document.getElementById("wr-exp-doc").addEventListener("click", () => {
+        downloadFile("document-libreoffice.doc", `<html><head><meta charset="utf-8"></head><body><h1>${esc(document.getElementById("wr-title").value)}</h1>${document.getElementById("wr-editor").innerHTML}</body></html>`, "application/msword");
+      });
+      document.getElementById("calc-recalc").addEventListener("click", async () => {
+        document.querySelectorAll(".calc-in").forEach(inp => { state.calc[Number(inp.dataset.r)][Number(inp.dataset.c)] = inp.value; });
+        await refreshAll(); showToast("Formules herberekend.");
+      });
+      document.getElementById("calc-exp-csv").addEventListener("click", () => {
+        downloadFile("rekenblad-calc.csv", "\uFEFF" + state.calc.map(r => r.map(v => `"${evalCalcCell(v, state.calc)}"`).join(";")).join("\n"), "text/csv;charset=utf-8");
+      });
+      document.getElementById("imp-prev").addEventListener("click", () => { state.slideIdx = Math.max(0, state.slideIdx - 1); renderImpress(); });
+      document.getElementById("imp-next").addEventListener("click", () => { state.slideIdx = Math.min(state.slides.length - 1, state.slideIdx + 1); renderImpress(); });
+      document.getElementById("imp-add").addEventListener("click", async () => { state.slides.push({ title: `Slide ${state.slides.length + 1}`, body: "Nieuw punt" }); state.slideIdx = state.slides.length - 1; await refreshAll(); });
+      ["imp-title", "imp-body"].forEach(id => document.getElementById(id).addEventListener("input", () => {
+        state.slides[state.slideIdx].title = document.getElementById("imp-title").value;
+        state.slides[state.slideIdx].body = document.getElementById("imp-body").value;
+        saveState(); renderImpress();
+      }));
+      document.getElementById("imp-exp-html").addEventListener("click", () => {
+        const out = `<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><body style="font-family:sans-serif;max-width:800px;margin:2rem auto;">` +
+          state.slides.map((s, i) => `<section style="border:2px solid #A31C1C;padding:1.5rem;margin-bottom:1.5rem;"><h2>${i+1}. ${esc(s.title)}</h2><ul>${s.body.split("\n").map(l=>`<li>${esc(l)}</li>`).join("")}</ul></section>`).join("") + `</body></html>`;
+        downloadFile("presentatie-impress.html", out, "text/html");
+      });
+      document.getElementById("draw-clear").addEventListener("click", () => { const c = document.getElementById("draw-canvas"); c.getContext("2d").clearRect(0, 0, c.width, c.height); });
+      document.getElementById("draw-exp-png").addEventListener("click", () => { const a = document.createElement("a"); a.href = document.getElementById("draw-canvas").toDataURL("image/png"); a.download = "tekening-draw.png"; a.click(); });
+
+      // Delegated events
+      document.addEventListener("keydown", e => {
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches("mark.anomaly-mark")) {
+          e.preventDefault(); state.activeNoteId = e.target.dataset.note; renderReader(state.activeNoteId);
+        }
+      });
+      document.addEventListener("input", e => {
+        if (e.target.matches(".nb-ta")) { state.cells[Number(e.target.dataset.idx)].content = e.target.value; saveState(); }
+      });
       document.addEventListener("click", async e => {
         const openDos = e.target.closest(".open-reader-dos");
-        if (openDos) {
-          state.activeDossierId = openDos.dataset.dos;
-          state.activeNoteId = openDos.dataset.note || null;
-          switchModule("mod-reader");
-          renderReader(state.activeNoteId);
-          return;
-        }
-
+        if (openDos) { state.activeDossierId = openDos.dataset.dos; state.activeNoteId = openDos.dataset.note || null; switchModule("mod-reader"); renderReader(state.activeNoteId); return; }
         const mark = e.target.closest("mark.anomaly-mark");
-        if (mark) {
-          state.activeNoteId = mark.dataset.note;
-          renderReader(state.activeNoteId);
-          return;
-        }
-
+        if (mark) { state.activeNoteId = mark.dataset.note; renderReader(state.activeNoteId); return; }
         const openWb = e.target.closest(".open-wb-note");
-        if (openWb) {
-          state.activeNoteId = openWb.dataset.note;
-          switchModule("mod-werkbank");
-          renderWerkbank();
-          setTimeout(() => {
-            const card = document.getElementById("wb-card-" + state.activeNoteId);
-            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 80);
+        if (openWb) { state.activeNoteId = openWb.dataset.note; switchModule("mod-werkbank"); renderWerkbank(); return; }
+        const srchJump = e.target.closest(".srch-jump");
+        if (srchJump) { if (srchJump.dataset.dos) state.activeDossierId = srchJump.dataset.dos; switchModule(srchJump.dataset.mod); renderReader(null); return; }
+
+        if (e.target.closest(".wb-edit-btn")) {
+          const n = state.notes.find(x => x.id === e.target.closest(".wb-edit-btn").dataset.id);
+          if (n) { document.getElementById("wb-edit-id").value = n.id; document.getElementById("wb-title").value = n.title; document.getElementById("wb-body").value = n.body; document.getElementById("wb-dossier").value = n.dossierId; document.getElementById("wb-cancel-edit").style.display = "inline-block"; document.getElementById("wb-title").focus(); }
           return;
         }
-
-        const editBtn = e.target.closest(".wb-edit-btn");
-        if (editBtn) {
-          const n = state.notes.find(x => x.id === editBtn.dataset.id);
-          if (n) {
-            document.getElementById("wb-edit-id").value = n.id;
-            document.getElementById("wb-title").value = n.title;
-            document.getElementById("wb-body").value = n.body;
-            document.getElementById("wb-dossier").value = n.dossierId;
-            document.getElementById("wb-form-heading").textContent = `Notitie [${n.id}] bewerken`;
-            document.getElementById("wb-cancel-edit").style.display = "inline-block";
-            document.getElementById("wb-title").focus();
-          }
-          return;
-        }
-
-        const askDel = e.target.closest(".wb-ask-del");
-        if (askDel) { state.pendingDeleteId = askDel.dataset.id; renderWerkbank(); return; }
-
+        if (e.target.closest(".wb-ask-del")) { state.pendingDeleteId = e.target.closest(".wb-ask-del").dataset.id; renderWerkbank(); return; }
         if (e.target.closest(".wb-cancel-del")) { state.pendingDeleteId = null; renderWerkbank(); return; }
+        if (e.target.closest(".wb-conf-del")) { state.notes = state.notes.filter(n => n.id !== e.target.closest(".wb-conf-del").dataset.id); state.pendingDeleteId = null; await refreshAll(); return; }
 
-        const confDel = e.target.closest(".wb-conf-del");
-        if (confDel) {
-          state.notes = state.notes.filter(n => n.id !== confDel.dataset.id);
-          state.pendingDeleteId = null;
-          await refreshAll();
-          showToast("Notitie verwijderd uit Werkbank.");
+        if (e.target.closest(".bug-toggle")) { const b = state.bugs.find(x => x.id === e.target.closest(".bug-toggle").dataset.id); if (b) b.status = b.status === "Opgelost" ? "Open" : "Opgelost"; await refreshAll(); return; }
+        if (e.target.closest(".bug-del")) { state.bugs = state.bugs.filter(x => x.id !== e.target.closest(".bug-del").dataset.id); await refreshAll(); return; }
+
+        if (e.target.closest(".nb-run")) {
+          const idx = Number(e.target.closest(".nb-run").dataset.idx);
+          state.cells[idx].output = await executeNotebookCell(state.cells[idx].content);
+          await refreshAll(); return;
         }
+        if (e.target.closest(".nb-del")) { state.cells.splice(Number(e.target.closest(".nb-del").dataset.idx), 1); await refreshAll(); return; }
       });
 
-      // Initialisatie
-      populateSelects();
       initDictation();
-      refreshAll();
+      initDrawCanvas();
+      refreshAll().then(hydrateMediaBlobs);
     })();
   </script>
 </body>
