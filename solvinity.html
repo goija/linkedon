@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>Onderzoeksplatform v3 — Multimedia, WebRTC, Wiskundige DTMF, Jupyter &amp; Linked Data</title>
+  <title>Onderzoeksplatform v5 — Unified Multi-Viewport</title>
   <style>
     /* ==========================================================================
        WCAG 2.2 Level AAA Design Tokens (alle contrastverhoudingen >= 7.0:1)
@@ -15,24 +15,24 @@
     :root {
       --bg: #FFFFFF;
       --surface: #F7F7F7;
-      --surface-hover: #ECECEC;
+      --surface-hover: #EAEAEA;
       --ink: #111111;
       --muted: #333333;
       --accent: #A31C1C;
       --accent-btn: #851414;
-      --accent-btn-hover: #610D0D;
+      --accent-btn-hover: #5E0D0D;
       --accent-tint: #FDF2F2;
       --border: #444444;
-      --border-soft: #B8B8B8;
+      --border-soft: #B5B5B5;
       --ok-fg: #0B462B;
       --ok-bg: #EAF7F0;
       --warn-fg: #5C3800;
       --warn-bg: #FFF6E0;
       --info-fg: #093759;
       --info-bg: #EBF4FA;
+      --mark-bg: #FFE885;
       --font-size: 19px;
-      --focus: #111111;
-      --radius: 6px;
+      --radius: 5px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif;
       --font-mono: ui-monospace, "Cascadia Mono", "Liberation Mono", Consolas, monospace;
     }
@@ -50,39 +50,27 @@
       --accent-btn: #5C0000;
       --border: #000000;
       --border-soft: #000000;
+      --mark-bg: #FFEA00;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: var(--font-size);
-      line-height: 1.65;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Skip-link */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--accent-btn);
-      color: #FFFFFF;
-      padding: 0.75rem 1.25rem;
-      font-weight: 700;
-      text-decoration: underline;
-      z-index: 1000;
-      border-radius: var(--radius);
-    }
-    .skip-link:focus { left: 0.75rem; top: 0.75rem; }
-
-    /* AAA Focus-ring (3px) */
     :focus-visible {
-      outline: 3px solid var(--focus);
-      outline-offset: 3px;
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
     }
 
     .sr-only {
@@ -97,84 +85,61 @@
       border: 0;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 0 1.25rem;
+    .mono { font-family: var(--font-mono); font-size: 0.84em; }
+
+    /* ==========================================================================
+       APP SHELL: 100vh, GEEN KOPTEKSTEN, ALLEEN COMPACTE BEDIENINGSBALK + VIEWPORTS
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
     }
 
-    /* Typografie */
-    h1, h2, h3, h4 { margin-top: 0; line-height: 1.3; color: var(--ink); font-weight: 700; }
-    h1 { font-size: 1.6em; margin-bottom: 0.25rem; }
-    h2 { font-size: 1.35em; margin-bottom: 0.85rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--accent); }
-    h3 { font-size: 1.12em; margin-bottom: 0.5rem; }
-    p { margin: 0 0 0.85rem 0; }
-    code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
-
-    /* Header & Bovenbalk */
-    header.site-header {
-      border-bottom: 4px solid var(--accent);
-      background: var(--bg);
-      padding: 1.15rem 0;
-    }
-
-    .eyebrow {
-      margin: 0 0 0.25rem 0;
-      font-size: 0.78em;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .top-meta-bar {
-      margin-top: 0.9rem;
-      padding: 0.85rem 1rem;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 0.85rem 1.25rem;
-      align-items: center;
-    }
-    @media (max-width: 900px) { .top-meta-bar { grid-template-columns: 1fr; } }
-
-    .role-row {
+    .control-bar {
+      flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.6rem;
+      justify-content: space-between;
+      gap: 0.35rem 0.65rem;
+      padding: 0.35rem 0.65rem;
+      background: var(--surface);
+      border-bottom: 3px solid var(--accent);
+      z-index: 20;
     }
 
-    .hash-pill {
+    .bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .hash-chip {
       font-family: var(--font-mono);
-      font-size: 0.76em;
+      font-size: 0.72em;
       background: var(--bg);
       border: 2px solid var(--border);
       border-radius: 4px;
-      padding: 0.35rem 0.65rem;
-      word-break: break-all;
+      padding: 0.25rem 0.5rem;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .a11y-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      align-items: center;
-      margin-top: 0.8rem;
-    }
-
-    /* Bedieningselementen (min 46px hoogte) */
+    /* Bedieningselementen (min 46px hoogte voor WCAG 2.2 AAA) */
     button, select, input[type="search"], input[type="text"], input[type="number"], input[type="file"], textarea {
       font: inherit;
       color: var(--ink);
       background: var(--bg);
       border: 2px solid var(--border);
-      border-radius: 4px;
+      border-radius: var(--radius);
       min-height: 46px;
-      padding: 0.45rem 0.8rem;
+      padding: 0.35rem 0.65rem;
     }
 
     input[type="range"] {
@@ -183,9 +148,13 @@
       accent-color: var(--accent-btn);
     }
 
-    textarea { width: 100%; min-height: 100px; resize: vertical; }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.84em;
+      line-height: 1.2;
+    }
 
-    button { cursor: pointer; font-weight: 700; }
     button:hover:not(:disabled) { background: var(--surface-hover); }
 
     button.primary {
@@ -198,644 +167,748 @@
       border-color: var(--accent-btn-hover);
     }
 
-    button[aria-pressed="true"] {
+    button.danger {
+      background: var(--accent-tint);
+      color: var(--accent-btn);
+      border-color: var(--accent-btn);
+    }
+    button.danger:hover:not(:disabled) {
+      background: var(--accent-btn);
+      color: #FFFFFF;
+    }
+
+    button[aria-pressed="true"],
+    button[aria-selected="true"] {
       background: var(--ink);
       color: #FFFFFF;
       border-color: var(--ink);
     }
 
     button:disabled, input:disabled, select:disabled, textarea:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
       background: var(--surface-hover);
     }
 
-    /* Tabnavigatie */
-    nav.main-nav {
-      background: var(--surface);
-      border-bottom: 2px solid var(--border);
+    textarea { width: 100%; min-height: 110px; resize: vertical; }
+
+    /* ==========================================================================
+       MULTI-VIEWPORT GRID (4 ONAFHANKELIJKE NATIVE DOM-VIEWPORTS, GEEN IFRAMES)
+       ========================================================================== */
+    .viewport-grid {
+      flex: 1 1 auto;
+      display: grid;
+      gap: 6px;
+      padding: 6px;
+      background: var(--border-soft);
+      overflow: hidden;
+      min-height: 0;
     }
 
-    .tablist {
+    .viewport-grid[data-layout="1"] {
+      grid-template-columns: 1fr;
+      grid-auto-rows: minmax(0, 1fr);
+    }
+
+    .viewport-grid[data-layout="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+    }
+
+    .viewport-grid[data-layout="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 960px) {
+      .viewport-grid[data-layout="2"],
+      .viewport-grid[data-layout="4"] {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-rows: minmax(380px, 1fr);
+        overflow-y: auto;
+      }
+    }
+
+    .vp {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .vp.hidden { display: none; }
+
+    .vp-bar {
+      flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.3rem;
-      padding-top: 0.65rem;
-    }
-
-    .tab-btn {
-      border: 2px solid var(--border-soft);
-      border-bottom: none;
-      border-radius: var(--radius) var(--radius) 0 0;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 0.55rem 0.9rem;
-      margin-bottom: -2px;
-      font-size: 0.9em;
-    }
-
-    .tab-btn[aria-selected="true"] {
-      color: var(--accent-btn);
-      border-color: var(--border);
-      border-top: 4px solid var(--accent-btn);
-      border-bottom: 2px solid var(--bg);
-    }
-
-    main { padding: 1.5rem 0 3rem 0; }
-    .tabpanel { display: none; }
-    .tabpanel.active { display: block; }
-
-    /* Panelen, Kaarten, Badges, Tabellen */
-    .panel {
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding: 0.35rem 0.6rem;
       background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.1rem 1.25rem;
-      margin-bottom: 1.25rem;
+      border-bottom: 2px solid var(--border);
+      font-weight: 700;
+      font-size: 0.88em;
     }
 
-    .card {
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-left: 7px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 1rem 1.15rem;
-      margin-bottom: 0.9rem;
+    .vp-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 1.25rem;
+    .vp-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 0.8rem;
+      min-height: 0;
+    }
+
+    .vp-pane { display: none; }
+    .vp-pane.active { display: block; }
+
+    /* ==========================================================================
+       COMPONENTEN BINNEN VIEWPORTS
+       ========================================================================== */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-bottom: 0.65rem;
     }
 
     .badge {
       display: inline-block;
       font-weight: 700;
-      font-size: 0.78em;
-      padding: 0.16rem 0.5rem;
+      font-size: 0.74em;
+      padding: 0.14rem 0.45rem;
       border-radius: 4px;
       border: 2px solid var(--border);
-      background: var(--bg);
-      margin: 0 0.25rem 0.25rem 0;
+      background: var(--surface);
+      margin-right: 0.2rem;
     }
     .badge-ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-fg); }
     .badge-warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-fg); }
     .badge-info { color: var(--info-fg); background: var(--info-bg); border-color: var(--info-fg); }
 
-    .table-wrap { overflow-x: auto; margin: 0.75rem 0 1.25rem 0; }
-    table { width: 100%; border-collapse: collapse; background: var(--bg); }
-    th, td { border: 2px solid var(--border); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
-    th { background: var(--surface); font-weight: 700; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.65rem;
+    }
 
     .code-box {
       font-family: var(--font-mono);
-      font-size: 0.84em;
-      background: var(--bg);
+      font-size: 0.82em;
+      background: var(--surface);
       border: 2px solid var(--border);
       border-radius: 4px;
-      padding: 0.85rem;
+      padding: 0.65rem;
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 360px;
+      max-height: 240px;
       overflow-y: auto;
     }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
+    .table-wrap { overflow-x: auto; margin: 0.5rem 0 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--bg); font-size: 0.88em; }
+    th, td { border: 2px solid var(--border); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface); font-weight: 700; }
 
-    .field { margin-bottom: 0.75rem; }
-    .field label { display: block; font-weight: 700; margin-bottom: 0.25rem; }
-    .field input, .field select { width: 100%; }
-
-    /* TAB 1: SLIDEDECK */
-    .slide-stage {
-      background: var(--bg);
-      border: 3px solid var(--border);
-      border-top: 10px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 1.75rem 2rem;
-      min-height: 360px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-    }
-    .slide-stage:fullscreen {
-      padding: 3rem;
-      font-size: 1.25em;
-    }
-    .slide-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-    .slide-thumb {
-      text-align: left;
-      padding: 0.75rem;
-      border: 2px solid var(--border);
-      background: var(--bg);
-      border-radius: var(--radius);
-    }
-    .slide-thumb.active {
-      border-color: var(--accent-btn);
-      background: var(--accent-tint);
-    }
-
-    /* TAB 2 & 3: MEDIA & CANVAS */
-    .viz-canvas {
-      width: 100%;
-      height: 180px;
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-radius: 4px;
-      display: block;
-      margin-top: 0.5rem;
-    }
-
-    video, audio {
-      width: 100%;
-      border: 2px solid var(--border);
-      border-radius: 4px;
-      background: #000000;
-      margin-bottom: 0.75rem;
-    }
-    audio { background: var(--surface); }
-
-    /* TAB 3: DTMF KEYPAD */
-    .dtmf-keypad {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.5rem;
-      max-width: 420px;
-    }
-    .dtmf-key {
-      min-height: 62px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.2;
-    }
-    .dtmf-key small {
-      font-size: 0.65em;
-      font-family: var(--font-mono);
-      color: var(--muted);
-    }
-
-    /* TAB 5: JUPYTER */
-    .nb-cell {
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-left: 7px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.15rem;
-      margin-bottom: 1rem;
-    }
-    .nb-cell.code-cell { border-left-color: var(--accent); }
-    .nb-output {
-      margin-top: 0.65rem;
-      padding: 0.75rem;
-      background: var(--surface);
-      border: 2px solid var(--border-soft);
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 0.85em;
-      white-space: pre-wrap;
-    }
-
-    /* TAB 6: BOOMSTRUCTUREN & RAPPORTEN */
-    .tree-group {
+    /* Boomstructuur & Dossiers */
+    .tree-group, .dossier-box {
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.65rem;
       background: var(--bg);
     }
-    .tree-summary {
+    .tree-summary, .dossier-head {
       cursor: pointer;
-      padding: 0.75rem 1rem;
+      padding: 0.5rem 0.75rem;
       background: var(--surface);
       font-weight: 700;
-      min-height: 46px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--border-soft);
     }
-    .tree-body { padding: 0.85rem 1.15rem; }
-    .tree-body ul { margin: 0; padding-left: 1.25rem; }
+    .tree-body { padding: 0.65rem 0.9rem; }
+    .tree-body ul { margin: 0; padding-left: 1.2rem; }
     .tree-body li { margin-bottom: 0.35rem; }
 
-    .report-article {
+    .file-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.7rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .file-item:last-child { border-bottom: none; }
+
+    .inline-confirm {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-fg);
+      border-radius: 4px;
+      padding: 0.15rem 0.35rem;
+    }
+
+    .dropzone {
+      border: 3px dashed var(--accent-btn);
+      background: var(--accent-tint);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      text-align: center;
+      margin-bottom: 0.7rem;
+    }
+    .dropzone.dragover { background: var(--ok-bg); border-color: var(--ok-fg); }
+
+    /* Tijdlijn */
+    .timeline-list {
+      list-style: none;
+      padding: 0 0 0 1.25rem;
+      margin: 0;
+      border-left: 4px solid var(--accent);
+    }
+    .timeline-item {
+      position: relative;
       background: var(--bg);
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.5rem 1.75rem;
-      max-width: 82ch;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.65rem;
     }
-    .report-section {
-      padding: 0.6rem 0.8rem;
-      margin-bottom: 0.7rem;
-      border-left: 5px solid transparent;
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1.7rem;
+      top: 0.9rem;
+      width: 12px;
+      height: 12px;
+      background: var(--accent-btn);
+      border: 2px solid var(--bg);
+      border-radius: 50%;
     }
-    .report-section[aria-current="true"] {
+    .tl-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Reader */
+    .reader-content {
+      max-width: 70ch;
+      line-height: 1.7;
+      margin: 0 auto;
+    }
+    .reader-para {
+      padding: 0.4rem 0.6rem;
+      margin: 0 0 0.5rem 0;
+      border-left: 4px solid transparent;
+      white-space: pre-wrap;
+    }
+    .reader-para[aria-current="true"] {
       background: var(--warn-bg);
       border-left-color: var(--accent-btn);
       outline: 2px solid var(--accent-btn);
     }
 
-    /* Toast */
+    mark {
+      background: var(--mark-bg);
+      color: var(--ink);
+      padding: 0 0.12rem;
+      font-weight: 700;
+    }
+
+    /* Slidedeck */
+    .slide-stage {
+      background: var(--bg);
+      border: 3px solid var(--border);
+      border-top: 8px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      min-height: 260px;
+      margin-bottom: 0.75rem;
+    }
+    .slide-stage:fullscreen { padding: 3rem; font-size: 1.25em; }
+
+    /* Media & Canvas */
+    video, audio {
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+    .viz-canvas {
+      width: 100%;
+      height: 140px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      display: block;
+      margin-top: 0.4rem;
+    }
+
+    /* DTMF Keypad */
+    .dtmf-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      max-width: 380px;
+      margin-bottom: 0.75rem;
+    }
+    .dtmf-key {
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .dtmf-key small { font-size: 0.64em; font-family: var(--font-mono); color: var(--muted); }
+
+    /* Jupyter */
+    .nb-cell {
+      border: 2px solid var(--border);
+      border-left: 6px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.7rem;
+      margin-bottom: 0.7rem;
+      background: var(--bg);
+    }
+    .nb-cell.code-cell { border-left-color: var(--accent); }
+    .nb-output {
+      margin-top: 0.5rem;
+      padding: 0.55rem;
+      background: var(--surface);
+      border: 2px solid var(--border-soft);
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      white-space: pre-wrap;
+    }
+
     .toast {
       position: fixed;
-      bottom: 1rem;
-      right: 1rem;
+      bottom: 0.85rem;
+      right: 0.85rem;
       background: var(--ink);
       color: #FFFFFF;
-      padding: 0.85rem 1.2rem;
+      padding: 0.7rem 1.05rem;
       border-left: 6px solid var(--accent);
       border-radius: var(--radius);
       font-weight: 700;
-      max-width: 440px;
+      max-width: 420px;
       z-index: 999;
       display: none;
     }
     .toast.visible { display: block; }
-
-    footer {
-      border-top: 2px solid var(--border);
-      background: var(--surface);
-      padding: 1.25rem 0;
-      font-size: 0.9em;
-      color: var(--muted);
-    }
 
     @media (prefers-reduced-motion: reduce) {
       * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
     }
 
     @media print {
-      header, nav, .toolbar, .a11y-bar, footer { display: none !important; }
-      .report-article { border: none; padding: 0; max-width: none; }
+      .control-bar, .vp-bar, #vp-1, #vp-2, #vp-4 { display: none !important; }
+      .viewport-grid { display: block; padding: 0; background: #FFFFFF; }
+      .vp { border: none; overflow: visible; }
+      .vp-body { overflow: visible; }
     }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#hoofdinhoud">Direct naar hoofdinhoud</a>
-
-  <!-- HEADER & SOLID WAC ROLWISSELAAR -->
-  <header class="site-header">
-    <div class="container">
-      <p class="eyebrow">Offline-First &middot; Zero-Trust &middot; WCAG 2.2 Level AAA &middot; W3C API's &middot; Solid WAC</p>
-      <h1>Onderzoeksplatform v3: Multimedia, WebRTC, Wiskundige DTMF, Jupyter &amp; Linked Data</h1>
-      <p style="margin:0.25rem 0 0 0; color:var(--muted);">
-        Dossier Digitale Soevereiniteit &amp; Rijks-ICT (2020–2028) &mdash; Slidedeck, Video/Audio, DTMF-formules, Serverless WebRTC, Jupyter (.ipynb), Boomstructuren &amp; Rapporten.
-      </p>
-
-      <div class="top-meta-bar" role="region" aria-label="Solid WAC rolwisselaar en SHA-256 integriteit">
-        <div class="role-row">
-          <label for="role-select" style="font-weight:700;">Solid WAC Rol:</label>
-          <select id="role-select">
-            <option value="EIGENAAR">1. Eigenaar (Read, Write, Append, Control)</option>
-            <option value="ONDERZOEKER">2. Onderzoeker (Read, Write, Append)</option>
-            <option value="AUDITOR">3. Juridisch Auditor (Read, Append)</option>
-            <option value="ANALIST">4. Beleidsanalist (Read, Export)</option>
-            <option value="PUBLIEK">5. Publiek (Read alleen-lezen)</option>
-          </select>
-          <span id="role-acl-badges" aria-live="polite"></span>
-        </div>
-        <div>
-          <span style="font-size:0.78em; font-weight:700; display:block; margin-bottom:0.2rem;">Live SHA-256 Canoniek Dossier:</span>
-          <div id="global-sha256" class="hash-pill" aria-live="polite">Berekenen via Web Crypto API...</div>
-        </div>
+  <div class="app-shell">
+    <!-- COMPACTE BEDIENINGSBALK (GEEN KOPTEKSTEN, GEEN HERO BANNER) -->
+    <div class="control-bar" role="toolbar" aria-label="Viewport-indeling, Solid WAC rollen en toegankelijkheid">
+      <div class="bar-group" role="group" aria-label="Layout">
+        <button type="button" class="layout-btn" data-layout="1" aria-pressed="false">1</button>
+        <button type="button" class="layout-btn" data-layout="2" aria-pressed="false">2</button>
+        <button type="button" class="layout-btn" data-layout="4" aria-pressed="true">4</button>
+        <button type="button" class="vp-toggle" data-vp="vp-1" aria-pressed="true">V1</button>
+        <button type="button" class="vp-toggle" data-vp="vp-2" aria-pressed="true">V2</button>
+        <button type="button" class="vp-toggle" data-vp="vp-3" aria-pressed="true">V3</button>
+        <button type="button" class="vp-toggle" data-vp="vp-4" aria-pressed="true">V4</button>
       </div>
 
-      <div class="a11y-bar" role="region" aria-label="Tekstgrootte en contrast">
-        <span><strong>Tekstgrootte:</strong></span>
-        <button type="button" data-scale-btn="100" aria-pressed="true">100% (19px)</button>
-        <button type="button" data-scale-btn="115" aria-pressed="false">115% (22px)</button>
-        <button type="button" data-scale-btn="130" aria-pressed="false">130% (25px)</button>
-        <button type="button" id="contrast-btn" aria-pressed="false">Extra hoog contrast</button>
+      <div class="bar-group">
+        <label for="role-select" class="sr-only">Solid WAC Rol</label>
+        <select id="role-select" title="Solid WAC Rol">
+          <option value="EIGENAAR">Eigenaar (R,W,A,C)</option>
+          <option value="ONDERZOEKER">Onderzoeker (R,W,A)</option>
+          <option value="AUDITOR">Juridisch Auditor (R,A)</option>
+          <option value="ANALIST">Beleidsanalist (R,Exp)</option>
+          <option value="PUBLIEK">Publiek (R)</option>
+        </select>
+        <span id="role-acl-pill" class="badge mono" aria-live="polite">R,W,A,C</span>
       </div>
-    </div>
-  </header>
 
-  <!-- 6 HOOFDTABS -->
-  <nav class="main-nav" aria-label="Hoofdnavigatie onderzoeksplatform">
-    <div class="container">
-      <div class="tablist" role="tablist">
-        <button type="button" role="tab" class="tab-btn" id="tab-slides" aria-controls="panel-slides" aria-selected="true">1. Slidedeck Viewer</button>
-        <button type="button" role="tab" class="tab-btn" id="tab-media" aria-controls="panel-media" aria-selected="false">2. Video &amp; Audio (Web Audio)</button>
-        <button type="button" role="tab" class="tab-btn" id="tab-dtmf" aria-controls="panel-dtmf" aria-selected="false">3. Wiskundige DTMF Studio</button>
-        <button type="button" role="tab" class="tab-btn" id="tab-webrtc" aria-controls="panel-webrtc" aria-selected="false">4. WebRTC &amp; W3C API's</button>
-        <button type="button" role="tab" class="tab-btn" id="tab-jupyter" aria-controls="panel-jupyter" aria-selected="false">5. Jupyter (.ipynb)</button>
-        <button type="button" role="tab" class="tab-btn" id="tab-trees" aria-controls="panel-trees" aria-selected="false">6. Boomstructuren &amp; Rapporten</button>
+      <div class="bar-group" role="group" aria-label="Tekstgrootte en contrast">
+        <button type="button" class="scale-btn" data-scale="100" aria-pressed="true">19px</button>
+        <button type="button" class="scale-btn" data-scale="115" aria-pressed="false">22px</button>
+        <button type="button" class="scale-btn" data-scale="130" aria-pressed="false">25px</button>
+        <button type="button" id="contrast-btn" aria-pressed="false">Contrast</button>
+      </div>
+
+      <div class="bar-group">
+        <span class="hash-chip" id="live-sha256" aria-live="polite">SHA-256: ...</span>
       </div>
     </div>
-  </nav>
 
-  <main id="hoofdinhoud" class="container" tabindex="-1">
+    <!-- 4 ONAFHANKELIJKE DOM-VIEWPORTS (GEEN IFRAMES) -->
+    <div class="viewport-grid" id="viewport-grid" data-layout="4">
 
-    <!-- ====================================================================
-         TAB 1 — SLIDEDECK MET VIEWER
-         ==================================================================== -->
-    <section id="panel-slides" class="tabpanel active" role="tabpanel" aria-labelledby="tab-slides">
-      <h2>Slidedeck Viewer: Digitale Soevereiniteit &amp; Rijks-ICT</h2>
-      <div class="toolbar" role="region" aria-label="Slidedeck bediening">
-        <button type="button" id="slide-prev">⏮ Vorige</button>
-        <button type="button" id="slide-next" class="primary">Volgende ⏭</button>
-        <span id="slide-counter" class="badge mono" aria-live="polite">Slide 1 / 8</span>
-        <button type="button" id="slide-tts">▶ Voorlezen (nl-NL)</button>
-        <button type="button" id="slide-tts-stop">⏹ Stop spraak</button>
-        <button type="button" id="slide-fullscreen">⛶ Volledig scherm</button>
-        <button type="button" id="slide-export-json" class="export-btn">⬇ Exporteer JSON</button>
-        <label for="slide-import-json" class="sr-only">Importeer slidedeck JSON</label>
-        <input type="file" id="slide-import-json" accept=".json,application/json" style="max-width:250px;">
-      </div>
-
-      <article id="slide-stage" class="slide-stage" aria-live="polite" tabindex="0">
-        <div>
-          <p id="slide-kicker" class="eyebrow"></p>
-          <h3 id="slide-title" style="font-size:1.5em; margin-bottom:0.85rem;"></h3>
-          <ul id="slide-bullets" style="padding-left:1.35rem; margin-bottom:1rem;"></ul>
+      <!-- ==================================================================
+           VIEWPORT 1 (V1) — BRON- & DOCUMENTSTRUCTUUR + DOSSIERS & BESTANDEN
+           ================================================================== -->
+      <section class="vp" id="vp-1" aria-label="Viewport 1: Bron- en Documentstructuur en Dossiers">
+        <div class="vp-bar">
+          <span>V1: Bronnen &amp; Dossiers</span>
+          <div class="vp-modes" role="tablist" aria-label="V1 modi">
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-1" data-pane="v1-tree" aria-selected="true">Bron- &amp; Documentstructuur</button>
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-1" data-pane="v1-files" aria-selected="false">Dossiers &amp; Bestanden</button>
+          </div>
         </div>
-        <div class="panel" style="margin-bottom:0;">
-          <strong>Sprekersnotities:</strong>
-          <p id="slide-notes" style="margin:0.25rem 0 0 0; font-size:0.92em;"></p>
-        </div>
-      </article>
-
-      <div class="grid-2">
-        <div class="panel">
-          <h3>Slide-overzicht Grid</h3>
-          <div id="slide-grid" class="slide-grid"></div>
-        </div>
-        <div class="panel">
-          <h3>Nieuwe Slide Toevoegen</h3>
-          <form id="add-slide-form">
-            <div class="field">
-              <label for="new-slide-title">Titel</label>
-              <input type="text" id="new-slide-title" required placeholder="Bijv. Vervolgonderzoek 2027">
+        <div class="vp-body">
+          <!-- V1 Mode A: Bron- & Documentstructuur -->
+          <div class="vp-pane active" id="v1-tree">
+            <div class="row">
+              <label for="tree-search" class="sr-only">Zoek in bron- en documentstructuur</label>
+              <input type="search" id="tree-search" style="flex:1 1 180px;" placeholder="Zoek in 6 takken &amp; 41 personen...">
+              <button type="button" id="tree-expand">Uitklappen</button>
+              <button type="button" id="tree-collapse">Inklappen</button>
+              <button type="button" id="tree-copy-ascii" class="primary">ASCII-tree</button>
             </div>
-            <div class="field">
-              <label for="new-slide-bullets">Kernpunten (één per regel)</label>
-              <textarea id="new-slide-bullets" required placeholder="Punt 1&#10;Punt 2"></textarea>
+            <div id="trees-container"></div>
+            <div style="font-weight:700; margin:0.85rem 0 0.45rem 0;">Bronnenregister (klik om te openen in V3 Reader)</div>
+            <div id="source-cards-container"></div>
+          </div>
+
+          <!-- V1 Mode B: Dossiers & Bestanden -->
+          <div class="vp-pane" id="v1-files">
+            <div id="dropzone" class="dropzone" tabindex="0" role="region" aria-label="Lokale bestandsupload">
+              <div style="font-weight:700; margin-bottom:0.35rem;">Importeer alle formaten (0 bytes upload, SHA-256)</div>
+              <div class="row" style="justify-content:center; margin-bottom:0;">
+                <label for="upload-dos-sel" class="sr-only">Doeldossier</label>
+                <select id="upload-dos-sel" style="max-width:200px;"></select>
+                <label for="file-upload-input" class="sr-only">Kies bestanden</label>
+                <input type="file" id="file-upload-input" multiple style="max-width:230px;">
+              </div>
             </div>
-            <div class="field">
-              <label for="new-slide-notes">Sprekersnotities</label>
-              <input type="text" id="new-slide-notes" placeholder="Toelichting voor presentator...">
+
+            <form id="new-dossier-form" class="row">
+              <label for="new-dossier-name" class="sr-only">Naam nieuw dossier</label>
+              <input type="text" id="new-dossier-name" style="flex:1 1 160px;" placeholder="Nieuw dossier..." required>
+              <button type="submit" id="new-dossier-btn" class="primary">+ Dossier</button>
+            </form>
+
+            <div id="dossiers-list"></div>
+
+            <div id="trash-section" style="display:none; margin-top:0.75rem;">
+              <div class="dossier-box">
+                <div class="dossier-head">
+                  <span>Sessie-prullenbak (<span id="trash-count">0</span>)</span>
+                  <button type="button" id="empty-trash-btn" class="danger">Legen</button>
+                </div>
+                <div id="trash-list"></div>
+              </div>
             </div>
-            <button type="submit" id="add-slide-btn" class="primary">Slide toevoegen aan deck</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         TAB 2 — VIDEO & AUDIO VIEWER (WEB AUDIO API)
-         ==================================================================== -->
-    <section id="panel-media" class="tabpanel" role="tabpanel" aria-labelledby="tab-media">
-      <h2>Lokale Video &amp; Audio Viewer (Web Audio API &amp; SHA-256)</h2>
-      <div class="grid-2">
-        <!-- Video Viewer -->
-        <div class="panel">
-          <h3>1. Video Viewer (0 bytes upload)</h3>
-          <div class="field">
-            <label for="video-file-input">Kies lokaal videobestand</label>
-            <input type="file" id="video-file-input" accept="video/*">
-          </div>
-          <video id="video-player" controls preload="metadata"></video>
-          <div class="toolbar">
-            <label for="video-rate" style="font-weight:700;">Snelheid:</label>
-            <select id="video-rate">
-              <option value="0.5">0.5x</option>
-              <option value="1" selected>1.0x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2.0x</option>
-            </select>
-            <button type="button" id="video-step-back">−1 frame</button>
-            <button type="button" id="video-step-fwd">+1 frame</button>
-            <button type="button" id="video-snapshot" class="primary">📷 PNG Snapshot</button>
-          </div>
-          <div id="video-meta" class="code-box" aria-live="polite">Nog geen video geladen.</div>
-          <canvas id="video-snap-canvas" class="viz-canvas" style="display:none; height:auto;" aria-label="Video PNG snapshot"></canvas>
-        </div>
-
-        <!-- Audio Viewer + Web Audio API -->
-        <div class="panel">
-          <h3>2. Audio Viewer &amp; Web Audio API Analyser</h3>
-          <div class="field">
-            <label for="audio-file-input">Kies lokaal audiobestand</label>
-            <input type="file" id="audio-file-input" accept="audio/*">
-          </div>
-          <audio id="audio-player" controls crossorigin="anonymous"></audio>
-          <div id="audio-meta" class="code-box" style="margin-bottom:0.75rem;" aria-live="polite">Nog geen audio geladen.</div>
-
-          <strong>Live Oscilloscoop (Tijddomein)</strong>
-          <canvas id="audio-scope" class="viz-canvas" aria-label="Live oscilloscoop tijddomein"></canvas>
-          <strong style="display:block; margin-top:0.65rem;">Live FFT-Frequentiespectrum</strong>
-          <canvas id="audio-fft" class="viz-canvas" aria-label="Live FFT frequentiespectrum"></canvas>
-
-          <h3 style="margin-top:1.15rem;">Ingebouwde Web Audio Toongenerator</h3>
-          <div class="toolbar">
-            <select id="tone-wave" aria-label="Golfvorm">
-              <option value="sine">Sinus (sine)</option>
-              <option value="square">Blok (square)</option>
-              <option value="triangle">Driehoek (triangle)</option>
-            </select>
-            <button type="button" id="tone-toggle" class="primary" aria-pressed="false">▶ Start toon</button>
-          </div>
-          <div class="field">
-            <label for="tone-freq">Frequentie: <span id="tone-freq-val" class="mono">440</span> Hz</label>
-            <input type="range" id="tone-freq" min="100" max="2000" value="440">
-          </div>
-          <div class="field">
-            <label for="tone-vol">Volume: <span id="tone-vol-val" class="mono">20</span>%</label>
-            <input type="range" id="tone-vol" min="0" max="100" value="20">
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ====================================================================
-         TAB 3 — WISKUNDIGE DTMF STUDIO (WEB AUDIO API)
-         ==================================================================== -->
-    <section id="panel-dtmf" class="tabpanel" role="tabpanel" aria-labelledby="tab-dtmf">
-      <h2>Wiskundige DTMF Studio (Web Audio API)</h2>
-      <p>Dual-Tone Multi-Frequency synthese: <code class="mono">y(t) = 0.5·sin(2π·f_L·t) + 0.5·sin(2π·f_H·t)</code> (rijen: 697, 770, 852, 941 Hz; kolommen: 1209, 1336, 1477, 1633 Hz).</p>
-
-      <div class="grid-2">
-        <div class="panel">
-          <h3>1. Formule-naar-DTMF Encoder &amp; Speler</h3>
-          <div class="field">
-            <label for="dtmf-preset">Kies vooraf ingestelde formule</label>
-            <select id="dtmf-preset">
-              <option value="38.6+15.5+24.8=78.9/80.5">Logius sluitpost: 38.6 + 15.5 + 24.8 = 78.9 / 80.5</option>
-              <option value="84/126=66.67">Cloud risico: 84 / 126 = 66.67%</option>
-              <option value="3/4=75">NAFIN kwetsbaarheid: 3 / 4 = 75%</option>
-              <option value="Z(s)=SUM(n^-s)">Riemann zèta-functie: ζ(s) = Σ n^(-s)</option>
-              <option value="C=B*log2(1+S/N)">Shannon-Hartley: C = B·log2(1+S/N)</option>
-              <option value="HASH">Huidige SHA-256 hex-hash van dossier</option>
-            </select>
+      <!-- ==================================================================
+           VIEWPORT 2 (V2) — TIJDLIJN (2001–2028) & ZOEKMACHINE
+           ================================================================== -->
+      <section class="vp" id="vp-2" aria-label="Viewport 2: Tijdlijn en Zoekmachine">
+        <div class="vp-bar">
+          <span>V2: Tijdlijn &amp; Zoekmachine</span>
+          <div class="vp-modes" role="tablist" aria-label="V2 modi">
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-2" data-pane="v2-timeline" aria-selected="true">Tijdlijn (2001–2028)</button>
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-2" data-pane="v2-search" aria-selected="false">Zoekmachine</button>
           </div>
-          <div class="field">
-            <label for="dtmf-formula">Formule of tekenreeks</label>
-            <input type="text" id="dtmf-formula" value="38.6+15.5+24.8=78.9/80.5">
-          </div>
-          <div class="toolbar">
-            <label for="dtmf-dur">Toon (ms):</label>
-            <input type="number" id="dtmf-dur" value="140" min="40" max="1000" style="width:100px;">
-            <label for="dtmf-gap">Pauze (ms):</label>
-            <input type="number" id="dtmf-gap" value="60" min="20" max="500" style="width:100px;">
-          </div>
-          <div class="toolbar">
-            <button type="button" id="dtmf-encode-play" class="primary">▶ Encodeer &amp; Speel af</button>
-            <button type="button" id="dtmf-stop">⏹ Stop</button>
-            <button type="button" id="dtmf-exp-json" class="export-btn">⬇ JSON</button>
-            <button type="button" id="dtmf-exp-csv" class="export-btn">⬇ CSV</button>
-          </div>
-          <p id="dtmf-status" class="mono" aria-live="polite" style="font-weight:700;"></p>
-          <strong>Live DTMF Golfvorm &amp; Spectrum</strong>
-          <canvas id="dtmf-canvas" class="viz-canvas" aria-label="Live DTMF golfvorm en spectrum"></canvas>
         </div>
-
-        <div class="panel">
-          <h3>2. Klikbaar 4×4 DTMF Toetsenbord &amp; Decoder</h3>
-          <div id="dtmf-keypad" class="dtmf-keypad" role="group" aria-label="DTMF 4 bij 4 toetsenbord"></div>
-
-          <div class="field" style="margin-top:1rem;">
-            <label for="dtmf-decode-input">DTMF-sequentie decoderen naar formule (A='+', B='-', C='*', D='/', *='.', #='=')</label>
-            <input type="text" id="dtmf-decode-input" placeholder="Bijv. 38*6A15*5A24*8#78*9D80*5">
+        <div class="vp-body">
+          <!-- V2 Mode A: Chronologische Tijdlijn -->
+          <div class="vp-pane active" id="v2-timeline">
+            <div class="row">
+              <label for="tl-search" class="sr-only">Zoek in tijdlijn</label>
+              <input type="search" id="tl-search" style="flex:1 1 160px;" placeholder="Zoek op datum, gebeurtenis...">
+              <label for="tl-cat" class="sr-only">Filter categorie</label>
+              <select id="tl-cat">
+                <option value="Alle">Alle categorieën</option>
+                <option value="Rekenkamer">Rekenkamer</option>
+                <option value="Logius/PICARD">Logius/PICARD</option>
+                <option value="Solvinity/Kyndryl">Solvinity/Kyndryl</option>
+                <option value="ABRO/Kaders">ABRO/Kaders</option>
+                <option value="NAFIN">NAFIN</option>
+              </select>
+            </div>
+            <ol id="timeline-list" class="timeline-list" aria-live="polite"></ol>
           </div>
-          <button type="button" id="dtmf-decode-btn">Decodeer naar formule</button>
-          <div id="dtmf-decode-out" class="code-box" style="margin-top:0.65rem;" aria-live="polite">Nog geen sequentie gedecodeerd.</div>
+
+          <!-- V2 Mode B: Full-text Zoekmachine -->
+          <div class="vp-pane" id="v2-search">
+            <div class="row" role="search">
+              <label for="search-q" class="sr-only">Zoek in alle rapporten en bestanden</label>
+              <input type="search" id="search-q" style="flex:1 1 180px;" placeholder='Zoek full-text of "exacte zinsnede"...'>
+              <button type="button" id="search-clear">Wis</button>
+            </div>
+            <div id="search-count" class="badge mono" style="margin-bottom:0.5rem;" aria-live="polite">0 resultaten</div>
+            <div id="search-results" aria-live="polite"></div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <h3>Gecodeerde DTMF-tabel per symbool</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>#</th><th>Symbool</th><th>DTMF-code</th><th>f_L (Hz)</th><th>f_H (Hz)</th><th>Wiskundige uitdrukking y(t)</th></tr></thead>
-          <tbody id="dtmf-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         TAB 4 — WEBRTC P2P & ALLE W3C API's
-         ==================================================================== -->
-    <section id="panel-webrtc" class="tabpanel" role="tabpanel" aria-labelledby="tab-webrtc">
-      <h2>Serverless WebRTC P2P &amp; W3C API Diagnostiek</h2>
-
-      <div class="grid-2">
-        <!-- WebRTC DataChannel -->
-        <div class="panel">
-          <h3>1. Serverless Zero-Cloud WebRTC DataChannel</h3>
-          <p style="font-size:0.9em;">Directe P2P-uitwisseling via handmatige SDP Offer/Answer zonder cloud-signalingserver.</p>
-          <div class="toolbar">
-            <button type="button" id="rtc-create-offer" class="primary">1. Maak SDP Offer</button>
-            <button type="button" id="rtc-create-answer">2. Maak Answer op Offer</button>
-            <button type="button" id="rtc-set-remote">3. Pas Remote SDP toe</button>
+      <!-- ==================================================================
+           VIEWPORT 3 (V3) — READER, SLIDEDECK & MULTIMEDIA (VIDEO/AUDIO)
+           ================================================================== -->
+      <section class="vp" id="vp-3" aria-label="Viewport 3: Reader, Slidedeck en Multimedia">
+        <div class="vp-bar">
+          <span>V3: Reader &amp; Media</span>
+          <div class="vp-modes" role="tablist" aria-label="V3 modi">
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-3" data-pane="v3-reader" aria-selected="true">Reader &amp; Spraak</button>
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-3" data-pane="v3-slides" aria-selected="false">Slidedeck</button>
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-3" data-pane="v3-media" aria-selected="false">Video &amp; Audio</button>
           </div>
-          <div class="field">
-            <label for="rtc-local-sdp">Lokale SDP (kopieer naar peer)</label>
-            <textarea id="rtc-local-sdp" readonly placeholder="Klik op 'Maak SDP Offer' of 'Maak Answer'..."></textarea>
-          </div>
-          <div class="field">
-            <label for="rtc-remote-sdp">Remote SDP (plak JSON van peer)</label>
-            <textarea id="rtc-remote-sdp" placeholder="Plak hier de ontvangen SDP JSON..."></textarea>
-          </div>
-          <div class="toolbar">
-            <input type="text" id="rtc-msg-input" style="flex:1 1 200px;" placeholder="Bericht aan peer...">
-            <button type="button" id="rtc-send-msg">Verstuur tekst</button>
-            <button type="button" id="rtc-send-dossier" class="primary">Verstuur Dossier JSON-LD</button>
-          </div>
-          <div id="rtc-log" class="code-box" aria-live="polite">WebRTC status: niet verbonden.</div>
         </div>
-
-        <!-- MediaDevices & W3C API Diagnostiek -->
-        <div class="panel">
-          <h3>2. Lokale MediaDevices (Strikt Opt-in)</h3>
-          <p style="font-size:0.9em;">Inventariseert alleen beschikbare audio/video-apparaten via <code>enumerateDevices()</code> zonder opname.</p>
-          <button type="button" id="media-enum-btn">Inventariseer MediaDevices</button>
-          <div id="media-devices-out" class="code-box" style="margin-top:0.65rem;" aria-live="polite">Standaard uitgeschakeld (Zero-Trust).</div>
-
-          <h3 style="margin-top:1.25rem;">3. W3C API Diagnostiek &amp; Live Testers</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>W3C API</th><th>Status</th><th>Live Test</th></tr></thead>
-              <tbody id="w3c-api-tbody"></tbody>
-            </table>
+        <div class="vp-body">
+          <!-- V3 Mode A: Reader & 5 Rapporten -->
+          <div class="vp-pane active" id="v3-reader">
+            <div class="row">
+              <label for="report-select" class="sr-only">Kies ingebouwd rapport</label>
+              <select id="report-select" style="flex:1 1 200px;">
+                <option value="REP-1">Rapport 1: ABRO/VIR-BI vs. PICARD/DigiD</option>
+                <option value="REP-2">Rapport 2: Financiële Sluitpost Logius 2025 (€ 80,5 mln)</option>
+                <option value="REP-3">Rapport 3: Solvinity, Kyndryl &amp; BTI/WOZT</option>
+                <option value="REP-4">Rapport 4: Het Rijk in de cloud &amp; NAFIN</option>
+                <option value="REP-5">Rapport 5: Personen &amp; Governance (41)</option>
+              </select>
+              <button type="button" id="tts-play" class="primary">▶ Voorlezen</button>
+              <button type="button" id="tts-stop">⏹ Stop</button>
+              <button type="button" id="reader-print">🖨 Print</button>
+              <button type="button" id="reader-to-v4">→ V4 Bevindingen</button>
+            </div>
+            <div id="reader-meta" class="badge badge-info" style="margin-bottom:0.5rem;"></div>
+            <div id="reader-media-slot"></div>
+            <article id="reader-content" class="reader-content" aria-live="polite"></article>
           </div>
-          <div id="w3c-test-out" class="code-box" aria-live="polite">Klik op een testknop om een W3C API lokaal te verifiëren.</div>
+
+          <!-- V3 Mode B: Slidedeck Viewer -->
+          <div class="vp-pane" id="v3-slides">
+            <div class="row">
+              <button type="button" id="slide-prev">⏮</button>
+              <button type="button" id="slide-next" class="primary">⏭</button>
+              <span id="slide-counter" class="badge mono">1 / 8</span>
+              <button type="button" id="slide-tts">▶ Spraak</button>
+              <button type="button" id="slide-fs">⛶ Volledig</button>
+              <button type="button" id="slide-exp" class="export-btn">⬇ JSON</button>
+              <label for="slide-imp" class="sr-only">Importeer slidedeck JSON</label>
+              <input type="file" id="slide-imp" accept=".json" style="max-width:190px;">
+            </div>
+            <article id="slide-stage" class="slide-stage" tabindex="0" aria-live="polite">
+              <div id="slide-kicker" class="mono" style="color:var(--accent); font-weight:700;"></div>
+              <div id="slide-title" style="font-size:1.3em; font-weight:700; margin:0.25rem 0 0.6rem 0;"></div>
+              <ul id="slide-bullets" style="padding-left:1.25rem; margin:0 0 0.75rem 0;"></ul>
+              <div class="code-box" id="slide-notes"></div>
+            </article>
+            <form id="add-slide-form" class="card">
+              <div class="row">
+                <label for="new-slide-title" class="sr-only">Nieuwe slide titel</label>
+                <input type="text" id="new-slide-title" style="flex:1 1 180px;" placeholder="Nieuwe slide titel..." required>
+                <button type="submit" id="add-slide-btn" class="primary">+ Slide</button>
+              </div>
+              <label for="new-slide-bullets" class="sr-only">Kernpunten</label>
+              <textarea id="new-slide-bullets" style="min-height:65px;" placeholder="Kernpunten (één per regel)..." required></textarea>
+            </form>
+          </div>
+
+          <!-- V3 Mode C: Video & Audio Viewer (Web Audio API) -->
+          <div class="vp-pane" id="v3-media">
+            <div class="card">
+              <div style="font-weight:700; margin-bottom:0.35rem;">Lokale Video Viewer (SHA-256, 0 bytes upload)</div>
+              <label for="vid-in" class="sr-only">Kies videobestand</label>
+              <input type="file" id="vid-in" accept="video/*" style="width:100%; margin-bottom:0.45rem;">
+              <video id="vid-player" controls preload="metadata"></video>
+              <div class="row">
+                <select id="vid-rate" aria-label="Afspeelsnelheid">
+                  <option value="0.5">0.5x</option>
+                  <option value="1" selected>1.0x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2.0x</option>
+                </select>
+                <button type="button" id="vid-back">−1 frame</button>
+                <button type="button" id="vid-fwd">+1 frame</button>
+                <button type="button" id="vid-snap" class="primary">📷 Snapshot</button>
+              </div>
+              <div id="vid-meta" class="code-box">Geen video geladen.</div>
+              <canvas id="vid-snap-canvas" class="viz-canvas" style="display:none; height:auto;"></canvas>
+            </div>
+
+            <div class="card">
+              <div style="font-weight:700; margin-bottom:0.35rem;">Audio Viewer &amp; Web Audio API (Oscilloscoop + FFT + Toongenerator)</div>
+              <label for="aud-in" class="sr-only">Kies audiobestand</label>
+              <input type="file" id="aud-in" accept="audio/*" style="width:100%; margin-bottom:0.45rem;">
+              <audio id="aud-player" controls crossorigin="anonymous"></audio>
+              <div class="row">
+                <select id="tone-wave" aria-label="Golfvorm">
+                  <option value="sine">Sinus</option>
+                  <option value="square">Blok</option>
+                  <option value="triangle">Driehoek</option>
+                </select>
+                <button type="button" id="tone-toggle" class="primary" aria-pressed="false">▶ Toon</button>
+                <label for="tone-freq" class="mono"><span id="tone-freq-val">440</span>Hz</label>
+                <input type="range" id="tone-freq" min="100" max="2000" value="440" style="width:110px;">
+                <label for="tone-vol" class="mono"><span id="tone-vol-val">20</span>%</label>
+                <input type="range" id="tone-vol" min="0" max="100" value="20" style="width:90px;">
+              </div>
+              <canvas id="aud-scope" class="viz-canvas" aria-label="Oscilloscoop"></canvas>
+              <canvas id="aud-fft" class="viz-canvas" aria-label="FFT Spectrum"></canvas>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ====================================================================
-         TAB 5 — JUPYTER (.IPYNB) IMPORT, EXPORT & ONDERZOEKSNOTEBOOK
-         ==================================================================== -->
-    <section id="panel-jupyter" class="tabpanel" role="tabpanel" aria-labelledby="tab-jupyter">
-      <h2>Jupyter Onderzoeksnotebook (<code>nbformat 4.5</code>)</h2>
-      <div class="toolbar">
-        <button type="button" id="nb-run-all" class="primary">▶ Alle code-cellen uitvoeren</button>
-        <button type="button" id="nb-add-md">+ Markdown cel</button>
-        <button type="button" id="nb-add-code">+ Code cel</button>
-        <button type="button" id="nb-export" class="export-btn">⬇ Exporteer .ipynb</button>
-        <label for="nb-import" class="sr-only">Importeer .ipynb bestand</label>
-        <input type="file" id="nb-import" accept=".ipynb,.json" style="max-width:250px;">
-      </div>
-      <p id="nb-hash-info" class="mono" aria-live="polite" style="font-size:0.85em;"></p>
-      <div id="nb-cells-container"></div>
-    </section>
+      <!-- ==================================================================
+           VIEWPORT 4 (V4) — TEKSTVERWERKER, DTMF STUDIO, JUPYTER & WEBRTC/W3C
+           ================================================================== -->
+      <section class="vp" id="vp-4" aria-label="Viewport 4: Tekstverwerker, DTMF, Jupyter en WebRTC">
+        <div class="vp-bar">
+          <span>V4: Analyse &amp; Tools</span>
+          <div class="vp-modes" role="tablist" aria-label="V4 modi">
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-4" data-pane="v4-findings" aria-selected="true">Bevindingen</button>
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-4" data-pane="v4-dtmf" aria-selected="false">DTMF</button>
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-4" data-pane="v4-jupyter" aria-selected="false">Jupyter</button>
+            <button type="button" role="tab" class="mode-btn" data-vp="vp-4" data-pane="v4-webrtc" aria-selected="false">WebRTC/W3C</button>
+          </div>
+        </div>
+        <div class="vp-body">
+          <!-- V4 Mode A: Tekstverwerker -> Nieuwe Bevindingen -->
+          <div class="vp-pane active" id="v4-findings">
+            <label for="wb-input" class="sr-only">Tekst voor nieuwe bevinding</label>
+            <textarea id="wb-input" placeholder="Plak tekst of stuur vanuit V2/V3 om cijfers, Kamerstukken en wetten te extraheren..."></textarea>
+            <div class="row" style="margin-top:0.45rem;">
+              <button type="button" id="wb-analyze" class="primary">Analyseer tekst</button>
+              <button type="button" id="wb-clear">Leeg</button>
+            </div>
+            <div id="wb-analysis" class="card" style="display:none;" aria-live="polite"></div>
 
-    <!-- ====================================================================
-         TAB 6 — BOOMSTRUCTUREN, RAPPORTEN & LINKED DATA
-         ==================================================================== -->
-    <section id="panel-trees" class="tabpanel" role="tabpanel" aria-labelledby="tab-trees">
-      <h2>Geconsolideerde Boomstructuren (01 t/m 06)</h2>
-      <div class="toolbar">
-        <label for="tree-search" class="sr-only">Zoek in alle boomstructuren</label>
-        <input type="search" id="tree-search" style="flex:1 1 280px;" placeholder="Zoek in alle 6 boomstructuren (bijv. 165342, Duisenberg, ABRO, 24,8)...">
-        <button type="button" id="tree-expand-all">Alles uitklappen</button>
-        <button type="button" id="tree-collapse-all">Alles inklappen</button>
-        <button type="button" id="tree-copy-ascii" class="primary">📋 Kopieer ASCII-tree</button>
-      </div>
-      <div id="trees-container"></div>
+            <form id="save-finding-form" class="card">
+              <div class="row">
+                <label for="find-title" class="sr-only">Titel bevinding</label>
+                <input type="text" id="find-title" style="flex:1 1 170px;" placeholder="Titel nieuwe bevinding..." required>
+                <label for="find-dos" class="sr-only">Doeldossier</label>
+                <select id="find-dos"></select>
+              </div>
+              <div class="row" style="margin-bottom:0;">
+                <button type="submit" id="save-find-btn" class="primary">Opslaan in V1</button>
+                <button type="button" class="export-btn" id="exp-md">⬇ .md</button>
+                <button type="button" class="export-btn" id="exp-json">⬇ .json</button>
+                <button type="button" class="export-btn" id="exp-ttl">⬇ .ttl</button>
+                <button type="button" class="export-btn" id="exp-csv">⬇ .csv</button>
+                <button type="button" class="export-btn" id="exp-acl">⬇ .acl</button>
+              </div>
+            </form>
+          </div>
 
-      <h2 style="margin-top:2rem;">Rapportgenerator &amp; Linked Data Export</h2>
-      <div class="toolbar" role="group" aria-label="Kies onderzoeksrapport">
-        <button type="button" class="rep-btn" data-rep="1" aria-pressed="true">1. ABRO/VIR-BI vs. PICARD/DigiD</button>
-        <button type="button" class="rep-btn" data-rep="2" aria-pressed="false">2. Financiële Sluitpost Logius 2025</button>
-        <button type="button" class="rep-btn" data-rep="3" aria-pressed="false">3. Solvinity, Kyndryl &amp; BTI/WOZT</button>
-        <button type="button" class="rep-btn" data-rep="4" aria-pressed="false">4. Het Rijk in de cloud &amp; NAFIN</button>
-        <button type="button" class="rep-btn" data-rep="5" aria-pressed="false">5. Personen &amp; Governance (41)</button>
-      </div>
-      <div class="toolbar">
-        <button type="button" id="rep-tts-play" class="primary">▶ Voorlezen (nl-NL)</button>
-        <button type="button" id="rep-tts-stop">⏹ Stop spraak</button>
-        <button type="button" id="rep-print">🖨 Printen</button>
-        <button type="button" id="exp-md" class="export-btn">⬇ .md</button>
-        <button type="button" id="exp-ttl" class="export-btn">⬇ .ttl</button>
-        <button type="button" id="exp-jsonld" class="export-btn">⬇ .jsonld</button>
-        <button type="button" id="exp-acl" class="export-btn">⬇ .acl</button>
-      </div>
-      <article id="report-output" class="report-article"></article>
-    </section>
+          <!-- V4 Mode B: Wiskundige DTMF Studio -->
+          <div class="vp-pane" id="v4-dtmf">
+            <div class="row">
+              <label for="dtmf-preset" class="sr-only">DTMF Formule Preset</label>
+              <select id="dtmf-preset" style="flex:1 1 200px;">
+                <option value="38.6+15.5+24.8=78.9/80.5">Logius: 38.6+15.5+24.8=78.9/80.5</option>
+                <option value="84/126=66.67">Cloud: 84/126=66.67%</option>
+                <option value="3/4=75">NAFIN: 3/4=75%</option>
+                <option value="Z(s)=SUM(n^-s)">Riemann: ζ(s)=Σ n^(-s)</option>
+                <option value="C=B*log2(1+S/N)">Shannon-Hartley: C=B·log2(1+S/N)</option>
+                <option value="HASH">Huidige SHA-256 hex-hash</option>
+              </select>
+            </div>
+            <div class="row">
+              <label for="dtmf-formula" class="sr-only">Formule</label>
+              <input type="text" id="dtmf-formula" style="flex:1 1 180px;" value="38.6+15.5+24.8=78.9/80.5">
+              <button type="button" id="dtmf-play" class="primary">▶ Speel</button>
+              <button type="button" id="dtmf-stop">⏹</button>
+              <button type="button" id="dtmf-exp-json" class="export-btn">⬇ JSON</button>
+              <button type="button" id="dtmf-exp-csv" class="export-btn">⬇ CSV</button>
+            </div>
+            <div id="dtmf-status" class="mono" aria-live="polite" style="font-weight:700; margin-bottom:0.4rem;"></div>
+            <canvas id="dtmf-canvas" class="viz-canvas" aria-label="DTMF golfvorm"></canvas>
+            <div id="dtmf-keypad" class="dtmf-keypad" style="margin-top:0.65rem;" role="group" aria-label="4x4 DTMF toetsenbord"></div>
+            <div class="row">
+              <label for="dtmf-dec-in" class="sr-only">Decodeer DTMF</label>
+              <input type="text" id="dtmf-dec-in" style="flex:1 1 160px;" placeholder="DTMF naar formule...">
+              <button type="button" id="dtmf-dec-btn">Decodeer</button>
+            </div>
+            <div id="dtmf-dec-out" class="code-box"></div>
+          </div>
 
-  </main>
+          <!-- V4 Mode C: Jupyter (.ipynb) -->
+          <div class="vp-pane" id="v4-jupyter">
+            <div class="row">
+              <button type="button" id="nb-run-all" class="primary">▶ Run all</button>
+              <button type="button" id="nb-add-md">+ MD</button>
+              <button type="button" id="nb-add-code">+ Code</button>
+              <button type="button" id="nb-exp" class="export-btn">⬇ .ipynb</button>
+              <label for="nb-imp" class="sr-only">Importeer .ipynb</label>
+              <input type="file" id="nb-imp" accept=".ipynb,.json" style="max-width:185px;">
+            </div>
+            <div id="nb-cells"></div>
+          </div>
 
-  <footer>
-    <div class="container">
-      Onderzoeksplatform v3 &middot; Digitale Soevereiniteit &amp; Rijks-ICT &middot; 100% Client-Side Zero-Trust &middot; WCAG 2.2 Level AAA.
+          <!-- V4 Mode D: WebRTC P2P & W3C API's -->
+          <div class="vp-pane" id="v4-webrtc">
+            <div class="card">
+              <div style="font-weight:700; margin-bottom:0.35rem;">Serverless WebRTC DataChannel (SDP Offer/Answer)</div>
+              <div class="row">
+                <button type="button" id="rtc-offer" class="primary">1. Offer</button>
+                <button type="button" id="rtc-answer">2. Answer</button>
+                <button type="button" id="rtc-apply">3. Remote SDP</button>
+              </div>
+              <textarea id="rtc-local" readonly style="min-height:65px; margin-bottom:0.4rem;" placeholder="Lokale SDP..."></textarea>
+              <textarea id="rtc-remote" style="min-height:65px; margin-bottom:0.4rem;" placeholder="Plak Remote SDP JSON..."></textarea>
+              <div class="row">
+                <input type="text" id="rtc-msg" style="flex:1 1 140px;" placeholder="Bericht...">
+                <button type="button" id="rtc-send">Verstuur</button>
+              </div>
+              <div id="rtc-log" class="code-box">Status: niet verbonden.</div>
+            </div>
+
+            <div class="card">
+              <div class="row" style="justify-content:space-between;">
+                <strong>MediaDevices (Opt-in) &amp; W3C API Diagnostiek</strong>
+                <button type="button" id="media-enum">Inventariseer MediaDevices</button>
+              </div>
+              <div id="media-enum-out" class="code-box" style="margin-bottom:0.5rem;">Standaard uitgeschakeld.</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>W3C API</th><th>Status</th><th>Test</th></tr></thead>
+                  <tbody id="w3c-tbody"></tbody>
+                </table>
+              </div>
+              <div id="w3c-out" class="code-box">Klik op Test om een W3C API te verifiëren.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
-  </footer>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -844,35 +917,183 @@
       "use strict";
 
       /* ========================================================================
-         1. SOLID WAC ROLLEN & HULPFUNCTIES
+         1. ROLLEN (SOLID WAC) & CANONIEKE DATASETS
          ======================================================================== */
       const ROLES = {
-        EIGENAAR:    { name: "Eigenaar",          webId: "<#owner>",      modes: ["Read", "Write", "Append", "Control"], canWrite: true,  canExport: true },
-        ONDERZOEKER: { name: "Onderzoeker",       webId: "<#researcher>", modes: ["Read", "Write", "Append"],            canWrite: true,  canExport: true },
-        AUDITOR:     { name: "Juridisch Auditor", webId: "<#auditor>",    modes: ["Read", "Append"],                     canWrite: true,  canExport: true },
-        ANALIST:     { name: "Beleidsanalist",    webId: "<#analyst>",    modes: ["Read"],                               canWrite: false, canExport: true },
-        PUBLIEK:     { name: "Publiek",           webId: "foaf:Agent",    modes: ["Read"],                               canWrite: false, canExport: false }
+        EIGENAAR:    { name: "Eigenaar",          webId: "<#owner>",      pill: "R,W,A,C", modes: ["Read", "Write", "Append", "Control"], canWrite: true,  canDelete: true,  canExport: true },
+        ONDERZOEKER: { name: "Onderzoeker",       webId: "<#researcher>", pill: "R,W,A",   modes: ["Read", "Write", "Append"],            canWrite: true,  canDelete: true,  canExport: true },
+        AUDITOR:     { name: "Juridisch Auditor", webId: "<#auditor>",    pill: "R,A",     modes: ["Read", "Append"],                     canWrite: true,  canDelete: false, canExport: true },
+        ANALIST:     { name: "Beleidsanalist",    webId: "<#analyst>",    pill: "R,Exp",   modes: ["Read"],                               canWrite: false, canDelete: false, canExport: true },
+        PUBLIEK:     { name: "Publiek",           webId: "foaf:Agent",    pill: "R",       modes: ["Read"],                               canWrite: false, canDelete: false, canExport: false }
       };
 
+      const TREES = [
+        { title: "01_Stukken_en_Dossiernummers", items: [
+          "Rapport NAFIN (Algemene Rekenkamer, 7 nov 2024 | 54 p. | Zaak 2024Z17712)",
+          "Rapport Het Rijk in de cloud (Algemene Rekenkamer, 15 jan 2025 | 94 p.)",
+          "Verslag van werkzaamheden 2025 (Algemene Rekenkamer, 25 mrt 2026 | kenmerk 165342)",
+          "Verantwoordingsonderzoek 2025 BZK (Algemene Rekenkamer, 20 mei 2026 | 64 p.)",
+          "Jaarverslag en Slotwet BZK 2025 (Kamerstuk 36945-VII, nr. 1 | 20 mei 2026)",
+          "Rijks ICT-dashboard IT fundament Logius / PICARD (AcICT 26643 nr. 1014 & nr. 1050)",
+          "Schriftelijk overleg Logius/PICARD (Kamerstuk 26643, nr. 1093 | 7 dec 2023)",
+          "Kamervragen eigendomsstructuur DigiD/Solvinity (Aanhangsel nr. 764 & nr. 632 | 19 dec 2025)",
+          "Kamerbrief driesporenbeleid Solvinity (Kamerstuk 26643 / 32761, nr. 1463 | 10 feb 2026)",
+          "Kamerbrief veiligheidsanalyse & melder Logius (Kamerstuk 26643, nr. 1505 | bijlage 1244986 | 21 apr 2026)",
+          "Kamervragen ADV-aanbesteding PICARD (Aanhangsel nr. 2359 | 4/25 jun 2026)",
+          "Kamerbrief Toekomst DigiD/Solvinity (Kamerstuk 26643 / 32761, nr. 1572 | 16 okt 2026) + moties 1434, 1466, 1469, 1471, 1482"
+        ]},
+        { title: "02_Logius_PICARD_en_BZK_Financien", items: [
+          "Onrechtmatigheden Logius 2025: circa € 80,5 mln (vs. € 66,6 mln in 2024)",
+          "Infrastructuurovereenkomst (Digipoort/Globe-knooppunt): circa € 38,6 mln",
+          "DigiD & DigiD Machtigen (verlengd 2024): circa € 15,5 mln (vervalt in 2026 door rechtmatig vervolgcontract)",
+          "Sluitpost Digipoort & Globe (aparte overeenkomst): € 24,8 mln (loopt door in 2026; afbouw 2027/2028)",
+          "Afrondingen & kleine posten: ~€ 1,6 mln (som € 78,9 mln vs. € 80,5 mln)",
+          "Migratieresultaat 2025: Digipoort (incl. KvK Groot), BSNk, DigiD & DigiD Machtigen naar PICARD",
+          "BZK 2025: uitgaven € 4.437,5 mln | SSC-ICT ~58.000 werkplekken (9 ministeries)"
+        ]},
+        { title: "03_Solvinity_Kyndryl_DigiD_en_Overname", items: [
+          "DigiD: >16,5 mln gebruikers | contract PICARD-beheer loopt uiterlijk af in aug 2028",
+          "Kyndryl-crisis (9 feb 2026): CFO David Wyshner, GC Edward Sebold, Controller Vineet Khurana weg; SEC-onderzoek; koers -55%",
+          "BTI/WOZT-overnameverbod (26 mei 2026): staatssecretaris Aerdts (EZK); in kort geding in stand gehouden",
+          "ADV-aanbesteding PICARD (4 jun 2026): overdrachtsperiode 6–12 maanden",
+          "Juridische analyse: ICTRecht (Arnoud Engelfriet) & Evert-Jan Breukink (WOZT art. 14a.4)"
+        ]},
+        { title: "04_Rijk_in_de_Cloud_en_NAFIN", items: [
+          "Het Rijk in de cloud: 1.588 diensten, 26% cloudvorm onbekend, 84/126 (67%) geen risicoafweging, >50% AWS/Microsoft/Google",
+          "NAFIN: Defensie (economisch) & KPN (juridisch); onderaannemer werkte 2 jaar zonder ABDO-autorisatie",
+          "NAFIN kwetsbaar op 3 van 4 punten (kazerne, netwerkkast/alarm, IT Operations Center)",
+          "NAFIN-storing 28 aug 2024: uitval hulpdiensten & stilgelegd vliegverkeer Eindhoven Airport"
+        ]},
+        { title: "05_ABRO_VIR-BI_2025_en_Kaders", items: [
+          "VIR-BI 2025: verbod publieke cloud voor Staatsgeheim & Te Beschermen Belangen (TBB) 1–3",
+          "ABRO (nov/dec 2025, 2 jaar invoering, BZK-pilots 2026): leveranciersbeveiliging & sleutelbeheer encryptie; toezicht NBIV",
+          "Samenhang: BIO2/Cyberbeveiligingswet (Cbw), Wwke, ADV, NDS (juli 2025) & EDIC (11 dec 2025)"
+        ]},
+        { title: "06_Personen_in_het_Dossier", items: [
+          "Algemene Rekenkamer (14): Pieter Duisenberg, Ewout Irrgang, Barbara Joziasse, Cornelis van der Werf, Mark Smolenaars, Burhan Gün, Miranda Pirkovski, Joost van Hofwegen, Johan van Wilsem, Maaike Adema, Natacha Malick, Annemarie Jansen, Frederike van Nieuwenhoven, Julia Kaumann",
+          "Kabinet (4): P.E. Heerma (BZK), E. van Marum (BZK), E. van der Burg (BZK), Staatssecretaris Aerdts (EZK)",
+          "Tweede Kamer (12): Barbara Kathmann, Jesse Six Dijkstra, Muller, Van den Berg, Koekkoek, Dassen, Van Brenk, Heutink, Ergin, Beckerman, Zwinkels, El Boujdaini, Stoffer, Sneller",
+          "BZK / Logius (3): Bert Voorbraak, Mevr. H.J. Beentjes, Anonieme melder / privacy-adviseur Logius",
+          "Kyndryl (3): David Wyshner (CFO), Edward Sebold (GC), Vineet Khurana (Controller)",
+          "Externe Duiders (5): Ronald Scherpenisse, Arnoud Engelfriet, Evert-Jan Breukink, Ambassadeur Popolo, Thierry Breton"
+        ]}
+      ];
+
+      const SOURCES = [
+        { id: "SRC-01", title: "Rapport NAFIN (7 nov 2024)", ref: "54 p. | Zaak 2024Z17712", status: "Gecorrigeerd", body: "Defensie & KPN glasvezelnetwerk (geen Logius/BZK-infra; thematische samenhang). 3 van 4 punten kwetsbaar; onderaannemer KPN 2 jaar zonder ABDO; storing 28 aug 2024 (hulpdiensten & Eindhoven Airport)." },
+        { id: "SRC-02", title: "Het Rijk in de cloud (15 jan 2025)", ref: "Algemene Rekenkamer | 94 p.", status: "Bevestigd", body: "1.588 clouddiensten, 26% cloudvorm onbekend, 84/126 (67%) zonder risicoafweging, >50% bij Amazon, Microsoft en Google." },
+        { id: "SRC-03", title: "Jaarverslag BZK 2025 & VO 2025", ref: "Kamerstuk 36945-VII nr. 1 | 20 mei 2026", status: "Bevestigd", body: "€ 80,5 mln onrechtmatigheden Logius (2024: € 66,6 mln): € 38,6 mln infra, € 15,5 mln DigiD/Machtigen (vervalt 2026), € 24,8 mln sluitpost Digipoort/Globe (loopt door 2026), ~€ 1,6 mln afrondingen. Afbouw 2027/2028." },
+        { id: "SRC-04", title: "Kamerbrief Toekomst DigiD/Solvinity", ref: "Kamerstuk 26643/32761 nr. 1572 | 16 okt 2026", status: "Bevestigd", body: ">16,5 mln DigiD-gebruikers; Solvinity-contract loopt uiterlijk af in augustus 2028; opvolging moties 1434, 1466, 1469, 1471, 1482." },
+        { id: "SRC-05", title: "ABRO & VIR-BI 2025 Kaders", ref: "Aanhangsel nr. 2359 & Jaarverslag BZK", status: "Te verifiëren", body: "VIR-BI 2025 verbiedt publieke cloud voor Staatsgeheim & TBB 1–3. ABRO (nov/dec 2025, 2 jaar invoering, NBIV-toezicht). Exacte ingangsdatum per organisatie verschilt." }
+      ];
+
+      const TIMELINE = [
+        { date: "2001", cat: "NAFIN", title: "NAFIN bijna commercieel verkocht", desc: "Defensieglasvezelnetwerk bijna verkocht; heeft geen formele status 'vitale infrastructuur'." },
+        { date: "9 nov 2020", cat: "Logius/PICARD", title: "EASI-contract onrechtmatig verlengd", desc: "Vervangende aanbesteding niet op tijd rond; start van meerjarige onrechtmatigheid." },
+        { date: "12/24 apr 2023", cat: "Logius/PICARD", title: "AcICT-advies 26643 nr. 1014", desc: "Advies om Logius te beperken tot eenvoudig platform en voorzieningen keuzevrijheid in infra te geven." },
+        { date: "24 mei 2023", cat: "Logius/PICARD", title: "Oplevering PICARD v1.2", desc: "Nieuwe versie van het Logius ICT-platform in gebruik genomen." },
+        { date: "5 jul 2023", cat: "Logius/PICARD", title: "Reactie BZK (26643 nr. 1050)", desc: "Bestuurlijke reactie op het AcICT-advies en heroriëntatie op 18 voorzieningen." },
+        { date: "1 aug 2023", cat: "Logius/PICARD", title: "Start programma IT fundament Logius", desc: "Formele start sturing op opbouw en migratie naar PICARD." },
+        { date: "7 dec 2023", cat: "Logius/PICARD", title: "Schriftelijk overleg 26643 nr. 1093", desc: "Parlementaire behandeling van AcICT nr. 1014 en BZK-reactie nr. 1050." },
+        { date: "28 aug 2024", cat: "NAFIN", title: "Grote NAFIN-storing", desc: "Foute softwarecode (synchronisatiefout) leidt tot uitval hulpdiensten & stilgelegd vliegverkeer Eindhoven Airport." },
+        { date: "7 nov 2024", cat: "NAFIN", title: "Rapport Algemene Rekenkamer NAFIN", desc: "54 p. (Zaak 2024Z17712): 3 van 4 punten kwetsbaar; onderaannemer KPN 2 jaar zonder ABDO." },
+        { date: "15 jan 2025", cat: "Rekenkamer", title: "Rapport Het Rijk in de cloud", desc: "1.588 diensten, 26% cloudvorm onbekend, 84/126 (67%) zonder risicoafweging." },
+        { date: "31 mei 2025", cat: "Logius/PICARD", title: "Peildatum afronding IT fundament Logius", desc: "Kosten € 50,6 mln, 13 mijlpalen op Rijks ICT-dashboard." },
+        { date: "Vóór zomer 2025", cat: "Solvinity/Kyndryl", title: "Solvinity meldt op handen zijnde overname", desc: "Melding bij Logius zonder naam van de beoogde koper te delen." },
+        { date: "5 & 12 nov 2025", cat: "Solvinity/Kyndryl", title: "Eerste nieuwsberichten overname Kyndryl", desc: "Publieke bekendmaking van voorgenomen overname Solvinity door het Amerikaanse Kyndryl." },
+        { date: "Nov/dec 2025", cat: "ABRO/Kaders", title: "Vaststelling ABRO & lancering EDIC (11 dec)", desc: "ABRO goedgekeurd (2 jaar invoering, NBIV-toezicht); Europese EDIC gelanceerd." },
+        { date: "19 dec 2025", cat: "Solvinity/Kyndryl", title: "Antwoord Kamervragen nr. 764", desc: "Toelichting eigendomsstructuur DigiD/Solvinity en rol PICARD." },
+        { date: "21 & 27 jan 2026", cat: "Solvinity/Kyndryl", title: "Technische briefing TK & Rondetafelgesprek", desc: "Logius-directeur Bert Voorbraak licht risico's toe; debat over mitigatie vs. zeggenschap." },
+        { date: "9 feb 2026", cat: "Solvinity/Kyndryl", title: "Kyndryl-crisis (-55%)", desc: "Kwartaalrapport uitgesteld; vertrek CFO Wyshner, GC Sebold & Controller Khurana; SEC-onderzoek." },
+        { date: "10 feb 2026", cat: "Solvinity/Kyndryl", title: "Kamerbrief driesporenbeleid 26643 nr. 1463", desc: "Kabinet schetst driesporenbeleid na advies Landsadvocaat." },
+        { date: "25 mrt 2026", cat: "Rekenkamer", title: "Verslag van werkzaamheden 2025 AR", desc: "Kenmerk 165342; terugblik op Het Rijk in de cloud en dashboard Blik op Nederland." },
+        { date: "16 & 21 apr 2026", cat: "Solvinity/Kyndryl", title: "Volkskrant-artikel melder Logius & nr. 1505", desc: "Kamerbrief staatssecretaris Van der Burg met bijlage 1244986." },
+        { date: "20 mei 2026", cat: "Rekenkamer", title: "Jaarverslag BZK 2025 & VO 2025 BZK", desc: "Kamerstuk 36945-VII nr. 1 bevestigt € 80,5 mln onrechtmatigheden bij Logius." },
+        { date: "26 mei 2026", cat: "Solvinity/Kyndryl", title: "Overnameverbod Kyndryl (BTI/WOZT)", desc: "Staatssecretaris Aerdts (EZK) verbiedt overname op negatief BTI-advies; in kort geding in stand gehouden." },
+        { date: "4 & 25 jun 2026", cat: "Solvinity/Kyndryl", title: "ADV-aanbesteding PICARD & nr. 2359", desc: "Logius kondigt aanbesteding onder ADV aan (overdracht 6–12 mnd); Kamervragen Van den Berg beantwoord." },
+        { date: "16 okt 2026", cat: "Solvinity/Kyndryl", title: "Kamerbrief Toekomst DigiD/Solvinity nr. 1572", desc: "Bevestigt einddatum augustus 2028 en opvolging moties 1434, 1466, 1469, 1471." },
+        { date: "2027–2028", cat: "Logius/PICARD", title: "Afbouw onrechtmatigheden & einde contract", desc: "Forse afbouw Logius 2027, weggewerkt vanaf 2028; uiterlijke einddatum Solvinity-contract aug 2028." }
+      ];
+
+      const REPORTS = {
+        "REP-1": { title: "Rapport 1: ABRO / VIR-BI 2025 vs. PICARD / DigiD-aanbesteding", body: "VIR-BI 2025 verbiedt het gebruik van de publieke cloud voor Staatsgeheim en Te Beschermen Belangen (TBB) 1–3.\n\nABRO (vastgesteld nov/dec 2025, invoeringstermijn 2 jaar, BZK-pilots 2026) stelt eisen aan leveranciersbeveiliging en sleutelbeheer voor encryptie onder toezicht van het NBIV.\n\nVoor de nieuwe PICARD/DigiD-aanbesteding (aangekondigd 4 juni 2026) is gekozen voor de Aanbestedingswet Defensie en Veiligheid (ADV) met een overdrachtsperiode van 6–12 maanden. Samen met BIO2 (via Cyberbeveiligingswet Cbw) en Wwke vormt dit het wettelijke kader tegen keten- en soevereiniteitsrisico's." },
+        "REP-2": { title: "Rapport 2: Financiële Sluitpost Logius 2025 (€ 80,5 miljoen)", body: "Bron: Jaarverslag BZK 2025 (Kamerstuk 36945-VII nr. 1) en Verantwoordingsonderzoek 2025 BZK (20 mei 2026).\n\nTotaal onrechtmatige contracten bij Logius in 2025: circa € 80,5 miljoen (2024: € 66,6 miljoen).\n- Infrastructuurovereenkomst (Digipoort/Globe-knooppunt): circa € 38,6 miljoen.\n- DigiD & DigiD Machtigen (verlengd 2024): circa € 15,5 miljoen (vervalt in 2026 door rechtmatig vervolgcontract 2025).\n- Sluitpost Digipoort & Globe (aparte overeenkomst): € 24,8 miljoen (loopt door in 2026 voor continuïteit; geen verlenging na 2026 verwacht).\n- Afrondingen en kleinere posten: ~€ 1,6 miljoen (som € 78,9 mln vs. € 80,5 mln).\n\nVolledige afbouw wordt verwacht vanaf 2028." },
+        "REP-3": { title: "Rapport 3: Solvinity, Kyndryl & BTI/WOZT-overnameverbod", body: "DigiD bedient >16,5 miljoen gebruikers op het door Solvinity beheerde PICARD-platform (contract loopt uiterlijk af in augustus 2028, bevestigd in Kamerstuk 26643 nr. 1572).\n\nOp 9 februari 2026 raakte beoogd overnemer Kyndryl in een governance-crisis (vertrek CFO David Wyshner, General Counsel Edward Sebold en Controller Vineet Khurana, SEC-onderzoek, koers -55%).\n\nOp 26 mei 2026 verbood staatssecretaris Aerdts (EZK) de overname op negatief BTI-advies onder de WOZT. De rechtbank hield dit verbod in kort geding in stand." },
+        "REP-4": { title: "Rapport 4: Het Rijk in de cloud & NAFIN", body: "Het Rijk in de cloud (15 januari 2025): 1.588 clouddiensten bij het Rijk, 26% cloudvorm onbekend, bij 84 van de 126 belangrijkste public cloud-diensten (67%) geen voorafgaande risicoafweging, >50% bij Amazon, Microsoft en Google.\n\nNAFIN (7 november 2024): glasvezelnetwerk van Defensie (economisch eigenaar) en KPN (juridisch eigenaar). Een onderaannemer van KPN werkte 2 jaar zonder geldige ABDO-autorisatie. Kwetsbaar op 3 van 4 punten (kazerne, netwerkkast/alarm, IT Operations Center). Storing op 28 augustus 2024 legde communicatie hulpdiensten en Eindhoven Airport stil." },
+        "REP-5": { title: "Rapport 5: Personen & Governance (41 gedocumenteerde rollen)", body: "Algemene Rekenkamer (14): College (Pieter Duisenberg, Ewout Irrgang, Barbara Joziasse), Secretaris (Cornelis van der Werf / Mark Smolenaars), MT (Burhan Gün, Miranda Pirkovski, Joost van Hofwegen, Johan van Wilsem, Maaike Adema, Natacha Malick, Annemarie Jansen), onderzoekers (Frederike van Nieuwenhoven, Julia Kaumann).\n\nKabinet (4): P.E. Heerma, E. van Marum, E. van der Burg (BZK) en Staatssecretaris Aerdts (EZK).\n\nTweede Kamer (12): Barbara Kathmann, Jesse Six Dijkstra, Muller, Van den Berg, Koekkoek, Dassen, Van Brenk, Heutink, Ergin, Beckerman, Zwinkels, El Boujdaini, Stoffer, Sneller.\n\nBZK/Logius (3): Bert Voorbraak, Mevr. H.J. Beentjes, Anonieme melder.\n\nKyndryl (3) & Externe Duiders (5): Wyshner, Sebold, Khurana; Scherpenisse, Engelfriet, Breukink, Popolo, Breton." }
+      };
+
+      /* ========================================================================
+         2. APPLICATIESTATE
+         ======================================================================== */
       const state = {
         role: "EIGENAAR",
-        dossierHash: "",
+        liveHash: "",
+        pendingDelete: null,
+        trash: [],
+        dossiers: [
+          {
+            id: "DOS-1",
+            name: "Rijks-ICT Kerndossier",
+            files: [
+              { id: "F-1", name: "Logius_Sluitpost_2025.md", ext: "MD", content: REPORTS["REP-2"].body, hash: "init-logius" },
+              { id: "F-2", name: "Solvinity_Kyndryl_BTI.md", ext: "MD", content: REPORTS["REP-3"].body, hash: "init-solvinity" },
+              { id: "F-3", name: "NAFIN_en_Cloud_AR.md", ext: "MD", content: REPORTS["REP-4"].body, hash: "init-nafin" }
+            ]
+          }
+        ],
+        slides: [
+          { kicker: "Slide 1", title: "Zeggenschap & Continuïteit", bullets: ["Risico zit in verlies van zeggenschap op infrastructuur, niet enkel datamisbruik.", "Mitigatie vervangt geen publieke zeggenschap onder CLOUD Act / FISA 702."], notes: "Kernboodschap van het dossier." },
+          { kicker: "Slide 2", title: "Financiële Sluitpost Logius 2025", bullets: ["Totaal circa € 80,5 mln (2024: € 66,6 mln).", "€ 38,6 mln infra + € 15,5 mln DigiD + € 24,8 mln sluitpost + ~€ 1,6 mln afronding."], notes: "Kamerstuk 36945-VII nr. 1." },
+          { kicker: "Slide 3", title: "PICARD & AcICT (1014)", bullets: ["PICARD v1.2 (24 mei 2023); programma IT fundament Logius (€ 50,6 mln, 13 mijlpalen).", "2025: Digipoort, BSNk, DigiD & DigiD Machtigen succesvol gemigreerd."], notes: "AcICT 26643 nr. 1014." },
+          { kicker: "Slide 4", title: "Solvinity, Kyndryl & Overnameverbod", bullets: ["Kyndryl-crisis 9 feb 2026: vertrek Wyshner/Sebold/Khurana, SEC, -55%.", "26 mei 2026: BTI/WOZT-verbod door Aerdts; 4 jun 2026: ADV-aanbesteding."], notes: "Einddatum contract aug 2028 (nr. 1572)." },
+          { kicker: "Slide 5", title: "ABRO, VIR-BI 2025 & NBIV", bullets: ["VIR-BI 2025: verbod publieke cloud voor Staatsgeheim & TBB 1–3.", "ABRO (nov/dec 2025, 2 jr invoering): sleutelbeheer & NBIV-toezicht."], notes: "Samenhang met BIO2/Cbw & Wwke." },
+          { kicker: "Slide 6", title: "Het Rijk in de cloud & NAFIN", bullets: ["Cloud: 1.588 diensten, 67% (84/126) zonder risicoafweging.", "NAFIN: 3/4 kwetsbaar, 2 jr onderaannemer zonder ABDO, storing 28 aug 2024."], notes: "Algemene Rekenkamer." },
+          { kicker: "Slide 7", title: "Personen & Governance (41)", bullets: ["Algemene Rekenkamer (14), Kabinet (4), Tweede Kamer (12), Logius (3), Kyndryl (3), Duiders (5).", "Moties 1434, 1466, 1469, 1471, 1482."], notes: "Zie V1 Boomstructuur." },
+          { kicker: "Slide 8", title: "Conclusie & Exitstrategie", bullets: ["Soevereine overheidscloud binnen NDS (juli 2025) en EDIC (dec 2025).", "Koppel ABRO/NBIV aan geteste exitplannen zonder vendor lock-in."], notes: "Afsluiting." }
+        ],
         slideIdx: 0,
-        activeReport: "1"
+        notebook: {
+          nbformat: 4, nbformat_minor: 5,
+          metadata: { kernelspec: { display_name: "Local JS Research", language: "javascript", name: "rijks-ict-v5" } },
+          cells: [
+            { cell_type: "code", source: "// 1. Logius sluitpost (€ mln)\nconst s = +(38.6 + 15.5 + 24.8).toFixed(1);\n`Som: € ${s} mln | Totaal: € 80.5 mln | Rest: € ${(80.5 - s).toFixed(1)} mln`;", output: "" },
+            { cell_type: "code", source: "// 2. Cloud risicoafweging\n`84 / 126 = ${((84/126)*100).toFixed(2)}% zonder risicoafweging`;", output: "" },
+            { cell_type: "code", source: "// 3. NAFIN kwetsbaarheid\n`3 / 4 = ${(3/4)*100}% kwetsbaar (2 jr onderaannemer zonder ABDO)`;", output: "" },
+            { cell_type: "code", source: "// 4. DTMF 4x4 matrix\n`4 rijen x 4 kolommen = ${4*4} unieke frequentieparen`;", output: "" },
+            { cell_type: "markdown", source: "### 5. ABRO / VIR-BI 2025\n- Publieke cloud verboden voor Staatsgeheim & TBB 1–3.\n- NBIV controleert ABRO bij aanvang en tijdens looptijd.", output: "" }
+          ]
+        }
       };
 
+      /* ========================================================================
+         3. HULPFUNCTIES
+         ======================================================================== */
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.classList.add("visible");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("visible"), 3200);
+        showToast._t = setTimeout(() => el.classList.remove("visible"), 3000);
+      }
+
+      function esc(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
       async function sha256(input) {
         const buf = typeof input === "string" ? new TextEncoder().encode(input) : input;
         const digest = await crypto.subtle.digest("SHA-256", buf);
         return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      async function updateHash() {
+        const el = document.getElementById("live-sha256");
+        try {
+          state.liveHash = await sha256(JSON.stringify({ trees: TREES.length, timeline: TIMELINE.length, dossiers: state.dossiers.map(d => ({ n: d.name, f: d.files.length })) }));
+          el.textContent = "SHA-256: " + state.liveHash.slice(0, 14) + "…";
+          el.title = state.liveHash;
+        } catch (e) { el.textContent = "SHA-256: n.v.t."; }
       }
 
       function copyText(text, label) {
@@ -883,708 +1104,641 @@
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
         ta.select();
-        try {
-          document.execCommand("copy");
-          showToast(`${label} gekopieerd naar klembord.`);
-        } catch (e) {
-          showToast("Kopiëren mislukt; selecteer de tekst handmatig.");
-        }
+        try { document.execCommand("copy"); showToast(`${label} gekopieerd.`); }
+        catch (e) { showToast("Kopiëren mislukt."); }
         document.body.removeChild(ta);
       }
 
-      function downloadFile(filename, content, mime) {
-        if (!ROLES[state.role].canExport) {
-          showToast("Actieve rol (Publiek) heeft geen exportrechten.");
-          return;
-        }
+      function downloadFile(name, content, mime) {
+        if (!ROLES[state.role].canExport) { showToast("Publiek-rol heeft geen exportrechten."); return; }
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Gedownload: ${filename}`);
+        showToast(`Geëxporteerd: ${name}`);
       }
 
       function applyRoleUI() {
         const r = ROLES[state.role];
-        document.getElementById("role-acl-badges").innerHTML = r.modes.map(m => `<span class="badge">acl:${m}</span>`).join("");
+        document.getElementById("role-acl-pill").textContent = r.pill;
         document.querySelectorAll(".export-btn").forEach(b => { b.disabled = !r.canExport; });
-        document.getElementById("add-slide-btn").disabled = !r.canWrite;
-        document.getElementById("nb-add-md").disabled = !r.canWrite;
-        document.getElementById("nb-add-code").disabled = !r.canWrite;
+        ["file-upload-input", "new-dossier-btn", "add-slide-btn", "save-find-btn", "nb-add-md", "nb-add-code"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !r.canWrite;
+        });
+        renderDossiers();
+      }
+
+      function switchVpMode(vpId, paneId) {
+        const vp = document.getElementById(vpId);
+        vp.querySelectorAll(".mode-btn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.pane === paneId)));
+        vp.querySelectorAll(".vp-pane").forEach(p => p.classList.toggle("active", p.id === paneId));
       }
 
       /* ========================================================================
-         2. TAB 1: SLIDEDECK VIEWER (8 SLIDES)
+         4. VIEWPORT 1: BRON- & DOCUMENTSTRUCTUUR + DOSSIERS/BESTANDEN
          ======================================================================== */
-      let slides = [
-        { kicker: "Slide 1 — Kernprobleem", title: "Digitale Soevereiniteit: Zeggenschap & Continuïteit", bullets: ["Het primaire risico in vitale Rijks-ICT is niet datamisbruik, maar verlies van zeggenschap en continuïteit op de onderliggende infrastructuur.", "Contractuele en technische mitigatie verkleint risico's onder buitenlandse wetgeving (CLOUD Act, FISA 702), maar vervangt geen publieke zeggenschap.", "16,5+ miljoen DigiD-gebruikers en 645 miljoen logins in 2025 maken dit staatsinfrastructuur."], notes: "Open met het onderscheid tussen oppervlakkige privacy-ophef en het structurele infrastructuurrisico." },
-        { kicker: "Slide 2 — Financiën Logius 2025", title: "Financiële Sluitpost Logius 2025 (circa € 80,5 miljoen)", bullets: ["Infrastructuurovereenkomst (Digipoort/Globe-knooppunt): circa € 38,6 mln.", "DigiD & DigiD Machtigen (verlengd 2024): circa € 15,5 mln (vervalt in 2026 door rechtmatig vervolgcontract 2025).", "Sluitpost Digipoort & Globe (aparte overeenkomst): € 24,8 mln (loopt door in 2026; geen verlenging na 2026 verwacht).", "Som € 78,9 mln + ~€ 1,6 mln afrondingen = circa € 80,5 mln (2024: € 66,6 mln). Afbouw verwacht vanaf 2028."], notes: "Bronnen: Jaarverslag BZK 2025 (Kamerstuk 36945-VII nr. 1) en Verantwoordingsonderzoek 2025 BZK." },
-        { kicker: "Slide 3 — PICARD & AcICT", title: "PICARD-programma & AcICT-advies (26643 nr. 1014)", bullets: ["AcICT (24 apr 2023): beperk Logius tot eenvoudig platform, geef voorzieningen keuzevrijheid in infrastructuur, stuur steviger op migraties.", "PICARD v1.2 opgeleverd 24 mei 2023; programma IT fundament Logius (1 aug 2023 – 31 mei 2025, kosten € 50,6 mln, 13 mijlpalen).", "Migratieresultaat 2025: Digipoort (incl. KvK Groot), BSNk, DigiD en DigiD Machtigen succesvol naar PICARD."], notes: "Voorgeschiedenis: EASI-contract vanaf 9 november 2020 onrechtmatig verlengd." },
-        { kicker: "Slide 4 — Solvinity & Kyndryl", title: "Kyndryl-crisis, BTI/WOZT-verbod & ADV-aanbesteding", bullets: ["9 feb 2026: Kyndryl stelt kwartaalrapport uit; vertrek CFO Wyshner, GC Sebold & Controller Khurana; SEC-onderzoek; koers -55%.", "26 mei 2026: Staatssecretaris Aerdts (EZK) verbiedt overname op negatief BTI-advies (in kort geding in stand gehouden).", "4 jun 2026: Logius start aanbesteding onder Aanbestedingswet Defensie en Veiligheid (ADV); overdrachtsperiode 6–12 maanden.", "Huidig Solvinity-contract loopt uiterlijk af in augustus 2028 (Kamerstuk 26643 nr. 1572)."], notes: "ICTRecht en Evert-Jan Breukink wezen op de juridische grenzen van WOZT art. 14a.4." },
-        { kicker: "Slide 5 — Normenkaders", title: "ABRO, VIR-BI 2025, NBIV, Cbw & Wwke", bullets: ["VIR-BI 2025: verbod op publieke cloud voor Staatsgeheim en Te Beschermen Belangen (TBB) 1–3.", "ABRO (nov/dec 2025, 2 jaar invoering, BZK-pilots 2026): eisen aan leveranciersbeveiliging en sleutelbeheer voor encryptie.", "NBIV controleert ABRO-naleving bij aanvang én tijdens looptijd van het contract.", "Samenhang met BIO2 (via Cyberbeveiligingswet), Wwke, ADV en herzien Rijkscloudbeleid."], notes: "Voor niet-gerubriceerde vitale data raadt het Rijkscloudbeleid niet-EU/EER-leveranciers af." },
-        { kicker: "Slide 6 — Cloud & NAFIN", title: "Het Rijk in de cloud (67%) & NAFIN (3 van 4 kwetsbaar)", bullets: ["Het Rijk in de cloud (15 jan 2025): 1.588 diensten, 26% cloudvorm onbekend, 84/126 (67%) zonder risicoafweging, >50% AWS/Microsoft/Google.", "NAFIN (7 nov 2024): Defensie (economisch) & KPN (juridisch); ketenverlies leidde tot 2 jaar werk door onderaannemer zonder ABDO-autorisatie.", "Kwetsbaar op 3 van 4 punten (kazerne, netwerkkast/alarm, IT Operations Center); storing 28 aug 2024 trof hulpdiensten & Eindhoven Airport."], notes: "NAFIN is primair een Defensienetwerk (thematische samenhang met Rijks-ICT)." },
-        { kicker: "Slide 7 — Governance", title: "Personen & Governance (41 gedocumenteerde rollen)", bullets: ["Algemene Rekenkamer: College (Duisenberg, Irrgang, Joziasse), Secretaris (Van der Werf / Smolenaars), MT (Gün, Pirkovski, Van Wilsem) & onderzoekers.", "Kabinet: Minister Heerma (BZK), Staatssecretarissen Van Marum, Van der Burg (BZK) & Aerdts (EZK); Logius-directeur Bert Voorbraak.", "Tweede Kamer: Moties 1434 (Koekkoek), 1466 (Stoffer), 1469 (Beckerman), 1471 (Zwinkels/El Boujdaini), 1482 (Van den Berg) & 141-stemmen motie."], notes: "Zie Tab 6 voor de volledige boomstructuur van alle 41 personen." },
-        { kicker: "Slide 8 — Conclusies", title: "Conclusies & Werkbare Exitstrategie", bullets: ["Borg publieke zeggenschap via de soevereine overheidscloud binnen de NDS (juli 2025) en Europese samenwerking (EDIC, CADA).", "Koppel ABRO/NBIV-toezicht aan periodiek geteste exitplannen om vendor lock-in op Kubernetes- en maatwerkplatformen te voorkomen.", "Herstel zicht op onderaannemersketens (les uit NAFIN) en maak risicoafwegingen vooraf verplicht (les uit Het Rijk in de cloud)."], notes: "Sluit af met de vraag welke waarborgen in de nieuwe ADV-aanbesteding voor PICARD/DigiD worden verankerd." }
-      ];
-
-      function renderSlide() {
-        const s = slides[state.slideIdx];
-        document.getElementById("slide-kicker").textContent = s.kicker;
-        document.getElementById("slide-title").textContent = s.title;
-        document.getElementById("slide-bullets").innerHTML = s.bullets.map(b => `<li style="margin-bottom:0.45rem;">${b}</li>`).join("");
-        document.getElementById("slide-notes").textContent = s.notes;
-        document.getElementById("slide-counter").textContent = `Slide ${state.slideIdx + 1} / ${slides.length}`;
-        document.getElementById("slide-grid").innerHTML = slides.map((sl, i) => `
-          <button type="button" class="slide-thumb ${i === state.slideIdx ? "active" : ""}" data-sidx="${i}">
-            <strong>${i + 1}. ${sl.title}</strong>
-          </button>
-        `).join("");
+      function renderTrees() {
+        const q = (document.getElementById("tree-search").value || "").trim().toLowerCase();
+        document.getElementById("trees-container").innerHTML = TREES.map(t => {
+          const hits = t.items.filter(it => !q || `${t.title} ${it}`.toLowerCase().includes(q));
+          if (!hits.length) return "";
+          return `<details class="tree-group" open>
+            <summary class="tree-summary"><span>${esc(t.title)}</span><span class="badge mono">${hits.length}</span></summary>
+            <div class="tree-body"><ul>${hits.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
+          </details>`;
+        }).join("") || `<div class="card">Geen treffers in de boomstructuur.</div>`;
       }
 
-      /* ========================================================================
-         3. TAB 2: VIDEO & AUDIO VIEWER (WEB AUDIO API)
-         ======================================================================== */
-      let audioCtx = null;
-      let audioAnalyser = null;
-      let audioSourceConnected = false;
-      let toneOsc = null;
-      let toneGain = null;
-      let vizRaf = null;
-
-      function ensureAudioCtx() {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AC();
-          audioAnalyser = audioCtx.createAnalyser();
-          audioAnalyser.fftSize = 2048;
-        }
-        if (audioCtx.state === "suspended") audioCtx.resume();
-      }
-
-      function startAudioViz() {
-        if (vizRaf) cancelAnimationFrame(vizRaf);
-        const scope = document.getElementById("audio-scope");
-        const fft = document.getElementById("audio-fft");
-        const sCtx = scope.getContext("2d");
-        const fCtx = fft.getContext("2d");
-
-        function draw() {
-          vizRaf = requestAnimationFrame(draw);
-          if (!audioAnalyser) return;
-          scope.width = scope.clientWidth || 400;
-          scope.height = scope.clientHeight || 180;
-          fft.width = fft.clientWidth || 400;
-          fft.height = fft.clientHeight || 180;
-
-          const timeData = new Uint8Array(audioAnalyser.fftSize);
-          audioAnalyser.getByteTimeDomainData(timeData);
-          sCtx.fillStyle = "#FFFFFF";
-          sCtx.fillRect(0, 0, scope.width, scope.height);
-          sCtx.strokeStyle = "#851414";
-          sCtx.lineWidth = 2;
-          sCtx.beginPath();
-          const slice = scope.width / timeData.length;
-          for (let i = 0; i < timeData.length; i++) {
-            const y = (timeData[i] / 128.0) * (scope.height / 2);
-            if (i === 0) sCtx.moveTo(0, y);
-            else sCtx.lineTo(i * slice, y);
-          }
-          sCtx.stroke();
-
-          const freqData = new Uint8Array(audioAnalyser.frequencyBinCount);
-          audioAnalyser.getByteFrequencyData(freqData);
-          fCtx.fillStyle = "#FFFFFF";
-          fCtx.fillRect(0, 0, fft.width, fft.height);
-          const barW = Math.max(2, (fft.width / 64));
-          for (let i = 0; i < 64; i++) {
-            const v = freqData[i * 4] / 255;
-            const h = v * fft.height;
-            fCtx.fillStyle = "#A31C1C";
-            fCtx.fillRect(i * barW, fft.height - h, barW - 1, h);
-          }
-        }
-        draw();
-      }
-
-      /* ========================================================================
-         4. TAB 3: WISKUNDIGE DTMF STUDIO
-         ======================================================================== */
-      const DTMF_ROWS = [697, 770, 852, 941];
-      const DTMF_COLS = [1209, 1336, 1477, 1633];
-      const DTMF_KEYS = [
-        ["1", "2", "3", "A"],
-        ["4", "5", "6", "B"],
-        ["7", "8", "9", "C"],
-        ["*", "0", "#", "D"]
-      ];
-      const DTMF_MAP = {};
-      DTMF_KEYS.forEach((row, r) => row.forEach((k, c) => { DTMF_MAP[k] = [DTMF_ROWS[r], DTMF_COLS[c]]; }));
-
-      const CHAR_TO_DTMF = { "+": "A", "-": "B", "*": "C", "/": "D", ".": "*", "=": "#" };
-      const DTMF_TO_CHAR = { A: "+", B: "-", C: "*", D: "/", "*": ".", "#": "=" };
-      let dtmfPlaying = false;
-      let lastDtmfRows = [];
-
-      function encodeFormulaToDTMF(str) {
-        const rows = [];
-        for (const ch of str.toUpperCase()) {
-          if (ch === " ") continue;
-          let codes = [];
-          if (DTMF_MAP[ch]) codes = [ch];
-          else if (CHAR_TO_DTMF[ch]) codes = [CHAR_TO_DTMF[ch]];
-          else {
-            const hex = ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0");
-            codes = hex.split("").map(h => DTMF_MAP[h] ? h : (h === "E" ? "*" : "#"));
-          }
-          codes.forEach(code => {
-            const [fL, fH] = DTMF_MAP[code];
-            rows.push({ sym: ch, code, fL, fH, expr: `0.5·sin(2π·${fL}·t) + 0.5·sin(2π·${fH}·t)` });
-          });
-        }
-        return rows;
-      }
-
-      function renderDTMFKeypad() {
-        const pad = document.getElementById("dtmf-keypad");
-        pad.innerHTML = DTMF_KEYS.flat().map(k => {
-          const [fL, fH] = DTMF_MAP[k];
-          return `<button type="button" class="dtmf-key" data-key="${k}"><span>${k}</span><small>${fL}+${fH}Hz</small></button>`;
+      function renderSourceCards() {
+        document.getElementById("source-cards-container").innerHTML = SOURCES.map(s => {
+          const cls = s.status === "Bevestigd" ? "badge-ok" : (s.status === "Gecorrigeerd" ? "badge-info" : "badge-warn");
+          return `<div class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+              <strong>${esc(s.id)} — ${esc(s.title)}</strong>
+              <span class="badge ${cls}">${esc(s.status)}</span>
+            </div>
+            <div class="mono" style="margin-bottom:0.35rem; color:var(--muted);">${esc(s.ref)}</div>
+            <button type="button" class="open-text-reader" data-title="${esc(s.title)}" data-meta="${esc(s.ref)} | ${esc(s.status)}" data-body="${esc(s.body)}">Open in V3 Reader</button>
+          </div>`;
         }).join("");
       }
 
-      function drawDTMFWave(fL, fH) {
-        const c = document.getElementById("dtmf-canvas");
-        c.width = c.clientWidth || 450;
-        c.height = c.clientHeight || 180;
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.strokeStyle = "#851414";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let x = 0; x < c.width; x++) {
-          const t = (x / c.width) * 0.012;
-          const yVal = 0.5 * Math.sin(2 * Math.PI * fL * t) + 0.5 * Math.sin(2 * Math.PI * fH * t);
-          const y = (c.height / 2) - yVal * (c.height * 0.4);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      function playDTMFTone(fL, fH, durMs) {
-        ensureAudioCtx();
-        const o1 = audioCtx.createOscillator();
-        const o2 = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o1.frequency.value = fL;
-        o2.frequency.value = fH;
-        g.gain.value = 0.18;
-        o1.connect(g);
-        o2.connect(g);
-        g.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-        o1.start(now);
-        o2.start(now);
-        o1.stop(now + durMs / 1000);
-        o2.stop(now + durMs / 1000);
-        drawDTMFWave(fL, fH);
-      }
-
-      /* ========================================================================
-         5. TAB 4: WEBRTC P2P & W3C API DIAGNOSTIEK
-         ======================================================================== */
-      let rtcPc = null;
-      let rtcDc = null;
-
-      function logRtc(msg) {
-        const el = document.getElementById("rtc-log");
-        el.textContent = `[${new Date().toLocaleTimeString("nl-NL")}] ${msg}\n` + el.textContent;
-      }
-
-      function initRtcPeer() {
-        if (rtcPc) rtcPc.close();
-        rtcPc = new RTCPeerConnection({ iceServers: [] });
-        rtcPc.onicecandidate = e => {
-          if (!e.candidate) {
-            document.getElementById("rtc-local-sdp").value = JSON.stringify(rtcPc.localDescription);
-            logRtc("Lokale SDP gereed (ICE gathering voltooid).");
-          }
-        };
-        rtcPc.ondatachannel = e => {
-          rtcDc = e.channel;
-          bindDataChannel();
-        };
-      }
-
-      function bindDataChannel() {
-        rtcDc.onopen = () => logRtc("DataChannel GEOPEND.");
-        rtcDc.onclose = () => logRtc("DataChannel gesloten.");
-        rtcDc.onmessage = e => logRtc(`Ontvangen van peer: ${e.data.slice(0, 220)}`);
-      }
-
-      const W3C_APIS = [
-        { name: "Web Crypto API (SHA-256)", ok: () => !!(window.crypto && crypto.subtle), test: async () => "SHA-256('Rijks-ICT') = " + await sha256("Rijks-ICT") },
-        { name: "Web Audio API", ok: () => !!(window.AudioContext || window.webkitAudioContext), test: async () => { ensureAudioCtx(); return `AudioContext actief (${audioCtx.sampleRate} Hz)`; } },
-        { name: "WebRTC API", ok: () => typeof RTCPeerConnection !== "undefined", test: async () => "RTCPeerConnection beschikbaar voor lokale P2P DataChannels." },
-        { name: "Web Speech API (TTS)", ok: () => "speechSynthesis" in window, test: async () => `Beschikbare stemmen: ${speechSynthesis.getVoices().length}` },
-        { name: "File API", ok: () => typeof FileReader !== "undefined", test: async () => "FileReader & Blob API ondersteund voor 0-byte lokale verwerking." },
-        { name: "Clipboard API", ok: () => !!(navigator.clipboard || document.queryCommandSupported("copy")), test: async () => { copyText("W3C Clipboard OK", "Testtekst"); return "Kopieeractie uitgevoerd."; } },
-        { name: "Fullscreen API", ok: () => !!document.documentElement.requestFullscreen, test: async () => "requestFullscreen() beschikbaar (zie Tab 1 Slidedeck)." },
-        { name: "Performance API", ok: () => typeof performance !== "undefined", test: async () => `Uptime: ${Math.round(performance.now())} ms` },
-        { name: "BroadcastChannel API", ok: () => typeof BroadcastChannel !== "undefined", test: async () => { const bc = new BroadcastChannel("rijks-ict-test"); bc.postMessage("ping"); bc.close(); return "BroadcastChannel ping verzonden."; } },
-        { name: "Screen Wake Lock API", ok: () => "wakeLock" in navigator, test: async () => "navigator.wakeLock gedetecteerd." },
-        { name: "Solid WAC Linked Data", ok: () => true, test: async () => `Actieve rol: ${ROLES[state.role].name} (${ROLES[state.role].modes.join(", ")})` }
-      ];
-
-      function renderW3CApiTable() {
-        const tbody = document.getElementById("w3c-api-tbody");
-        tbody.innerHTML = W3C_APIS.map((a, i) => `
-          <tr>
-            <td><strong>${a.name}</strong></td>
-            <td><span class="badge ${a.ok() ? "badge-ok" : "badge-warn"}">${a.ok() ? "✓ Ondersteund" : "⚠ Niet beschikbaar"}</span></td>
-            <td><button type="button" class="w3c-test-btn" data-idx="${i}">Test</button></td>
-          </tr>
-        `).join("");
-      }
-
-      /* ========================================================================
-         6. TAB 5: JUPYTER (.IPYNB) ONDERZOEKSNOTEBOOK
-         ======================================================================== */
-      let notebook = {
-        nbformat: 4,
-        nbformat_minor: 5,
-        metadata: { kernelspec: { display_name: "Local JS/Python Research Kernel", language: "javascript", name: "rijks-ict-local" } },
-        cells: [
-          { cell_type: "code", source: "// 1. Logius € 80,5 mln sluitpostcontrole (Kamerstuk 36945-VII nr. 1)\nconst infra = 38.6, digid = 15.5, sluitpost = 24.8, totaal = 80.5;\nconst som = +(infra + digid + sluitpost).toFixed(1);\nconst rest = +(totaal - som).toFixed(1);\n`Som: € ${som} mln | Gerapporteerd: € ${totaal} mln | Afronding/overig: € ${rest} mln`;", output: "" },
-          { cell_type: "code", source: "// 2. Het Rijk in de cloud: 67% zonder risicoafweging\nconst zonderRisico = 84, belangrijkste = 126, totaalDiensten = 1588;\nconst pct = ((zonderRisico / belangrijkste) * 100).toFixed(2);\n`${zonderRisico}/${belangrijkste} = ${pct}% zonder risicoafweging (op ${totaalDiensten} clouddiensten)`;", output: "" },
-          { cell_type: "code", source: "// 3. NAFIN ketenrisico-index (7 nov 2024)\nconst kwetsbaar = 3, punten = 4, jaarZonderABDO = 2;\n`Kwetsbaar: ${kwetsbaar}/${punten} (${(kwetsbaar/punten*100)}%) | Onderaannemer KPN ${jaarZonderABDO} jaar zonder ABDO-autorisatie`;", output: "" },
-          { cell_type: "code", source: "// 4. DTMF frequentie-orthogonale matrixcheck\nconst r = [697,770,852,941], c = [1209,1336,1477,1633];\n`Matrix ${r.length}x${c.length} = ${r.length*c.length} unieke toonparen; min. onderlinge afstand > 70 Hz`;", output: "" },
-          { cell_type: "markdown", source: "### 5. ABRO / VIR-BI 2025 / ADV Compliance-matrix\n- **VIR-BI 2025:** Publieke cloud verboden voor Staatsgeheim & TBB 1–3.\n- **ABRO (NBIV-toezicht):** Verplicht voor externe leveranciers gerubriceerde data & sleutelbeheer.\n- **ADV + BIO2/Cbw + Wwke:** Instrumentarium bij dreiging van statelijke actoren.", output: "" }
-        ]
-      };
-
-      function runCell(idx) {
-        const cell = notebook.cells[idx];
-        if (cell.cell_type !== "code") return;
-        try {
-          const res = Function('"use strict"; return (' + cell.source.split("\n").filter(l => !l.trim().startsWith("//")).join("\n") + ')')();
-          cell.output = String(res);
-        } catch (e) {
-          try {
-            const lines = cell.source.split("\n");
-            const last = lines.pop();
-            const fn = new Function(lines.join("\n") + "\nreturn " + last);
-            cell.output = String(fn());
-          } catch (err) {
-            cell.output = "Fout bij lokale uitvoering: " + err.message;
-          }
-        }
-        renderNotebook();
-      }
-
-      async function renderNotebook() {
-        const container = document.getElementById("nb-cells-container");
-        container.innerHTML = notebook.cells.map((c, i) => `
-          <article class="nb-cell ${c.cell_type === "code" ? "code-cell" : ""}">
-            <div class="toolbar" style="justify-content:space-between; margin-bottom:0.5rem;">
-              <strong>Cel ${i + 1} (${c.cell_type.toUpperCase()})</strong>
-              <div>
-                ${c.cell_type === "code" ? `<button type="button" class="nb-run-btn primary" data-idx="${i}">▶ Uitvoeren</button>` : ""}
-              </div>
-            </div>
-            <textarea class="nb-editor mono" data-idx="${i}" aria-label="Inhoud cel ${i + 1}">${c.source}</textarea>
-            ${c.output ? `<div class="nb-output" aria-live="polite">${c.output}</div>` : ""}
-          </article>
-        `).join("");
-        const h = await sha256(JSON.stringify(notebook));
-        document.getElementById("nb-hash-info").textContent = `Notebook SHA-256: ${h}`;
-      }
-
-      /* ========================================================================
-         7. TAB 6: BOOMSTRUCTUREN (01 t/m 06) & RAPPORTGENERATOR (5 RAPPORTEN)
-         ======================================================================== */
-      const TREES = [
-        { title: "01_Stukken_en_Dossiernummers", items: ["Rapport NAFIN (AR, 7 nov 2024 | 54 p., 3,01 MB | Zaak 2024Z17712)", "Rapport Het Rijk in de cloud (AR, 15 jan 2025 | 94 p., 2,26 MB)", "Verslag van werkzaamheden 2025 (AR, 25 mrt 2026 | kenmerk 165342)", "Verantwoordingsonderzoek 2025 BZK (AR, 20 mei 2026 | 64 p., 890,91 KB)", "Jaarverslag en Slotwet BZK 2025 (Kamerstuk 36945-VII, nr. 1 | 20 mei 2026)", "Rijks ICT-dashboard IT fundament Logius / PICARD (AcICT 26643 nr. 1014 & nr. 1050)", "Schriftelijk overleg Logius/PICARD (Kamerstuk 26643, nr. 1093 | 7 dec 2023)", "Kamervragen eigendomsstructuur DigiD/Solvinity (Aanhangsel nr. 764 & nr. 632 | 19 dec 2025)", "Kamerbrief driesporenbeleid Solvinity (Kamerstuk 26643 / 32761, nr. 1463 | 10 feb 2026)", "Kamerbrief veiligheidsanalyse & melder Logius (Kamerstuk 26643, nr. 1505 | 21 apr 2026)", "Kamervragen ADV-aanbesteding PICARD (Aanhangsel nr. 2359 | 4/25 jun 2026)", "Kamerbrief Toekomst DigiD/Solvinity (Kamerstuk 26643 / 32761, nr. 1572 | 16 okt 2026) — Moties 1434, 1466, 1469, 1471, 1482"] },
-        { title: "02_Logius_PICARD_en_BZK_Financien", items: ["Onrechtmatige contracten Logius 2025: circa € 80,5 mln (2024: € 66,6 mln)", "Infrastructuurovereenkomst Digipoort/Globe-knooppunt: circa € 38,6 mln", "DigiD & DigiD Machtigen: circa € 15,5 mln (vervalt in 2026 door rechtmatig vervolgcontract 2025)", "Sluitpost Digipoort & Globe (aparte overeenkomst): € 24,8 mln (loopt door in 2026; afbouw 2027/2028)", "Afrondingen & kleine posten: ~€ 1,6 mln (som € 78,9 mln vs. circa € 80,5 mln)", "Migratieresultaat 2025: Digipoort (incl. KvK Groot), BSNk, DigiD & DigiD Machtigen naar PICARD", "AcICT-advies 26643 nr. 1014: eenvoudig platform, keuzevrijheid infra, stevige migratiesturing", "BZK 2025: uitgaven € 4.437,5 mln | verplichtingen € 4.696,1 mln (negatief oordeel) | SSC-ICT ~58.000 werkplekken (9 ministeries)"] },
-        { title: "03_Solvinity_Kyndryl_DigiD_en_Overname", items: ["DigiD: >16,5 mln gebruikers | 645 mln logins (2025) | 99,65% beschikbaarheid", "Solvinity-contract PICARD: loopt uiterlijk af in augustus 2028 (bevestigd in nr. 1572)", "Kyndryl-crisis (9 feb 2026): CFO David Wyshner, GC Edward Sebold & Controller Vineet Khurana weg; SEC-onderzoek; koers -55%", "BTI/WOZT-overnameverbod (26 mei 2026): door staatssecretaris Aerdts (EZK); in kort geding in stand gehouden", "ADV-aanbesteding PICARD (4 jun 2026): overdrachtsperiode 6–12 maanden", "ICTRecht (Arnoud Engelfriet) & Evert-Jan Breukink: analyse WOZT art. 14a.4 drempels (>100k/>50MW/>400k .nl)"] },
-        { title: "04_Rijk_in_de_Cloud_en_NAFIN", items: ["Het Rijk in de cloud (15 jan 2025): 1.588 diensten, 26% cloudvorm onbekend, 84/126 (67%) zonder risicoafweging, >50% AWS/Microsoft/Google", "NAFIN (7 nov 2024): Defensie (economisch eigenaar) & KPN (juridisch eigenaar); verbindt Defensie, politie, 112, ministeries, Kamers", "Ketenverlies: onderaannemer KPN werkte 2 jaar zonder geldige ABDO-autorisatie", "Kwetsbaar op 3 van 4 punten: kazerne-toegang, netwerkkast/alarm, IT Operations Center (niet kabels)", "Incident 28 aug 2024: synchronisatiefout -> uitval hulpdiensten & Eindhoven Airport stilgelegd"] },
-        { title: "05_ABRO_VIR-BI_2025_en_Kaders", items: ["VIR-BI 2025: verbod op publieke cloud voor Staatsgeheim en Te Beschermen Belangen (TBB) 1–3", "ABRO (nov/dec 2025): beveiligingseisen leveranciers & sleutelbeheer encryptie; 2 jaar invoering; BZK-pilots 2026", "NBIV: toezicht op ABRO-naleving bij aanvang én tijdens looptijd", "Samenhang: BIO2 (via Cyberbeveiligingswet Cbw), Wwke, ADV, herzien Rijkscloudbeleid, NDS (jul 2025), EDIC (11 dec 2025) & CADA"] },
-        { title: "06_Personen_in_het_Dossier", items: ["Algemene Rekenkamer (14): Pieter Duisenberg, Ewout Irrgang, Barbara Joziasse, Cornelis van der Werf, Mark Smolenaars, Burhan Gün, Miranda Pirkovski, Joost van Hofwegen, Johan van Wilsem, Maaike Adema, Natacha Malick, Annemarie Jansen, Frederike van Nieuwenhoven, Julia Kaumann", "Kabinet & Bewindspersonen (4): P.E. Heerma (BZK), E. van Marum (BZK), E. van der Burg (BZK), Staatssecretaris Aerdts (EZK)", "Tweede Kamer & Griffie (12): Barbara Kathmann, Jesse Six Dijkstra, Muller, Van den Berg, Koekkoek, Dassen, Van Brenk, Heutink, Ergin, Beckerman, Zwinkels, El Boujdaini, Stoffer, Sneller", "BZK / Logius (3): Bert Voorbraak, Mevr. H.J. Beentjes, Anonieme melder / privacy-adviseur Logius", "Kyndryl (3): David Wyshner (CFO), Edward Sebold (GC), Vineet Khurana (Controller)", "Externe Duiders & Overigen (5): Ronald Scherpenisse, Arnoud Engelfriet, Evert-Jan Breukink, Ambassadeur Popolo, Thierry Breton"] }
-      ];
-
-      function renderTrees() {
-        const q = (document.getElementById("tree-search").value || "").trim().toLowerCase();
-        const container = document.getElementById("trees-container");
-        container.innerHTML = TREES.map(t => {
-          const hits = t.items.filter(it => !q || `${t.title} ${it}`.toLowerCase().includes(q));
-          if (!hits.length) return "";
-          return `
-            <details class="tree-group" open>
-              <summary class="tree-summary"><span>${t.title}</span><span class="badge mono">${hits.length}</span></summary>
-              <div class="tree-body"><ul>${hits.map(h => `<li>${h}</li>`).join("")}</ul></div>
-            </details>`;
-        }).join("") || `<div class="panel">Geen treffers in de boomstructuren.</div>`;
-      }
-
       function buildAsciiTree() {
-        let out = "Rijks_ICT_Dossier_v3/\n";
+        let out = "Rijks_ICT_Dossier_v5/\n";
         TREES.forEach((t, ti) => {
-          const branch = ti === TREES.length - 1 ? "└── " : "├── ";
+          const br = ti === TREES.length - 1 ? "└── " : "├── ";
           const pad = ti === TREES.length - 1 ? "    " : "│   ";
-          out += `${branch}${t.title}/\n`;
-          t.items.forEach((it, ii) => {
-            out += `${pad}${ii === t.items.length - 1 ? "└── " : "├── "}${it}\n`;
-          });
+          out += `${br}${t.title}/\n`;
+          t.items.forEach((it, ii) => { out += `${pad}${ii === t.items.length - 1 ? "└── " : "├── "}${it}\n`; });
         });
         return out;
       }
 
-      const REPORTS = {
-        "1": `<div class="report-section"><h3>1. Vergelijking ABRO / VIR-BI 2025 / ADV / Wwke vs. PICARD / DigiD-aanbesteding</h3><p>Deze vergelijking maakt zichtbaar welke wettelijke waarborgen straks wél en niet gelden bij de nieuwe aanbesteding van het PICARD-platform onder de Aanbestedingswet Defensie en Veiligheid (ADV).</p></div>
-              <div class="report-section"><div class="table-wrap"><table><thead><tr><th>Kader / Eis</th><th>Regeling &amp; Toezicht</th><th>Toepassing op PICARD / DigiD</th></tr></thead><tbody>
-              <tr><td><strong>VIR-BI 2025</strong></td><td>Verbod publieke cloud voor Staatsgeheim &amp; TBB 1–3.</td><td>Geldt voor gerubriceerde overheidsdata; DigiD draait in dedicated Nederlandse datacenters.</td></tr>
-              <tr><td><strong>ABRO</strong></td><td>Leveranciersbeveiliging &amp; sleutelbeheer; toezicht door NBIV (invoering 2 jaar).</td><td>Verplicht bij gerubriceerde data; onder Wwke in de toekomst verplichtbaar voor vitale leveranciers.</td></tr>
-              <tr><td><strong>ADV (4 jun 2026)</strong></td><td>Aanbestedingswet Defensie en Veiligheid.</td><td>Gekozen voor nieuwe PICARD-aanbesteding om nationale veiligheidsrisico's te beperken (overdracht 6–12 mnd).</td></tr>
-              <tr><td><strong>BIO2 / Cbw &amp; Wwke</strong></td><td>Wettelijk risico- en ketenmanagement.</td><td>Verplicht continuïteits- en ketentoezicht op niet-EU/EER-afhankelijkheden en geteste exitplannen.</td></tr>
-              </tbody></table></div></div>`,
-        "2": `<div class="report-section"><h3>2. Financiële Sluitpost Logius 2025 (€ 80,5 miljoen)</h3><p>Bron: Jaarverslag BZK 2025 (Kamerstuk 36945-VII nr. 1) &amp; VO 2025 BZK. Totaal circa € 80,5 mln (2024: € 66,6 mln): € 38,6 mln infrastructuurovereenkomst, € 15,5 mln DigiD/Machtigen (vervalt in 2026), € 24,8 mln sluitpost Digipoort/Globe (loopt door in 2026) en ~€ 1,6 mln afrondingen. Volledige afbouw verwacht vanaf 2028.</p></div>`,
-        "3": `<div class="report-section"><h3>3. Solvinity, Kyndryl &amp; BTI/WOZT-verbod</h3><p>Na de governance-crisis bij Kyndryl (9 feb 2026: vertrek Wyshner, Sebold, Khurana; SEC-onderzoek; koers -55%) verbood staatssecretaris Aerdts (EZK) op 26 mei 2026 de overname op negatief BTI-advies. De rechtbank hield dit in kort geding in stand. Op 4 juni 2026 startte Logius de ADV-aanbesteding; het huidige contract loopt uiterlijk af in augustus 2028 (Kamerstuk 26643 nr. 1572).</p></div>`,
-        "4": `<div class="report-section"><h3>4. Het Rijk in de cloud &amp; NAFIN</h3><p>Het Rijk in de cloud (15 jan 2025): 1.588 diensten, 26% cloudvorm onbekend, 84/126 (67%) zonder risicoafweging, &gt;50% bij AWS/Microsoft/Google. NAFIN (7 nov 2024): Defensie &amp; KPN glasvezelnetwerk; onderaannemer werkte 2 jaar zonder ABDO-autorisatie; kwetsbaar op 3 van 4 punten; storing 28 aug 2024 trof hulpdiensten &amp; Eindhoven Airport.</p></div>`,
-        "5": `<div class="report-section"><h3>5. Personen &amp; Governance (41 rollen)</h3><p>Alle 41 betrokken personen uit de Algemene Rekenkamer (College, Secretaris, MT, onderzoekers), Kabinet (Heerma, Van Marum, Van der Burg, Aerdts), Tweede Kamer (moties 1434, 1466, 1469, 1471, 1482), Logius (Bert Voorbraak, anonieme melder), Kyndryl (Wyshner, Sebold, Khurana) en externe duiders (Scherpenisse, Engelfriet, Breukink) zijn in Tab 6 Boomstructuren vastgelegd.</p></div>`
-      };
+      function renderDossiers() {
+        const canDel = ROLES[state.role].canDelete;
+        ["upload-dos-sel", "find-dos"].forEach(id => {
+          const sel = document.getElementById(id);
+          const prev = sel.value;
+          sel.innerHTML = state.dossiers.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
+          if (prev && state.dossiers.some(d => d.id === prev)) sel.value = prev;
+        });
 
-      function renderReport() {
-        document.getElementById("report-output").innerHTML = REPORTS[state.activeReport];
+        document.getElementById("dossiers-list").innerHTML = state.dossiers.map(d => `
+          <div class="dossier-box">
+            <div class="dossier-head">
+              <span>${esc(d.name)} <span class="badge mono">${d.files.length}</span></span>
+              ${canDel ? (state.pendingDelete === d.id
+                ? `<span class="inline-confirm"><button type="button" class="primary conf-del-dos" data-id="${d.id}">Bevestig</button><button type="button" class="cancel-del">Annuleer</button></span>`
+                : `<button type="button" class="danger ask-del" data-id="${d.id}">Verwijder dossier</button>`) : ""}
+            </div>
+            <div>
+              ${d.files.map(f => `
+                <div class="file-item">
+                  <span><strong>${esc(f.name)}</strong> <span class="badge mono">${esc(f.ext)}</span></span>
+                  <div class="row" style="margin-bottom:0;">
+                    <button type="button" class="open-file-reader" data-dos="${d.id}" data-id="${f.id}">Lees</button>
+                    ${canDel ? (state.pendingDelete === f.id
+                      ? `<span class="inline-confirm"><button type="button" class="primary conf-del-file" data-dos="${d.id}" data-id="${f.id}">Bevestig</button><button type="button" class="cancel-del">Annuleer</button></span>`
+                      : `<button type="button" class="danger ask-del" data-id="${f.id}">Wis</button>`) : ""}
+                  </div>
+                </div>
+              `).join("") || `<div class="file-item">Leeg dossier.</div>`}
+            </div>
+          </div>
+        `).join("") || `<div class="card">Geen dossiers.</div>`;
+
+        const trSec = document.getElementById("trash-section");
+        document.getElementById("trash-count").textContent = String(state.trash.length);
+        trSec.style.display = state.trash.length ? "block" : "none";
+        document.getElementById("trash-list").innerHTML = state.trash.map((t, i) => `
+          <div class="file-item">
+            <span><strong>[${t.type}]</strong> ${esc(t.item.name)}</span>
+            <button type="button" class="primary restore-trash" data-idx="${i}">Herstel</button>
+          </div>
+        `).join("");
       }
 
       /* ========================================================================
-         8. EVENT LISTENERS & INITIALISATIE
+         5. VIEWPORT 2: TIJDLIJN (2001–2028) & ZOEKMACHINE
          ======================================================================== */
-      // Tabs
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", "false"));
-          document.querySelectorAll(".tabpanel").forEach(p => p.classList.remove("active"));
-          btn.setAttribute("aria-selected", "true");
-          document.getElementById(btn.getAttribute("aria-controls")).classList.add("active");
+      function renderTimeline() {
+        const q = (document.getElementById("tl-search").value || "").trim().toLowerCase();
+        const cat = document.getElementById("tl-cat").value;
+        const hits = TIMELINE.filter(t => (cat === "Alle" || t.cat === cat) && (!q || `${t.date} ${t.cat} ${t.title} ${t.desc}`.toLowerCase().includes(q)));
+        document.getElementById("timeline-list").innerHTML = hits.map(t => `
+          <li class="timeline-item">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+              <span class="tl-date">${esc(t.date)}</span>
+              <span class="badge">${esc(t.cat)}</span>
+            </div>
+            <strong>${esc(t.title)}</strong>
+            <p style="margin:0.25rem 0 0.45rem 0; font-size:0.9em;">${esc(t.desc)}</p>
+            <div class="row" style="margin-bottom:0;">
+              <button type="button" class="open-text-reader" data-title="${esc(t.date + ' — ' + t.title)}" data-meta="Tijdlijn | ${esc(t.cat)}" data-body="${esc(t.desc)}">Lees in V3</button>
+              <button type="button" class="send-text-v4" data-body="${esc('[' + t.date + ' - ' + t.title + '] ' + t.desc)}">→ V4 Bevindingen</button>
+            </div>
+          </li>
+        `).join("") || `<li class="card">Geen mijlpalen gevonden.</li>`;
+      }
+
+      function renderSearch() {
+        const raw = (document.getElementById("search-q").value || "").trim();
+        const exact = raw.match(/^"(.+)"$/);
+        const terms = exact ? [exact[1].toLowerCase()] : raw.toLowerCase().split(/\s+/).filter(Boolean);
+
+        const corpus = [
+          ...state.dossiers.flatMap(d => d.files.map(f => ({ kind: f.ext, title: f.name, body: f.content, meta: d.name }))),
+          ...SOURCES.map(s => ({ kind: "BRON", title: s.title, body: s.body, meta: s.ref })),
+          ...TIMELINE.map(t => ({ kind: "TIJDLIJN", title: `${t.date} — ${t.title}`, body: t.desc, meta: t.cat })),
+          ...Object.values(REPORTS).map(r => ({ kind: "RAPPORT", title: r.title, body: r.body, meta: "Onderzoeksrapport" }))
+        ];
+
+        const hits = corpus.filter(item => {
+          if (!terms.length) return true;
+          const hay = (item.title + "\n" + item.body).toLowerCase();
+          return terms.every(t => hay.includes(t));
         });
-      });
 
-      // Rol & A11y
-      document.getElementById("role-select").addEventListener("change", e => {
-        state.role = e.target.value;
-        applyRoleUI();
-        showToast(`Actieve Solid WAC rol: ${ROLES[state.role].name}`);
-      });
+        document.getElementById("search-count").textContent = `${hits.length} resultaten`;
+        document.getElementById("search-results").innerHTML = hits.slice(0, 40).map(h => {
+          let snip = esc(h.body.slice(0, 190)) + (h.body.length > 190 ? "…" : "");
+          terms.forEach(t => {
+            if (t.length > 1) snip = snip.replace(new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>");
+          });
+          return `<div class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+              <strong>${esc(h.title)}</strong>
+              <span class="badge mono">${esc(h.kind)}</span>
+            </div>
+            <p style="font-size:0.88em; margin:0 0 0.45rem 0;">${snip}</p>
+            <div class="row" style="margin-bottom:0;">
+              <button type="button" class="primary open-text-reader" data-title="${esc(h.title)}" data-meta="${esc(h.meta)}" data-body="${esc(h.body)}">Open in V3</button>
+              <button type="button" class="send-text-v4" data-body="${esc('[' + h.title + ']\n' + h.body)}">→ V4</button>
+            </div>
+          </div>`;
+        }).join("") || `<div class="card">Geen resultaten gevonden.</div>`;
+      }
 
-      document.querySelectorAll("[data-scale-btn]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.documentElement.setAttribute("data-scale", btn.dataset.scaleBtn);
-          document.querySelectorAll("[data-scale-btn]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-        });
-      });
+      /* ========================================================================
+         6. VIEWPORT 3: READER, SLIDEDECK & MULTIMEDIA
+         ======================================================================== */
+      let currentReaderText = "";
+      function openInReader(title, meta, body, mediaUrl, mediaType) {
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
+        currentReaderText = `${title}\n\n${body}`;
+        document.getElementById("reader-meta").textContent = `${title} (${meta})`;
+        const slot = document.getElementById("reader-media-slot");
+        slot.innerHTML = mediaUrl
+          ? (mediaType && mediaType.startsWith("video") ? `<video controls src="${mediaUrl}"></video>` : `<audio controls src="${mediaUrl}"></audio>`)
+          : "";
+        const paras = body.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+        document.getElementById("reader-content").innerHTML = paras.map(p => `<p class="reader-para">${esc(p)}</p>`).join("");
+        switchVpMode("vp-3", "v3-reader");
+      }
 
+      function renderSlide() {
+        const s = state.slides[state.slideIdx];
+        document.getElementById("slide-kicker").textContent = s.kicker;
+        document.getElementById("slide-title").textContent = s.title;
+        document.getElementById("slide-bullets").innerHTML = s.bullets.map(b => `<li>${esc(b)}</li>`).join("");
+        document.getElementById("slide-notes").textContent = "Notities: " + s.notes;
+        document.getElementById("slide-counter").textContent = `${state.slideIdx + 1} / ${state.slides.length}`;
+      }
+
+      // Web Audio API
+      let audioCtx = null, analyser = null, audConnected = false, toneOsc = null, toneGain = null, vizRaf = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+      function startViz() {
+        if (vizRaf) cancelAnimationFrame(vizRaf);
+        const sc = document.getElementById("aud-scope"), ff = document.getElementById("aud-fft");
+        const sCtx = sc.getContext("2d"), fCtx = ff.getContext("2d");
+        (function loop() {
+          vizRaf = requestAnimationFrame(loop);
+          if (!analyser) return;
+          sc.width = sc.clientWidth || 320; sc.height = sc.clientHeight || 140;
+          ff.width = ff.clientWidth || 320; ff.height = ff.clientHeight || 140;
+          const td = new Uint8Array(analyser.fftSize);
+          analyser.getByteTimeDomainData(td);
+          sCtx.fillStyle = "#FFF"; sCtx.fillRect(0, 0, sc.width, sc.height);
+          sCtx.strokeStyle = "#851414"; sCtx.lineWidth = 2; sCtx.beginPath();
+          for (let i = 0; i < td.length; i++) {
+            const x = (i / td.length) * sc.width, y = (td[i] / 128) * (sc.height / 2);
+            if (i === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+          }
+          sCtx.stroke();
+          const fd = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(fd);
+          fCtx.fillStyle = "#FFF"; fCtx.fillRect(0, 0, ff.width, ff.height);
+          const bw = Math.max(2, ff.width / 48);
+          for (let i = 0; i < 48; i++) {
+            const h = (fd[i * 4] / 255) * ff.height;
+            fCtx.fillStyle = "#A31C1C"; fCtx.fillRect(i * bw, ff.height - h, bw - 1, h);
+          }
+        })();
+      }
+
+      /* ========================================================================
+         7. VIEWPORT 4: DTMF, JUPYTER & WEBRTC/W3C
+         ======================================================================== */
+      const DTMF_R = [697, 770, 852, 941], DTMF_C = [1209, 1336, 1477, 1633];
+      const DTMF_K = [["1","2","3","A"],["4","5","6","B"],["7","8","9","C"],["*","0","#","D"]];
+      const DTMF_MAP = {};
+      DTMF_K.forEach((r, ri) => r.forEach((k, ci) => { DTMF_MAP[k] = [DTMF_R[ri], DTMF_C[ci]]; }));
+      const CH2D = { "+": "A", "-": "B", "*": "C", "/": "D", ".": "*", "=": "#" };
+      const D2CH = { A: "+", B: "-", C: "*", D: "/", "*": ".", "#": "=" };
+      let dtmfRunning = false, lastDtmf = [];
+
+      function playDtmfTone(fL, fH, ms) {
+        ensureAudio();
+        const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o1.frequency.value = fL; o2.frequency.value = fH; g.gain.value = 0.16;
+        o1.connect(g); o2.connect(g); g.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        o1.start(now); o2.start(now); o1.stop(now + ms / 1000); o2.stop(now + ms / 1000);
+        const c = document.getElementById("dtmf-canvas");
+        c.width = c.clientWidth || 340; c.height = c.clientHeight || 140;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#FFF"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = "#851414"; ctx.lineWidth = 2; ctx.beginPath();
+        for (let x = 0; x < c.width; x++) {
+          const t = (x / c.width) * 0.012;
+          const y = (c.height / 2) - (0.5 * Math.sin(2 * Math.PI * fL * t) + 0.5 * Math.sin(2 * Math.PI * fH * t)) * (c.height * 0.4);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function renderNotebook() {
+        document.getElementById("nb-cells").innerHTML = state.notebook.cells.map((c, i) => `
+          <div class="nb-cell ${c.cell_type === "code" ? "code-cell" : ""}">
+            <div class="row" style="justify-content:space-between; margin-bottom:0.35rem;">
+              <strong>Cel ${i + 1} (${c.cell_type})</strong>
+              ${c.cell_type === "code" ? `<button type="button" class="nb-run primary" data-idx="${i}">▶ Run</button>` : ""}
+            </div>
+            <textarea class="nb-ed mono" data-idx="${i}" style="min-height:70px;">${esc(c.source)}</textarea>
+            ${c.output ? `<div class="nb-output">${esc(c.output)}</div>` : ""}
+          </div>
+        `).join("");
+      }
+
+      function runNbCell(i) {
+        const c = state.notebook.cells[i];
+        if (c.cell_type !== "code") return;
+        try {
+          const lines = c.source.split("\n").filter(l => !l.trim().startsWith("//"));
+          const last = lines.pop();
+          c.output = String(new Function(lines.join("\n") + "\nreturn " + last)());
+        } catch (e) { c.output = "Fout: " + e.message; }
+        renderNotebook();
+      }
+
+      // WebRTC & W3C API's
+      let pc = null, dc = null;
+      function logRtc(m) { const el = document.getElementById("rtc-log"); el.textContent = `[${new Date().toLocaleTimeString("nl-NL")}] ${m}\n` + el.textContent; }
+      function initPc() {
+        if (pc) pc.close();
+        pc = new RTCPeerConnection({ iceServers: [] });
+        pc.onicecandidate = e => { if (!e.candidate) { document.getElementById("rtc-local").value = JSON.stringify(pc.localDescription); logRtc("Lokale SDP gereed."); } };
+        pc.ondatachannel = e => { dc = e.channel; dc.onopen = () => logRtc("DataChannel OPEN."); dc.onmessage = ev => logRtc("Peer: " + ev.data); };
+      }
+
+      const W3C_LIST = [
+        { name: "Web Crypto (SHA-256)", ok: () => !!(crypto && crypto.subtle), test: async () => await sha256("Rijks-ICT-v5") },
+        { name: "Web Audio API", ok: () => !!(window.AudioContext || window.webkitAudioContext), test: async () => { ensureAudio(); return `SampleRate: ${audioCtx.sampleRate} Hz`; } },
+        { name: "WebRTC API", ok: () => typeof RTCPeerConnection !== "undefined", test: async () => "RTCPeerConnection beschikbaar." },
+        { name: "Web Speech API", ok: () => "speechSynthesis" in window, test: async () => `Stemmen: ${speechSynthesis.getVoices().length}` },
+        { name: "File & Blob API", ok: () => typeof FileReader !== "undefined", test: async () => "Lokale 0-byte verwerking actief." },
+        { name: "Fullscreen API", ok: () => !!document.documentElement.requestFullscreen, test: async () => "Fullscreen beschikbaar." }
+      ];
+
+      /* ========================================================================
+         8. EVENT LISTENERS
+         ======================================================================== */
+      // Top control bar
+      document.querySelectorAll(".layout-btn").forEach(b => b.addEventListener("click", () => {
+        document.getElementById("viewport-grid").setAttribute("data-layout", b.dataset.layout);
+        document.querySelectorAll(".layout-btn").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      }));
+      document.querySelectorAll(".vp-toggle").forEach(b => b.addEventListener("click", () => {
+        const hidden = document.getElementById(b.dataset.vp).classList.toggle("hidden");
+        b.setAttribute("aria-pressed", String(!hidden));
+      }));
+      document.querySelectorAll(".scale-btn").forEach(b => b.addEventListener("click", () => {
+        document.documentElement.setAttribute("data-scale", b.dataset.scale);
+        document.querySelectorAll(".scale-btn").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      }));
       document.getElementById("contrast-btn").addEventListener("click", e => {
-        const high = document.documentElement.getAttribute("data-contrast") === "high";
-        document.documentElement.setAttribute("data-contrast", high ? "normal" : "high");
-        e.currentTarget.setAttribute("aria-pressed", String(!high));
+        const h = document.documentElement.getAttribute("data-contrast") === "high";
+        document.documentElement.setAttribute("data-contrast", h ? "normal" : "high");
+        e.currentTarget.setAttribute("aria-pressed", String(!h));
+      });
+      document.getElementById("role-select").addEventListener("change", e => { state.role = e.target.value; applyRoleUI(); showToast(`Rol: ${ROLES[state.role].name}`); });
+
+      // Viewport internal mode switchers
+      document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => switchVpMode(b.dataset.vp, b.dataset.pane)));
+
+      // V1 Trees & Files
+      document.getElementById("tree-search").addEventListener("input", renderTrees);
+      document.getElementById("tree-expand").addEventListener("click", () => document.querySelectorAll("#trees-container details").forEach(d => { d.open = true; }));
+      document.getElementById("tree-collapse").addEventListener("click", () => document.querySelectorAll("#trees-container details").forEach(d => { d.open = false; }));
+      document.getElementById("tree-copy-ascii").addEventListener("click", () => copyText(buildAsciiTree(), "ASCII-tree"));
+
+      async function handleUpload(files) {
+        if (!ROLES[state.role].canWrite) return;
+        const dos = state.dossiers.find(d => d.id === document.getElementById("upload-dos-sel").value) || state.dossiers[0];
+        if (!dos) return;
+        for (const f of Array.from(files)) {
+          const buf = await f.arrayBuffer();
+          const hash = await sha256(buf);
+          const ext = (f.name.split(".").pop() || "TXT").toUpperCase();
+          let content = "", mediaUrl = null, mediaType = f.type || "";
+          if (mediaType.startsWith("video") || mediaType.startsWith("audio")) {
+            mediaUrl = URL.createObjectURL(f);
+            content = `Mediabestand: ${f.name} (${f.size} bytes)\nSHA-256: ${hash}`;
+          } else if (ext === "PDF") {
+            const raw = new TextDecoder("latin1").decode(buf);
+            const matches = raw.match(/\(([^()\\]{4,140})\)/g);
+            content = matches ? matches.slice(0, 80).map(s => s.slice(1, -1)).join(" ") : `PDF gehasht (${hash}).`;
+          } else {
+            content = new TextDecoder("utf-8").decode(buf);
+          }
+          dos.files.unshift({ id: "F-" + Date.now() + Math.floor(Math.random() * 99), name: f.name, ext, content, hash, mediaUrl, mediaType });
+        }
+        renderDossiers(); renderSearch(); updateHash();
+        showToast("Bestand(en) lokaal geïmporteerd.");
+      }
+
+      const dz = document.getElementById("dropzone");
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dragover"); if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files); });
+      document.getElementById("file-upload-input").addEventListener("change", e => { if (e.target.files.length) handleUpload(e.target.files); e.target.value = ""; });
+
+      document.getElementById("new-dossier-form").addEventListener("submit", e => {
+        e.preventDefault();
+        if (!ROLES[state.role].canWrite) return;
+        const n = document.getElementById("new-dossier-name").value.trim();
+        if (!n) return;
+        state.dossiers.push({ id: "DOS-" + Date.now(), name: n, files: [] });
+        e.target.reset(); renderDossiers(); updateHash(); showToast(`Dossier aangemaakt: ${n}`);
       });
 
-      // Tab 1: Slidedeck
-      document.getElementById("slide-prev").addEventListener("click", () => { state.slideIdx = (state.slideIdx - 1 + slides.length) % slides.length; renderSlide(); });
-      document.getElementById("slide-next").addEventListener("click", () => { state.slideIdx = (state.slideIdx + 1) % slides.length; renderSlide(); });
-      document.getElementById("slide-grid").addEventListener("click", e => { const b = e.target.closest("[data-sidx]"); if (b) { state.slideIdx = Number(b.dataset.sidx); renderSlide(); } });
-      document.getElementById("slide-stage").addEventListener("keydown", e => {
-        if (e.key === "ArrowRight") { state.slideIdx = (state.slideIdx + 1) % slides.length; renderSlide(); }
-        if (e.key === "ArrowLeft") { state.slideIdx = (state.slideIdx - 1 + slides.length) % slides.length; renderSlide(); }
+      document.getElementById("empty-trash-btn").addEventListener("click", () => { state.trash = []; renderDossiers(); showToast("Prullenbak geleegd."); });
+
+      // V2 Timeline & Search
+      document.getElementById("tl-search").addEventListener("input", renderTimeline);
+      document.getElementById("tl-cat").addEventListener("change", renderTimeline);
+      document.getElementById("search-q").addEventListener("input", renderSearch);
+      document.getElementById("search-clear").addEventListener("click", () => { document.getElementById("search-q").value = ""; renderSearch(); });
+
+      // Delegated clicks across viewports
+      document.addEventListener("click", e => {
+        const openTxt = e.target.closest(".open-text-reader");
+        if (openTxt) { openInReader(openTxt.dataset.title, openTxt.dataset.meta, openTxt.dataset.body); return; }
+
+        const openFile = e.target.closest(".open-file-reader");
+        if (openFile) {
+          const dos = state.dossiers.find(d => d.id === openFile.dataset.dos);
+          const f = dos && dos.files.find(x => x.id === openFile.dataset.id);
+          if (f) openInReader(f.name, `${dos.name} | ${f.ext}`, f.content, f.mediaUrl, f.mediaType);
+          return;
+        }
+
+        const toV4 = e.target.closest(".send-text-v4");
+        if (toV4) {
+          const ta = document.getElementById("wb-input");
+          ta.value = (ta.value ? ta.value + "\n\n" : "") + toV4.dataset.body;
+          switchVpMode("vp-4", "v4-findings");
+          showToast("Tekst naar V4 Bevindingen gestuurd.");
+          return;
+        }
+
+        const askDel = e.target.closest(".ask-del");
+        if (askDel) { state.pendingDelete = askDel.dataset.id; renderDossiers(); return; }
+        if (e.target.closest(".cancel-del")) { state.pendingDelete = null; renderDossiers(); return; }
+
+        const confDos = e.target.closest(".conf-del-dos");
+        if (confDos) {
+          const idx = state.dossiers.findIndex(d => d.id === confDos.dataset.id);
+          if (idx !== -1) { state.trash.unshift({ type: "DOSSIER", item: state.dossiers.splice(idx, 1)[0] }); state.pendingDelete = null; renderDossiers(); renderSearch(); updateHash(); }
+          return;
+        }
+        const confFile = e.target.closest(".conf-del-file");
+        if (confFile) {
+          const dos = state.dossiers.find(d => d.id === confFile.dataset.dos);
+          const idx = dos ? dos.files.findIndex(f => f.id === confFile.dataset.id) : -1;
+          if (idx !== -1) { state.trash.unshift({ type: "BESTAND", dosId: dos.id, item: dos.files.splice(idx, 1)[0] }); state.pendingDelete = null; renderDossiers(); renderSearch(); updateHash(); }
+          return;
+        }
+        const rest = e.target.closest(".restore-trash");
+        if (rest) {
+          const entry = state.trash.splice(Number(rest.dataset.idx), 1)[0];
+          if (entry.type === "DOSSIER") state.dossiers.push(entry.item);
+          else { const d = state.dossiers.find(x => x.id === entry.dosId) || state.dossiers[0]; if (d) d.files.unshift(entry.item); }
+          renderDossiers(); renderSearch(); updateHash();
+        }
       });
-      document.getElementById("slide-fullscreen").addEventListener("click", () => {
+
+      // V3 Reader, Slides, Media
+      document.getElementById("report-select").addEventListener("change", e => {
+        const r = REPORTS[e.target.value];
+        if (r) openInReader(r.title, "Ingebouwd rapport", r.body);
+      });
+      document.getElementById("tts-play").addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) return;
+        speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(document.getElementById("reader-content").innerText);
+        utt.lang = "nl-NL"; speechSynthesis.speak(utt);
+      });
+      document.getElementById("tts-stop").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
+      document.getElementById("reader-print").addEventListener("click", () => window.print());
+      document.getElementById("reader-to-v4").addEventListener("click", () => {
+        const ta = document.getElementById("wb-input");
+        ta.value = (ta.value ? ta.value + "\n\n" : "") + currentReaderText;
+        switchVpMode("vp-4", "v4-findings");
+        showToast("Reader-tekst naar V4 Bevindingen gestuurd.");
+      });
+
+      document.getElementById("slide-prev").addEventListener("click", () => { state.slideIdx = (state.slideIdx - 1 + state.slides.length) % state.slides.length; renderSlide(); });
+      document.getElementById("slide-next").addEventListener("click", () => { state.slideIdx = (state.slideIdx + 1) % state.slides.length; renderSlide(); });
+      document.getElementById("slide-stage").addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") { state.slideIdx = (state.slideIdx + 1) % state.slides.length; renderSlide(); }
+        if (e.key === "ArrowLeft") { state.slideIdx = (state.slideIdx - 1 + state.slides.length) % state.slides.length; renderSlide(); }
+      });
+      document.getElementById("slide-fs").addEventListener("click", () => {
         const st = document.getElementById("slide-stage");
-        if (document.fullscreenElement) document.exitFullscreen();
-        else if (st.requestFullscreen) st.requestFullscreen();
+        if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen();
       });
       document.getElementById("slide-tts").addEventListener("click", () => {
         if (!("speechSynthesis" in window)) return;
         speechSynthesis.cancel();
-        const s = slides[state.slideIdx];
-        const utt = new SpeechSynthesisUtterance(`${s.title}. ${s.bullets.join(". ")}. ${s.notes}`);
-        utt.lang = "nl-NL";
-        speechSynthesis.speak(utt);
+        const s = state.slides[state.slideIdx];
+        const utt = new SpeechSynthesisUtterance(`${s.title}. ${s.bullets.join(". ")}`);
+        utt.lang = "nl-NL"; speechSynthesis.speak(utt);
       });
-      document.getElementById("slide-tts-stop").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
       document.getElementById("add-slide-form").addEventListener("submit", e => {
         e.preventDefault();
         if (!ROLES[state.role].canWrite) return;
-        slides.push({
-          kicker: `Slide ${slides.length + 1} — Eigen toevoeging`,
-          title: document.getElementById("new-slide-title").value.trim(),
-          bullets: document.getElementById("new-slide-bullets").value.split("\n").map(x => x.trim()).filter(Boolean),
-          notes: document.getElementById("new-slide-notes").value.trim() || "Geen sprekersnotities."
-        });
-        state.slideIdx = slides.length - 1;
-        e.target.reset();
-        renderSlide();
-        showToast("Nieuwe slide toegevoegd.");
+        state.slides.push({ kicker: `Slide ${state.slides.length + 1}`, title: document.getElementById("new-slide-title").value.trim(), bullets: document.getElementById("new-slide-bullets").value.split("\n").filter(Boolean), notes: "Eigen slide." });
+        state.slideIdx = state.slides.length - 1; e.target.reset(); renderSlide();
       });
-      document.getElementById("slide-export-json").addEventListener("click", () => downloadFile("slidedeck-rijks-ict.json", JSON.stringify(slides, null, 2), "application/json;charset=utf-8"));
-      document.getElementById("slide-import-json").addEventListener("change", async e => {
-        const f = e.target.files[0];
-        if (!f) return;
-        try {
-          const parsed = JSON.parse(await f.text());
-          if (Array.isArray(parsed) && parsed.length) { slides = parsed; state.slideIdx = 0; renderSlide(); showToast("Slidedeck JSON geïmporteerd."); }
-        } catch (err) { showToast("Ongeldig slidedeck JSON-bestand."); }
+      document.getElementById("slide-exp").addEventListener("click", () => downloadFile("slidedeck-v5.json", JSON.stringify(state.slides, null, 2), "application/json;charset=utf-8"));
+      document.getElementById("slide-imp").addEventListener("change", async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const p = JSON.parse(await f.text()); if (Array.isArray(p) && p.length) { state.slides = p; state.slideIdx = 0; renderSlide(); } } catch (err) { showToast("Ongeldige JSON."); }
       });
 
-      // Tab 2: Video & Audio
-      const vid = document.getElementById("video-player");
-      document.getElementById("video-file-input").addEventListener("change", async e => {
-        const f = e.target.files[0];
-        if (!f) return;
+      const vid = document.getElementById("vid-player");
+      document.getElementById("vid-in").addEventListener("change", async e => {
+        const f = e.target.files[0]; if (!f) return;
         vid.src = URL.createObjectURL(f);
-        const h = await sha256(await f.arrayBuffer());
-        document.getElementById("video-meta").textContent = `Bestand: ${f.name}\nGrootte: ${f.size} bytes | Type: ${f.type}\nSHA-256: ${h}`;
+        document.getElementById("vid-meta").textContent = `${f.name} (${f.size} bytes)\nSHA-256: ${await sha256(await f.arrayBuffer())}`;
       });
-      document.getElementById("video-rate").addEventListener("change", e => { vid.playbackRate = Number(e.target.value); });
-      document.getElementById("video-step-back").addEventListener("click", () => { vid.currentTime = Math.max(0, vid.currentTime - 1 / 30); });
-      document.getElementById("video-step-fwd").addEventListener("click", () => { vid.currentTime += 1 / 30; });
-      document.getElementById("video-snapshot").addEventListener("click", () => {
-        if (!vid.videoWidth) { showToast("Laad eerst een video voor een snapshot."); return; }
-        const c = document.getElementById("video-snap-canvas");
-        c.style.display = "block";
-        c.width = vid.videoWidth;
-        c.height = vid.videoHeight;
-        c.getContext("2d").drawImage(vid, 0, 0);
-        showToast("PNG Snapshot gemaakt op canvas.");
+      document.getElementById("vid-rate").addEventListener("change", e => { vid.playbackRate = Number(e.target.value); });
+      document.getElementById("vid-back").addEventListener("click", () => { vid.currentTime = Math.max(0, vid.currentTime - 1 / 30); });
+      document.getElementById("vid-fwd").addEventListener("click", () => { vid.currentTime += 1 / 30; });
+      document.getElementById("vid-snap").addEventListener("click", () => {
+        if (!vid.videoWidth) return;
+        const c = document.getElementById("vid-snap-canvas"); c.style.display = "block"; c.width = vid.videoWidth; c.height = vid.videoHeight;
+        c.getContext("2d").drawImage(vid, 0, 0); showToast("PNG Snapshot gemaakt.");
       });
 
-      const aud = document.getElementById("audio-player");
-      document.getElementById("audio-file-input").addEventListener("change", async e => {
-        const f = e.target.files[0];
-        if (!f) return;
-        aud.src = URL.createObjectURL(f);
-        const h = await sha256(await f.arrayBuffer());
-        document.getElementById("audio-meta").textContent = `Bestand: ${f.name}\nGrootte: ${f.size} bytes | Type: ${f.type}\nSHA-256: ${h}`;
-        ensureAudioCtx();
-        if (!audioSourceConnected) {
-          const src = audioCtx.createMediaElementSource(aud);
-          src.connect(audioAnalyser);
-          audioAnalyser.connect(audioCtx.destination);
-          audioSourceConnected = true;
-        }
-        startAudioViz();
+      const aud = document.getElementById("aud-player");
+      document.getElementById("aud-in").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        aud.src = URL.createObjectURL(f); ensureAudio();
+        if (!audConnected) { const src = audioCtx.createMediaElementSource(aud); src.connect(analyser); analyser.connect(audioCtx.destination); audConnected = true; }
+        startViz();
       });
-
-      document.getElementById("tone-freq").addEventListener("input", e => {
-        document.getElementById("tone-freq-val").textContent = e.target.value;
-        if (toneOsc) toneOsc.frequency.value = Number(e.target.value);
-      });
-      document.getElementById("tone-vol").addEventListener("input", e => {
-        document.getElementById("tone-vol-val").textContent = e.target.value;
-        if (toneGain) toneGain.gain.value = Number(e.target.value) / 200;
-      });
-      document.getElementById("tone-wave").addEventListener("change", e => { if (toneOsc) toneOsc.type = e.target.value; });
+      document.getElementById("tone-freq").addEventListener("input", e => { document.getElementById("tone-freq-val").textContent = e.target.value; if (toneOsc) toneOsc.frequency.value = Number(e.target.value); });
+      document.getElementById("tone-vol").addEventListener("input", e => { document.getElementById("tone-vol-val").textContent = e.target.value; if (toneGain) toneGain.gain.value = Number(e.target.value) / 200; });
       document.getElementById("tone-toggle").addEventListener("click", e => {
-        const btn = e.currentTarget;
-        if (toneOsc) {
-          toneOsc.stop();
-          toneOsc.disconnect();
-          toneOsc = null;
-          btn.setAttribute("aria-pressed", "false");
-          btn.textContent = "▶ Start toon";
-          return;
-        }
-        ensureAudioCtx();
-        toneOsc = audioCtx.createOscillator();
-        toneGain = audioCtx.createGain();
-        toneOsc.type = document.getElementById("tone-wave").value;
-        toneOsc.frequency.value = Number(document.getElementById("tone-freq").value);
+        if (toneOsc) { toneOsc.stop(); toneOsc.disconnect(); toneOsc = null; e.currentTarget.setAttribute("aria-pressed", "false"); e.currentTarget.textContent = "▶ Toon"; return; }
+        ensureAudio(); toneOsc = audioCtx.createOscillator(); toneGain = audioCtx.createGain();
+        toneOsc.type = document.getElementById("tone-wave").value; toneOsc.frequency.value = Number(document.getElementById("tone-freq").value);
         toneGain.gain.value = Number(document.getElementById("tone-vol").value) / 200;
-        toneOsc.connect(toneGain);
-        toneGain.connect(audioAnalyser);
-        audioAnalyser.connect(audioCtx.destination);
-        toneOsc.start();
-        startAudioViz();
-        btn.setAttribute("aria-pressed", "true");
-        btn.textContent = "⏹ Stop toon";
+        toneOsc.connect(toneGain); toneGain.connect(analyser); analyser.connect(audioCtx.destination); toneOsc.start(); startViz();
+        e.currentTarget.setAttribute("aria-pressed", "true"); e.currentTarget.textContent = "⏹ Stop";
       });
 
-      // Tab 3: DTMF
-      document.getElementById("dtmf-preset").addEventListener("change", e => {
-        document.getElementById("dtmf-formula").value = e.target.value === "HASH" ? (state.dossierHash.slice(0, 16) || "A1B2C3D4") : e.target.value;
+      // V4 Findings, DTMF, Jupyter, WebRTC
+      document.getElementById("wb-analyze").addEventListener("click", () => {
+        const txt = document.getElementById("wb-input").value;
+        const amounts = Array.from(new Set(txt.match(/€\s?[\d.,]+(?:\s?(?:mln|miljoen|mld))?/gi) || []));
+        const pcts = Array.from(new Set(txt.match(/\d+(?:[.,]\d+)?\s?%/g) || []));
+        const kst = Array.from(new Set(txt.match(/(?:Kamerstuk\s*[\d\s/\-VI]+(?:,\s*nr\.?\s*\d+)?|Aanhangsel\s*nr\.?\s*\d+|\b26643\b|\b36945-VII\b)/gi) || []));
+        const laws = Array.from(new Set(txt.match(/\b(ABRO|VIR-BI(?:\s?2025)?|WOZT|ADV|BIO2|Cbw|Wwke|NBIV|ABDO|CLOUD Act|FISA)\b/gi) || []));
+        const out = document.getElementById("wb-analysis");
+        out.style.display = "block";
+        out.innerHTML = `<strong>Extractie:</strong><br>Bedragen: ${esc(amounts.join(", ") || "geen")}<br>Percentages: ${esc(pcts.join(", ") || "geen")}<br>Kamerstukken: ${esc(kst.join(", ") || "geen")}<br>Wetten/Kaders: ${esc(laws.join(", ") || "geen")}`;
       });
+      document.getElementById("wb-clear").addEventListener("click", () => { document.getElementById("wb-input").value = ""; document.getElementById("wb-analysis").style.display = "none"; });
+      document.getElementById("save-finding-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!ROLES[state.role].canWrite) return;
+        const title = document.getElementById("find-title").value.trim(), body = document.getElementById("wb-input").value.trim();
+        const dos = state.dossiers.find(d => d.id === document.getElementById("find-dos").value) || state.dossiers[0];
+        if (!dos || !body) return;
+        dos.files.unshift({ id: "BEV-" + Date.now(), name: title.endsWith(".md") ? title : title + ".md", ext: "MD", content: body, hash: await sha256(body) });
+        document.getElementById("find-title").value = "";
+        renderDossiers(); renderSearch(); updateHash(); showToast(`Bevinding opgeslagen in ${dos.name}.`);
+      });
+
+      document.getElementById("exp-md").addEventListener("click", () => downloadFile("onderzoek-v5.md", buildAsciiTree() + "\n\n" + document.getElementById("wb-input").value, "text/markdown;charset=utf-8"));
+      document.getElementById("exp-json").addEventListener("click", () => downloadFile("onderzoek-v5.json", JSON.stringify({ sha256: state.liveHash, dossiers: state.dossiers, timeline: TIMELINE }, null, 2), "application/json;charset=utf-8"));
+      document.getElementById("exp-ttl").addEventListener("click", () => downloadFile("onderzoek-v5.ttl", `@prefix rijk: <https://data.overheid.nl/onderzoek/rijks-ict#>.\nrijk:Dossier rijk:sha256 "${state.liveHash}" .\n`, "text/turtle;charset=utf-8"));
+      document.getElementById("exp-csv").addEventListener("click", () => downloadFile("tijdlijn-v5.csv", "\uFEFFDatum;Categorie;Titel;Omschrijving\n" + TIMELINE.map(t => `"${t.date}";"${t.cat}";"${t.title}";"${t.desc}"`).join("\n"), "text/csv;charset=utf-8"));
+      document.getElementById("exp-acl").addEventListener("click", () => downloadFile("onderzoek-v5.acl", `@prefix acl: <http://www.w3.org/ns/auth/acl#>.\n<#auth> a acl:Authorization; acl:agent ${ROLES[state.role].webId}; acl:mode ${ROLES[state.role].modes.map(m => "acl:" + m).join(", ")}.\n`, "text/turtle;charset=utf-8"));
+
+      // DTMF
+      document.getElementById("dtmf-preset").addEventListener("change", e => { document.getElementById("dtmf-formula").value = e.target.value === "HASH" ? (state.liveHash.slice(0, 16) || "A1B2C3D4") : e.target.value; });
       document.getElementById("dtmf-keypad").addEventListener("click", e => {
-        const k = e.target.closest("[data-key]");
-        if (!k) return;
+        const k = e.target.closest("[data-key]"); if (!k) return;
         const [fL, fH] = DTMF_MAP[k.dataset.key];
-        playDTMFTone(fL, fH, 180);
-        document.getElementById("dtmf-decode-input").value += k.dataset.key;
-        document.getElementById("dtmf-status").textContent = `Toets ${k.dataset.key}: ${fL} Hz + ${fH} Hz`;
+        playDtmfTone(fL, fH, 160);
+        document.getElementById("dtmf-dec-in").value += k.dataset.key;
+        document.getElementById("dtmf-status").textContent = `Toets ${k.dataset.key}: ${fL}+${fH} Hz`;
       });
-      document.getElementById("dtmf-encode-play").addEventListener("click", async () => {
-        const formula = document.getElementById("dtmf-formula").value;
-        const dur = Number(document.getElementById("dtmf-dur").value) || 140;
-        const gap = Number(document.getElementById("dtmf-gap").value) || 60;
-        lastDtmfRows = encodeFormulaToDTMF(formula);
-        document.getElementById("dtmf-table-body").innerHTML = lastDtmfRows.map((r, i) => `<tr><td>${i + 1}</td><td class="mono">${r.sym}</td><td class="mono"><strong>${r.code}</strong></td><td class="num">${r.fL}</td><td class="num">${r.fH}</td><td class="mono">${r.expr}</td></tr>`).join("");
-        dtmfPlaying = true;
-        for (let i = 0; i < lastDtmfRows.length && dtmfPlaying; i++) {
-          const r = lastDtmfRows[i];
-          document.getElementById("dtmf-status").textContent = `Speelt ${i + 1}/${lastDtmfRows.length}: '${r.sym}' -> ${r.code} (${r.fL}+${r.fH} Hz)`;
-          playDTMFTone(r.fL, r.fH, dur);
-          await new Promise(res => setTimeout(res, dur + gap));
+      document.getElementById("dtmf-play").addEventListener("click", async () => {
+        const str = document.getElementById("dtmf-formula").value.toUpperCase();
+        lastDtmf = [];
+        for (const ch of str) {
+          if (ch === " ") continue;
+          const code = DTMF_MAP[ch] ? ch : (CH2D[ch] || "0");
+          const [fL, fH] = DTMF_MAP[code];
+          lastDtmf.push({ sym: ch, code, fL, fH });
         }
-        dtmfPlaying = false;
-        document.getElementById("dtmf-status").textContent = `Voltooid (${lastDtmfRows.length} DTMF-tonen).`;
-      });
-      document.getElementById("dtmf-stop").addEventListener("click", () => { dtmfPlaying = false; });
-      document.getElementById("dtmf-decode-btn").addEventListener("click", () => {
-        const seq = document.getElementById("dtmf-decode-input").value.toUpperCase();
-        const decoded = seq.split("").map(c => DTMF_TO_CHAR[c] || c).join("");
-        document.getElementById("dtmf-decode-out").textContent = `Gedecodeerde formule: ${decoded}`;
-      });
-      document.getElementById("dtmf-exp-json").addEventListener("click", () => downloadFile("dtmf-formule.json", JSON.stringify(lastDtmfRows, null, 2), "application/json;charset=utf-8"));
-      document.getElementById("dtmf-exp-csv").addEventListener("click", () => {
-        const csv = ["Symbool;DTMF;f_L;f_H;Uitdrukking", ...lastDtmfRows.map(r => `${r.sym};${r.code};${r.fL};${r.fH};${r.expr}`)].join("\n");
-        downloadFile("dtmf-formule.csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
-      });
-
-      // Tab 4: WebRTC & W3C API's
-      document.getElementById("rtc-create-offer").addEventListener("click", async () => {
-        try {
-          initRtcPeer();
-          rtcDc = rtcPc.createDataChannel("rijks-ict-p2p");
-          bindDataChannel();
-          const offer = await rtcPc.createOffer();
-          await rtcPc.setLocalDescription(offer);
-          logRtc("SDP Offer aangemaakt; wacht op ICE gathering...");
-        } catch (e) { logRtc("Fout bij Offer: " + e.message); }
-      });
-      document.getElementById("rtc-create-answer").addEventListener("click", async () => {
-        try {
-          const remote = JSON.parse(document.getElementById("rtc-remote-sdp").value);
-          initRtcPeer();
-          await rtcPc.setRemoteDescription(remote);
-          const ans = await rtcPc.createAnswer();
-          await rtcPc.setLocalDescription(ans);
-          logRtc("SDP Answer aangemaakt; wacht op ICE gathering...");
-        } catch (e) { logRtc("Fout bij Answer: " + e.message); }
-      });
-      document.getElementById("rtc-set-remote").addEventListener("click", async () => {
-        try {
-          const remote = JSON.parse(document.getElementById("rtc-remote-sdp").value);
-          await rtcPc.setRemoteDescription(remote);
-          logRtc("Remote SDP toegepast.");
-        } catch (e) { logRtc("Fout bij Remote SDP: " + e.message); }
-      });
-      document.getElementById("rtc-send-msg").addEventListener("click", () => {
-        const m = document.getElementById("rtc-msg-input").value;
-        if (rtcDc && rtcDc.readyState === "open") { rtcDc.send(m); logRtc("Verzonden: " + m); }
-        else logRtc("DataChannel is niet open.");
-      });
-      document.getElementById("rtc-send-dossier").addEventListener("click", () => {
-        if (rtcDc && rtcDc.readyState === "open") { rtcDc.send(JSON.stringify({ dossier: "Rijks-ICT v3", sha256: state.dossierHash })); logRtc("Dossier JSON-LD verzonden."); }
-        else logRtc("DataChannel is niet open.");
-      });
-      document.getElementById("media-enum-btn").addEventListener("click", async () => {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-          document.getElementById("media-devices-out").textContent = "MediaDevices API niet beschikbaar.";
-          return;
+        dtmfRunning = true;
+        for (let i = 0; i < lastDtmf.length && dtmfRunning; i++) {
+          const r = lastDtmf[i];
+          document.getElementById("dtmf-status").textContent = `${i + 1}/${lastDtmf.length}: ${r.sym} -> ${r.code} (${r.fL}+${r.fH}Hz)`;
+          playDtmfTone(r.fL, r.fH, 130);
+          await new Promise(res => setTimeout(res, 180));
         }
-        const devs = await navigator.mediaDevices.enumerateDevices();
-        document.getElementById("media-devices-out").textContent = devs.map((d, i) => `${i + 1}. ${d.kind} — ${d.label || "(label afgeschermd zonder opnamepermissie)"}`).join("\n") || "Geen apparaten gevonden.";
+        dtmfRunning = false;
       });
-      document.getElementById("w3c-api-tbody").addEventListener("click", async e => {
-        const btn = e.target.closest(".w3c-test-btn");
-        if (!btn) return;
-        const api = W3C_APIS[Number(btn.dataset.idx)];
-        try { document.getElementById("w3c-test-out").textContent = `[${api.name}] ${await api.test()}`; }
-        catch (err) { document.getElementById("w3c-test-out").textContent = `[${api.name}] Fout: ${err.message}`; }
+      document.getElementById("dtmf-stop").addEventListener("click", () => { dtmfRunning = false; });
+      document.getElementById("dtmf-dec-btn").addEventListener("click", () => {
+        const seq = document.getElementById("dtmf-dec-in").value.toUpperCase();
+        document.getElementById("dtmf-dec-out").textContent = "Formule: " + seq.split("").map(c => D2CH[c] || c).join("");
       });
+      document.getElementById("dtmf-exp-json").addEventListener("click", () => downloadFile("dtmf-v5.json", JSON.stringify(lastDtmf, null, 2), "application/json;charset=utf-8"));
+      document.getElementById("dtmf-exp-csv").addEventListener("click", () => downloadFile("dtmf-v5.csv", "\uFEFFSym;Code;fL;fH\n" + lastDtmf.map(r => `${r.sym};${r.code};${r.fL};${r.fH}`).join("\n"), "text/csv;charset=utf-8"));
 
-      // Tab 5: Jupyter
-      document.getElementById("nb-cells-container").addEventListener("input", e => {
-        if (e.target.classList.contains("nb-editor")) notebook.cells[Number(e.target.dataset.idx)].source = e.target.value;
-      });
-      document.getElementById("nb-cells-container").addEventListener("click", e => {
-        const btn = e.target.closest(".nb-run-btn");
-        if (btn) runCell(Number(btn.dataset.idx));
-      });
-      document.getElementById("nb-run-all").addEventListener("click", () => notebook.cells.forEach((_, i) => runCell(i)));
-      document.getElementById("nb-add-md").addEventListener("click", () => { notebook.cells.push({ cell_type: "markdown", source: "### Nieuwe onderzoeksnotitie", output: "" }); renderNotebook(); });
-      document.getElementById("nb-add-code").addEventListener("click", () => { notebook.cells.push({ cell_type: "code", source: "// Nieuwe berekening\n80.5 - 66.6", output: "" }); renderNotebook(); });
-      document.getElementById("nb-export").addEventListener("click", () => {
-        const ipynb = {
-          nbformat: 4, nbformat_minor: 5, metadata: notebook.metadata,
-          cells: notebook.cells.map(c => ({
-            cell_type: c.cell_type, metadata: {}, source: c.source.split("\n").map(l => l + "\n"),
-            ...(c.cell_type === "code" ? { execution_count: 1, outputs: c.output ? [{ output_type: "stream", name: "stdout", text: [c.output] }] : [] } : {})
-          }))
-        };
-        downloadFile("onderzoek-rijks-ict-v3.ipynb", JSON.stringify(ipynb, null, 2), "application/x-ipynb+json;charset=utf-8");
-      });
-      document.getElementById("nb-import").addEventListener("change", async e => {
-        const f = e.target.files[0];
-        if (!f) return;
+      // Jupyter
+      document.getElementById("nb-cells").addEventListener("input", e => { if (e.target.classList.contains("nb-ed")) state.notebook.cells[Number(e.target.dataset.idx)].source = e.target.value; });
+      document.getElementById("nb-cells").addEventListener("click", e => { const b = e.target.closest(".nb-run"); if (b) runNbCell(Number(b.dataset.idx)); });
+      document.getElementById("nb-run-all").addEventListener("click", () => state.notebook.cells.forEach((_, i) => runNbCell(i)));
+      document.getElementById("nb-add-md").addEventListener("click", () => { state.notebook.cells.push({ cell_type: "markdown", source: "### Notitie", output: "" }); renderNotebook(); });
+      document.getElementById("nb-add-code").addEventListener("click", () => { state.notebook.cells.push({ cell_type: "code", source: "80.5 - 66.6", output: "" }); renderNotebook(); });
+      document.getElementById("nb-exp").addEventListener("click", () => downloadFile("onderzoek-v5.ipynb", JSON.stringify(state.notebook, null, 2), "application/x-ipynb+json;charset=utf-8"));
+      document.getElementById("nb-imp").addEventListener("change", async e => {
+        const f = e.target.files[0]; if (!f) return;
         try {
-          const parsed = JSON.parse(await f.text());
-          if (Array.isArray(parsed.cells)) {
-            notebook.cells = parsed.cells.map(c => ({
-              cell_type: c.cell_type === "code" ? "code" : "markdown",
-              source: Array.isArray(c.source) ? c.source.join("") : String(c.source || ""),
-              output: ""
-            }));
-            renderNotebook();
-            showToast(`Jupyter notebook geïmporteerd (${notebook.cells.length} cellen).`);
-          }
-        } catch (err) { showToast("Kon .ipynb bestand niet parsen."); }
+          const p = JSON.parse(await f.text());
+          if (Array.isArray(p.cells)) { state.notebook.cells = p.cells.map(c => ({ cell_type: c.cell_type === "code" ? "code" : "markdown", source: Array.isArray(c.source) ? c.source.join("") : String(c.source || ""), output: "" })); renderNotebook(); }
+        } catch (err) { showToast("Ongeldig .ipynb bestand."); }
       });
 
-      // Tab 6: Boomstructuren & Rapporten
-      document.getElementById("tree-search").addEventListener("input", renderTrees);
-      document.getElementById("tree-expand-all").addEventListener("click", () => document.querySelectorAll("#trees-container details").forEach(d => { d.open = true; }));
-      document.getElementById("tree-collapse-all").addEventListener("click", () => document.querySelectorAll("#trees-container details").forEach(d => { d.open = false; }));
-      document.getElementById("tree-copy-ascii").addEventListener("click", () => copyText(buildAsciiTree(), "ASCII-tree"));
-
-      document.querySelectorAll(".rep-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.activeReport = btn.dataset.rep;
-          document.querySelectorAll(".rep-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-          renderReport();
-        });
+      // WebRTC & W3C
+      document.getElementById("rtc-offer").addEventListener("click", async () => { initPc(); dc = pc.createDataChannel("p2p"); dc.onopen = () => logRtc("DataChannel OPEN."); dc.onmessage = e => logRtc("Peer: " + e.data); await pc.setLocalDescription(await pc.createOffer()); });
+      document.getElementById("rtc-answer").addEventListener("click", async () => { try { initPc(); await pc.setRemoteDescription(JSON.parse(document.getElementById("rtc-remote").value)); await pc.setLocalDescription(await pc.createAnswer()); } catch (e) { logRtc("Fout: " + e.message); } });
+      document.getElementById("rtc-apply").addEventListener("click", async () => { try { await pc.setRemoteDescription(JSON.parse(document.getElementById("rtc-remote").value)); logRtc("Remote SDP toegepast."); } catch (e) { logRtc("Fout: " + e.message); } });
+      document.getElementById("rtc-send").addEventListener("click", () => { const m = document.getElementById("rtc-msg").value; if (dc && dc.readyState === "open") { dc.send(m); logRtc("Verzonden: " + m); } else logRtc("Niet verbonden."); });
+      document.getElementById("media-enum").addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { document.getElementById("media-enum-out").textContent = "Niet ondersteund."; return; }
+        const d = await navigator.mediaDevices.enumerateDevices();
+        document.getElementById("media-enum-out").textContent = d.map((x, i) => `${i + 1}. ${x.kind} — ${x.label || "(afgeschermd)"}`).join("\n") || "Geen apparaten.";
       });
-      document.getElementById("rep-tts-play").addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) return;
-        speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(document.getElementById("report-output").innerText);
-        utt.lang = "nl-NL";
-        speechSynthesis.speak(utt);
+      document.getElementById("w3c-tbody").addEventListener("click", async e => {
+        const b = e.target.closest(".w3c-btn"); if (!b) return;
+        const api = W3C_LIST[Number(b.dataset.idx)];
+        try { document.getElementById("w3c-out").textContent = `[${api.name}] ${await api.test()}`; } catch (err) { document.getElementById("w3c-out").textContent = err.message; }
       });
-      document.getElementById("rep-tts-stop").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
-      document.getElementById("rep-print").addEventListener("click", () => window.print());
-      document.getElementById("exp-md").addEventListener("click", () => downloadFile("rapporten-rijks-ict-v3.md", buildAsciiTree() + "\n\n" + document.getElementById("report-output").innerText, "text/markdown;charset=utf-8"));
-      document.getElementById("exp-ttl").addEventListener("click", () => downloadFile("rijks-ict-v3.ttl", `@prefix rijk: <https://data.overheid.nl/onderzoek/rijks-ict#>.\nrijk:Dossier rijk:sha256 "${state.dossierHash}" .\n`, "text/turtle;charset=utf-8"));
-      document.getElementById("exp-jsonld").addEventListener("click", () => downloadFile("rijks-ict-v3.jsonld", JSON.stringify({ "@context": "https://schema.org", dossier: "Digitale Soevereiniteit & Rijks-ICT v3", sha256: state.dossierHash, trees: TREES }, null, 2), "application/ld+json;charset=utf-8"));
-      document.getElementById("exp-acl").addEventListener("click", () => downloadFile("rijks-ict-v3.acl", `@prefix acl: <http://www.w3.org/ns/auth/acl#>.\n<#auth> a acl:Authorization; acl:agent ${ROLES[state.role].webId}; acl:mode ${ROLES[state.role].modes.map(m => "acl:" + m).join(", ")}.\n`, "text/turtle;charset=utf-8"));
 
       // Initialisatie
-      (async () => {
-        state.dossierHash = await sha256(JSON.stringify({ slides, TREES }));
-        document.getElementById("global-sha256").textContent = state.dossierHash;
-        applyRoleUI();
-        renderSlide();
-        renderDTMFKeypad();
-        renderW3CApiTable();
-        renderNotebook();
-        renderTrees();
-        renderReport();
-      })();
+      document.getElementById("dtmf-keypad").innerHTML = DTMF_K.flat().map(k => `<button type="button" class="dtmf-key" data-key="${k}"><span>${k}</span><small>${DTMF_MAP[k][0]}+${DTMF_MAP[k][1]}</small></button>`).join("");
+      document.getElementById("w3c-tbody").innerHTML = W3C_LIST.map((a, i) => `<tr><td>${a.name}</td><td><span class="badge ${a.ok() ? "badge-ok" : "badge-warn"}">${a.ok() ? "OK" : "N.v.t."}</span></td><td><button type="button" class="w3c-btn" data-idx="${i}">Test</button></td></tr>`).join("");
+
+      applyRoleUI();
+      renderTrees();
+      renderSourceCards();
+      renderTimeline();
+      renderSearch();
+      openInReader(REPORTS["REP-1"].title, "Ingebouwd rapport", REPORTS["REP-1"].body);
+      renderSlide();
+      renderNotebook();
+      updateHash();
     })();
   </script>
 </body>
