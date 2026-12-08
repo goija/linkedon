@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peppol &amp; eConnect — Bugtracker &amp; Diagnosetool (PvIB / XACML)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --surface-alt: #f1f3f5;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --accent: #A31C1C; /* Zeeuws meekrab rood (WCAG AAA op wit) */
+      --accent-hover: #7f1414;
+      --accent-soft: #fdf2f2;
+      --ok: #14532d;
+      --ok-bg: #f0fdf4;
+      --warn: #78350f;
+      --warn-bg: #fffbeb;
+      --border: #cbd5e1;
+      --border-strong: #475569;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.5;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    header {
+      border-bottom: 3px solid var(--accent);
+      background-color: var(--bg);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    header p {
+      margin: 0.25rem 0 0;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    section.panel {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    section.panel h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 180px;
+      flex: 1 1 200px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    input, select, button, textarea {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border-strong);
+      padding: 0.5rem 0.75rem;
+      min-height: 44px;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    button {
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface);
+      transition: background-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.btn-small {
+      min-height: 36px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.82rem;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      padding: 0.65rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .stat-card .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 0.15rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    thead {
+      background: var(--surface-alt);
+    }
+
+    th, td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .sev-KRITIEK { color: var(--accent); font-weight: 800; }
+    .sev-HOOG { color: #9a3412; font-weight: 800; }
+    .sev-MIDDEL { color: var(--warn); font-weight: 700; }
+    .sev-LAAG { color: var(--ok); font-weight: 700; }
+
+    pre.preview-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      max-height: 360px;
+      margin: 0;
+    }
+
+    .actions-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Peppol &amp; eConnect — Bugtracker &amp; Diagnosetool</h1>
+      <p>Zelfstandige diagnose- en issuetracker voor OTAP, RAM-credentials, BaseNet multi-administratie, XACML (PIP/PAP/PDP/PEP), UBL/NLCIUS en PvIB 5-staps Audit Trail.</p>
+    </div>
+    <div class="header-meta">
+      <span id="hdr-env-badge" class="badge badge-warn">OTAP: SANDBOX</span>
+      <span id="hdr-admin-badge" class="badge">ADMIN: GEEN</span>
+      <button type="button" id="btn-lock-ram" class="btn-primary" title="Wis alle credentials direct uit RAM (Ctrl+Shift+L)">
+        Vergrendel &amp; Wis RAM
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. PEPPOL / ECONNECT CONFIGURATIE & SIMULATIE -->
+    <section class="panel" aria-labelledby="h-config">
+      <h2 id="h-config">
+        <span>1. PeppolEConnectLane — Configuratie &amp; Zelftests</span>
+      </h2>
+
+      <div class="controls">
+        <div class="field-group">
+          <label for="cfg-env">OTAP Omgeving</label>
+          <select id="cfg-env">
+            <option value="sandbox" selected>Sandbox (Peppol Testnet)</option>
+            <option value="production">Productie (Live Peppol)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="cfg-company-id">Bedrijfs-ID (BaseNet)</label>
+          <input type="text" id="cfg-company-id" value="XCBE0004065" placeholder="bijv. XCBE0004065" />
+        </div>
+
+        <div class="field-group">
+          <label for="cfg-kvk-id">Eigen KvK / Peppol ID (0106)</label>
+          <input type="text" id="cfg-kvk-id" value="12345678" placeholder="8 cijfers" />
+        </div>
+
+        <div class="field-group">
+          <label for="cfg-app-key">eConnect App Key (RAM-only)</label>
+          <input type="password" id="cfg-app-key" placeholder="Wordt direct uit DOM gewist" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label for="cfg-api-secret">eConnect API Secret (RAM-only)</label>
+          <input type="password" id="cfg-api-secret" placeholder="Wordt direct uit DOM gewist" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btn-save-admin" class="btn-primary">Koppel Administratie &amp; Credentials</button>
+        <button type="button" id="btn-sim-pep-deny">Test XACML PEP-Blokkade (&gt; € 2500 zonder MFA)</button>
+        <button type="button" id="btn-sim-ubl-err">Test UBL/NLCIUS Validatiefout</button>
+        <button type="button" id="btn-sim-oauth-err">Simuleer OAuth2 / PSB Fout</button>
+      </div>
+
+      <div id="lane-status" class="status-bar" role="status" aria-live="polite">
+        Gereed. Koppel eerst een administratie en/of draai de diagnoseroutine.
+      </div>
+    </section>
+
+    <!-- 2. BUGTRACKER & DIAGNOSEROUTINE -->
+    <section class="panel" aria-labelledby="h-bugtracker">
+      <h2 id="h-bugtracker">
+        <span>2. Peppol Bugtracker &amp; Diagnoseroutine</span>
+        <span id="bt-summary-badge" class="badge">0 open</span>
+      </h2>
+
+      <div class="stats-grid" aria-label="Ticketstatistieken">
+        <div class="stat-card">
+          <div class="stat-label">Totaal Tickets</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Open / Onderzoek</div>
+          <div class="stat-value" id="stat-open">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Kritiek / Hoog</div>
+          <div class="stat-value" id="stat-critical">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Opgelost</div>
+          <div class="stat-value" id="stat-resolved">0</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="bt-run-diag-btn" class="btn-primary">Draai Diagnoseroutine</button>
+
+        <select id="bt-filter-status" aria-label="Filter op status">
+          <option value="ALL">Status: Alle</option>
+          <option value="OPEN" selected>Status: Open</option>
+          <option value="IN_ONDERZOEK">Status: In onderzoek</option>
+          <option value="OPGELOST">Status: Opgelost</option>
+          <option value="GEACCEPTEERD">Status: Geaccepteerd</option>
+        </select>
+
+        <select id="bt-filter-env" aria-label="Filter op OTAP-omgeving">
+          <option value="ALL">OTAP: Alle</option>
+          <option value="sandbox">OTAP: Sandbox</option>
+          <option value="production">OTAP: Productie</option>
+        </select>
+
+        <select id="bt-filter-severity" aria-label="Filter op ernst">
+          <option value="ALL">Ernst: Alle</option>
+          <option value="KRITIEK">Ernst: KRITIEK</option>
+          <option value="HOOG">Ernst: HOOG</option>
+          <option value="MIDDEL">Ernst: MIDDEL</option>
+          <option value="LAAG">Ernst: LAAG</option>
+        </select>
+
+        <button type="button" id="bt-export-md-btn">Exporteer Bugtracker (.md)</button>
+        <button type="button" id="bt-export-diag-btn">Exporteer Diagnoserapport (.md)</button>
+        <button type="button" id="bt-export-audit-btn">Exporteer PvIB Audit (.md)</button>
+        <button type="button" id="bt-clear-resolved-btn">Ruim Opgelost Op</button>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="bt-manual-title" placeholder="Handmatig bugticket (titel)" aria-label="Handmatige tickettitel" style="flex: 2 1 240px;" />
+        <input type="text" id="bt-manual-detail" placeholder="Omschrijving / foutdetail" aria-label="Handmatig foutdetail" style="flex: 3 1 300px;" />
+        <select id="bt-manual-severity" aria-label="Ernst van handmatig ticket">
+          <option value="LAAG">Ernst: LAAG</option>
+          <option value="MIDDEL" selected>Ernst: MIDDEL</option>
+          <option value="HOOG">Ernst: HOOG</option>
+          <option value="KRITIEK">Ernst: KRITIEK</option>
+        </select>
+        <button type="button" id="bt-add-manual-btn">Ticket Toevoegen</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="bt-table">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Status</th>
+              <th>Ernst</th>
+              <th>OTAP / Admin</th>
+              <th>Melding &amp; Detail</th>
+              <th>Correlatie</th>
+              <th>Acties</th>
+            </tr>
+          </thead>
+          <tbody id="bt-tbody">
+            <tr><td colspan="7">Geen tickets geregistreerd.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. LIVE MARKDOWN PREVIEW (DIAGNOSE & PVIB AUDIT) -->
+    <section class="panel" aria-labelledby="h-preview">
+      <h2 id="h-preview">
+        <span>3. Live Rapportweergave (Diagnose / Bugtracker / PvIB Audit Trail)</span>
+        <div class="controls" style="margin:0;">
+          <button type="button" class="btn-small" id="btn-view-diag">Toon Diagnoserapport</button>
+          <button type="button" class="btn-small" id="btn-view-bt">Toon Bugtracker MD</button>
+          <button type="button" class="btn-small" id="btn-view-audit">Toon PvIB Audit Trail</button>
+        </div>
+      </h2>
+      <pre id="markdown-preview" class="preview-box">Klik op "Draai Diagnoseroutine" om het eerste rapport te genereren.</pre>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+     * 1. PEPPOL & ECONNECT KOPPELINGSMODULE (OTAP, XACML, UBL/NLCIUS, PVIB)
+     * ========================================================================= */
+    class PeppolEConnectLane {
+      constructor(options = {}) {
+        this.env = options.env === "production" ? "production" : "sandbox";
+        this.endpoints = {
+          sandbox: "https://sandbox-api.econnect.eu/psb/v1",
+          production: "https://api.econnect.eu/psb/v1"
+        };
+
+        this.administrations = new Map();
+        this.activeAdminId = null;
+
+        this.credentials = {
+          appKey: "",
+          apiSecret: "",
+          accessToken: "",
+          tokenExpiresAt: 0
+        };
+
+        this.pipStore = new Map();
+        this.papPolicies = [
+          {
+            id: "pol-peppol-send-high-value",
+            action: "peppol:send",
+            minRole: "admin",
+            requireMfaAboveEur: 2500,
+            allowedEnvs: ["sandbox", "production"]
+          },
+          {
+            id: "pol-peppol-receive",
+            action: "peppol:receive",
+            minRole: "operator",
+            requireMfaAboveEur: Infinity,
+            allowedEnvs: ["sandbox", "production"]
+          },
+          {
+            id: "pol-smp-lookup",
+            action: "peppol:lookup",
+            minRole: "viewer",
+            requireMfaAboveEur: Infinity,
+            allowedEnvs: ["sandbox", "production"]
+          }
+        ];
+
+        this.auditLog = [];
+        this.eventBus = new EventTarget();
+      }
+
+      setEnvironment(targetEnv) {
+        if (targetEnv !== "sandbox" && targetEnv !== "production") {
+          throw new Error("Ongeldige OTAP-omgeving: kies 'sandbox' of 'production'.");
+        }
+        if (this.env !== targetEnv) {
+          this.credentials.accessToken = "";
+          this.credentials.tokenExpiresAt = 0;
+          this.env = targetEnv;
+          this.recordAudit("OTAP_SWITCH", "VERTROUWELIJK", { env: targetEnv });
+        }
+        return this.env;
+      }
+
+      configureCredentials({ appKey, apiSecret }) {
+        this.credentials.appKey = String(appKey || "").trim();
+        this.credentials.apiSecret = String(apiSecret || "").trim();
+        this.credentials.accessToken = "";
+        this.credentials.tokenExpiresAt = 0;
+        this.recordAudit("CREDENTIALS_UPDATED", "GEHEIM", {
+          hasAppKey: Boolean(this.credentials.appKey),
+          env: this.env
+        });
+      }
+
+      registerAdministration({
+        companyId,
+        name,
+        peppolScheme = "0106",
+        peppolId,
+        vatNumber = "",
+        iban = ""
+      }) {
+        const id = String(companyId || "").trim();
+        if (!id) throw new Error("Bedrijfs-ID (bijv. XCBE0004065) is verplicht.");
+
+        const record = {
+          companyId: id,
+          name: String(name || id).trim(),
+          peppolScheme,
+          peppolIdentifier: `${peppolScheme}:${String(peppolId || "").trim()}`,
+          vatNumber: String(vatNumber || "").trim(),
+          iban: String(iban || "").replace(/\s+/g, "").toUpperCase()
+        };
+
+        this.administrations.set(id, record);
+        this.activeAdminId = id;
+        this.recordAudit("ADMIN_REGISTERED", "VERTROUWELIJK", {
+          companyId: id,
+          peppolIdentifier: record.peppolIdentifier
+        });
+        return record;
+      }
+
+      getActiveAdministration() {
+        if (!this.activeAdminId || !this.administrations.has(this.activeAdminId)) {
+          throw new Error("Geen actieve administratie geselecteerd.");
+        }
+        return this.administrations.get(this.activeAdminId);
+      }
+
+      upsertSubjectInPip(subjectId, { role = "operator", mfaVerified = false, allowedAdmins = ["*"] } = {}) {
+        this.pipStore.set(subjectId, {
+          subjectId,
+          role,
+          mfaVerified: Boolean(mfaVerified),
+          allowedAdmins: new Set(allowedAdmins)
+        });
+      }
+
+      evaluatePdp({ subjectId, action, companyId, amountEur = 0 }) {
+        const roleRank = { viewer: 1, operator: 2, admin: 3 };
+        const subject = this.pipStore.get(subjectId) || {
+          subjectId,
+          role: "viewer",
+          mfaVerified: false,
+          allowedAdmins: new Set()
+        };
+
+        const policy = this.papPolicies.find((p) => p.action === action);
+        if (!policy) {
+          return { permit: false, reason: `Geen XACML-policy gevonden voor actie '${action}'.` };
+        }
+        if (!policy.allowedEnvs.includes(this.env)) {
+          return { permit: false, reason: `Actie '${action}' niet toegestaan in omgeving '${this.env}'.` };
+        }
+        if (companyId && !subject.allowedAdmins.has("*") && !subject.allowedAdmins.has(companyId)) {
+          return {
+            permit: false,
+            reason: `Subject '${subjectId}' heeft geen autorisatie voor administratie '${companyId}'.`
+          };
+        }
+        if ((roleRank[subject.role] || 0) < (roleRank[policy.minRole] || 99)) {
+          return {
+            permit: false,
+            reason: `Onvoldoende rechten (${subject.role} < ${policy.minRole}) voor '${action}'.`
+          };
+        }
+        if (amountEur > policy.requireMfaAboveEur && !subject.mfaVerified) {
+          return {
+            permit: false,
+            reason: `2-factor verificatie vereist voor bedragen boven € ${policy.requireMfaAboveEur.toFixed(2)}.`
+          };
+        }
+        return { permit: true, policyId: policy.id };
+      }
+
+      enforcePep(context) {
+        const decision = this.evaluatePdp(context);
+        this.recordAudit(
+          decision.permit ? "PEP_PERMIT" : "PEP_DENY",
+          decision.permit ? "LAAG" : "GEHEIM",
+          { ...context, reason: decision.reason || "OK" }
+        );
+        if (!decision.permit) {
+          throw new Error(`XACML PEP Blokkade: ${decision.reason}`);
+        }
+        return decision;
+      }
+
+      validateUblXml(xmlString) {
+        const errors = [];
+        const warnings = [];
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(String(xmlString || ""), "application/xml");
+
+        const parseErr = doc.querySelector("parsererror");
+        if (parseErr) {
+          return { valid: false, errors: ["Ongeldige XML-syntaxis"], warnings };
+        }
+
+        const getText = (selector) => {
+          const el = doc.querySelector(selector);
+          return el ? el.textContent.trim() : "";
+        };
+
+        const customizationId = getText("CustomizationID");
+        const profileId = getText("ProfileID");
+        const invoiceId = getText("ID");
+        const issueDate = getText("IssueDate");
+        const currency = getText("DocumentCurrencyCode");
+        const supplierEndpoint = getText("AccountingSupplierParty Party EndpointID");
+        const customerEndpoint = getText("AccountingCustomerParty Party EndpointID");
+        const payableAmount = parseFloat(getText("LegalMonetaryTotal PayableAmount"));
+
+        if (!customizationId.includes("urn:cen.eu:en16931:2017")) {
+          errors.push("Ontbrekende of ongeldige EN16931 / Peppol BIS 3.0 / NLCIUS CustomizationID.");
+        }
+        if (!profileId.includes("urn:fdc:peppol.eu:2017:poacc:billing")) {
+          errors.push("Ontbrekende Peppol BIS Billing ProfileID.");
+        }
+        if (!invoiceId) errors.push("Factuurnummer (cbc:ID) ontbreekt.");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(issueDate)) {
+          errors.push("Factuurdatum (cbc:IssueDate) moet formaat YYYY-MM-DD hebben.");
+        }
+        if (!/^[A-Z]{3}$/.test(currency)) {
+          errors.push("Valutacode (cbc:DocumentCurrencyCode) ontbreekt.");
+        }
+        if (!supplierEndpoint) errors.push("Leverancier Peppol EndpointID ontbreekt.");
+        if (!customerEndpoint) errors.push("Ontvanger Peppol EndpointID ontbreekt.");
+        if (Number.isNaN(payableAmount)) {
+          errors.push("Totaal te betalen bedrag (cbc:PayableAmount) ontbreekt of is ongeldig.");
+        }
+        if (!customizationId.includes("nlcius")) {
+          warnings.push("Document gebruikt generieke Peppol BIS 3.0 zonder expliciete NLCIUS-extensie.");
+        }
+
+        return {
+          valid: errors.length === 0,
+          errors,
+          warnings,
+          summary: {
+            invoiceId,
+            issueDate,
+            currency,
+            supplierEndpoint,
+            customerEndpoint,
+            payableAmount: Number.isNaN(payableAmount) ? 0 : payableAmount
+          }
+        };
+      }
+
+      buildNlciusUblInvoice({
+        invoiceNumber,
+        issueDate = new Date().toISOString().slice(0, 10),
+        dueDate,
+        currency = "EUR",
+        buyerReference,
+        customerName,
+        customerPeppolScheme = "0106",
+        customerPeppolId,
+        lines = []
+      }) {
+        const admin = this.getActiveAdministration();
+        const escXml = (s) =>
+          String(s ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+
+        let totalExcl = 0;
+        let totalVat = 0;
+
+        const lineXml = lines
+          .map((item, idx) => {
+            const qty = Number(item.quantity || 1);
+            const price = Number(item.unitPrice || 0);
+            const vatPct = Number(item.vatPercent ?? 21);
+            const lineExt = +(qty * price).toFixed(2);
+            const lineVat = +(lineExt * (vatPct / 100)).toFixed(2);
+            totalExcl += lineExt;
+            totalVat += lineVat;
+
+            return `
+  <cac:InvoiceLine>
+    <cbc:ID>${idx + 1}</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="HUR">${qty}</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="${escXml(currency)}">${lineExt.toFixed(2)}</cbc:LineExtensionAmount>
+    <cac:Item>
+      <cbc:Name>${escXml(item.description || "Dienstverlening")}</cbc:Name>
+      <cac:ClassifiedTaxCategory>
+        <cbc:ID>${vatPct === 0 ? "Z" : "S"}</cbc:ID>
+        <cbc:Percent>${vatPct.toFixed(2)}</cbc:Percent>
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:ClassifiedTaxCategory>
+    </cac:Item>
+    <cac:Price>
+      <cbc:PriceAmount currencyID="${escXml(currency)}">${price.toFixed(2)}</cbc:PriceAmount>
+    </cac:Price>
+  </cac:InvoiceLine>`;
+          })
+          .join("");
+
+        const payable = +(totalExcl + totalVat).toFixed(2);
+        const calcDue = dueDate || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:nen.nl:nlcius:v1.0</cbc:CustomizationID>
+  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
+  <cbc:ID>${escXml(invoiceNumber)}</cbc:ID>
+  <cbc:IssueDate>${escXml(issueDate)}</cbc:IssueDate>
+  <cbc:DueDate>${escXml(calcDue)}</cbc:DueDate>
+  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>${escXml(currency)}</cbc:DocumentCurrencyCode>
+  <cbc:BuyerReference>${escXml(buyerReference || invoiceNumber)}</cbc:BuyerReference>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cbc:EndpointID schemeID="${escXml(admin.peppolScheme)}">${escXml(admin.peppolIdentifier.split(":")[1] || "")}</cbc:EndpointID>
+      <cac:PartyName><cbc:Name>${escXml(admin.name)}</cbc:Name></cac:PartyName>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty>
+    <cac:Party>
+      <cbc:EndpointID schemeID="${escXml(customerPeppolScheme)}">${escXml(customerPeppolId)}</cbc:EndpointID>
+      <cac:PartyName><cbc:Name>${escXml(customerName)}</cbc:Name></cac:PartyName>
+    </cac:Party>
+  </cac:AccountingCustomerParty>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="${escXml(currency)}">${totalVat.toFixed(2)}</cbc:TaxAmount>
+  </cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="${escXml(currency)}">${totalExcl.toFixed(2)}</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="${escXml(currency)}">${totalExcl.toFixed(2)}</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="${escXml(currency)}">${payable.toFixed(2)}</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="${escXml(currency)}">${payable.toFixed(2)}</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>${lineXml}
+</Invoice>`;
+      }
+
+      recordAudit(eventType, sensitivity = "LAAG", details = {}) {
+        const normalized = {
+          id: crypto.randomUUID(),
+          ts: new Date().toISOString(),
+          sensitivity,
+          eventType,
+          env: this.env,
+          adminId: this.activeAdminId || "none",
+          details
+        };
+
+        const prevSameAdmin = [...this.auditLog]
+          .reverse()
+          .find((entry) => entry.adminId === normalized.adminId);
+        normalized.correlationId = prevSameAdmin ? prevSameAdmin.correlationId : crypto.randomUUID();
+        normalized.sequence = prevSameAdmin ? prevSameAdmin.sequence + 1 : 1;
+
+        this.auditLog.push(normalized);
+        if (this.auditLog.length > 2000) this.auditLog.shift();
+
+        this.eventBus.dispatchEvent(new CustomEvent("audit", { detail: normalized }));
+        return normalized;
+      }
+
+      exportAuditTrailMarkdown({ maxSensitivity = "VERTROUWELIJK" } = {}) {
+        const rank = { LAAG: 1, VERTROUWELIJK: 2, GEHEIM: 3 };
+        const limit = rank[maxSensitivity] || 2;
+        const filtered = this.auditLog.filter((r) => (rank[r.sensitivity] || 1) <= limit);
+
+        const rows = filtered
+          .map(
+            (r) =>
+              `| ${r.ts} | \`${r.sensitivity}\` | \`${r.eventType}\` | \`${r.adminId}\` | \`${r.correlationId.slice(0, 8)}#${r.sequence}\` |`
+          )
+          .join("\n");
+
+        return [
+          `# PvIB Audit Trail — Peppol & eConnect (${this.env.toUpperCase()})`,
+          "",
+          `- **Geëxporteerd (UTC):** ${new Date().toISOString()}`,
+          `- **Maximale gevoeligheid:** \`${maxSensitivity}\``,
+          `- **Records:** ${filtered.length} van ${this.auditLog.length}`,
+          "",
+          "| Tijdstip (UTC) | Gevoeligheid | Gebeurtenis | Administratie | Correlatie |",
+          "| :--- | :--- | :--- | :--- | :--- |",
+          rows || "| _Geen records binnen dit gevoeligheidsniveau_ | - | - | - | - |",
+          ""
+        ].join("\n");
+      }
+
+      lockAndPurge() {
+        this.credentials.appKey = "";
+        this.credentials.apiSecret = "";
+        this.credentials.accessToken = "";
+        this.credentials.tokenExpiresAt = 0;
+        this.recordAudit("PEPPOL_VAULT_LOCKED", "GEHEIM", { reason: "lockWorkspace" });
+      }
+    }
+
+    /* =========================================================================
+     * 2. BUG- & DIAGNOSEROUTINE
+     * ========================================================================= */
+    function runPeppolBugRoutine(lane, { subjectId = "current-user", testAmountEur = 423.5 } = {}) {
+      const report = {
+        timestamp: new Date().toISOString(),
+        env: lane?.env || "onbekend",
+        checks: [],
+        recentErrors: [],
+        ok: true
+      };
+
+      const addCheck = (name, passed, detail) => {
+        if (!passed) report.ok = false;
+        report.checks.push({ name, status: passed ? "PASS" : "FAIL", detail });
+      };
+
+      if (!lane) {
+        addCheck("Instantie", false, "PeppolEConnectLane is niet geïnitialiseerd.");
+        return report;
+      }
+
+      const hasAppKey = Boolean(lane.credentials?.appKey);
+      const hasSecret = Boolean(lane.credentials?.apiSecret);
+      const tokenValid =
+        Boolean(lane.credentials?.accessToken) &&
+        Date.now() < Number(lane.credentials?.tokenExpiresAt || 0) - 15000;
+
+      addCheck(
+        "OTAP & Credentials (RAM)",
+        hasAppKey && hasSecret,
+        `Omgeving=${lane.env}, AppKey=${hasAppKey ? "aanwezig" : "ONTBREEKT"}, ` +
+          `ApiSecret=${hasSecret ? "aanwezig" : "ONTBREEKT"}, OAuthToken=${tokenValid ? "geldig" : "niet/verlopen"}`
+      );
+
+      let activeAdmin = null;
+      try {
+        activeAdmin = lane.getActiveAdministration();
+        addCheck(
+          "Actieve Administratie",
+          true,
+          `Bedrijfs-ID=${activeAdmin.companyId}, PeppolID=${activeAdmin.peppolIdentifier}`
+        );
+      } catch (err) {
+        addCheck("Actieve Administratie", false, err.message);
+      }
+
+      const pdpSend = lane.evaluatePdp({
+        subjectId,
+        action: "peppol:send",
+        companyId: activeAdmin?.companyId || null,
+        amountEur: testAmountEur
+      });
+      addCheck(
+        "XACML PDP (peppol:send)",
+        pdpSend.permit,
+        pdpSend.permit ? `Toegestaan via policy ${pdpSend.policyId}` : pdpSend.reason
+      );
+
+      if (activeAdmin) {
+        try {
+          const sampleXml = lane.buildNlciusUblInvoice({
+            invoiceNumber: "BUGCHECK-001",
+            customerName: "Diagnose Relatie",
+            customerPeppolScheme: "0106",
+            customerPeppolId: "12345678",
+            lines: [{ description: "Diagnoseregel", quantity: 1, unitPrice: 100, vatPercent: 21 }]
+          });
+          const val = lane.validateUblXml(sampleXml);
+          addCheck(
+            "UBL / NLCIUS Builder & Validator",
+            val.valid,
+            val.valid ? `Geldig (${val.warnings.length} waarschuwingen)` : val.errors.join(" | ")
+          );
+        } catch (err) {
+          addCheck("UBL / NLCIUS Builder & Validator", false, err.message);
+        }
+      } else {
+        addCheck("UBL / NLCIUS Builder & Validator", false, "Overgeslagen: geen actieve administratie.");
+      }
+
+      const errorEvents = new Set([
+        "OAUTH_FAILED",
+        "PSB_API_ERROR",
+        "PEP_DENY",
+        "UBL_VALIDATION_FAILED"
+      ]);
+      report.recentErrors = (lane.auditLog || [])
+        .filter((entry) => errorEvents.has(entry.eventType))
+        .slice(-10)
+        .map((entry) => ({
+          ts: entry.ts,
+          eventType: entry.eventType,
+          adminId: entry.adminId,
+          correlation: `${entry.correlationId.slice(0, 8)}#${entry.sequence}`,
+          reason: entry.details?.reason || entry.details?.status || entry.details?.errors || "-"
+        }));
+
+      lane.recordAudit("BUG_ROUTINE_EXECUTED", report.ok ? "LAAG" : "VERTROUWELIJK", {
+        ok: report.ok,
+        failedChecks: report.checks.filter((c) => c.status === "FAIL").map((c) => c.name)
+      });
+
+      return report;
+    }
+
+    function formatBugReportMarkdown(report) {
+      const checkRows = report.checks
+        .map((c) => `| ${c.name} | **${c.status}** | ${c.detail} |`)
+        .join("\n");
+
+      const errRows = report.recentErrors
+        .map(
+          (e) =>
+            `| ${e.ts} | \`${e.eventType}\` | \`${e.adminId}\` | \`${e.correlation}\` | ${JSON.stringify(e.reason)} |`
+        )
+        .join("\n");
+
+      return [
+        `# Peppol Bug- & Diagnoserapport (${report.env.toUpperCase()})`,
+        "",
+        `- **Tijdstip (UTC):** ${report.timestamp}`,
+        `- **Algehele status:** ${report.ok ? "OK (geen blokkerende fouten)" : "FOUTEN GEDETECTEERD"}`,
+        "",
+        "## 1. Uitgevoerde checks",
+        "",
+        "| Controle | Status | Detail |",
+        "| :--- | :--- | :--- |",
+        checkRows,
+        "",
+        "## 2. Laatste foutmeldingen in Audit Trail",
+        "",
+        "| Tijdstip (UTC) | Gebeurtenis | Administratie | Correlatie | Oorzaak |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+        errRows || "| _Geen recente fouten geregistreerd_ | - | - | - | - |",
+        ""
+      ].join("\n");
+    }
+
+    /* =========================================================================
+     * 3. PEPPOL BUGTRACKER ENGINE
+     * ========================================================================= */
+    class PeppolBugTracker {
+      constructor(lane, { autoListen = true } = {}) {
+        this.lane = lane;
+        this.tickets = new Map();
+        this.fingerprints = new Map();
+        this.seq = 1;
+        this.errorEvents = new Set([
+          "OAUTH_FAILED",
+          "PSB_API_ERROR",
+          "PEP_DENY",
+          "UBL_VALIDATION_FAILED"
+        ]);
+
+        if (autoListen && this.lane?.eventBus) {
+          this.lane.eventBus.addEventListener("audit", (ev) => this.captureAuditEvent(ev.detail));
+        }
+      }
+
+      _makeId() {
+        return `PEP-BUG-${String(this.seq++).padStart(4, "0")}`;
+      }
+
+      _inferSeverity(category, detail = "") {
+        if (category === "OAUTH_FAILED" || category === "PEP_DENY") return "KRITIEK";
+        if (category === "PSB_API_ERROR" || /ONTBREEKT/i.test(detail)) return "HOOG";
+        if (category === "UBL_VALIDATION_FAILED" || /UBL|NLCIUS/i.test(category)) return "MIDDEL";
+        return "LAAG";
+      }
+
+      createOrBumpTicket({
+        title,
+        category = "DIAGNOSE",
+        severity = null,
+        env = this.lane?.env || "onbekend",
+        adminId = this.lane?.activeAdminId || "none",
+        detail = "",
+        correlation = "-"
+      }) {
+        const cleanDetail = String(detail || "").slice(0, 400);
+        const fp = `${env}|${adminId}|${category}|${title}`;
+        const now = new Date().toISOString();
+
+        if (this.fingerprints.has(fp)) {
+          const existing = this.tickets.get(this.fingerprints.get(fp));
+          if (existing && existing.status !== "OPGELOST") {
+            existing.occurrences += 1;
+            existing.lastSeen = now;
+            existing.detail = cleanDetail || existing.detail;
+            if (correlation !== "-") existing.correlation = correlation;
+            return existing;
+          }
+        }
+
+        const ticket = {
+          id: this._makeId(),
+          title: String(title || "Onbekende fout").trim(),
+          category,
+          severity: severity || this._inferSeverity(category, cleanDetail),
+          status: "OPEN",
+          env,
+          adminId,
+          detail: cleanDetail,
+          correlation,
+          occurrences: 1,
+          createdAt: now,
+          lastSeen: now
+        };
+
+        this.tickets.set(ticket.id, ticket);
+        this.fingerprints.set(fp, ticket.id);
+        return ticket;
+      }
+
+      captureAuditEvent(entry) {
+        if (!entry || !this.errorEvents.has(entry.eventType)) return null;
+        const reason =
+          entry.details?.reason ||
+          (entry.details?.status ? `HTTP ${entry.details.status}` : null) ||
+          (Array.isArray(entry.details?.errors) ? entry.details.errors.join(" | ") : null) ||
+          "Audit-fout zonder detail";
+
+        return this.createOrBumpTicket({
+          title: `${entry.eventType} (${entry.adminId})`,
+          category: entry.eventType,
+          env: entry.env,
+          adminId: entry.adminId,
+          detail: reason,
+          correlation: `${String(entry.correlationId || "").slice(0, 8)}#${entry.sequence || 1}`
+        });
+      }
+
+      runDiagnosticsAndTrack(options = {}) {
+        const report = runPeppolBugRoutine(this.lane, options);
+
+        for (const check of report.checks) {
+          if (check.status === "FAIL") {
+            this.createOrBumpTicket({
+              title: `Diagnose FAIL: ${check.name}`,
+              category: "DIAGNOSE_CHECK",
+              env: report.env,
+              adminId: this.lane?.activeAdminId || "none",
+              detail: check.detail
+            });
+          }
+        }
+
+        for (const err of report.recentErrors) {
+          this.createOrBumpTicket({
+            title: `${err.eventType} (${err.adminId})`,
+            category: err.eventType,
+            env: report.env,
+            adminId: err.adminId,
+            detail: typeof err.reason === "string" ? err.reason : JSON.stringify(err.reason),
+            correlation: err.correlation
+          });
+        }
+
+        return report;
+      }
+
+      updateStatus(id, newStatus) {
+        const allowed = new Set(["OPEN", "IN_ONDERZOEK", "OPGELOST", "GEACCEPTEERD"]);
+        if (!allowed.has(newStatus)) throw new Error(`Ongeldige status: ${newStatus}`);
+        const ticket = this.tickets.get(id);
+        if (!ticket) return null;
+        ticket.status = newStatus;
+        ticket.lastSeen = new Date().toISOString();
+        return ticket;
+      }
+
+      listTickets({ status = "ALL", env = "ALL", severity = "ALL" } = {}) {
+        return [...this.tickets.values()]
+          .filter((t) => (status === "ALL" ? true : t.status === status))
+          .filter((t) => (env === "ALL" ? true : t.env === env))
+          .filter((t) => (severity === "ALL" ? true : t.severity === severity))
+          .sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
+      }
+
+      exportMarkdown() {
+        const all = this.listTickets();
+        const openCount = all.filter((t) => t.status === "OPEN" || t.status === "IN_ONDERZOEK").length;
+        const rows = all
+          .map(
+            (t) =>
+              `| \`${t.id}\` | **${t.status}** | \`${t.severity}\` | \`${t.env}\` | \`${t.adminId}\` | ${t.occurrences}x | ${t.title} — ${t.detail} | \`${t.correlation}\` |`
+          )
+          .join("\n");
+
+        return [
+          `# Peppol Bugtracker Overzicht`,
+          "",
+          `- **Gegenereerd (UTC):** ${new Date().toISOString()}`,
+          `- **Totaal tickets:** ${all.length} (waarvan **${openCount}** open/in onderzoek)`,
+          "",
+          "| Ticket | Status | Ernst | OTAP | Administratie | Aantal | Omschrijving & Detail | Correlatie |",
+          "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+          rows || "| _Geen tickets geregistreerd_ | - | - | - | - | - | - | - |",
+          ""
+        ].join("\n");
+      }
+
+      clearResolved() {
+        for (const [id, ticket] of this.tickets.entries()) {
+          if (ticket.status === "OPGELOST") this.tickets.delete(id);
+        }
+      }
+    }
+
+    /* =========================================================================
+     * 4. UI-KOPPELING & INITIALISATIE
+     * ========================================================================= */
+    const peppolLane = new PeppolEConnectLane({ env: "sandbox" });
+    peppolLane.upsertSubjectInPip("current-user", {
+      role: "admin",
+      mfaVerified: true,
+      allowedAdmins: ["*"]
+    });
+    peppolLane.upsertSubjectInPip("operator-no-mfa", {
+      role: "admin",
+      mfaVerified: false,
+      allowedAdmins: ["*"]
+    });
+
+    const tracker = new PeppolBugTracker(peppolLane, { autoListen: true });
+    let lastDiagnosticReport = null;
+    let activePreviewMode = "diag";
+
+    const laneStatusEl = document.getElementById("lane-status");
+    const hdrEnvBadge = document.getElementById("hdr-env-badge");
+    const hdrAdminBadge = document.getElementById("hdr-admin-badge");
+    const previewEl = document.getElementById("markdown-preview");
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function updateHeaderBadges() {
+      const isProd = peppolLane.env === "production";
+      hdrEnvBadge.textContent = `OTAP: ${peppolLane.env.toUpperCase()}`;
+      hdrEnvBadge.className = isProd ? "badge badge-accent" : "badge badge-warn";
+
+      const adminId = peppolLane.activeAdminId || "GEEN";
+      hdrAdminBadge.textContent = `ADMIN: ${adminId}`;
+      hdrAdminBadge.className = peppolLane.activeAdminId ? "badge badge-ok" : "badge";
+    }
+
+    function updatePreview() {
+      if (activePreviewMode === "diag") {
+        previewEl.textContent = lastDiagnosticReport
+          ? formatBugReportMarkdown(lastDiagnosticReport)
+          : 'Klik op "Draai Diagnoseroutine" om het diagnoserapport te genereren.';
+      } else if (activePreviewMode === "bt") {
+        previewEl.textContent = tracker.exportMarkdown();
+      } else {
+        previewEl.textContent = peppolLane.exportAuditTrailMarkdown({ maxSensitivity: "VERTROUWELIJK" });
+      }
+    }
+
+    function renderBugTrackerTable() {
+      const all = tracker.listTickets();
+      const openCount = all.filter((t) => t.status === "OPEN" || t.status === "IN_ONDERZOEK").length;
+      const critCount = all.filter(
+        (t) => (t.severity === "KRITIEK" || t.severity === "HOOG") && t.status !== "OPGELOST"
+      ).length;
+      const resolvedCount = all.filter((t) => t.status === "OPGELOST").length;
+
+      document.getElementById("stat-total").textContent = String(all.length);
+      document.getElementById("stat-open").textContent = String(openCount);
+      document.getElementById("stat-critical").textContent = String(critCount);
+      document.getElementById("stat-resolved").textContent = String(resolvedCount);
+
+      const sumBadge = document.getElementById("bt-summary-badge");
+      sumBadge.textContent = `${openCount} open`;
+      sumBadge.className = openCount > 0 ? "badge badge-accent" : "badge badge-ok";
+
+      const status = document.getElementById("bt-filter-status").value;
+      const env = document.getElementById("bt-filter-env").value;
+      const severity = document.getElementById("bt-filter-severity").value;
+      const rows = tracker.listTickets({ status, env, severity });
+      const tbody = document.getElementById("bt-tbody");
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7">Geen tickets voor dit filter.</td></tr>`;
+        updatePreview();
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (t) => `
+          <tr>
+            <td class="mono"><strong>${escHtml(t.id)}</strong><br/>${t.occurrences}x</td>
+            <td><strong>${escHtml(t.status)}</strong></td>
+            <td class="sev-${escHtml(t.severity)}">${escHtml(t.severity)}</td>
+            <td class="mono">${escHtml(t.env)}<br/>${escHtml(t.adminId)}</td>
+            <td><strong>${escHtml(t.title)}</strong><br/><span>${escHtml(t.detail)}</span></td>
+            <td class="mono">${escHtml(t.correlation)}</td>
+            <td>
+              <div class="actions-cell">
+                <button type="button" class="btn-small" data-bt-id="${escHtml(t.id)}" data-bt-next="IN_ONDERZOEK">Onderzoek</button>
+                <button type="button" class="btn-small" data-bt-id="${escHtml(t.id)}" data-bt-next="OPGELOST">Opgelost</button>
+                <button type="button" class="btn-small" data-bt-id="${escHtml(t.id)}" data-bt-next="GEACCEPTEERD">Accepteer</button>
+              </div>
+            </td>
+          </tr>`
+        )
+        .join("");
+
+      updatePreview();
+    }
+
+    // Event listeners: Configuratie
+    document.getElementById("cfg-env").addEventListener("change", (e) => {
+      const env = peppolLane.setEnvironment(e.target.value);
+      updateHeaderBadges();
+      laneStatusEl.textContent = `OTAP-omgeving gewisseld naar ${env.toUpperCase()} (sessietoken gereset).`;
+      updatePreview();
+    });
+
+    document.getElementById("btn-save-admin").addEventListener("click", () => {
+      const companyId = document.getElementById("cfg-company-id").value.trim();
+      const kvkId = document.getElementById("cfg-kvk-id").value.trim();
+      const appKey = document.getElementById("cfg-app-key").value;
+      const apiSecret = document.getElementById("cfg-api-secret").value;
+
+      try {
+        peppolLane.configureCredentials({ appKey, apiSecret });
+        const admin = peppolLane.registerAdministration({
+          companyId,
+          name: `Administratie ${companyId}`,
+          peppolScheme: "0106",
+          peppolId: kvkId
+        });
+        document.getElementById("cfg-app-key").value = "";
+        document.getElementById("cfg-api-secret").value = "";
+        updateHeaderBadges();
+        laneStatusEl.textContent =
+          `Administratie ${admin.companyId} (${admin.peppolIdentifier}) gekoppeld in ${peppolLane.env.toUpperCase()}. Sleutels staan alleen in RAM.`;
+        updatePreview();
+      } catch (err) {
+        laneStatusEl.textContent = `Fout: ${err.message}`;
+      }
+    });
+
+    // Event listeners: Zelftests / foutsimulaties
+    document.getElementById("btn-sim-pep-deny").addEventListener("click", () => {
+      try {
+        peppolLane.enforcePep({
+          subjectId: "operator-no-mfa",
+          action: "peppol:send",
+          companyId: peppolLane.activeAdminId || "XCBE0004065",
+          amountEur: 4950.0
+        });
+      } catch (err) {
+        laneStatusEl.textContent = `Gesimuleerde blokkade vastgelegd: ${err.message}`;
+      }
+      renderBugTrackerTable();
+    });
+
+    document.getElementById("btn-sim-ubl-err").addEventListener("click", () => {
+      const brokenXml = "<Invoice><ID></ID></Invoice>";
+      const res = peppolLane.validateUblXml(brokenXml);
+      if (!res.valid) {
+        peppolLane.recordAudit("UBL_VALIDATION_FAILED", "VERTROUWELIJK", {
+          errors: res.errors
+        });
+        laneStatusEl.textContent = `UBL-validatiefout geregistreerd (${res.errors.length} fouten).`;
+      }
+      renderBugTrackerTable();
+    });
+
+    document.getElementById("btn-sim-oauth-err").addEventListener("click", () => {
+      peppolLane.recordAudit("OAUTH_FAILED", "GEHEIM", {
+        status: 401,
+        reason: "Ongeldige client_credentials of verlopen App Key (HTTP 401)"
+      });
+      laneStatusEl.textContent = "Gesimuleerde OAuth2-fout (HTTP 401) geregistreerd in bugtracker.";
+      renderBugTrackerTable();
+    });
+
+    // Event listeners: Bugtracker
+    document.getElementById("bt-run-diag-btn").addEventListener("click", () => {
+      lastDiagnosticReport = tracker.runDiagnosticsAndTrack();
+      activePreviewMode = "diag";
+      laneStatusEl.textContent = lastDiagnosticReport.ok
+        ? "Diagnoseroutine voltooid: alle controles geslaagd (PASS)."
+        : "Diagnoseroutine voltooid: één of meer controles gefaald (FAIL) en als ticket vastgelegd.";
+      renderBugTrackerTable();
+    });
+
+    document.getElementById("bt-add-manual-btn").addEventListener("click", () => {
+      const title = document.getElementById("bt-manual-title").value.trim();
+      const detail = document.getElementById("bt-manual-detail").value.trim();
+      const severity = document.getElementById("bt-manual-severity").value;
+      if (!title) return;
+      tracker.createOrBumpTicket({ title, detail, severity, category: "HANDMATIG" });
+      document.getElementById("bt-manual-title").value = "";
+      document.getElementById("bt-manual-detail").value = "";
+      renderBugTrackerTable();
+    });
+
+    document.getElementById("bt-tbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-bt-id]");
+      if (!btn) return;
+      tracker.updateStatus(btn.dataset.btId, btn.dataset.btNext);
+      renderBugTrackerTable();
+    });
+
+    ["bt-filter-status", "bt-filter-env", "bt-filter-severity"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderBugTrackerTable);
+    });
+
+    document.getElementById("bt-clear-resolved-btn").addEventListener("click", () => {
+      tracker.clearResolved();
+      renderBugTrackerTable();
+    });
+
+    document.getElementById("bt-export-md-btn").addEventListener("click", () => {
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`peppol-bugtracker-${stamp}.md`, tracker.exportMarkdown());
+    });
+
+    document.getElementById("bt-export-diag-btn").addEventListener("click", () => {
+      if (!lastDiagnosticReport) lastDiagnosticReport = tracker.runDiagnosticsAndTrack();
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`peppol-diagnose-${stamp}.md`, formatBugReportMarkdown(lastDiagnosticReport));
+      renderBugTrackerTable();
+    });
+
+    document.getElementById("bt-export-audit-btn").addEventListener("click", () => {
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(
+        `peppol-pvib-audit-${stamp}.md`,
+        peppolLane.exportAuditTrailMarkdown({ maxSensitivity: "VERTROUWELIJK" })
+      );
+    });
+
+    document.getElementById("btn-view-diag").addEventListener("click", () => {
+      activePreviewMode = "diag";
+      updatePreview();
+    });
+    document.getElementById("btn-view-bt").addEventListener("click", () => {
+      activePreviewMode = "bt";
+      updatePreview();
+    });
+    document.getElementById("btn-view-audit").addEventListener("click", () => {
+      activePreviewMode = "audit";
+      updatePreview();
+    });
+
+    function lockAndPurgeRam() {
+      peppolLane.lockAndPurge();
+      document.getElementById("cfg-app-key").value = "";
+      document.getElementById("cfg-api-secret").value = "";
+      laneStatusEl.textContent = "RAM gewist: App Key, API Secret en OAuth2-token zijn uit het werkgeheugen verwijderd.";
+      renderBugTrackerTable();
+    }
+
+    document.getElementById("btn-lock-ram").addEventListener("click", lockAndPurgeRam);
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        lockAndPurgeRam();
+      }
+    });
+
+    peppolLane.eventBus.addEventListener("audit", renderBugTrackerTable);
+    updateHeaderBadges();
+    renderBugTrackerTable();
+  </script>
+</body>
+</html>
