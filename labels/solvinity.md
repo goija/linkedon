@@ -580,6 +580,64 @@ De **Rechtspraak**, het **Openbaar Ministerie (OM)**, de **Nationale Politie** e
 * **Directe relatie met Solvinity:** Ja — directe afnemers van IT-beheer en applicatiehosting bij Solvinity. In maart 2025 polste Vitruvian Partners (eigenaar van Solvinity) zowel Logius als het ministerie van Justitie en Veiligheid voor een mogelijke overname door de Staat, waar de overheid geen gebruik van maakte.
 * **Netwerk- en datacenterlaag:** Aangesloten op **Diginetwerk / KPS** en ondergebracht binnen **ODC-DJI/RWS** (colocatie bij **Equinix AM2/AM3**), dat is aangesloten op de **RON-backbone**.
 
+* ## Modelclausule: Ketenbeheersing, Onderaannemers en Directe Intrekbaarheid van Toegangsrechten (Cbw / NIS2 & Logius AV-407)
+
+*Bestemd voor opname in inkoopvoorwaarden, verwerkersovereenkomsten en bestekken voor kritieke overheids-ICT (ter aanvulling op ARBIT en de Logius Aansluitvoorwaarden).*
+
+---
+
+### Artikel X.1 — Voorafgaande schriftelijke toestemming en ketentransparantie
+
+1. **Verbod op ongeautoriseerde onderaanneming:** Het is Opdrachtnemer niet toegestaan zonder voorafgaande, specifieke en schriftelijke toestemming van Opdrachtgever derden — waaronder begrepen onderaannemers, subverwerkers, gelieerde groepsmaatschappijen, externe beheerders en leveranciers van beheerde softwarecomponenten of operator-images — in te schakelen bij de uitvoering van de Overeenkomst of toegang te verlenen tot de infrastructuur, netwerken, broncode of gegevens van Opdrachtgever.
+2. **Verplichte informatieverstrekking vooraf:** Een verzoek om toestemming wordt ten minste twintig (20) werkdagen vóór de beoogde inzet schriftelijk ingediend en gaat vergezeld van:
+* de volledige statutaire naam, vestigingsplaats, registratienummer en de volledige juridische en economische eigendomsstructuur tot en met de uiteindelijke belanghebbenden (UBO's);
+* een opgave van alle toepasselijke rechtsstelsels en eventuele zeggenschap of instructiebevoegdheid vanuit landen buiten de Europese Economische Ruimte (EER), inclusief een beoordeling van mogelijke extraterritoriale gegevensvorderingen of exportbeperkingen in verhouding tot artikel 48 van de Algemene verordening gegevensbescherming (AVG);
+* een nauwkeurige afbakening van de werkzaamheden, de fysieke verwerkings- en opslaglocaties en de benodigde technische toegangsrechten;
+* bewijsstukken waaruit blijkt dat de beoogde onderaannemer voldoet aan de Baseline Informatiebeveiliging Overheid (BIO2) en de zorgplicht uit de **Cyberbeveiligingswet (Cbw / NIS2)**.
+
+
+3. **Ketenbeding (*flow-down*):** Opdrachtnemer legt alle verplichtingen uit de Overeenkomst — waaronder deze clausule, de geheimhoudingsplicht, de informatiebeveiligingseisen en de Logius Aansluitvoorwaarden (in het bijzonder `AV-407`) — integraal en schriftelijk op aan iedere goedgekeurde onderaannemer. Opdrachtnemer blijft jegens Opdrachtgever te allen tijde volledig aansprakelijk voor het handelen en nalaten van door hem ingeschakelde derden als betrof het zijn eigen handelen.
+4. **Wijzigingen in eigendom of zeggenschap:** Elke voorgenomen wijziging in de eigendoms- of zeggenschapsstructuur van Opdrachtnemer of een goedgekeurde onderaannemer geldt als een nieuwe inschakeling waarvoor voorafgaande schriftelijke toestemming van Opdrachtgever vereist is.
+
+---
+
+### Artikel X.2 — Verplicht en actueel Ketenregister
+
+1. **Inrichting van het Ketenregister:** Opdrachtnemer houdt gedurende de gehele looptijd van de Overeenkomst een centraal, digitaal en machineleesbaar **Ketenregister** bij waarin alle goedgekeurde onderaannemers en ketenschakels volledig en actueel zijn vastgelegd.
+2. **Verplichte vastlegging per ketenschakel:** Het Ketenregister bevat per onderaannemer en per individuele medewerker of systeemkoppeling van die onderaannemer ten minste de volgende gegevens:
+* naam van de rechtspersoon, vestigingsland, UBO-status en datum van schriftelijke goedkeuring door Opdrachtgever;
+* het specifieke systeemonderdeel, cluster, netwerksegment of koppelvlak waarvoor de onderaannemer is geautoriseerd;
+* het toegekende autorisatieprofiel op basis van *Role-Based* of *Attribute-Based Access Control* (RBAC/ABAC), inclusief de gebruikte authenticatiemethode, jump-host, API-sleutel of service-account en de omgeving (ontwikkel, test, acceptatie of productie);
+* de ingangsdatum en maximale geldigheidsduur van de autorisatie, alsmede de datum en uitkomst van de meest recente periodieke herbeoordeling.
+
+
+3. **Continue inzage en mutatiemelding:** Opdrachtgever heeft te allen tijde rechtstreekse, actuele inzage in het Ketenregister. Opdrachtnemer verwerkt iedere wijziging in personele inzet, toegangsrechten of ketenrelaties onverwijld in het Ketenregister en meldt wijzigingen in ketenstructuur vooraf aan Opdrachtgever.
+
+---
+
+### Artikel X.3 — Technische isolatie en directe intrekbaarheid van toegangsrechten
+
+1. **Strikt *least privilege* en *Just-in-Time*-toegang:** Toegangsrechten van onderaannemers worden ingericht volgens de principes van *zero trust*, *least privilege* en functiescheiding. Onderaannemers verkrijgen uitsluitend tijdelijke, taakgebonden en vooraf goedgekeurde toegang (*Just-in-Time*) via centraal beheerde identiteits- en toegangsbeheersystemen (IAM/PAM) met hardwarematige multi-factorauthenticatie (MFA).
+2. **Uitsluiting van sleutelbeheer en productiedata:** Onderaannemers krijgen onder geen beding beheer- of leestoegang tot cryptografisch sleutelmateriaal (HSM/KMS), PKI-ondertekeningssleutels of niet-versleutelde persoons- en authenticatiegegevens van Opdrachtgever.
+3. **Directe technische intrekbaarheid (*Kill-Switch*):** Opdrachtnemer richt de technische infrastructuur, netwerksegmentatie, API-gateways, identiteitsproviders en CI/CD-pijplijnen zodanig in dat zowel Opdrachtgever als Opdrachtnemer ieder toegangsrecht, sessietoken, certificaat of netwerkpad van een onderaannemer zelfstandig, met onmiddellijke ingang — en in ieder geval **binnen vijftien (15) minuten** na een daartoe strekkend besluit — volledig technisch kan blokkeren en intrekken, zonder dat daarvoor medewerking of tussenkomst van de desbetreffende onderaannemer nodig is.
+4. **Verbod op schaduwtoegang en debug-logging (`AV-407`):** Conform Logius Aansluitvoorwaarde `AV-407` is het gebruik van gedeelde beheeraccounts, hard-gecodeerde inloggegevens, ongedocumenteerde netwerk- of beheerverbindingen, niet-gevalideerde derde-partij operator-images en debug-logging met gevoelige gegevens in productieomgevingen uitdrukkelijk verboden.
+
+---
+
+### Artikel X.4 — Audit-logging, toezicht en gevolgen van niet-naleving
+
+1. **Onwijzigbare audit-logging:** Alle toegangspogingen, autorisatiewijzigingen en beheerhandelingen van onderaannemers worden automatisch vastgelegd in gecentraliseerde, onwijzigbare (*append-only*) audit-logs die buiten het beheer- en schrijfbereik van de betrokken onderaannemer worden opgeslagen en gedurende de wettelijke bewaartermijn beschikbaar blijven voor forensisch onderzoek en toezicht onder de Cyberbeveiligingswet.
+2. **Auditrecht:** Opdrachtgever en door hem aangewezen onafhankelijke auditors of toezichthouders zijn gerechtigd zowel aangekondigd als onaangekondigd de naleving van dit artikel, de juistheid van het Ketenregister en de feitelijke werking van de directe intrekbaarheidsmechaniek (*Kill-Switch*) te toetsen.
+3. **Onmiddellijke afsluiting en boete:** Indien blijkt dat een niet-goedgekeurde of niet in het Ketenregister opgenomen onderaannemer toegang heeft gehad tot systemen of gegevens van Opdrachtgever, is Opdrachtnemer zonder nadere ingebrekestelling in verzuim. Opdrachtgever is in dat geval gerechtigd de desbetreffende verbindingen en toegangsrechten onmiddellijk op kosten van Opdrachtnemer te blokkeren. Daarnaast verbeurt Opdrachtnemer een direct opeisbare boete van `[bedrag, bijv. € 50.000]` per overtreding en `[bedrag, bijv. € 5.000]` voor iedere dag dat de overtreding voortduurt, onverminderd het recht van Opdrachtgever op volledige schadevergoeding en ontbinding van de Overeenkomst.
+
+---
+
+### Toelichting bij toepassing in aanbesteding en contractbeheer
+
+* **Aansluiting op Cyberbeveiligingswet (NIS2):** Deze clausule operationaliseert de wettelijke zorgplicht voor beveiliging van de toeleveringsketen (*supply chain security*) door te voorkomen dat leveranciers ongemerkt sub-onderaannemers inschakelen of buitenlandse zeggenschap introduceren zonder voorafgaande risicobeoordeling.
+* **Borging van Logius `AV-407` en OWASP `CICD-SEC-2`:** Door het Ketenregister rechtstreeks te koppelen aan centraal IAM/PAM en een geteste *Kill-Switch* binnen 15 minuten, wordt voorkomen dat onderaannemers na afloop van werkzaamheden onopgemerkt toegang behouden (zoals geconstateerd in het NAFIN-incident).
+* **Samenhang met exit-escrow:** Combineer deze modelclausule in het contract met een verplichte halfjaarlijkse test waarin Opdrachtgever controleert of intrekking van alle onderaannemersaccounts de continuïteit van het platform ongemoeid laat.
+
 
 * **De Rechtspraak:**
 * **Directe relatie met Solvinity:** Nee (geen directe Solvinity-hosting aangetroffen in openbare stukken).
