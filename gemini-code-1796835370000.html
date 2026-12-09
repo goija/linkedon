@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none';" />
+  <title>Solid POD Turtle Validator &amp; SHA-256 Integriteitsaudit (Offline / RAM-only)</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #f7f7f7;
+      --bg-code: #f2f2f2;
+      --text-primary: #111111;
+      --text-secondary: #262626;
+      --accent-madder: #a31c1c;
+      --accent-madder-dark: #7d1414;
+      --accent-contrast: #ffffff;
+      --border-strong: #222222;
+      --border-subtle: #595959;
+      --status-ok: #0d4f2b;
+      --status-warn: #5c4300;
+      --status-err: #8f1414;
+      --focus-ring: #a31c1c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 19px;
+      line-height: 1.65;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent-madder);
+      color: var(--accent-contrast);
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      outline: 3px solid var(--text-primary);
+      outline-offset: 3px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    header {
+      border-bottom: 4px solid var(--accent-madder);
+      padding: 1.5rem 1.25rem;
+      background-color: var(--bg-page);
+    }
+
+    .container {
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      margin: 0 0 0.5rem 0;
+      color: var(--text-primary);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem 0;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      line-height: 1.35;
+      margin: 1.1rem 0 0.4rem 0;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin: 0 0 0.9rem 0;
+      max-width: 72ch;
+    }
+
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge-accent {
+      border-color: var(--accent-madder);
+      background-color: var(--accent-madder);
+      color: var(--accent-contrast);
+    }
+
+    main {
+      padding: 1.5rem 1.25rem 3rem 1.25rem;
+    }
+
+    section.card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .field-group {
+      margin-bottom: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+    }
+
+    .hint {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+      max-width: 72ch;
+    }
+
+    input[type="file"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      padding: 0.65rem 0.75rem;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 48px;
+    }
+
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      min-height: 11rem;
+      resize: vertical;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0.65rem 1.15rem;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #e6e6e6;
+    }
+
+    button.btn-primary {
+      background-color: var(--accent-madder);
+      border-color: var(--accent-madder);
+      color: var(--accent-contrast);
+    }
+
+    button.btn-primary:hover {
+      background-color: var(--accent-madder-dark);
+      border-color: var(--accent-madder-dark);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .live-banner {
+      border-left: 6px solid var(--accent-madder);
+      background-color: var(--bg-page);
+      border-top: 2px solid var(--border-subtle);
+      border-right: 2px solid var(--border-subtle);
+      border-bottom: 2px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+
+    .result-article {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      padding: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 2px solid currentColor;
+      margin-bottom: 0.5rem;
+    }
+
+    .status-ok {
+      color: var(--status-ok);
+      background-color: #eef8f2;
+    }
+
+    .status-warn {
+      color: var(--status-warn);
+      background-color: #fdf8e7;
+    }
+
+    .status-err {
+      color: var(--status-err);
+      background-color: #fdf0f0;
+    }
+
+    dl.meta-list {
+      margin: 0.5rem 0 0.75rem 0;
+    }
+
+    dl.meta-list dt {
+      font-weight: 700;
+      margin-top: 0.5rem;
+    }
+
+    dl.meta-list dd {
+      margin: 0.15rem 0 0 0;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      background-color: var(--bg-code);
+      padding: 0.35rem 0.5rem;
+      border-left: 3px solid var(--border-strong);
+    }
+
+    ul.finding-list {
+      margin: 0.5rem 0 0 0;
+      padding-left: 1.25rem;
+    }
+
+    ul.finding-list li {
+      margin-bottom: 0.55rem;
+    }
+
+    details {
+      margin-top: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.75rem;
+      background-color: var(--bg-surface);
+    }
+
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    footer {
+      border-top: 2px solid var(--border-strong);
+      padding: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <a href="#hoofdinhoud" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <header>
+    <div class="container">
+      <h1>Solid POD Turtle Validator &amp; SHA-256 Integriteitsaudit</h1>
+      <p>Zelfstandige client-side validatie voor W3C RDF/Turtle-dossiers (<code>dossier-digid-solvinity-v4.ttl</code>, <code>bronnen-56-v4.ttl</code> en vervolgdossiers) met cryptografische Web Crypto SHA-256-hashing.</p>
+      <div class="badge-bar" role="list" aria-label="Architectuur- en beveiligingswaarborgen">
+        <span class="badge badge-accent" role="listitem">Zero-Cloud / Offline</span>
+        <span class="badge" role="listitem">Alleen RAM (0 opslag)</span>
+        <span class="badge" role="listitem">Web Crypto SHA-256</span>
+        <span class="badge" role="listitem">WCAG 2.2 AAA</span>
+        <span class="badge" role="listitem">0 CDN / 0 innerHTML / 0 eval</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="hoofdinhoud">
+    <div class="container">
+      <div id="aria-status" class="live-banner" role="status" aria-live="polite">
+        Gereed. Selecteer een of meer .ttl-bestanden, plak Turtle-inhoud of haal een .ttl-bron op uit uw Solid POD.
+      </div>
+
+      <section class="card" aria-labelledby="kop-invoer">
+        <h2 id="kop-invoer">1. Bestanden laden uit schijf of Solid POD</h2>
+
+        <div class="field-group">
+          <label for="ttl-files">Kies lokale RDF/Turtle-bestanden (.ttl)</label>
+          <span class="hint">U kunt meerdere bestanden tegelijk selecteren (bijvoorbeeld <code>dossier-digid-solvinity-v4.ttl</code> en <code>bronnen-56-v4.ttl</code>). De SHA-256-hash wordt berekend over de exacte ruwe bestandsbytes.</span>
+          <input id="ttl-files" type="file" accept=".ttl,.turtle,text/turtle,text/plain" multiple />
+        </div>
+
+        <div class="field-group">
+          <label for="pod-url">Optioneel: Solid POD-resource-URI ophalen (alleen op uw verzoek)</label>
+          <span class="hint">Voer een volledige HTTPS- of localhost-URL naar een <code>.ttl</code>-resource in uw Solid POD in. Er worden nooit ongevraagd netwerkverzoeken verstuurd.</span>
+          <input id="pod-url" type="url" placeholder="https://pod.example.org/research/digid-solvinity-v4/bronnen-56-v4.ttl" />
+          <div class="button-row">
+            <button type="button" id="btn-fetch-pod">Haal Solid POD .ttl op</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="ttl-paste">Of plak handmatig RDF/Turtle-broncode voor directe controle</label>
+          <span class="hint">Handig om nieuwe bronvermeldingen of SHACL-regels te testen voordat u ze opslaat in uw Solid POD.</span>
+          <textarea id="ttl-paste" spellcheck="false" placeholder="@prefix dct: &lt;http://purl.org/dc/terms/&gt; ."></textarea>
+          <div class="button-row">
+            <button type="button" id="btn-validate-paste" class="btn-primary">Valideer geplakte Turtle &amp; bereken SHA-256</button>
+            <button type="button" id="btn-speech">Lees samenvatting voor</button>
+            <button type="button" id="btn-clear-ram">Wis werkgeheugen (RAM)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="kop-export">
+        <h2 id="kop-export">2. Integriteitsmanifest en validatierapport exporteren</h2>
+        <p>Genereer op basis van de in RAM gevalideerde bestanden een cryptografisch integriteitsmanifest (<code>MANIFEST_SHA256.txt</code>) of een W3C RDF/Turtle-validatierapport (<code>validatierapport.ttl</code>) om in uw Solid POD op te slaan.</p>
+        <div class="button-row">
+          <button type="button" id="btn-export-manifest" disabled>Download MANIFEST_SHA256.txt</button>
+          <button type="button" id="btn-export-report-ttl" disabled>Download validatierapport.ttl</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="kop-resultaten">
+        <h2 id="kop-resultaten">3. Validatie-uitkomsten en SHA-256-controlesommen</h2>
+        <div id="results-container">
+          <p>Nog geen bestanden gevalideerd in deze sessie.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Alle verwerking vindt uitsluitend plaats in het vluchtige werkgeheugen (RAM) van uw browser. Bij sluiten of verversen van dit tabblad worden alle ingelezen gegevens en hashes volledig gewist.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+       * 1. RAM-ONLY STATE & THROTTLED ARIA LIVE ANNOUNCER
+       * ========================================================================= */
+      const ramState = {
+        records: [],
+        lastAnnounceTime: 0,
+        announceTimer: null
+      };
+
+      const XSD = "http://www.w3.org/2001/XMLSchema#";
+      const RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+      const DCT = "http://purl.org/dc/terms/";
+      const LDP = "http://www.w3.org/ns/ldp#";
+      const PROV = "http://www.w3.org/ns/prov#";
+      const SCHEMA = "https://schema.org/";
+      const RES = "https://solid.example.org/vocab/onderzoek#";
+
+      const ariaBanner = document.getElementById("aria-status");
+      const resultsContainer = document.getElementById("results-container");
+      const fileInput = document.getElementById("ttl-files");
+      const podUrlInput = document.getElementById("pod-url");
+      const pasteArea = document.getElementById("ttl-paste");
+      const btnFetchPod = document.getElementById("btn-fetch-pod");
+      const btnValidatePaste = document.getElementById("btn-validate-paste");
+      const btnSpeech = document.getElementById("btn-speech");
+      const btnClearRam = document.getElementById("btn-clear-ram");
+      const btnExportManifest = document.getElementById("btn-export-manifest");
+      const btnExportReportTtl = document.getElementById("btn-export-report-ttl");
+
+      function announceStatus(message) {
+        const now = Date.now();
+        const minInterval = 600;
+        if (ramState.announceTimer) {
+          clearTimeout(ramState.announceTimer);
+          ramState.announceTimer = null;
+        }
+        const elapsed = now - ramState.lastAnnounceTime;
+        if (elapsed >= minInterval) {
+          ariaBanner.textContent = message;
+          ramState.lastAnnounceTime = now;
+        } else {
+          ramState.announceTimer = setTimeout(function () {
+            ariaBanner.textContent = message;
+            ramState.lastAnnounceTime = Date.now();
+          }, minInterval - elapsed);
+        }
+      }
+
+      /* =========================================================================
+       * 2. WEB CRYPTO SHA-256 BEREKENING
+       * ========================================================================= */
+      async function computeSha256Hex(arrayBuffer) {
+        const digestBuffer = await window.crypto.subtle.digest("SHA-256", arrayBuffer);
+        const bytes = new Uint8Array(digestBuffer);
+        let hex = "";
+        for (let i = 0; i < bytes.length; i++) {
+          hex += bytes[i].toString(16).padStart(2, "0");
+        }
+        return hex;
+      }
+
+      /* =========================================================================
+       * 3. ZELFSTANDIGE W3C TURTLE LEXER & PARSER (0 EVAL, 0 EXTERNE LIBRARIES)
+       * ========================================================================= */
+      function tokenizeTurtle(input) {
+        const tokens = [];
+        let i = 0;
+        const len = input.length;
+
+        function isWs(ch) {
+          return ch === " " || ch === "\t" || ch === "\n" || ch === "\r";
+        }
+
+        function isPNameChar(ch) {
+          return /[A-Za-z0-9_.\-\u00C0-\u024F]/.test(ch);
+        }
+
+        while (i < len) {
+          const ch = input[i];
+
+          if (isWs(ch)) {
+            i++;
+            continue;
+          }
+
+          if (ch === "#") {
+            while (i < len && input[i] !== "\n" && input[i] !== "\r") {
+              i++;
+            }
+            continue;
+          }
+
+          if (ch === "<") {
+            let end = i + 1;
+            while (end < len && input[end] !== ">") {
+              if (input[end] === "\n" || input[end] === "\r") {
+                throw new Error("Onvolledige IRI (<...>) aangetroffen.");
+              }
+              end++;
+            }
+            if (end >= len) {
+              throw new Error("Niet-afgesloten IRI (<...>) aan het einde van het bestand.");
+            }
+            tokens.push({ type: "IRI", value: input.slice(i + 1, end) });
+            i = end + 1;
+            continue;
+          }
+
+          if (ch === "\"" || ch === "'") {
+            const triple = input.slice(i, i + 3) === ch + ch + ch;
+            const delim = triple ? ch + ch + ch : ch;
+            i += delim.length;
+            let strVal = "";
+            let closed = false;
+            while (i < len) {
+              if (input.slice(i, i + delim.length) === delim) {
+                i += delim.length;
+                closed = true;
+                break;
+              }
+              if (input[i] === "\\") {
+                i++;
+                if (i >= len) {
+                  throw new Error("Onvolledige escape-sequentie in stringliteral.");
+                }
+                const esc = input[i];
+                if (esc === "n") strVal += "\n";
+                else if (esc === "r") strVal += "\r";
+                else if (esc === "t") strVal += "\t";
+                else strVal += esc;
+                i++;
+              } else {
+                strVal += input[i];
+                i++;
+              }
+            }
+            if (!closed) {
+              throw new Error("Niet-afgesloten stringliteral (" + delim + ").");
+            }
+            tokens.push({ type: "STRING", value: strVal });
+            continue;
+          }
+
+          if (ch === "^" && input[i + 1] === "^") {
+            tokens.push({ type: "DATATYPE", value: "^^" });
+            i += 2;
+            continue;
+          }
+
+          if (ch === "@") {
+            let end = i + 1;
+            while (end < len && /[A-Za-z0-9\-]/.test(input[end])) {
+              end++;
+            }
+            const word = input.slice(i, end);
+            if (word === "@prefix" || word === "@base") {
+              tokens.push({ type: "DIRECTIVE", value: word });
+            } else if (word.length > 1) {
+              tokens.push({ type: "LANGTAG", value: word.slice(1) });
+            } else {
+              throw new Error("Ongeldige @-notatie.");
+            }
+            i = end;
+            continue;
+          }
+
+          if (ch === ";" || ch === "," || ch === "." || ch === "[" || ch === "]" || ch === "(" || ch === ")") {
+            tokens.push({ type: "PUNCT", value: ch });
+            i++;
+            continue;
+          }
+
+          if (/[0-9+\-]/.test(ch) && (ch !== "-" && ch !== "+" || /[0-9]/.test(input[i + 1] || ""))) {
+            let end = i + 1;
+            while (end < len && /[0-9.eE+\-]/.test(input[end])) {
+              end++;
+            }
+            const numStr = input.slice(i, end);
+            tokens.push({ type: "NUMBER", value: numStr });
+            i = end;
+            continue;
+          }
+
+          if (isPNameChar(ch) || ch === ":") {
+            let end = i;
+            while (end < len && (isPNameChar(input[end]) || input[end] === ":")) {
+              end++;
+            }
+            const raw = input.slice(i, end);
+            if (raw.endsWith(".") && raw.indexOf(":") === -1) {
+              const trimmed = raw.slice(0, -1);
+              if (trimmed === "a" || trimmed === "true" || trimmed === "false") {
+                tokens.push({ type: "KEYWORD", value: trimmed });
+                tokens.push({ type: "PUNCT", value: "." });
+                i = end;
+                continue;
+              }
+            }
+            if (raw.endsWith(".") && raw.indexOf(":") !== -1) {
+              tokens.push({ type: "PNAME", value: raw.slice(0, -1) });
+              tokens.push({ type: "PUNCT", value: "." });
+              i = end;
+              continue;
+            }
+            if (raw === "a" || raw === "true" || raw === "false" || raw === "PREFIX" || raw === "BASE") {
+              tokens.push({ type: "KEYWORD", value: raw });
+            } else if (raw.indexOf(":") !== -1) {
+              tokens.push({ type: "PNAME", value: raw });
+            } else {
+              throw new Error("Onbekend symbool in Turtle-invoer: " + raw);
+            }
+            i = end;
+            continue;
+          }
+
+          throw new Error("Onverwacht teken in Turtle-invoer: " + ch);
+        }
+
+        return tokens;
+      }
+
+      function parseTurtle(input) {
+        const tokens = tokenizeTurtle(input);
+        const prefixes = Object.create(null);
+        const triples = [];
+        let baseUri = "https://pod.example.org/resource";
+        let pos = 0;
+        let bnodeSeq = 0;
+
+        function peek() {
+          return tokens[pos] || null;
+        }
+
+        function next() {
+          return tokens[pos++] || null;
+        }
+
+        function resolveIri(rawIri) {
+          if (rawIri === "") return baseUri;
+          if (rawIri.startsWith("#")) return baseUri + rawIri;
+          if (rawIri.startsWith("./")) return baseUri.replace(/\/[^/]*$/, "/") + rawIri.slice(2);
+          return rawIri;
+        }
+
+        function expandPName(pname) {
+          const idx = pname.indexOf(":");
+          const pfx = pname.slice(0, idx);
+          const local = pname.slice(idx + 1);
+          if (!(pfx in prefixes)) {
+            throw new Error("Onbekende prefix '" + pfx + ":' in " + pname);
+          }
+          return prefixes[pfx] + local;
+        }
+
+        function parseIriOrPName(tok) {
+          if (!tok) throw new Error("Verwachtte IRI of prefixnaam, maar einde bereikt.");
+          if (tok.type === "IRI") return { termType: "NamedNode", value: resolveIri(tok.value) };
+          if (tok.type === "PNAME") return { termType: "NamedNode", value: expandPName(tok.value) };
+          throw new Error("Verwachtte IRI of prefixnaam, kreeg: " + tok.value);
+        }
+
+        function parseBlankNode() {
+          const bnode = { termType: "BlankNode", value: "_:b" + (++bnodeSeq) };
+          const t = peek();
+          if (t && t.type === "PUNCT" && t.value === "]") {
+            next();
+            return bnode;
+          }
+          parsePredicateObjectList(bnode, "]");
+          const closeTok = next();
+          if (!closeTok || closeTok.type !== "PUNCT" || closeTok.value !== "]") {
+            throw new Error("Verwachtte sluithaak ']' voor blank node.");
+          }
+          return bnode;
+        }
+
+        function parseCollection() {
+          const items = [];
+          while (peek() && !(peek().type === "PUNCT" && peek().value === ")")) {
+            items.push(parseObject());
+          }
+          const closeTok = next();
+          if (!closeTok || closeTok.type !== "PUNCT" || closeTok.value !== ")") {
+            throw new Error("Verwachtte sluithaak ')' voor RDF-collectie.");
+          }
+          if (items.length === 0) {
+            return { termType: "NamedNode", value: RDF + "nil" };
+          }
+          let head = null;
+          let prev = null;
+          for (let k = 0; k < items.length; k++) {
+            const node = { termType: "BlankNode", value: "_:b" + (++bnodeSeq) };
+            if (!head) head = node;
+            if (prev) {
+              triples.push({ subject: prev, predicate: { termType: "NamedNode", value: RDF + "rest" }, object: node });
+            }
+            triples.push({ subject: node, predicate: { termType: "NamedNode", value: RDF + "first" }, object: items[k] });
+            prev = node;
+          }
+          triples.push({ subject: prev, predicate: { termType: "NamedNode", value: RDF + "rest" }, object: { termType: "NamedNode", value: RDF + "nil" } });
+          return head;
+        }
+
+        function parseObject() {
+          const tok = next();
+          if (!tok) throw new Error("Verwachtte objectterm, maar einde van bestand bereikt.");
+
+          if (tok.type === "IRI" || tok.type === "PNAME") {
+            return parseIriOrPName(tok);
+          }
+
+          if (tok.type === "PUNCT" && tok.value === "[") {
+            return parseBlankNode();
+          }
+
+          if (tok.type === "PUNCT" && tok.value === "(") {
+            return parseCollection();
+          }
+
+          if (tok.type === "STRING") {
+            let datatype = XSD + "string";
+            let language = "";
+            const after = peek();
+            if (after && after.type === "DATATYPE") {
+              next();
+              const dtNode = parseIriOrPName(next());
+              datatype = dtNode.value;
+            } else if (after && after.type === "LANGTAG") {
+              next();
+              language = after.value;
+              datatype = RDF + "langString";
+            }
+            return { termType: "Literal", value: tok.value, datatype: datatype, language: language };
+          }
+
+          if (tok.type === "NUMBER") {
+            const isDec = tok.value.indexOf(".") !== -1 || tok.value.toLowerCase().indexOf("e") !== -1;
+            return { termType: "Literal", value: tok.value, datatype: XSD + (isDec ? "decimal" : "integer"), language: "" };
+          }
+
+          if (tok.type === "KEYWORD" && (tok.value === "true" || tok.value === "false")) {
+            return { termType: "Literal", value: tok.value, datatype: XSD + "boolean", language: "" };
+          }
+
+          throw new Error("Ongeldig object in Turtle-triple: " + tok.value);
+        }
+
+        function parsePredicateObjectList(subject, endPunct) {
+          while (peek()) {
+            const pPeek = peek();
+            if (pPeek.type === "PUNCT" && pPeek.value === endPunct) {
+              break;
+            }
+            const predTok = next();
+            let predicate;
+            if (predTok.type === "KEYWORD" && predTok.value === "a") {
+              predicate = { termType: "NamedNode", value: RDF + "type" };
+            } else {
+              predicate = parseIriOrPName(predTok);
+            }
+
+            while (peek()) {
+              const obj = parseObject();
+              triples.push({ subject: subject, predicate: predicate, object: obj });
+              const sep = peek();
+              if (sep && sep.type === "PUNCT" && sep.value === ",") {
+                next();
+                continue;
+              }
+              break;
+            }
+
+            const afterObj = peek();
+            if (afterObj && afterObj.type === "PUNCT" && afterObj.value === ";") {
+              while (peek() && peek().type === "PUNCT" && peek().value === ";") {
+                next();
+              }
+              if (peek() && peek().type === "PUNCT" && peek().value === endPunct) {
+                break;
+              }
+              continue;
+            }
+            break;
+          }
+        }
+
+        while (peek()) {
+          const tok = peek();
+          if ((tok.type === "DIRECTIVE" && tok.value === "@prefix") || (tok.type === "KEYWORD" && tok.value === "PREFIX")) {
+            const isAt = tok.type === "DIRECTIVE";
+            next();
+            const pfxTok = next();
+            if (!pfxTok || pfxTok.type !== "PNAME" || !pfxTok.value.endsWith(":")) {
+              throw new Error("Ongeldige prefixdeclaratie.");
+            }
+            const iriTok = next();
+            if (!iriTok || iriTok.type !== "IRI") {
+              throw new Error("Verwachtte <IRI> in prefixdeclaratie.");
+            }
+            prefixes[pfxTok.value.slice(0, -1)] = iriTok.value;
+            if (isAt) {
+              const dot = next();
+              if (!dot || dot.type !== "PUNCT" || dot.value !== ".") {
+                throw new Error("Verwachtte afsluitende punt '.' na @prefix.");
+              }
+            }
+            continue;
+          }
+
+          if ((tok.type === "DIRECTIVE" && tok.value === "@base") || (tok.type === "KEYWORD" && tok.value === "BASE")) {
+            const isAt = tok.type === "DIRECTIVE";
+            next();
+            const iriTok = next();
+            if (!iriTok || iriTok.type !== "IRI") {
+              throw new Error("Verwachtte <IRI> in @base-declaratie.");
+            }
+            baseUri = iriTok.value;
+            if (isAt) {
+              const dot = next();
+              if (!dot || dot.type !== "PUNCT" || dot.value !== ".") {
+                throw new Error("Verwachtte afsluitende punt '.' na @base.");
+              }
+            }
+            continue;
+          }
+
+          let subject;
+          const subjTok = next();
+          if (subjTok.type === "PUNCT" && subjTok.value === "[") {
+            subject = parseBlankNode();
+            if (peek() && peek().type === "PUNCT" && peek().value === ".") {
+              next();
+              continue;
+            }
+          } else {
+            subject = parseIriOrPName(subjTok);
+          }
+
+          parsePredicateObjectList(subject, ".");
+          const endDot = next();
+          if (!endDot || endDot.type !== "PUNCT" || endDot.value !== ".") {
+            throw new Error("Verwachtte afsluitende punt '.' aan het einde van een triple-blok.");
+          }
+        }
+
+        return { prefixes: prefixes, triples: triples };
+      }
+
+      /* =========================================================================
+       * 4. SHACL VALIDATIE-ENGINE (REGELS UIT ONDERZOEK-DOSSIER-SHACL.TTL)
+       * ========================================================================= */
+      function validateShaclRules(parsedGraph) {
+        const findings = [];
+        const bySubject = new Map();
+
+        for (const t of parsedGraph.triples) {
+          const sKey = t.subject.value;
+          if (!bySubject.has(sKey)) {
+            bySubject.set(sKey, { term: t.subject, predicates: new Map() });
+          }
+          const entry = bySubject.get(sKey);
+          const pKey = t.predicate.value;
+          if (!entry.predicates.has(pKey)) {
+            entry.predicates.set(pKey, []);
+          }
+          entry.predicates.get(pKey).push(t.object);
+        }
+
+        function getObjs(entry, pred) {
+          return entry.predicates.get(pred) || [];
+        }
+
+        function hasType(entry, typeIri) {
+          return getObjs(entry, RDF + "type").some(function (o) {
+            return o.termType === "NamedNode" && o.value === typeIri;
+          });
+        }
+
+        function addFinding(severity, shapeName, focusNode, pathLabel, message) {
+          findings.push({
+            severity: severity,
+            shape: shapeName,
+            focusNode: focusNode,
+            path: pathLabel,
+            message: message
+          });
+        }
+
+        const seenBronNummers = new Map();
+
+        for (const [subjId, entry] of bySubject.entries()) {
+          /* Shape 1: OnderzoeksContainerShape (ldp:BasicContainer) */
+          if (hasType(entry, LDP + "BasicContainer")) {
+            if (!hasType(entry, SCHEMA + "Dataset")) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "rdf:type", "Container mist het verplichte type schema:Dataset.");
+            }
+            const titles = getObjs(entry, DCT + "title");
+            if (titles.length !== 1 || titles[0].value.trim().length < 5) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "dct:title", "Onderzoekscontainer moet exact een titel (dct:title) van minimaal 5 tekens bevatten.");
+            }
+            const ids = getObjs(entry, DCT + "identifier");
+            if (ids.length !== 1 || ids[0].value.trim().length < 3) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "dct:identifier", "Onderzoekscontainer vereist een unieke identifier (dct:identifier).");
+            }
+            if (getObjs(entry, DCT + "description").length < 1) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "dct:description", "Onderzoekscontainer vereist een inhoudelijke beschrijving (dct:description).");
+            }
+            if (getObjs(entry, SCHEMA + "version").length !== 1) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "schema:version", "Versieaanduiding (schema:version) is verplicht op containerniveau.");
+            }
+            const created = getObjs(entry, DCT + "created");
+            if (created.length !== 1 || created[0].datatype !== XSD + "date" || !/^\d{4}-\d{2}-\d{2}$/.test(created[0].value)) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "dct:created", "Aanmaakdatum (dct:created) is verplicht als geldig xsd:date (JJJJ-MM-DD).");
+            }
+            const modified = getObjs(entry, DCT + "modified");
+            if (modified.length < 1 || modified[0].datatype !== XSD + "dateTime") {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "dct:modified", "Wijzigingstijdstip (dct:modified) is verplicht als xsd:dateTime.");
+            }
+            if (getObjs(entry, DCT + "language").length < 1) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "dct:language", "Taalcode (dct:language) is verplicht.");
+            }
+            if (getObjs(entry, LDP + "contains").length < 1) {
+              addFinding("Violation", "res:OnderzoeksContainerShape", subjId, "ldp:contains", "Onderzoekscontainer moet ten minste een onderliggende resource bevatten via ldp:contains.");
+            }
+            if (getObjs(entry, PROV + "wasGeneratedBy").length < 1) {
+              addFinding("Warning", "res:OnderzoeksContainerShape", subjId, "prov:wasGeneratedBy", "Aanbeveling: leg herkomst vast via prov:wasGeneratedBy.");
+            }
+          }
+
+          /* Shape 2: GeverifieerdeBronShape (dct:BibliographicResource, niet ldp:BasicContainer) */
+          if (hasType(entry, DCT + "BibliographicResource") && !hasType(entry, LDP + "BasicContainer")) {
+            const nums = getObjs(entry, RES + "bronNummer");
+            if (nums.length !== 1 || nums[0].datatype !== XSD + "integer" || parseInt(nums[0].value, 10) < 1) {
+              addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "res:bronNummer", "Bron mist een verplicht, positief geheel bronnummer (res:bronNummer).");
+            } else {
+              const numVal = parseInt(nums[0].value, 10);
+              if (seenBronNummers.has(numVal)) {
+                addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "res:bronNummer", "Dubbel bronnummer gedetecteerd: nummer " + numVal + " komt al voor bij " + seenBronNummers.get(numVal) + ".");
+              } else {
+                seenBronNummers.set(numVal, subjId);
+              }
+            }
+
+            const titles = getObjs(entry, DCT + "title");
+            if (titles.length !== 1 || titles[0].value.trim().length < 3) {
+              addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "dct:title", "Elke bron moet exact een titel (dct:title) van minimaal 3 tekens bevatten.");
+            }
+
+            const cats = getObjs(entry, RES + "categorie");
+            if (cats.length !== 1 || cats[0].value.trim().length < 3) {
+              addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "res:categorie", "Elke bron moet zijn ingedeeld in exact een categorie (res:categorie).");
+            }
+
+            const pubs = getObjs(entry, DCT + "publisher");
+            if (pubs.length !== 1 || pubs[0].value.trim().length < 2) {
+              addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "dct:publisher", "Elke bron moet een uitgever of bestuursorgaan (dct:publisher) vermelden.");
+            }
+
+            const descs = getObjs(entry, DCT + "description");
+            if (descs.length < 1 || descs[0].value.trim().length < 10) {
+              addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "dct:description", "Elke bron vereist een feitelijke samenvatting (dct:description) van minimaal 10 tekens.");
+            }
+
+            const dates = getObjs(entry, DCT + "date");
+            if (dates.length === 0) {
+              addFinding("Warning", "res:GeverifieerdeBronShape", subjId, "dct:date", "Signaal: bron bevat geen expliciete datum (dct:date).");
+            } else if (dates.length > 1) {
+              addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "dct:date", "Maximaal een dct:date toegestaan per bron.");
+            } else {
+              const d = dates[0];
+              const validDt =
+                (d.datatype === XSD + "date" && /^\d{4}-\d{2}-\d{2}$/.test(d.value)) ||
+                (d.datatype === XSD + "gYearMonth" && /^\d{4}-\d{2}$/.test(d.value)) ||
+                (d.datatype === XSD + "gYear" && /^\d{4}$/.test(d.value));
+              if (!validDt) {
+                addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "dct:date", "Ongeldig datumformaat voor dct:date: verwacht xsd:date, xsd:gYearMonth of xsd:gYear.");
+              }
+            }
+
+            const urls = getObjs(entry, SCHEMA + "url").filter(function (o) { return o.termType === "NamedNode"; });
+            const docIds = getObjs(entry, DCT + "identifier").filter(function (o) { return o.value.trim().length >= 2; });
+            if (urls.length === 0 && docIds.length === 0) {
+              addFinding("Violation", "res:GeverifieerdeBronShape", subjId, "schema:url | dct:identifier", "Elke bron moet herleidbaar zijn via een geldige URL (schema:url) en/of documentkenmerk (dct:identifier).");
+            }
+          }
+
+          /* Shape 3: DeelDocumentShape (schema:DigitalDocument) */
+          if (hasType(entry, SCHEMA + "DigitalDocument")) {
+            const ids = getObjs(entry, DCT + "identifier");
+            if (ids.length !== 1 || !/^[0-9]{2}_[A-Za-z0-9_-]+\.md$/.test(ids[0].value)) {
+              addFinding("Violation", "res:DeelDocumentShape", subjId, "dct:identifier", "Deeldocument mist bestandsnaam volgens patroon 'NN_Naam.md'.");
+            }
+            if (getObjs(entry, DCT + "title").length !== 1) {
+              addFinding("Violation", "res:DeelDocumentShape", subjId, "dct:title", "Deeldocument vereist een titel (dct:title).");
+            }
+            if (getObjs(entry, RES + "cluster").length !== 1) {
+              addFinding("Violation", "res:DeelDocumentShape", subjId, "res:cluster", "Deeldocument moet aan een functioneel cluster (res:cluster) zijn gekoppeld.");
+            }
+          }
+
+          /* Shape 4: SysteemLaagShape */
+          if (hasType(entry, RES + "SysteemLaag")) {
+            const nr = getObjs(entry, RES + "laagNummer");
+            if (nr.length !== 1 || nr[0].datatype !== XSD + "integer" || parseInt(nr[0].value, 10) < 1) {
+              addFinding("Violation", "res:SysteemLaagShape", subjId, "res:laagNummer", "Systeemlaag vereist een geldig laagnummer (res:laagNummer >= 1).");
+            }
+            if (getObjs(entry, DCT + "title").length < 1 || getObjs(entry, RES + "kernbevinding").length < 1) {
+              addFinding("Violation", "res:SysteemLaagShape", subjId, "dct:title / res:kernbevinding", "Systeemlaag vereist zowel titel als kernbevinding.");
+            }
+          }
+
+          /* Shape 5: BuitenlandseKetenschakelShape */
+          if (hasType(entry, RES + "BuitenlandseKetenschakel")) {
+            if (getObjs(entry, DCT + "title").length < 1 || getObjs(entry, RES + "kernbevinding").length < 1) {
+              addFinding("Violation", "res:BuitenlandseKetenschakelShape", subjId, "dct:title / res:kernbevinding", "Buitenlandse ketenschakel vereist titel en kernbevinding.");
+            }
+          }
+
+          /* Shape 6: JuridischeAnalyseShape */
+          if (hasType(entry, RES + "JuridischeAnalyse")) {
+            if (getObjs(entry, RES + "euNorm").length < 1 || getObjs(entry, RES + "vsNorm").length < 1) {
+              addFinding("Violation", "res:JuridischeAnalyseShape", subjId, "res:euNorm / res:vsNorm", "Juridische analyse moet zowel NL/EU-normen als VS/niet-EER-normen vastleggen.");
+            }
+          }
+
+          /* Shape 7: KetenAnalyseShape */
+          if (hasType(entry, RES + "KetenAnalyse")) {
+            if (getObjs(entry, RES + "betrokkenOrganisatie").length < 1) {
+              addFinding("Violation", "res:KetenAnalyseShape", subjId, "res:betrokkenOrganisatie", "Ketenanalyse moet ten minste een publieke organisatie vastleggen.");
+            }
+          }
+
+          /* Shape 8: AanbestedingsKaderShape */
+          if (hasType(entry, RES + "AanbestedingsKader")) {
+            const doel = getObjs(entry, RES + "doelDatum");
+            if (getObjs(entry, RES + "aanbestedingswet").length < 1 || doel.length < 1 || doel[0].datatype !== XSD + "date" || getObjs(entry, RES + "kernWaarborg").length < 1) {
+              addFinding("Violation", "res:AanbestedingsKaderShape", subjId, "res:aanbestedingswet / res:doelDatum / res:kernWaarborg", "Aanbestedingskader mist wettelijke grondslag, xsd:date doelDatum of kernWaarborg.");
+            }
+          }
+        }
+
+        const violations = findings.filter(function (f) { return f.severity === "Violation"; });
+        const warnings = findings.filter(function (f) { return f.severity === "Warning"; });
+
+        return {
+          conforms: violations.length === 0,
+          tripleCount: parsedGraph.triples.length,
+          subjectCount: bySubject.size,
+          bronCount: seenBronNummers.size,
+          violations: violations,
+          warnings: warnings,
+          findings: findings
+        };
+      }
+
+      /* =========================================================================
+       * 5. VERWERKING VAN BESTANDEN, URL'S EN TEKST (0 INNERHTML)
+       * ========================================================================= */
+      async function processTurtleSource(sourceName, arrayBuffer, rawText) {
+        const timestamp = new Date().toISOString();
+        const sha256 = await computeSha256Hex(arrayBuffer);
+        const byteLength = arrayBuffer.byteLength;
+
+        let parseError = null;
+        let report = null;
+
+        try {
+          const parsed = parseTurtle(rawText);
+          report = validateShaclRules(parsed);
+        } catch (err) {
+          parseError = err && err.message ? err.message : String(err);
+        }
+
+        const record = {
+          sourceName: sourceName,
+          timestamp: timestamp,
+          byteLength: byteLength,
+          sha256: sha256,
+          parseError: parseError,
+          report: report
+        };
+
+        ramState.records.unshift(record);
+        renderResults();
+        updateExportButtons();
+
+        if (parseError) {
+          announceStatus("Fout bij ontleden van " + sourceName + ": " + parseError);
+        } else if (report.conforms) {
+          announceStatus("Validatie geslaagd voor " + sourceName + " (" + report.tripleCount + " triples, 0 fouten, " + report.warnings.length + " waarschuwingen). SHA-256 berekend.");
+        } else {
+          announceStatus("Validatie afgekeurd voor " + sourceName + ": " + report.violations.length + " SHACL-overtredingen gevonden.");
+        }
+      }
+
+      function renderResults() {
+        while (resultsContainer.firstChild) {
+          resultsContainer.removeChild(resultsContainer.firstChild);
+        }
+
+        if (ramState.records.length === 0) {
+          const emptyP = document.createElement("p");
+          emptyP.textContent = "Nog geen bestanden gevalideerd in deze sessie.";
+          resultsContainer.appendChild(emptyP);
+          return;
+        }
+
+        for (const rec of ramState.records) {
+          const article = document.createElement("article");
+          article.className = "result-article";
+
+          const heading = document.createElement("h3");
+          heading.textContent = rec.sourceName;
+          article.appendChild(heading);
+
+          const pill = document.createElement("span");
+          pill.className = "status-pill ";
+          if (rec.parseError) {
+            pill.className += "status-err";
+            pill.textContent = "SYNTAXISFOUT — Niet geldig als W3C Turtle";
+          } else if (!rec.report.conforms) {
+            pill.className += "status-err";
+            pill.textContent = "AFGEKEURD — " + rec.report.violations.length + " SHACL-fout(en)";
+          } else if (rec.report.warnings.length > 0) {
+            pill.className += "status-warn";
+            pill.textContent = "GOEDGEKEURD MET SIGNALEN — 0 fouten, " + rec.report.warnings.length + " waarschuwing(en)";
+          } else {
+            pill.className += "status-ok";
+            pill.textContent = "VOLLEDIG GOEDGEKEURD — sh:conforms true";
+          }
+          article.appendChild(pill);
+
+          const dl = document.createElement("dl");
+          dl.className = "meta-list";
+
+          function addMeta(term, def) {
+            const dt = document.createElement("dt");
+            dt.textContent = term;
+            const dd = document.createElement("dd");
+            dd.textContent = def;
+            dl.appendChild(dt);
+            dl.appendChild(dd);
+          }
+
+          addMeta("Web Crypto SHA-256 (hex)", rec.sha256);
+          addMeta("Bestandsgrootte & Tijdstip (UTC)", rec.byteLength + " bytes | " + rec.timestamp);
+
+          if (rec.report) {
+            addMeta(
+              "Graafstatistieken",
+              rec.report.tripleCount + " triples | " + rec.report.subjectCount + " onderwerpen | " + rec.report.bronCount + " genummerde bronnen"
+            );
+          }
+
+          article.appendChild(dl);
+
+          if (rec.parseError) {
+            const errP = document.createElement("p");
+            errP.textContent = "Foutmelding parser: " + rec.parseError;
+            article.appendChild(errP);
+          } else if (rec.report.findings.length > 0) {
+            const details = document.createElement("details");
+            details.open = !rec.report.conforms;
+            const summary = document.createElement("summary");
+            summary.textContent = "Bekijk SHACL-bevindingen (" + rec.report.violations.length + " fouten, " + rec.report.warnings.length + " waarschuwingen)";
+            details.appendChild(summary);
+
+            const ul = document.createElement("ul");
+            ul.className = "finding-list";
+            for (const f of rec.report.findings) {
+              const li = document.createElement("li");
+              li.textContent = "[" + f.severity + "] (" + f.shape + " | pad: " + f.path + ") Onderwerp: " + f.focusNode + " — " + f.message;
+              ul.appendChild(li);
+            }
+            details.appendChild(ul);
+            article.appendChild(details);
+          }
+
+          resultsContainer.appendChild(article);
+        }
+      }
+
+      function updateExportButtons() {
+        const hasRecords = ramState.records.length > 0;
+        btnExportManifest.disabled = !hasRecords;
+        btnExportReportTtl.disabled = !hasRecords;
+      }
+
+      function triggerDownload(filename, mimeType, content) {
+        const blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      /* =========================================================================
+       * 6. GEBEURTENISKOPPELINGEN (EVENT LISTENERS)
+       * ========================================================================= */
+      fileInput.addEventListener("change", async function () {
+        const files = fileInput.files;
+        if (!files || files.length === 0) return;
+        const decoder = new TextDecoder("utf-8", { fatal: false });
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const buf = await f.arrayBuffer();
+          const txt = decoder.decode(buf);
+          await processTurtleSource(f.name, buf, txt);
+        }
+        fileInput.value = "";
+      });
+
+      btnValidatePaste.addEventListener("click", async function () {
+        const raw = pasteArea.value;
+        if (!raw || raw.trim().length === 0) {
+          announceStatus("Plak eerst Turtle-broncode in het tekstveld voordat u valideert.");
+          pasteArea.focus();
+          return;
+        }
+        const encoder = new TextEncoder();
+        const bytes = encoder.encode(raw);
+        await processTurtleSource("handmatige-invoer.ttl", bytes.buffer, raw);
+      });
+
+      btnFetchPod.addEventListener("click", async function () {
+        const targetUrl = podUrlInput.value.trim();
+        if (!targetUrl) {
+          announceStatus("Voer eerst een geldige Solid POD-URL in.");
+          podUrlInput.focus();
+          return;
+        }
+        try {
+          announceStatus("Ophalen van " + targetUrl + "...");
+          const resp = await fetch(targetUrl, {
+            method: "GET",
+            headers: { "Accept": "text/turtle, application/n-triples;q=0.9, text/plain;q=0.8" }
+          });
+          if (!resp.ok) {
+            throw new Error("HTTP-status " + resp.status + " (" + resp.statusText + ")");
+          }
+          const buf = await resp.arrayBuffer();
+          const txt = new TextDecoder("utf-8").decode(buf);
+          const cleanName = targetUrl.split("/").pop() || "solid-pod-resource.ttl";
+          await processTurtleSource(cleanName, buf, txt);
+        } catch (err) {
+          announceStatus("Ophalen uit Solid POD mislukt: " + (err && err.message ? err.message : String(err)));
+        }
+      });
+
+      btnExportManifest.addEventListener("click", function () {
+        if (ramState.records.length === 0) return;
+        const lines = [
+          "# CRYPTOGRAFISCH INTEGRITEITSMANIFEST (WEB CRYPTO SHA-256)",
+          "# Gegenereerd: " + new Date().toISOString(),
+          "# Verwerkingsmodus: Offline / RAM-only",
+          ""
+        ];
+        for (const rec of ramState.records) {
+          const statusStr = rec.parseError
+            ? "SYNTAX_ERROR"
+            : (rec.report.conforms ? "SHACL_CONFORMS_TRUE" : "SHACL_VIOLATIONS_" + rec.report.violations.length);
+          lines.push(rec.sha256 + "  " + rec.sourceName + "  (" + rec.byteLength + " bytes | " + statusStr + " | " + rec.timestamp + ")");
+        }
+        triggerDownload("MANIFEST_SHA256.txt", "text/plain", lines.join("\n") + "\n");
+        announceStatus("MANIFEST_SHA256.txt gedownload.");
+      });
+
+      btnExportReportTtl.addEventListener("click", function () {
+        if (ramState.records.length === 0) return;
+        const ttl = [
+          "@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .",
+          "@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .",
+          "@prefix dct:    <http://purl.org/dc/terms/> .",
+          "@prefix sh:     <http://www.w3.org/ns/shacl#> .",
+          "@prefix crypto: <http://id.loc.gov/vocabulary/preservation/cryptographicHashFunctions/> .",
+          "@prefix res:    <https://solid.example.org/vocab/onderzoek#> .",
+          ""
+        ];
+        ramState.records.forEach(function (rec, idx) {
+          const conforms = !rec.parseError && rec.report.conforms;
+          const safeName = rec.sourceName.replace(/"/g, "\\\"");
+          ttl.push("<#rapport-" + (idx + 1) + ">");
+          ttl.push("    a sh:ValidationReport ;");
+          ttl.push("    dct:title \"Validatierapport voor " + safeName + "\"@nl ;");
+          ttl.push("    dct:created \"" + rec.timestamp + "\"^^xsd:dateTime ;");
+          ttl.push("    crypto:sha256 \"" + rec.sha256 + "\" ;");
+          ttl.push("    res:bestandsgrootteBytes " + rec.byteLength + " ;");
+          ttl.push("    sh:conforms " + (conforms ? "true" : "false") + " .");
+          ttl.push("");
+        });
+        triggerDownload("validatierapport.ttl", "text/turtle", ttl.join("\n"));
+        announceStatus("validatierapport.ttl gedownload.");
+      });
+
+      btnSpeech.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+          announceStatus("Lokale spraaksynthese wordt niet ondersteund door deze browser.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(ariaBanner.textContent);
+        utter.lang = "nl-NL";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      });
+
+      btnClearRam.addEventListener("click", function () {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        ramState.records.length = 0;
+        fileInput.value = "";
+        podUrlInput.value = "";
+        pasteArea.value = "";
+        renderResults();
+        updateExportButtons();
+        announceStatus("Werkgeheugen (RAM) volledig gewist.");
+      });
+    })();
+  </script>
+</body>
+</html>
