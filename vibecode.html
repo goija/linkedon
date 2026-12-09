@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light" data-font="standard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROOILIJN — Kennis- &amp; Archiefplatform voor Ruimtelijke Ordening, Sinds 1967</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & WCAG 2.2 AAA CONTRAST-SYSTEMATIEK
+       - Daglicht Hoog Contrast (Standaard): #FFFFFF / #111111 (> 18:1 contrast)
+       - Nachtmodus Hoog Contrast: #0B0B0B / #FFFFFF (> 19:1 contrast)
+       - Meekrabrood (#A31C1C / #FF7A7A in nachtmodus) & Cartografisch blauw (#0B4F6C / #6EC5E9)
+       ========================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #F7F6F2;
+      --bg-elevated: #EFECE4;
+      --text-primary: #111111;
+      --text-secondary: #2B2B2B;
+      --text-muted: #424242;
+      --accent-red: #A31C1C;
+      --accent-red-bg: #FDF2F2;
+      --accent-blue: #0B4F6C;
+      --accent-blue-bg: #EEF6FA;
+      --border-strong: #111111;
+      --border-subtle: #767676;
+      --focus-ring: #A31C1C;
+
+      --font-serif: "Georgia", "Times New Roman", "Liberation Serif", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+      --base-font-size: 19px;
+      --line-height-body: 1.65;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0B0B0B;
+      --bg-surface: #161616;
+      --bg-elevated: #222222;
+      --text-primary: #FFFFFF;
+      --text-secondary: #EDEDED;
+      --text-muted: #CCCCCC;
+      --accent-red: #FF7A7A;
+      --accent-red-bg: #2B1212;
+      --accent-blue: #6EC5E9;
+      --accent-blue-bg: #102630;
+      --border-strong: #FFFFFF;
+      --border-subtle: #9E9E9E;
+      --focus-ring: #FF7A7A;
+    }
+
+    html[data-font="large"] {
+      --base-font-size: 22px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: var(--line-height-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       FOCUS & SKIP-LINK (WCAG 2.2 AAA: 3px solid focusindicator)
+       ========================================================================== */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 1rem;
+      z-index: 1000;
+      background: var(--accent-red);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-strong);
+    }
+
+    html[data-theme="dark"] .skip-link {
+      color: #0B0B0B;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       HEADER & LEES-/TOEGANKELIJKHEIDSBALK
+       ========================================================================== */
+    .site-header {
+      background-color: var(--bg-surface);
+      border-bottom: 3px solid var(--border-strong);
+      padding: 1rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .brand-mark {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.15rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin: 0;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .brand-title span {
+      color: var(--accent-red);
+    }
+
+    .brand-subtitle {
+      margin: 0.2rem 0 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .a11y-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--bg-page);
+      padding: 0.6rem 0.8rem;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-right: 0.65rem;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .toolbar-group:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .toolbar-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-right: 0.2rem;
+    }
+
+    /* ==========================================================================
+       KNOPPEN & INTERACTIEVE ELEMENTEN (MIN. 44x44px TOUCH TARGETS)
+       ========================================================================== */
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      font-weight: 700;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .btn[aria-pressed="true"],
+    .btn-primary {
+      background-color: var(--accent-red);
+      color: #FFFFFF;
+      border-color: var(--accent-red);
+    }
+
+    html[data-theme="dark"] .btn[aria-pressed="true"],
+    html[data-theme="dark"] .btn-primary {
+      color: #0B0B0B;
+    }
+
+    .btn-blue {
+      background-color: var(--accent-blue);
+      color: #FFFFFF;
+      border-color: var(--accent-blue);
+    }
+
+    html[data-theme="dark"] .btn-blue {
+      color: #0B0B0B;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       FILTER- & ZOEKBALK
+       ========================================================================== */
+    .filter-section {
+      background-color: var(--bg-surface);
+      border-bottom: 2px solid var(--border-strong);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .filter-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .filter-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    @media (max-width: 900px) {
+      .filter-top-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.5rem 0.75rem;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .filter-chips-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .chip-group-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      min-width: 82px;
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: var(--bg-page);
+      border-color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .filter-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       HOOFDINDELING: ARCHIEFLIJST (LINKS) + REDACTIONELE WERKRUIMTE (RECHTS)
+       ========================================================================== */
+    .workspace-layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(310px, 390px) 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       LINKER KOLOM: ARTIKELOVERZICHT / INDEXKAARTEN
+       ========================================================================== */
+    .archive-sidebar {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .sidebar-heading {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      margin: 0 0 0.85rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .article-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .article-card-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-page);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      transition: border-color 0.12s ease;
+    }
+
+    .article-card-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .article-card-btn[aria-current="true"] {
+      border: 3px solid var(--accent-red);
+      background: var(--accent-red-bg);
+    }
+
+    .card-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-red);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .card-author {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .card-coords {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: var(--accent-blue-bg);
+      padding: 0.2rem 0.45rem;
+      border-radius: 3px;
+      align-self: flex-start;
+    }
+
+    .empty-state {
+      background: var(--bg-page);
+      border: 2px dashed var(--border-strong);
+      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       RECHTER KOLOM: ARTIKELWEERGAVE, KAARTVIEWER, MARGINE & EXPORT
+       ========================================================================== */
+    .main-reader-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      min-width: 0;
+    }
+
+    .article-document {
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.75rem 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .article-document {
+        padding: 1.25rem 1rem;
+      }
+    }
+
+    .article-header {
+      border-bottom: 3px solid var(--border-strong);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .article-kicker {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-red);
+      margin-bottom: 0.5rem;
+    }
+
+    .article-title {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      line-height: 1.25;
+      margin: 0 0 0.75rem;
+      color: var(--text-primary);
+    }
+
+    .article-byline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.85rem;
+    }
+
+    .keyword-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .keyword-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .article-abstract {
+      background: var(--bg-surface);
+      border-left: 5px solid var(--accent-red);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .article-body {
+      max-width: 68ch;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: var(--line-height-body);
+    }
+
+    .article-body p {
+      margin: 0 0 1.25rem;
+    }
+
+    .article-body h3 {
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 1.75rem 0 0.65rem;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       MODULE-PANELEN (KAARTREFERENTIE, ANNOTATIE-WERKBANK, BRONEXPORT)
+       ========================================================================== */
+    .module-panel {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 2px solid var(--border-strong);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .module-title {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+    }
+
+    /* ==========================================================================
+       INTERACTIEVE KAARTREFERENTIE-VIEWER
+       ========================================================================== */
+    .map-grid-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .map-grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-frame {
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .map-controls-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .coord-readout {
+      background: var(--accent-blue-bg);
+      border: 2px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .coord-readout-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin: 0 0 0.35rem;
+    }
+
+    .coord-values {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .layer-fieldset {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      margin: 0;
+      background: var(--bg-page);
+    }
+
+    .layer-fieldset legend {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0 0.35rem;
+    }
+
+    .layer-toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .layer-toggle-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent-red);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       ANNOTATIE- & MARGINEWERKBANK (RAM-ONLY)
+       ========================================================================== */
+    .annotation-form {
+      display: grid;
+      grid-template-columns: 220px 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .annotation-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .annotation-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .annotation-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .annotation-item {
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-left: 6px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .annotation-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      background: var(--accent-blue-bg);
+      color: var(--accent-blue);
+      border: 1.5px solid var(--accent-blue);
+      border-radius: 3px;
+      margin-bottom: 0.35rem;
+    }
+
+    .annotation-text {
+      margin: 0 0 0.35rem;
+      font-size: 0.92rem;
+    }
+
+    .annotation-time {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       DIRECTE BRONEXPORT & INTEGRITEITSHASH (SHA-256)
+       ========================================================================== */
+    .export-format-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .hash-box {
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .hash-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-red);
+    }
+
+    .hash-value {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .export-preview {
+      width: 100%;
+      min-height: 210px;
+      max-height: 320px;
+      overflow: auto;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin: 0 0 1rem;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .site-footer {
+      background: var(--bg-surface);
+      border-top: 3px solid var(--border-strong);
+      padding: 1.5rem 1.25rem;
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Directe spronglink voor toetsenbord- en schermlezergebruikers -->
+  <a href="#hoofdinhoud" class="skip-link">Ga direct naar hoofdinhoud</a>
+
+  <!-- ARIA live-regio voor directe aankondiging van filterresultaten, voorleesstatus en exportacties -->
+  <div id="aria-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- SITE HEADER & LEES- EN TOEGANKELIJKHEIDSBALK -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" stroke="currentColor" stroke-width="2.5"/>
+            <line x1="3" y1="16" x2="29" y2="16" stroke="#A31C1C" stroke-width="3"/>
+            <line x1="16" y1="3" x2="16" y2="29" stroke="#0B4F6C" stroke-width="2" stroke-dasharray="3 2"/>
+            <circle cx="16" cy="16" r="3.5" fill="#A31C1C"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title"><span>ROOILIJN</span> — Kennis- &amp; Archiefplatform</h1>
+          <p class="brand-subtitle">Onafhankelijk platform voor Ruimtelijke Ordening, Planologie &amp; Cartografie · Sinds 1967 · Open Access</p>
+        </div>
+      </div>
+
+      <section class="a11y-toolbar" aria-label="Lees- en toegankelijkheidsinstellingen">
+        <!-- Tekstgrootte-schakelaar -->
+        <div class="toolbar-group" role="group" aria-label="Tekstgrootte">
+          <span class="toolbar-label">Tekst:</span>
+          <button type="button" class="btn btn-sm" id="btn-font-standard" aria-pressed="true">19px Standaard</button>
+          <button type="button" class="btn btn-sm" id="btn-font-large" aria-pressed="false">22px Groot</button>
+        </div>
+
+        <!-- Contrastmodus-schakelaar -->
+        <div class="toolbar-group" role="group" aria-label="Contrastmodus">
+          <span class="toolbar-label">Contrast:</span>
+          <button type="button" class="btn btn-sm" id="btn-theme-light" aria-pressed="true">Daglicht</button>
+          <button type="button" class="btn btn-sm" id="btn-theme-dark" aria-pressed="false">Nachtmodus</button>
+        </div>
+
+        <!-- Nederlandse voorleesfunctie via Web Speech API -->
+        <div class="toolbar-group" role="group" aria-label="Voorleesfunctie Nederlands">
+          <span class="toolbar-label">Voorlezen:</span>
+          <button type="button" class="btn btn-sm" id="btn-tts-play" aria-label="Lees actief artikel voor">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg>
+            Afspelen
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-tts-pause" disabled aria-label="Pauzeer voorlezen">Pauzeren</button>
+          <button type="button" class="btn btn-sm" id="btn-tts-stop" disabled aria-label="Stop voorlezen">Stoppen</button>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <!-- FILTER- & ZOEKBALK -->
+  <section class="filter-section" aria-label="Archief doorzoeken en filteren">
+    <div class="filter-container">
+      <div class="filter-top-row">
+        <div class="field-group">
+          <label for="search-input" class="field-label">Zoek op titel, auteur, tekstinhoud, plaatsnaam of RD/WGS84-coördinaten</label>
+          <input type="search" id="search-input" class="text-input" placeholder="Bijv. Oosterschelde, 68420, 1977, energiegemeenschap, Derde Nota...">
+        </div>
+
+        <div class="field-group">
+          <label for="period-select" class="field-label">Periode</label>
+          <select id="period-select" class="select-input">
+            <option value="Alle jaren">Alle jaren (1967–2026)</option>
+            <option value="2020–2026">2020–2026 (Digitaal platform)</option>
+            <option value="2000–2019">2000–2019 (Jaargang 33–52)</option>
+            <option value="1967–1999">1967–1999 (Jaargang 1–32)</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn" id="btn-reset-filters">Filters wissen</button>
+      </div>
+
+      <div class="filter-chips-row">
+        <div class="chip-group" role="group" aria-label="Filter op rubriek" id="rubriek-filter-group">
+          <span class="chip-group-title">Rubriek:</span>
+        </div>
+        <div class="chip-group" role="group" aria-label="Filter op thema" id="thema-filter-group">
+          <span class="chip-group-title">Thema:</span>
+        </div>
+      </div>
+
+      <div class="filter-status-bar">
+        <span id="result-counter">6 van 6 bijdragen weergegeven</span>
+        <span>Open Access · Geen externe trackers · Volledige toetsenbordbediening</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOOFDWERKRUIMTE -->
+  <div class="workspace-layout">
+    <!-- LINKER KOLOM: ARTIKELINDEX -->
+    <aside class="archive-sidebar" aria-label="Gefilterd overzicht van bijdragen">
+      <h2 class="sidebar-heading">
+        <span>Archiefindex</span>
+        <span id="sidebar-count-badge" class="status-pill">6</span>
+      </h2>
+      <ul id="article-list" class="article-list"></ul>
+    </aside>
+
+    <!-- RECHTER KOLOM: HOOFDINHOUD -->
+    <main id="hoofdinhoud" class="main-reader-column" tabindex="-1">
+      <!-- 1. ARTIKEL-LEESOMGEVING -->
+      <article class="article-document" id="article-reader" aria-labelledby="active-article-title">
+        <header class="article-header">
+          <div class="article-kicker" id="active-article-kicker"></div>
+          <h2 class="article-title" id="active-article-title"></h2>
+          <div class="article-byline" id="active-article-byline"></div>
+          <ul class="keyword-list" id="active-article-keywords" aria-label="Trefwoorden"></ul>
+        </header>
+        <div class="article-abstract" id="active-article-abstract"></div>
+        <div class="article-body" id="active-article-body"></div>
+      </article>
+
+      <!-- 2. INTERACTIEVE KAARTREFERENTIE-VIEWER (VECTOR-SCHETS) -->
+      <section class="module-panel" aria-labelledby="map-module-heading">
+        <div class="module-header">
+          <h2 class="module-title" id="map-module-heading">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+              <line x1="9" y1="3" x2="9" y2="18"/>
+              <line x1="15" y1="6" x2="15" y2="21"/>
+            </svg>
+            <span>Kaartreferentie-viewer &amp; Vectorschets</span>
+          </h2>
+          <span class="status-pill" id="map-place-badge"></span>
+        </div>
+
+        <div class="map-grid-layout">
+          <div class="svg-frame" id="map-svg-container" role="img" aria-label="Topografische vectorschets van het plangebied"></div>
+
+          <div class="map-controls-box">
+            <div class="coord-readout">
+              <p class="coord-readout-title">Geodetische Referentie (Amersfoort / RD New)</p>
+              <p class="coord-values" id="coord-readout-text"></p>
+            </div>
+
+            <fieldset class="layer-fieldset">
+              <legend>Cartografische kaartlagen (standaard uit)</legend>
+              <label class="layer-toggle-item" for="layer-rooilijn">
+                <input type="checkbox" id="layer-rooilijn">
+                <span>Kadastrale rooilijn (grens openbaar/privaat)</span>
+              </label>
+              <label class="layer-toggle-item" for="layer-hoogtelijn">
+                <input type="checkbox" id="layer-hoogtelijn">
+                <span>Hoogtelijnen &amp; dijkprofiel (NAP)</span>
+              </label>
+              <label class="layer-toggle-item" for="layer-meetgrid">
+                <input type="checkbox" id="layer-meetgrid">
+                <span>Meetgrid (100 m RD-raster)</span>
+              </label>
+            </fieldset>
+
+            <p id="map-topo-note" style="margin:0; font-size:0.85rem; color:var(--text-secondary);"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ANNOTATIE- & MARGINEWERKBANK (RAM-ONLY) -->
+      <section class="module-panel" aria-labelledby="annotation-module-heading">
+        <div class="module-header">
+          <h2 class="module-title" id="annotation-module-heading">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span>Annotatie- &amp; Marginewerkbank</span>
+          </h2>
+          <span class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Lokaal werkgeheugen (RAM) — geen externe opslag</span>
+          </span>
+        </div>
+
+        <form id="annotation-form" class="annotation-form">
+          <div class="field-group">
+            <label for="annotation-category" class="field-label">Categorielabel</label>
+            <select id="annotation-category" class="select-input">
+              <option value="Methodiek">Methodiek</option>
+              <option value="Kaartkoppeling">Kaartkoppeling</option>
+              <option value="Citaat">Citaat</option>
+              <option value="Bronkritiek">Bronkritiek</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="annotation-input" class="field-label">Kanttekening of bronnotitie bij dit artikel</label>
+            <input type="text" id="annotation-input" class="text-input" placeholder="Noteer een observatie, kadastrale verwijzing of citaat..." required>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Notitie toevoegen</button>
+        </form>
+
+        <div class="annotation-filter-bar" role="group" aria-label="Filter kanttekeningen op categorie" id="annotation-filter-group"></div>
+
+        <ul id="annotation-list" class="annotation-list"></ul>
+      </section>
+
+      <!-- 4. DIRECTE BRONEXPORT & INTEGRITEITSHASH -->
+      <section class="module-panel" aria-labelledby="export-module-heading">
+        <div class="module-header">
+          <h2 class="module-title" id="export-module-heading">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Directe Bronexport &amp; SHA-256 Integriteitshash</span>
+          </h2>
+          <span class="status-pill">Inclusief kaartdata &amp; RAM-notities</span>
+        </div>
+
+        <div class="export-format-tabs" role="group" aria-label="Kies exportformaat" id="export-tabs">
+          <button type="button" class="btn" data-format="md" aria-pressed="true">Markdown Dossier (.md)</button>
+          <button type="button" class="btn" data-format="bib" aria-pressed="false">BibTeX Citatie (.bib)</button>
+          <button type="button" class="btn" data-format="geojson" aria-pressed="false">GeoJSON Kaartreferentie (.geojson)</button>
+          <button type="button" class="btn" data-format="ttl" aria-pressed="false">Linked Data Turtle (.ttl)</button>
+        </div>
+
+        <div class="hash-box">
+          <span class="hash-label">SHA-256 Integriteitshash (Web Crypto API · Live berekend):</span>
+          <span class="hash-value" id="sha256-output">Berekenen...</span>
+        </div>
+
+        <pre class="export-preview" id="export-preview-box" tabindex="0" aria-label="Voorvertoning van het exportbestand"></pre>
+
+        <div class="export-actions">
+          <button type="button" class="btn btn-blue" id="btn-copy-export">Kopieer naar klembord</button>
+          <button type="button" class="btn btn-primary" id="btn-download-export">Download bestand</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>ROOILIJN</strong> — Digitaal Kennis- &amp; Archiefplatform voor Ruimtelijke Ordening (1967–2026). Open Access onder CC BY 4.0 met bronvermelding.
+      </div>
+      <div>
+        WCAG 2.2 AAA Hoog-Contrast Interface · Zelfstandige client-side architectuur
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================================
+         1. REDACTIONEEL CORPUS (6 PLANOLOGISCHE ARTIKELEN MET KAARTREFERENTIES)
+         ========================================================================== */
+      const ARTICLES = [
+        {
+          id: "rl-2025-01",
+          title: "De kadastrale rooilijn en waterstaatsgrenzen langs de Oosterschelde en Tholen (1906–2026)",
+          authors: ["Dr. ir. H.M. van der Meer", "Mr. J.C. Koster"],
+          year: 2025,
+          period: "2020–2026",
+          volume: "Jaargang 58",
+          issue: "Nr. 2",
+          rubriek: "Artikelen",
+          thema: "Water & Kustbeheer",
+          keywords: ["Kadastrale rooilijn", "Waterstaatsgrens", "Oosterschelde", "Tholen", "Dijkversterking"],
+          coords: {
+            place: "Sint-Maartensdijk / Pluimpot, Tholen",
+            rdX: 64820,
+            rdY: 394610,
+            lat: 51.5342,
+            lon: 4.0785,
+            topoNote: "Overgang tussen binnendijkse polderverkaveling, de voormalige havengeul De Pluimpot en de buitendijkse waterstaatszone."
+          },
+          mapVariant: "dike-coast",
+          abstract: "Waar de kadastrale rooilijn in de stad de scheiding markeert tussen privé-eigendom en openbare straat, vormt zij langs de Zeeuwse zeedijken een juridisch spanningsveld tussen eigendomsrecht, waterveiligheid en natuurherstel.",
+          sections: [
+            {
+              heading: "Juridische gelaagdheid van de dijkvoet",
+              paragraphs: [
+                "Sinds de invoering van het moderne kadaster en de opeenvolgende Waterstaatswetten in de vroege twintigste eeuw zijn de grenzen langs de Oosterschelde voortdurend in beweging. Bij de kadastrale herziening van 1906 rond Sint-Maartensdijk en de voormalige zeearm De Pluimpot werd de grens tussen particulier polderland en het domein van het waterschap vastgelegd op basis van de toenmalige teen van de dijk.",
+                "Met de recente dijkversterkingsprogramma's en de invoering van de Omgevingswet schuift het ruimtebeslag van de waterkering landinwaarts op. De klassieke tweedeling tussen 'openbaar waterstaatswerk' en 'privaat agrarisch perceel' blijkt ontoereikend wanneer dubbele dijken, kwelzones en zoute teelt worden geïntegreerd in één kustzone."
+              ]
+            },
+            {
+              heading: "Naar een dynamische rooilijn in het kustlandschap",
+              paragraphs: [
+                "Vergelijkend archiefonderzoek van leggerkaarten uit 1906, 1958 en 2024 toont aan dat het strikt vasthouden aan statische perceelslijnen leidt tot versnipperd beheer. Planologen en waterstaatsjuristen pleiten daarom voor een gelaagde rooilijnsystematiek: een vaste eigendomsgrens in het kadaster gecombineerd met een adaptieve beheercontour die meebeweegt met zeespiegelstijging en sedimentatie."
+              ]
+            }
+          ]
+        },
+        {
+          id: "rl-2024-04",
+          title: "Energiegemeenschappen als nieuw ruimtelijk gemeengoed in Nederlandse woonwijken",
+          authors: ["Dr. S. El-Idrissi", "Ir. T.B. Vermeulen"],
+          year: 2024,
+          period: "2020–2026",
+          volume: "Jaargang 57",
+          issue: "Nr. 4",
+          rubriek: "Themadossiers",
+          thema: "Energiegemeenschappen",
+          keywords: ["Energiegemeenschappen", "Commons", "Netcongestie", "Wijktransitie", "Openbare ruimte"],
+          coords: {
+            place: "Lunetten-Zuid, Utrecht",
+            rdX: 138150,
+            rdY: 452940,
+            lat: 52.0641,
+            lon: 5.1348,
+            topoNote: "Naoorlogse bloemkoolwijk met collectieve binnenhoven, buurtbatterijlocatie en hoogspannings- en spoorcorridor."
+          },
+          mapVariant: "urban-commons",
+          abstract: "De energietransitie vraagt niet alleen om nieuwe kabels en transformatorhuisjes, maar herdefinieert het eigendom en beheer van de wijkruimte. Hoe krijgen lokale energiecoöperaties een volwaardige plek in het omgevingsplan?",
+          sections: [
+            {
+              heading: "Ruimteclaim van de decentrale energie-infrastructuur",
+              paragraphs: [
+                "In dichtbebouwde woonwijken zoals het Utrechtse Lunetten lopen lokale opwek en warmtenetten tegen de fysieke grenzen van de ondergrond en de openbare buitenruimte aan. Waar energie voorheen een onzichtbare nutsvoorziening was, eisen buurtbatterijen, warmtebuffers en collectieve dakinstallaties nu zichtbare vierkante meters op het maaiveld.",
+                "Wanneer bewoners zich verenigen in een energiegemeenschap ontstaat een tussenvorm tussen privaat eigendom en gemeentelijk domein: het ruimtelijk gemeengoed (commons). De traditionele rooilijn tussen woningblok en stoep wordt hierdoor een onderhandelingsruimte voor collectieve techniek."
+              ]
+            },
+            {
+              heading: "Planologische verankering in het omgevingsplan",
+              paragraphs: [
+                "Uit analyse van twaalf Nederlandse pilotwijken blijkt dat gemeenten worstelen met de juridische borging van coöperatief beheer. Door in het omgevingsplan specifieke functieaanduidingen voor energie-commons op te nemen en erfpachtvoorwaarden te koppelen aan maatschappelijke meerwaarde, kunnen energiegemeenschappen duurzaam worden verankerd zonder dat de toegankelijkheid van de publieke ruimte onder druk komt."
+              ]
+            }
+          ]
+        },
+        {
+          id: "rl-2016-03",
+          title: "Middeleeuwse perceelsstructuren en stadsuitbreiding in Nederlandse vestingsteden",
+          authors: ["Prof. dr. E.A.J. de Vries"],
+          year: 2016,
+          period: "2000–2019",
+          volume: "Jaargang 49",
+          issue: "Nr. 3",
+          rubriek: "Artikelen",
+          thema: "Stedelijke Morfologie",
+          keywords: ["Stedelijke morfologie", "Vestingsteden", "Perceelsstructuur", "Naarden", "Historische geografie"],
+          coords: {
+            place: "Vesting Naarden, Noord-Holland",
+            rdX: 139620,
+            rdY: 478410,
+            lat: 52.2953,
+            lon: 5.1619,
+            topoNote: "Dubbele omwalling met bastions en middeleeuws strokenpatroon rond de Grote Kerk en de Marktstraat."
+          },
+          mapVariant: "fortress-grid",
+          abstract: "Onder de geometrische zeventiende-eeuwse vestingwerken van steden als Naarden en Brielle schuilt een veel ouder middeleeuws verkavelingspatroon dat tot op de dag van vandaag de rooilijnen en bouwblokken dicteert.",
+          sections: [
+            {
+              heading: "Persistentie van de smalle diepe kavel",
+              paragraphs: [
+                "Morfologisch onderzoek van de kadastrale minuutplans uit 1832 in combinatie met archeologische opgravingen toont een opmerkelijke continuïteit in de binnensteden van Hollandse en Stichtse vestingsteden. De smalle, diepe huispercelen haaks op de hoofdstraten stammen veelal uit de dertiende en veertiende eeuw en reflecteren de oorspronkelijke ontginningsrichting van het omliggende veen- of zandgebied.",
+                "Zelfs na grootschalige verwoestingen en de aanleg van de Oud- en Nieuw-Nederlandse vestingstelsels bleven de funderingslijnen en achtererven gehandhaafd. De rooilijn fungeerde eeuwenlang als het meest stabiele geheugen van de stad."
+              ]
+            },
+            {
+              heading: "Lessen voor hedendaagse binnenstedelijke verdichting",
+              paragraphs: [
+                "Bij hedendaagse transformatieopgaven in historische binnensteden wordt vaak gekozen voor samenvoeging van percelen tot grootschalige bouwvolumes. De morfologische geschiedenis laat echter zien dat juist de fijnmazige parcellering zorgt voor aanpassingsvermogen door de eeuwen heen: individuele panden kunnen wisselen van functie zonder dat het stedelijk weefsel zijn leesbaarheid verliest."
+              ]
+            }
+          ]
+        },
+        {
+          id: "rl-1977-02",
+          title: "Groeikernen van de toekomst: planologische lessen uit de Derde Nota Ruimtelijke Ordening (1977)",
+          authors: ["Drs. W.J. van den Berg", "Ir. L.P. Groenendijk"],
+          year: 1977,
+          period: "1967–1999",
+          volume: "Jaargang 10",
+          issue: "Nr. 2",
+          rubriek: "Archief (1967–2020)",
+          thema: "Stedelijke Morfologie",
+          keywords: ["Derde Nota", "Groeikernen", "Gebundelde deconcentratie", "Verstedelijking", "1977"],
+          coords: {
+            place: "Zoetermeer — Centrum-West & Meerzicht",
+            rdX: 93410,
+            rdY: 452180,
+            lat: 52.0574,
+            lon: 4.4872,
+            topoNote: "Overgang tussen de droogmakerijverkaveling van de Meerpolder en de hoogstedelijke groeikernstructuur uit de jaren zeventig."
+          },
+          mapVariant: "growth-core",
+          abstract: "In 1977 verscheen Rooilijn voor het eerst onder zijn huidige naam, gelijktijdig met de Verstedelijkingsnota. Een kritische analyse van het groeikernenbeleid en de vraag of gebundelde deconcentratie het Groene Hart daadwerkelijk ontziet.",
+          sections: [
+            {
+              heading: "Gebundelde deconcentratie op de tekentafel",
+              paragraphs: [
+                "Met de verschijning van de Derde Nota over de Ruimtelijke Ordening — en in het bijzonder deel 2, de Verstedelijkingsnota — kiest de rijksoverheid voor een strakke geleiding van de suburbanisatie. Groeikernen zoals Zoetermeer, Purmerend, Nieuwegein en Almere moeten de overloop uit de grote steden opvangen om ongebreidelde aantasting van het Groene Hart te voorkomen.",
+                "De snelheid waarmee deze nieuwe stadsdelen uit de polderklei worden gestampt, roept echter fundamentele vragen op over de sociale en ruimtelijke kwaliteit van de woonomgeving. De scheiding van verkeerssoorten, hoogbouw naast woonerven en de grote schaal van de infrastructuur leiden tot een radicale breuk met de historische polderstructuur."
+              ]
+            },
+            {
+              heading: "Afstand tussen wonen en werken",
+              paragraphs: [
+                "Een eerste evaluatie van de pendelstromen laat zien dat de werkgelegenheid in de groeikernen achterblijft bij de woningbouwproductie. Zonder gelijktijdige investeringen in hoogwaardig openbaar vervoer en binnenstedelijke herstructurering dreigt het groeikernenbeleid nieuwe automobiliteit op te wekken in plaats van deze te beteugelen."
+              ]
+            }
+          ]
+        },
+        {
+          id: "rl-2022-05",
+          title: "Buitendijkse slikken, platen en schelpdierpercelen: kartering tussen land en water",
+          authors: ["Dr. M.C. Lindeman", "Ing. R.A. Hoekstra"],
+          year: 2022,
+          period: "2020–2026",
+          volume: "Jaargang 55",
+          issue: "Nr. 5",
+          rubriek: "Signalementen",
+          thema: "Historische Cartografie",
+          keywords: ["Historische cartografie", "Schelpdierpercelen", "Getijdenzone", "Waddenzee", "Kartering"],
+          coords: {
+            place: "Vlieter & Lutjeswaard, Waddenzee",
+            rdX: 136480,
+            rdY: 554120,
+            lat: 52.9746,
+            lon: 5.1094,
+            topoNote: "Intergetijdengebied met droogvallende zandplaten, prielen en afgepaalde mossel- en oesterpercelen."
+          },
+          mapVariant: "tidal-flats",
+          abstract: "Hoe teken je een eigendoms- of gebruiksrecht in op een plek die tweemaal per etmaal onder water verdwijnt? Een verkenning van hydrografische karteringsmethoden en visserijpercelen in het Waddengebied.",
+          sections: [
+            {
+              heading: "Het karteren van een veranderlijke bodem",
+              paragraphs: [
+                "Traditionele topografische en kadastrale kaarten veronderstellen een stabiel aardoppervlak waarop vaste grenspunten kunnen worden ingemeten. In het getijdengebied van de Waddenzee en de Zeeuwse delta verplaatsen geulen en zandbanken zich echter voortdurend onder invloed van stroming en stormvloeden.",
+                "Historische visserijkaarten uit de negentiende eeuw tonen hoe landmeters en hydrografen gebruikmaakten van kruispeilingen op kerktorens op de vaste wal om schelpdierpercelen en vissersstaken in het open water te positioneren."
+              ]
+            },
+            {
+              heading: "Van houten baken tot RTK-GNSS",
+              paragraphs: [
+                "Tegenwoordig worden percelen voor mosselzaadinvanginstallaties en natuurherstelprojecten vastgelegd met hoogwaardige satellietplaatsbepaling in het Rijksdriehoeksstelsel. Toch blijft de spanning tussen juridische afbakening en ecologische dynamiek bestaan: een beschermde zeegrasbank of oesterrif laat zich niet dwingen binnen een rechthoekig coördinatenpolygoon."
+              ]
+            }
+          ]
+        },
+        {
+          id: "rl-2011-01",
+          title: "Toegankelijke openbare ruimte en het verdwijnen van de fysieke stoepgrens",
+          authors: ["Dr. A.N.B. Verhoeven"],
+          year: 2011,
+          period: "2000–2019",
+          volume: "Jaargang 44",
+          issue: "Nr. 1",
+          rubriek: "Recensies",
+          thema: "Kadastrale Grenspalen",
+          keywords: ["Shared space", "Toegankelijkheid", "Stoepgrens", "Geleidelijnen", "Openbare ruimte"],
+          coords: {
+            place: "Laweiplein & Stationsweg, Drachten",
+            rdX: 202640,
+            rdY: 569320,
+            lat: 53.1088,
+            lon: 6.0967,
+            topoNote: "Gelijkvloers verblijfs- en verkeersplein zonder traditionele stoepranden, voorzien van tactiele gidslijnen."
+          },
+          mapVariant: "shared-space",
+          abstract: "Het ontwerpconcept 'Shared Space' verwijdert stoepranden, verkeersborden en fysieke scheidslijnen om verkeersdeelnemers tot onderling oogcontact te dwingen. Maar wat betekent het verdwijnen van de stoepgrens voor blinde en slechtziende voetgangers?",
+          sections: [
+            {
+              heading: "De stoeprand als oriëntatie-anker",
+              paragraphs: [
+                "In de eerste decennia van de eenentwintigste eeuw won het concept van de gedeelde openbare ruimte (Shared Space) snel terrein in Nederlandse dorps- en stadscentra, met het Friese Drachten als internationaal bekend voorbeeld. Door hoogteverschillen tussen rijbaan en trottoir weg te nemen, ontstaat een ruimtelijk beeld dat sterk doet denken aan het vooroorlogse straatprofiel waarin gevel tot gevel één geheel vormde.",
+                "Voor mensen met een visuele beperking is de verhoogde stoeprand echter geen vrijblijvend esthetisch detail, maar een onmisbare fysieke rooilijn die veiligheid en oriëntatie biedt tussen de veilige voetgangerszone en het gemotoriseerde verkeer."
+              ]
+            },
+            {
+              heading: "Inclusief ontwerp voorbij de opheffing van grenzen",
+              paragraphs: [
+                "In deze bespreking van recente ontwerppraktijken wordt geconcludeerd dat het slechten van fysieke barrières alleen bijdraagt aan een inclusieve stad wanneer dit gepaard gaat met heldere tactiele contrasten, doorgaande gidslijnen en een eenduidige obstakelvrije looproute langs de gevelrooilijn."
+              ]
+            }
+          ]
+        }
+      ];
+
+      const RUBRIEKEN = [
+        "Alle",
+        "Artikelen",
+        "Themadossiers",
+        "Recensies",
+        "Signalementen",
+        "Archief (1967–2020)"
+      ];
+
+      const THEMAS = [
+        "Alle",
+        "Historische Cartografie",
+        "Water & Kustbeheer",
+        "Energiegemeenschappen",
+        "Stedelijke Morfologie",
+        "Kadastrale Grenspalen"
+      ];
+
+      const ANNOTATION_CATEGORIES = [
+        "Alle",
+        "Methodiek",
+        "Kaartkoppeling",
+        "Citaat",
+        "Bronkritiek"
+      ];
+
+      /* ==========================================================================
+         2. APPLICATIESTATUS (VOLLEDIG IN RAM — GEEN EXTERNE OPSLAG)
+         ========================================================================== */
+      const state = {
+        searchQuery: "",
+        selectedRubriek: "Alle",
+        selectedThema: "Alle",
+        selectedPeriod: "Alle jaren",
+        activeArticleId: ARTICLES[0].id,
+        mapLayers: {
+          rooilijn: false,    // Standaard UIT (0-state by default)
+          hoogtelijn: false,  // Standaard UIT
+          meetgrid: false     // Standaard UIT
+        },
+        annotationsByArticle: {
+          "rl-2025-01": [
+            {
+              id: "ann-init-1",
+              category: "Kaartkoppeling",
+              text: "Vergelijk RD X=64820, Y=394610 met het kadastraal minuutplan Sint-Maartensdijk Sectie C (1832) voor de exacte ligging van de oude havengeul.",
+              timestamp: "09-12-2026 18:10"
+            }
+          ]
+        },
+        annotationFilter: "Alle",
+        exportFormat: "md",
+        currentExportContent: ""
+      };
+
+      /* ==========================================================================
+         3. VEILIGE DOM-HULPFUNCTIES (GEEN innerHTML)
+         ========================================================================== */
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function createEl(tag, options) {
+        const el = document.createElement(tag);
+        if (!options) return el;
+        if (options.className) el.className = options.className;
+        if (options.text !== undefined) el.textContent = options.text;
+        if (options.attrs) {
+          Object.keys(options.attrs).forEach(function (k) {
+            el.setAttribute(k, options.attrs[k]);
+          });
+        }
+        return el;
+      }
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            el.setAttribute(k, attrs[k]);
+          });
+        }
+        return el;
+      }
+
+      function announce(message) {
+        const liveRegion = document.getElementById("aria-live-status");
+        liveRegion.textContent = "";
+        window.setTimeout(function () {
+          liveRegion.textContent = message;
+        }, 40);
+      }
+
+      /* ==========================================================================
+         4. FILTEREN & ZOEKEN
+         ========================================================================== */
+      function getFilteredArticles() {
+        const q = state.searchQuery.trim().toLowerCase();
+
+        return ARTICLES.filter(function (art) {
+          if (state.selectedRubriek !== "Alle" && art.rubriek !== state.selectedRubriek) {
+            return false;
+          }
+          if (state.selectedThema !== "Alle" && art.thema !== state.selectedThema) {
+            return false;
+          }
+          if (state.selectedPeriod !== "Alle jaren" && art.period !== state.selectedPeriod) {
+            return false;
+          }
+          if (q.length > 0) {
+            const bodyText = art.sections
+              .map(function (s) {
+                return s.heading + " " + s.paragraphs.join(" ");
+              })
+              .join(" ");
+
+            const haystack = [
+              art.title,
+              art.authors.join(" "),
+              art.abstract,
+              bodyText,
+              art.rubriek,
+              art.thema,
+              String(art.year),
+              art.volume,
+              art.keywords.join(" "),
+              art.coords.place,
+              String(art.coords.rdX),
+              String(art.coords.rdY),
+              String(art.coords.lat),
+              String(art.coords.lon)
+            ]
+              .join(" ")
+              .toLowerCase();
+
+            if (!haystack.includes(q)) {
+              return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      function getActiveArticle() {
+        return (
+          ARTICLES.find(function (a) {
+            return a.id === state.activeArticleId;
+          }) || ARTICLES[0]
+        );
+      }
+
+      /* ==========================================================================
+         5. RENDEREN VAN FILTERCHIPS & ARCHIEFLIJST
+         ========================================================================== */
+      function renderFilterChips() {
+        const rubriekGroup = document.getElementById("rubriek-filter-group");
+        clearNode(rubriekGroup);
+        rubriekGroup.appendChild(createEl("span", { className: "chip-group-title", text: "Rubriek:" }));
+
+        RUBRIEKEN.forEach(function (rub) {
+          const isPressed = state.selectedRubriek === rub;
+          const btn = createEl("button", {
+            className: "filter-chip",
+            text: rub,
+            attrs: {
+              type: "button",
+              "aria-pressed": String(isPressed)
+            }
+          });
+          btn.addEventListener("click", function () {
+            state.selectedRubriek = rub;
+            updateArchiveView(true);
+          });
+          rubriekGroup.appendChild(btn);
+        });
+
+        const themaGroup = document.getElementById("thema-filter-group");
+        clearNode(themaGroup);
+        themaGroup.appendChild(createEl("span", { className: "chip-group-title", text: "Thema:" }));
+
+        THEMAS.forEach(function (thm) {
+          const isPressed = state.selectedThema === thm;
+          const btn = createEl("button", {
+            className: "filter-chip",
+            text: thm,
+            attrs: {
+              type: "button",
+              "aria-pressed": String(isPressed)
+            }
+          });
+          btn.addEventListener("click", function () {
+            state.selectedThema = thm;
+            updateArchiveView(true);
+          });
+          themaGroup.appendChild(btn);
+        });
+      }
+
+      function renderArticleList(filtered, shouldAnnounce) {
+        const listEl = document.getElementById("article-list");
+        const counterEl = document.getElementById("result-counter");
+        const badgeEl = document.getElementById("sidebar-count-badge");
+
+        clearNode(listEl);
+
+        const countText = filtered.length + " van " + ARTICLES.length + " bijdragen weergegeven";
+        counterEl.textContent = countText;
+        badgeEl.textContent = String(filtered.length);
+
+        if (shouldAnnounce) {
+          announce("Filter bijgewerkt: " + countText + ".");
+        }
+
+        if (filtered.length === 0) {
+          const emptyLi = createEl("li", { className: "empty-state" });
+          emptyLi.appendChild(
+            createEl("p", {
+              text: "Geen archiefstukken gevonden voor deze combinatie van zoektermen en filters."
+            })
+          );
+          const resetBtn = createEl("button", {
+            className: "btn btn-primary",
+            text: "Alle filters herstellen",
+            attrs: { type: "button" }
+          });
+          resetBtn.addEventListener("click", resetAllFilters);
+          emptyLi.appendChild(resetBtn);
+          listEl.appendChild(emptyLi);
+          return;
+        }
+
+        filtered.forEach(function (art) {
+          const li = createEl("li");
+          const isCurrent = art.id === state.activeArticleId;
+          const btn = createEl("button", {
+            className: "article-card-btn",
+            attrs: {
+              type: "button",
+              "aria-current": isCurrent ? "true" : "false"
+            }
+          });
+
+          const topMeta = createEl("div", { className: "card-meta-top" });
+          topMeta.appendChild(createEl("span", { text: art.rubriek + " · " + art.year }));
+          topMeta.appendChild(createEl("span", { text: art.volume + ", " + art.issue }));
+
+          const titleSpan = createEl("span", { className: "card-title", text: art.title });
+          const authorSpan = createEl("span", {
+            className: "card-author",
+            text: art.authors.join(", ") + " — " + art.thema
+          });
+          const coordSpan = createEl("span", {
+            className: "card-coords",
+            text: "RD X: " + art.coords.rdX + " · Y: " + art.coords.rdY
+          });
+
+          btn.appendChild(topMeta);
+          btn.appendChild(titleSpan);
+          btn.appendChild(authorSpan);
+          btn.appendChild(coordSpan);
+
+          btn.addEventListener("click", function () {
+            stopSpeech();
+            state.activeArticleId = art.id;
+            renderArticleList(getFilteredArticles(), false);
+            renderActiveArticle();
+            renderMapViewer();
+            renderAnnotations();
+            updateExportPanel();
+            announce("Artikel geopend: " + art.title);
+          });
+
+          li.appendChild(btn);
+          listEl.appendChild(li);
+        });
+      }
+
+      /* ==========================================================================
+         6. RENDEREN VAN ACTIEF ARTIKEL
+         ========================================================================== */
+      function renderActiveArticle() {
+        const art = getActiveArticle();
+
+        const kicker = document.getElementById("active-article-kicker");
+        kicker.textContent =
+          art.rubriek + " · Thema: " + art.thema + " · " + art.volume + " (" + art.year + "), " + art.issue;
+
+        document.getElementById("active-article-title").textContent = art.title;
+
+        const byline = document.getElementById("active-article-byline");
+        clearNode(byline);
+        byline.appendChild(createEl("span", { text: "Auteur(s): " + art.authors.join(", ") }));
+        byline.appendChild(createEl("span", { text: "Plangebied: " + art.coords.place }));
+        byline.appendChild(createEl("span", { text: "Licentie: Open Access (CC BY 4.0)" }));
+
+        const kwList = document.getElementById("active-article-keywords");
+        clearNode(kwList);
+        art.keywords.forEach(function (kw) {
+          kwList.appendChild(createEl("li", { className: "keyword-tag", text: kw }));
+        });
+
+        document.getElementById("active-article-abstract").textContent = art.abstract;
+
+        const bodyContainer = document.getElementById("active-article-body");
+        clearNode(bodyContainer);
+
+        art.sections.forEach(function (sec) {
+          bodyContainer.appendChild(createEl("h3", { text: sec.heading }));
+          sec.paragraphs.forEach(function (paraText) {
+            bodyContainer.appendChild(createEl("p", { text: paraText }));
+          });
+        });
+      }
+
+      /* ==========================================================================
+         7. INTERACTIEVE KAARTREFERENTIE-VIEWER (INLINE VECTOR-SVG)
+         ========================================================================== */
+      function renderMapViewer() {
+        const art = getActiveArticle();
+        const container = document.getElementById("map-svg-container");
+        clearNode(container);
+
+        document.getElementById("map-place-badge").textContent = art.coords.place;
+        document.getElementById("coord-readout-text").textContent =
+          "RD X: " +
+          art.coords.rdX +
+          " m  |  RD Y: " +
+          art.coords.rdY +
+          " m\nWGS84: " +
+          art.coords.lat.toFixed(4) +
+          "° N, " +
+          art.coords.lon.toFixed(4) +
+          "° E";
+        document.getElementById("map-topo-note").textContent = "Topografische duiding: " + art.coords.topoNote;
+
+        const svg = createSvgEl("svg", {
+          viewBox: "0 0 600 380",
+          "aria-label": "Cartografische vectorschets van " + art.coords.place
+        });
+
+        // Achtergrondvlak
+        svg.appendChild(
+          createSvgEl("rect", {
+            x: "0",
+            y: "0",
+            width: "600",
+            height: "380",
+            fill: "var(--bg-surface)"
+          })
+        );
+
+        // Basis-topografie per artikelvariant
+        const baseGroup = createSvgEl("g", { id: "base-topography" });
+
+        if (art.mapVariant === "dike-coast") {
+          // Oosterschelde watervlak links, polder rechts
+          baseGroup.appendChild(
+            createSvgEl("path", {
+              d: "M 0,0 L 245,0 C 260,110 215,240 235,380 L 0,380 Z",
+              fill: "var(--accent-blue-bg)"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("text", {
+              x: "45",
+              y: "185",
+              fill: "var(--accent-blue)",
+              "font-size": "14",
+              "font-weight": "bold"
+            })
+          ).textContent = "OOSTERSCHELDE";
+          baseGroup.appendChild(
+            createSvgEl("text", {
+              x: "355",
+              y: "110",
+              fill: "var(--text-primary)",
+              "font-size": "13",
+              "font-weight": "bold"
+            })
+          ).textContent = "Polder Oud-Vossemeer / Tholen";
+          // Polderverkaveling
+          baseGroup.appendChild(
+            createSvgEl("path", {
+              d: "M 265,90 L 580,75 M 255,190 L 580,180 M 250,290 L 580,285 M 410,20 L 400,360",
+              stroke: "var(--border-subtle)",
+              "stroke-width": "1.5"
+            })
+          );
+        } else if (art.mapVariant === "urban-commons") {
+          // Stedelijk bouwblok & binnenhof
+          baseGroup.appendChild(
+            createSvgEl("rect", {
+              x: "90",
+              y: "70",
+              width: "420",
+              height: "240",
+              fill: "var(--bg-elevated)",
+              stroke: "var(--border-strong)",
+              "stroke-width": "2"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("rect", {
+              x: "160",
+              y: "130",
+              width: "280",
+              height: "120",
+              fill: "var(--accent-blue-bg)",
+              stroke: "var(--accent-blue)",
+              "stroke-width": "1.5"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("text", {
+              x: "205",
+              y: "195",
+              fill: "var(--accent-blue)",
+              "font-size": "13",
+              "font-weight": "bold"
+            })
+          ).textContent = "COLLECTIEF ENERGIEHOF";
+        } else if (art.mapVariant === "fortress-grid") {
+          // Bastion-omwalling & historisch stratenpatroon
+          baseGroup.appendChild(
+            createSvgEl("polygon", {
+              points: "300,35 495,120 495,260 300,345 105,260 105,120",
+              fill: "var(--bg-elevated)",
+              stroke: "var(--border-strong)",
+              "stroke-width": "2.5"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("path", {
+              d: "M 175,190 L 425,190 M 300,85 L 300,295 M 235,120 L 235,260 M 365,120 L 365,260",
+              stroke: "var(--border-subtle)",
+              "stroke-width": "1.8"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("text", {
+              x: "245",
+              y: "178",
+              fill: "var(--text-primary)",
+              "font-size": "12",
+              "font-weight": "bold"
+            })
+          ).textContent = "VESTINGKERN";
+        } else if (art.mapVariant === "growth-core") {
+          // Droogmakerijraster vs. groeikern-as
+          baseGroup.appendChild(
+            createSvgEl("path", {
+              d: "M 40,60 L 560,60 M 40,140 L 560,140 M 40,220 L 560,220 M 40,300 L 560,300 M 180,20 L 180,360 M 360,20 L 360,360",
+              stroke: "var(--border-subtle)",
+              "stroke-width": "1.5"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("rect", {
+              x: "210",
+              y: "100",
+              width: "210",
+              height: "160",
+              fill: "var(--bg-elevated)",
+              stroke: "var(--border-strong)",
+              "stroke-width": "2"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("text", {
+              x: "235",
+              y: "185",
+              fill: "var(--text-primary)",
+              "font-size": "13",
+              "font-weight": "bold"
+            })
+          ).textContent = "GROEIKERN CENTRUM";
+        } else if (art.mapVariant === "tidal-flats") {
+          // Waddenzee getijdengeul & droogvallende plaat
+          baseGroup.appendChild(
+            createSvgEl("rect", {
+              x: "0",
+              y: "0",
+              width: "600",
+              height: "380",
+              fill: "var(--accent-blue-bg)"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("ellipse", {
+              cx: "310",
+              cy: "190",
+              rx: "175",
+              ry: "95",
+              fill: "var(--bg-elevated)",
+              stroke: "var(--border-strong)",
+              "stroke-width": "2"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("text", {
+              x: "235",
+              y: "195",
+              fill: "var(--text-primary)",
+              "font-size": "13",
+              "font-weight": "bold"
+            })
+          ).textContent = "DROOGVALLENDE PLAAT";
+        } else {
+          // Shared Space straatprofiel van gevel tot gevel
+          baseGroup.appendChild(
+            createSvgEl("rect", {
+              x: "40",
+              y: "40",
+              width: "520",
+              height: "75",
+              fill: "var(--bg-elevated)",
+              stroke: "var(--border-strong)",
+              "stroke-width": "2"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("rect", {
+              x: "40",
+              y: "265",
+              width: "520",
+              height: "75",
+              fill: "var(--bg-elevated)",
+              stroke: "var(--border-strong)",
+              "stroke-width": "2"
+            })
+          );
+          baseGroup.appendChild(
+            createSvgEl("text", {
+              x: "215",
+              y: "195",
+              fill: "var(--text-primary)",
+              "font-size": "13",
+              "font-weight": "bold"
+            })
+          ).textContent = "GELIJKVLOERSE PLEINRUIMTE";
+        }
+
+        svg.appendChild(baseGroup);
+
+        // LAAG 1 (OPTIE): MEETGRID (100m RD-RASTER)
+        if (state.mapLayers.meetgrid) {
+          const gridGroup = createSvgEl("g", { id: "layer-grid-group" });
+          for (let gx = 60; gx <= 540; gx += 60) {
+            gridGroup.appendChild(
+              createSvgEl("line", {
+                x1: String(gx),
+                y1: "20",
+                x2: String(gx),
+                y2: "360",
+                stroke: "var(--accent-blue)",
+                "stroke-width": "1",
+                "stroke-dasharray": "4 4"
+              })
+            );
+          }
+          for (let gy = 40; gy <= 340; gy += 60) {
+            gridGroup.appendChild(
+              createSvgEl("line", {
+                x1: "20",
+                y1: String(gy),
+                x2: "580",
+                y2: String(gy),
+                stroke: "var(--accent-blue)",
+                "stroke-width": "1",
+                "stroke-dasharray": "4 4"
+              })
+            );
+          }
+          svg.appendChild(gridGroup);
+        }
+
+        // LAAG 2 (OPTIE): HOOGTELIJNEN & DIJKPROFIEL (NAP)
+        if (state.mapLayers.hoogtelijn) {
+          const contourGroup = createSvgEl("g", { id: "layer-contour-group" });
+          contourGroup.appendChild(
+            createSvgEl("path", {
+              d: "M 225,10 C 245,120 200,245 220,370",
+              fill: "none",
+              stroke: "var(--accent-blue)",
+              "stroke-width": "2.5"
+            })
+          );
+          contourGroup.appendChild(
+            createSvgEl("path", {
+              d: "M 275,10 C 295,120 250,245 270,370",
+              fill: "none",
+              stroke: "var(--accent-blue)",
+              "stroke-width": "2"
+            })
+          );
+          const napLabel = createSvgEl("text", {
+            x: "282",
+            y: "45",
+            fill: "var(--accent-blue)",
+            "font-size": "12",
+            "font-weight": "bold"
+          });
+          napLabel.textContent = "+4.80 m NAP (Kruinhoogte)";
+          contourGroup.appendChild(napLabel);
+          svg.appendChild(contourGroup);
+        }
+
+        // LAAG 3 (OPTIE): KADASTRALE ROOILIJN
+        if (state.mapLayers.rooilijn) {
+          const rooilijnGroup = createSvgEl("g", { id: "layer-rooilijn-group" });
+          rooilijnGroup.appendChild(
+            createSvgEl("path", {
+              d: "M 248,10 C 266,115 222,242 242,370",
+              fill: "none",
+              stroke: "var(--accent-red)",
+              "stroke-width": "4"
+            })
+          );
+          const rlLabel = createSvgEl("text", {
+            x: "256",
+            y: "345",
+            fill: "var(--accent-red)",
+            "font-size": "13",
+            "font-weight": "bold"
+          });
+          rlLabel.textContent = "KADASTRALE ROOILIJN";
+          rooilijnGroup.appendChild(rlLabel);
+          svg.appendChild(rooilijnGroup);
+        }
+
+        // VASTE REFERENTIEPUNT-MARKER (RD COÖRDINAAT)
+        const markerGroup = createSvgEl("g");
+        markerGroup.appendChild(
+          createSvgEl("circle", {
+            cx: "300",
+            cy: "190",
+            r: "8",
+            fill: "var(--accent-red)",
+            stroke: "var(--bg-page)",
+            "stroke-width": "2.5"
+          })
+        );
+        const markerText = createSvgEl("text", {
+          x: "314",
+          y: "195",
+          fill: "var(--text-primary)",
+          "font-size": "12",
+          "font-weight": "bold"
+        });
+        markerText.textContent = "RD (" + art.coords.rdX + ", " + art.coords.rdY + ")";
+        markerGroup.appendChild(markerText);
+        svg.appendChild(markerGroup);
+
+        // NOORDPIJL (RECHTSBOVEN)
+        const northGroup = createSvgEl("g", { transform: "translate(545, 42)" });
+        northGroup.appendChild(
+          createSvgEl("circle", {
+            cx: "0",
+            cy: "0",
+            r: "22",
+            fill: "var(--bg-page)",
+            stroke: "var(--border-strong)",
+            "stroke-width": "2"
+          })
+        );
+        northGroup.appendChild(
+          createSvgEl("polygon", {
+            points: "0,-15 6,8 0,3 -6,8",
+            fill: "var(--accent-red)"
+          })
+        );
+        const nTxt = createSvgEl("text", {
+          x: "-5",
+          y: "-17",
+          fill: "var(--text-primary)",
+          "font-size": "11",
+          "font-weight": "bold"
+        });
+        nTxt.textContent = "N";
+        northGroup.appendChild(nTxt);
+        svg.appendChild(northGroup);
+
+        // SCHAALBALK (LINKSONDER)
+        const scaleGroup = createSvgEl("g", { transform: "translate(24, 342)" });
+        scaleGroup.appendChild(
+          createSvgEl("rect", {
+            x: "0",
+            y: "0",
+            width: "120",
+            height: "24",
+            fill: "var(--bg-page)",
+            stroke: "var(--border-strong)",
+            "stroke-width": "1.5"
+          })
+        );
+        scaleGroup.appendChild(
+          createSvgEl("line", {
+            x1: "10",
+            y1: "16",
+            x2: "110",
+            y2: "16",
+            stroke: "var(--text-primary)",
+            "stroke-width": "3"
+          })
+        );
+        const scaleTxt = createSvgEl("text", {
+          x: "10",
+          y: "11",
+          fill: "var(--text-primary)",
+          "font-size": "10",
+          "font-weight": "bold"
+        });
+        scaleTxt.textContent = "0        100        200 m";
+        scaleGroup.appendChild(scaleTxt);
+        svg.appendChild(scaleGroup);
+
+        container.appendChild(svg);
+      }
+
+      /* ==========================================================================
+         8. ANNOTATIE- & MARGINEWERKBANK (RAM-ONLY)
+         ========================================================================== */
+      function getArticleAnnotations() {
+        return state.annotationsByArticle[state.activeArticleId] || [];
+      }
+
+      function renderAnnotationFilters() {
+        const bar = document.getElementById("annotation-filter-group");
+        clearNode(bar);
+
+        ANNOTATION_CATEGORIES.forEach(function (cat) {
+          const btn = createEl("button", {
+            className: "filter-chip",
+            text: cat === "Alle" ? "Alle notities" : cat,
+            attrs: {
+              type: "button",
+              "aria-pressed": String(state.annotationFilter === cat)
+            }
+          });
+          btn.addEventListener("click", function () {
+            state.annotationFilter = cat;
+            renderAnnotationFilters();
+            renderAnnotations();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderAnnotations() {
+        const listEl = document.getElementById("annotation-list");
+        clearNode(listEl);
+
+        const all = getArticleAnnotations();
+        const visible =
+          state.annotationFilter === "Alle"
+            ? all
+            : all.filter(function (item) {
+                return item.category === state.annotationFilter;
+              });
+
+        if (visible.length === 0) {
+          const emptyLi = createEl("li", { className: "empty-state" });
+          emptyLi.appendChild(
+            createEl("p", {
+              text:
+                all.length === 0
+                  ? "Nog geen kanttekeningen in het werkgeheugen voor dit artikel."
+                  : "Geen kanttekeningen binnen de gekozen categorie."
+            })
+          );
+          listEl.appendChild(emptyLi);
+          return;
+        }
+
+        visible.forEach(function (note) {
+          const li = createEl("li", { className: "annotation-item" });
+
+          const contentDiv = createEl("div");
+          contentDiv.appendChild(createEl("span", { className: "annotation-badge", text: note.category }));
+          contentDiv.appendChild(createEl("p", { className: "annotation-text", text: note.text }));
+          contentDiv.appendChild(
+            createEl("span", { className: "annotation-time", text: "Vastgelegd in RAM: " + note.timestamp })
+          );
+
+          const delBtn = createEl("button", {
+            className: "btn btn-sm",
+            text: "Verwijderen",
+            attrs: {
+              type: "button",
+              "aria-label": "Verwijder kanttekening: " + note.text.slice(0, 30)
+            }
+          });
+          delBtn.addEventListener("click", function () {
+            state.annotationsByArticle[state.activeArticleId] = getArticleAnnotations().filter(function (n) {
+              return n.id !== note.id;
+            });
+            renderAnnotations();
+            updateExportPanel();
+            announce("Kanttekening verwijderd uit werkgeheugen.");
+          });
+
+          li.appendChild(contentDiv);
+          li.appendChild(delBtn);
+          listEl.appendChild(li);
+        });
+      }
+
+      /* ==========================================================================
+         9. DIRECTE BRONEXPORT & LIVE SHA-256 INTEGRITEITSHASH
+         ========================================================================== */
+      function buildExportPayload(format) {
+        const art = getActiveArticle();
+        const notes = getArticleAnnotations();
+
+        if (format === "md") {
+          const lines = [
+            "# " + art.title,
+            "",
+            "- **Publicatie:** ROOILIJN — Kennis- & Archiefplatform voor Ruimtelijke Ordening",
+            "- **Jaargang / Nummer:** " + art.volume + ", " + art.issue + " (" + art.year + ")",
+            "- **Rubriek:** " + art.rubriek,
+            "- **Thema:** " + art.thema,
+            "- **Auteur(s):** " + art.authors.join(", "),
+            "- **Plangebied:** " + art.coords.place,
+            "- **Coördinaten (RD New):** X = " + art.coords.rdX + ", Y = " + art.coords.rdY,
+            "- **Coördinaten (WGS84):** " + art.coords.lat + ", " + art.coords.lon,
+            "",
+            "## Samenvatting",
+            art.abstract,
+            "",
+            "## Artikeltekst"
+          ];
+          art.sections.forEach(function (sec) {
+            lines.push("", "### " + sec.heading);
+            sec.paragraphs.forEach(function (p) {
+              lines.push("", p);
+            });
+          });
+          lines.push("", "## Gebruikersannotaties (RAM-sessie)");
+          if (notes.length === 0) {
+            lines.push("- Geen annotaties toegevoegd.");
+          } else {
+            notes.forEach(function (n) {
+              lines.push("- **[" + n.category + "]** (" + n.timestamp + "): " + n.text);
+            });
+          }
+          return lines.join("\n");
+        }
+
+        if (format === "bib") {
+          return [
+            "@article{" + art.id.replace(/-/g, "_") + ",",
+            "  title     = {" + art.title + "},",
+            "  author    = {" + art.authors.join(" and ") + "},",
+            "  journal   = {Rooilijn},",
+            "  year      = {" + art.year + "},",
+            "  volume    = {" + art.volume.replace("Jaargang ", "") + "},",
+            "  number    = {" + art.issue.replace("Nr. ", "") + "},",
+            "  keywords  = {" + art.keywords.join(", ") + "},",
+            "  note      = {Plangebied: " + art.coords.place + " (RD X=" + art.coords.rdX + ", Y=" + art.coords.rdY + ")}",
+            "}"
+          ].join("\n");
+        }
+
+        if (format === "geojson") {
+          const geoObj = {
+            type: "FeatureCollection",
+            crs: {
+              type: "name",
+              properties: {
+                name: "urn:ogc:def:crs:OGC:1.3:CRS84"
+              }
+            },
+            features: [
+              {
+                type: "Feature",
+                id: art.id,
+                geometry: {
+                  type: "Point",
+                  coordinates: [art.coords.lon, art.coords.lat]
+                },
+                properties: {
+                  title: art.title,
+                  authors: art.authors,
+                  year: art.year,
+                  volume: art.volume,
+                  issue: art.issue,
+                  rubriek: art.rubriek,
+                  thema: art.thema,
+                  place: art.coords.place,
+                  rd_x: art.coords.rdX,
+                  rd_y: art.coords.rdY,
+                  topo_note: art.coords.topoNote,
+                  annotations: notes
+                }
+              }
+            ]
+          };
+          return JSON.stringify(geoObj, null, 2);
+        }
+
+        // Linked Data Turtle (.ttl)
+        return [
+          "@prefix dc: <http://purl.org/dc/terms/> .",
+          "@prefix geo: <http://www.opengis.net/ont/geosparql#> .",
+          "@prefix rooilijn: <https://rooilijn.nl/archief/> .",
+          "",
+          "rooilijn:" + art.id,
+          '  dc:title "' + art.title.replace(/"/g, '\\"') + '"@nl ;',
+          '  dc:creator "' + art.authors.join("; ").replace(/"/g, '\\"') + '" ;',
+          '  dc:issued "' + art.year + '" ;',
+          '  dc:subject "' + art.thema + '"@nl ;',
+          '  dc:spatial "' + art.coords.place.replace(/"/g, '\\"') + '"@nl ;',
+          '  geo:asWKT "POINT(' + art.coords.lon + " " + art.coords.lat + ')"^^geo:wktLiteral .'
+        ].join("\n");
+      }
+
+      async function computeSha256Hex(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(text);
+          const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray
+            .map(function (b) {
+              return b.toString(16).padStart(2, "0");
+            })
+            .join("");
+        }
+        return "Web Crypto API niet beschikbaar in deze browsercontext";
+      }
+
+      async function updateExportPanel() {
+        const content = buildExportPayload(state.exportFormat);
+        state.currentExportContent = content;
+
+        document.getElementById("export-preview-box").textContent = content;
+        const hashEl = document.getElementById("sha256-output");
+        hashEl.textContent = "Berekenen...";
+
+        try {
+          const hex = await computeSha256Hex(content);
+          hashEl.textContent = hex;
+        } catch (err) {
+          hashEl.textContent = "Fout bij hashberekening: " + err.message;
+        }
+      }
+
+      /* ==========================================================================
+         10. NEDERLANDSE VOORLEESFUNCTIE (WEB SPEECH API)
+         ========================================================================== */
+      const btnPlay = document.getElementById("btn-tts-play");
+      const btnPause = document.getElementById("btn-tts-pause");
+      const btnStop = document.getElementById("btn-tts-stop");
+
+      function resetTtsButtons() {
+        btnPlay.disabled = false;
+        btnPause.disabled = true;
+        btnStop.disabled = true;
+      }
+
+      function stopSpeech() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        resetTtsButtons();
+      }
+
+      btnPlay.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+          announce("Voorleesfunctie wordt niet ondersteund door deze browser.");
+          return;
+        }
+
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          btnPlay.disabled = true;
+          btnPause.disabled = false;
+          btnStop.disabled = false;
+          announce("Voorlezen hervat.");
+          return;
+        }
+
+        window.speechSynthesis.cancel();
+        const art = getActiveArticle();
+        const fullText = [
+          art.title,
+          "Door " + art.authors.join(" en ") + ". Gepubliceerd in " + art.year + ".",
+          art.abstract
+        ]
+          .concat(
+            art.sections.map(function (s) {
+              return s.heading + ". " + s.paragraphs.join(" ");
+            })
+          )
+          .join(" ");
+
+        const utterance = new SpeechSynthesisUtterance(fullText);
+        utterance.lang = "nl-NL";
+        utterance.rate = 0.98;
+
+        utterance.onend = function () {
+          resetTtsButtons();
+          announce("Voorlezen voltooid.");
+        };
+        utterance.onerror = function () {
+          resetTtsButtons();
+        };
+
+        btnPlay.disabled = true;
+        btnPause.disabled = false;
+        btnStop.disabled = false;
+        window.speechSynthesis.speak(utterance);
+        announce("Voorlezen gestart in het Nederlands.");
+      });
+
+      btnPause.addEventListener("click", function () {
+        if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+          window.speechSynthesis.pause();
+          btnPlay.disabled = false;
+          btnPause.disabled = true;
+          announce("Voorlezen gepauzeerd.");
+        }
+      });
+
+      btnStop.addEventListener("click", function () {
+        stopSpeech();
+        announce("Voorlezen gestopt.");
+      });
+
+      /* ==========================================================================
+         11. EVENT LISTENERS & INITIALISATIE
+         ========================================================================== */
+      function resetAllFilters() {
+        state.searchQuery = "";
+        state.selectedRubriek = "Alle";
+        state.selectedThema = "Alle";
+        state.selectedPeriod = "Alle jaren";
+
+        document.getElementById("search-input").value = "";
+        document.getElementById("period-select").value = "Alle jaren";
+        updateArchiveView(true);
+      }
+
+      function updateArchiveView(shouldAnnounce) {
+        renderFilterChips();
+        const filtered = getFilteredArticles();
+        if (
+          filtered.length > 0 &&
+          !filtered.some(function (a) {
+            return a.id === state.activeArticleId;
+          })
+        ) {
+          state.activeArticleId = filtered[0].id;
+        }
+        renderArticleList(filtered, shouldAnnounce);
+        renderActiveArticle();
+        renderMapViewer();
+        renderAnnotations();
+        updateExportPanel();
+      }
+
+      // Tekstgrootte-schakelaar
+      const btnFontStd = document.getElementById("btn-font-standard");
+      const btnFontLrg = document.getElementById("btn-font-large");
+
+      btnFontStd.addEventListener("click", function () {
+        document.documentElement.setAttribute("data-font", "standard");
+        btnFontStd.setAttribute("aria-pressed", "true");
+        btnFontLrg.setAttribute("aria-pressed", "false");
+        announce("Tekstgrootte ingesteld op 19 pixels standaard.");
+      });
+
+      btnFontLrg.addEventListener("click", function () {
+        document.documentElement.setAttribute("data-font", "large");
+        btnFontStd.setAttribute("aria-pressed", "false");
+        btnFontLrg.setAttribute("aria-pressed", "true");
+        announce("Tekstgrootte ingesteld op 22 pixels groot.");
+      });
+
+      // Contrastmodus-schakelaar
+      const btnLight = document.getElementById("btn-theme-light");
+      const btnDark = document.getElementById("btn-theme-dark");
+
+      btnLight.addEventListener("click", function () {
+        document.documentElement.setAttribute("data-theme", "light");
+        btnLight.setAttribute("aria-pressed", "true");
+        btnDark.setAttribute("aria-pressed", "false");
+        announce("Daglicht hoog-contrastmodus geactiveerd.");
+      });
+
+      btnDark.addEventListener("click", function () {
+        document.documentElement.setAttribute("data-theme", "dark");
+        btnLight.setAttribute("aria-pressed", "false");
+        btnDark.setAttribute("aria-pressed", "true");
+        announce("Nachtmodus hoog-contrast geactiveerd.");
+      });
+
+      // Zoekveld & periodefilter
+      document.getElementById("search-input").addEventListener("input", function (e) {
+        state.searchQuery = e.target.value;
+        updateArchiveView(true);
+      });
+
+      document.getElementById("period-select").addEventListener("change", function (e) {
+        state.selectedPeriod = e.target.value;
+        updateArchiveView(true);
+      });
+
+      document.getElementById("btn-reset-filters").addEventListener("click", resetAllFilters);
+
+      // Kaartlaag-schakelaars (standaard UIT)
+      document.getElementById("layer-rooilijn").addEventListener("change", function (e) {
+        state.mapLayers.rooilijn = e.target.checked;
+        renderMapViewer();
+        announce("Kaartlaag kadastrale rooilijn " + (e.target.checked ? "ingeschakeld." : "uitgeschakeld."));
+      });
+
+      document.getElementById("layer-hoogtelijn").addEventListener("change", function (e) {
+        state.mapLayers.hoogtelijn = e.target.checked;
+        renderMapViewer();
+        announce("Kaartlaag hoogtelijnen en dijkprofiel " + (e.target.checked ? "ingeschakeld." : "uitgeschakeld."));
+      });
+
+      document.getElementById("layer-meetgrid").addEventListener("change", function (e) {
+        state.mapLayers.meetgrid = e.target.checked;
+        renderMapViewer();
+        announce("Kaartlaag 100 meter meetgrid " + (e.target.checked ? "ingeschakeld." : "uitgeschakeld."));
+      });
+
+      // Annotatieformulier
+      document.getElementById("annotation-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const cat = document.getElementById("annotation-category").value;
+        const inputEl = document.getElementById("annotation-input");
+        const val = inputEl.value.trim();
+        if (!val) return;
+
+        if (!state.annotationsByArticle[state.activeArticleId]) {
+          state.annotationsByArticle[state.activeArticleId] = [];
+        }
+
+        const now = new Date();
+        const ts =
+          String(now.getDate()).padStart(2, "0") +
+          "-" +
+          String(now.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          now.getFullYear() +
+          " " +
+          String(now.getHours()).padStart(2, "0") +
+          ":" +
+          String(now.getMinutes()).padStart(2, "0");
+
+        state.annotationsByArticle[state.activeArticleId].unshift({
+          id: "ann-" + Date.now(),
+          category: cat,
+          text: val,
+          timestamp: ts
+        });
+
+        inputEl.value = "";
+        renderAnnotations();
+        updateExportPanel();
+        announce("Kanttekening toegevoegd onder categorie " + cat + " en SHA-256 export bijgewerkt.");
+      });
+
+      // Exportformaat-tabs
+      document.getElementById("export-tabs").addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-format]");
+        if (!btn) return;
+        state.exportFormat = btn.getAttribute("data-format");
+
+        document.querySelectorAll("#export-tabs button[data-format]").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+
+        updateExportPanel();
+        announce("Exportformaat gewijzigd naar " + btn.textContent + ".");
+      });
+
+      // Kopieer naar klembord (veilig met execCommand fallback)
+      document.getElementById("btn-copy-export").addEventListener("click", function () {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = state.currentExportContent;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(tempArea);
+
+        if (copied) {
+          announce("Exportbestand met SHA-256 hash gekopieerd naar het klembord.");
+        } else {
+          announce("Kopiëren mislukt; selecteer de tekst in het voorvertoningsvak.");
+        }
+      });
+
+      // Download bestand
+      document.getElementById("btn-download-export").addEventListener("click", function () {
+        const art = getActiveArticle();
+        const extMap = {
+          md: "md",
+          bib: "bib",
+          geojson: "geojson",
+          ttl: "ttl"
+        };
+        const mimeMap = {
+          md: "text/markdown;charset=utf-8",
+          bib: "application/x-bibtex;charset=utf-8",
+          geojson: "application/geo+json;charset=utf-8",
+          ttl: "text/turtle;charset=utf-8"
+        };
+
+        const ext = extMap[state.exportFormat] || "txt";
+        const filename = art.id + "-rooilijn-export." + ext;
+        const blob = new Blob([state.currentExportContent], { type: mimeMap[state.exportFormat] });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        announce("Bestand " + filename + " gedownload.");
+      });
+
+      // Initiële render
+      renderAnnotationFilters();
+      updateArchiveView(false);
+    })();
+  </script>
+</body>
+</html>
