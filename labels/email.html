@@ -1,0 +1,159 @@
+# E-mail op Kubernetes — Architectuurstelsel (Uitgebreid met Zero-Trust, W3C Solid, OWASP, IETF & WCAG AAA)
+
+> **Thema-indeling:** `01` Platform · `02` Mail-transport · `03` DNS & authenticatie · `04` Forensiek & audit · `05` Governance & soevereiniteit · `06` Technische architectuur & integratie · `07` Zero-Trust & W3C Solid-laag
+> **Labels:** `AV-xxx` = Afwijkings-/toetsingsnummer · `STD` = standaard · `CTRL` = beheersmaatregel · `DEP` = dependency · `ZT` = Zero-Trust · `W3C` = W3C / Solid · `A11Y` = WCAG / AAA
+
+---
+
+## 01 — Kubernetes-platform *(bijv. Logius Standaard Platform)*
+
+### 1.1 Namespace-isolatie & Zero-Trust
+
+* `stateless-pods/`: Stateless workload volgens Twelve-Factor App-principes (`AV-002` · `STD: Twelve-Factor` · `ZT: immutable-workload`)
+* `network-policy/`: Deny-by-default met expliciete allow-list voor mailstromen, mTLS tussen pods en geblokkeerde pod-naar-relay zijpaden (`CTRL: netwerksegmentatie` · `ZT: explicit-verify` · `STD: OWASP-Container`)
+* `workload-identity/`: Kortlevende cryptografische identiteiten per serviceaccount en strikte AAA (*Authentication, Authorization, Accounting, Auditing*) (`CTRL: least-privilege` · `ZT: zero-implicit-trust`)
+
+### 1.2 Secrets en certificaten
+
+* `sealed-secrets/`: Versleutelde opslag van SMTP-credentials, DKIM private keys en PKIoverheid-certificaten (`AV-103` · `CTRL: sleutelbeheer` · `ZT: no-plaintext-secrets`)
+* `cert-manager/`: Geautomatiseerd TLS-beheer (Let's Encrypt / interne CA) met strikte cipher- en protocolhygiëne (`STD: TLS` · `CTRL: certificaatlevenscyclus` · `STD: IETF`)
+
+### 1.3 Observability & OWASP-verharding
+
+* `logging/`: `stdout/stderr` → Fluentbit → Elastic → Kibana, met PII-/secret-scrubbing en log-injectiebescherming (`CTRL: logging` · `CTRL: AAA-accounting` · `STD: OWASP`)
+* `monitoring/`: Prometheus → Thanos → Grafana met beveiligde metrics-endpoints en anomaliemelding (`CTRL: monitoring` · `STD: OWASP`)
+
+---
+
+## 02 — Mail-transport
+
+### 2.1 Uitgaand
+
+* `platform-mail-relay/`: Gedeelde relay met centraal reputatiebeheer en afzender-/tenantvalidatie (`AV-301` · `CTRL: reputatie` · `ZT: sender-attestation`)
+* `externe-smtp/`: ESMTPS / ESMTPSA met TLS ≥ 1.2, CRLF-injectiebescherming en poort-587 submission (`STD: RFC 3207/4954/6409` · `CTRL: transportversleuteling` · `STD: OWASP-SMTP`)
+* `inhoudsbeveiliging/`: Host-to-host TLS (STARTTLS + DANE) of end-to-end via PKIoverheid / S/MIME / OpenPGP (`CTRL: inhoudsbeveiliging` · `DEP: PKIoverheid` · `STD: IETF`)
+
+### 2.2 Inkomend
+
+* `grensbescherming/`: Spam-, virus-, malware- en contentscanning aan de rand inclusief archief-/smuggling-inspectie (`CTRL: grensbescherming` · `STD: OWASP`)
+* `koppeling/`: Mail-forward of POP3S/STLS-mailbox uitlezen met strikte prefix- en dossierautorisatie (`CTRL: integratie` · `STD: RFC 2595` · `ZT: least-privilege`)
+
+---
+
+## 03 — Externe DNS en authenticatie *(eigen beheer)*
+
+Labels domein-breed: `AV-105` (DNS-beheer) · `AV-106` (authenticatie) · `STD: DNS` · `STD: IETF`
+
+### 3.1 SPF — recordtype TXT
+
+* `v=spf1 …` — maximaal **10 lookups**, mechanisme `~all` (softfail) of `-all` (hardfail) (`AV-106` · `STD: RFC 7208`)
+
+### 3.2 DKIM — recordtype TXT of CNAME
+
+* `<selector>._domainkey.<domein>` — **2048-bit RSA of Ed25519**, met geplande sleutelrotatie en opruiming van vervallen CNAME's (`AV-106` · `STD: RFC 6376` · `CTRL: sleutelrotatie` · `ZT: no-dangling-records`)
+
+### 3.3 DMARC — recordtype TXT
+
+* `_dmarc.<domein>` — strikte alignment + beleidsescalatie: `none` → `quarantine` → `reject`, rapportage via `rua` (en privacy-afgewogen `ruf`) (`AV-106` · `STD: RFC 7489` · `STD: IETF`)
+
+### 3.4 rDNS
+
+* `PTR`-record ↔ `A`-record, forward-confirmed (FCrDNS) (`STD: RFC 1912` · `CTRL: tegenprestatiecheck` · `STD: IETF`)
+
+### 3.5 Aanvullend
+
+* `dnssec/`: Cryptografische integriteit van de DNS-zone en DANE/TLSA-ondersteuning (`STD: RFC 4033-4035/7672` · `CTRL: zone-integriteit` · `STD: IETF`)
+* `null-mx/`: `MX 0 .` voor domeinen en subdomeinen die geen e-mail ontvangen (`STD: RFC 7505` · `STD: IETF`)
+
+---
+
+## 04 — Forensiek en audit
+
+### 4.1 MIME-headers & AAA-spoor
+
+* `Received-keten`: Server-hops en herkomst (pod/relay/gateway) reconstrueerbaar van onder naar boven (`CTRL: audit trail` · `CTRL: AAA-auditing` · `STD: IETF`)
+* `Authentication-Results`: SPF-, DKIM- en DMARC-uitslagen (pass/fail) per hop, ontdaan van vervalste externe headers (`STD: RFC 8601` · `ZT: header-sanitization`)
+* `Message-ID & Return-Path`: Unieke identificatie, teruglooppad en `From`-alignmentcontrole (`STD: RFC 5321/5322` · `STD: IETF`)
+
+### 4.2 Integriteit & WCAG AAA-toegankelijkheid
+
+* `sha-256-hash/`: **SHA-256-hash** van het originele `.eml`/`.msg`-bestand direct bij ontvangst of verzending (`CTRL: bewijsintegriteit` · `STD: SHA-256`)
+* `audit-weergave/`: Audit- en inspectiedashboards ontworpen volgens **WCAG 2.2 Level AAA** (hoog contrast ≥ 7:1, schaalbare typografie, volledige toetsenbordbediening, ARIA-live-meldingen) (`A11Y: WCAG-2.2-AAA` · `STD: W3C`)
+
+---
+
+## 05 — Governance en soevereiniteit
+
+### 5.1 Compliance & standaarden
+
+* BIO · AVG · Forum Standaardisatie · internet.nl · OWASP · IETF-RFC's · WCAG 2.2 AAA (`STD: BIO` · `STD: AVG` · `STD: Forum-standaardisatie` · `STD: OWASP` · `STD: IETF` · `A11Y: WCAG-2.2-AAA` · `CTRL: compliance`)
+
+### 5.2 Continuïteit & Zero-Trust soevereiniteit
+
+* IaC-escrow · eigen sleutelbeheer · geteste exit-strategie · minimale afhankelijkheid van externe cloud-regimes (`CTRL: vendor-lock-out` · `CTRL: exit-strategie` · `CTRL: sleutelbeheer` · `ZT: sovereignty-by-design`)
+
+---
+
+## 06 — Technische Architectuur & Integratie
+
+De lagen `01` t/m `05` (en `07`) werken samen binnen een Zero-Trust keten waarbij geen enkele schakel automatisch wordt vertrouwd en elke overgang expliciet wordt geverifieerd, gelogd en toegankelijk gepresenteerd.
+
+### 6.1 Berichtenstroom en Scheiding van Verantwoordelijkheden
+
+1. **Inkomende en Uitgaande Verwerking (Laag 02 & 01):** Stateless pods verwerken e-mailverkeer binnen een strikt geïsoleerde namespace. `NetworkPolicy`-regels (`deny-by-default`) en OWASP-invoer-/headervalidatie dwingen af dat uitgaand verkeer uitsluitend via de gecontroleerde relay of ESMTPS (TLS ≥ 1.2) verloopt.
+2. **Authenticatie en Identiteit (Laag 03 & AAA):** Berichten worden ondertekend met 2048-bit RSA- of Ed25519-DKIM-sleutels en getoetst via DNSSEC-ondertekende SPF-, DKIM-, DMARC- en FCrDNS-records conform IETF-RFC's.
+3. **Beveiliging van Sleutels en Certificaten (Laag 01 & 03):** `cert-manager` beheert TLS-certificaten; `Sealed Secrets` en strikt sleutelbeheer voorkomen platte tekst in Git en borgen zeggenschap over cryptografisch materiaal.
+4. **Audit, Forensiek en Toegankelijke Observability (Laag 04, 01 & WCAG AAA):** `Received`-ketens, `Authentication-Results`, `Message-ID`/`Return-Path` en `SHA-256`-hashes vastleggen de bewijsketen, terwijl `Fluentbit/Elastic/Kibana` en `Prometheus/Thanos/Grafana` via een WCAG 2.2 AAA-conforme interface inzicht bieden.
+5. **Governance, Soevereiniteit en Solid-integratie (Laag 05 & 07):** BIO, AVG, Forum Standaardisatie en OWASP vormen het toetsingskader; W3C Solid PODs, Solid UI, Solid AI, Solid Algoritmen en Solid Labels verankeren gebruikerssoevereiniteit, transparante logica en semantische herleidbaarheid.
+
+---
+
+## 07 — Zero-Trust & W3C Solid-laag (`ZT` · `W3C` · `A11Y`)
+
+Deze laag verbindt client-side Zero-Trust principes met W3C-standaarden en **Solid PODs** zodat berichtenmetadata, audits, labels en AI-/algoritmische besluitvorming onder controle van de rechthebbende blijven.
+
+### 7.1 Zero-Trust & AAA (`ZT` · `CTRL: AAA`)
+
+* `zero-trust-perimeter/`: Geen impliciet netwerk- of domeinvertrouwen; elke aanroep en berichthop wordt expliciet geverifieerd, versleuteld en begrensd (`ZT: zero-implicit-trust` · `CTRL: AAA`)
+* `client-side-crypto/`: Sleutelafleiding, hashing (`SHA-256`) en versleuteling zoveel mogelijk dicht bij de bron/client zonder onnodige tussenopslag (`ZT: end-to-end-integrity`)
+
+### 7.2 W3C Solid PODs, UI, AI, Algoritme & Labels (`W3C` · `A11Y: WCAG-2.2-AAA`)
+
+* `solid-pods/`: Persoonlijke of organisatorische datakluizen (W3C Solid PODs met RDF/Turtle `.ttl` en toegangsregels `.acl`) voor soevereine opslag van mail-audits, ontvangstbevestigingen en beleid (`STD: W3C-Solid` · `ZT: data-sovereignty`)
+* `solid-ui/`: Modulaire, toegankelijke gebruikersinterface op Solid-data volgens **WCAG 2.2 Level AAA** (hoog contrast, duidelijke focus, toetsenbordbediening, geen verborgen trackers of ongevraagde externe calls) (`STD: W3C` · `A11Y: WCAG-2.2-AAA` · `CTRL: solid-ui`)
+* `solid-ai/`: AI-assistentie en classificatie die uitsluitend met expliciete `.acl`-toestemming op Solid POD-data werken, met herleidbare bronverwijzingen en zonder stille externe datalekken (`STD: W3C-Solid` · `ZT: consent-bounded-ai` · `CTRL: solid-ai`)
+* `solid-algoritme/`: Deterministische, controleerbare en reproduceerbare verwerkingsregels (zoals header-parsing, SPF/DKIM/DMARC-evaluatie en hash-verificatie) zonder ondoorzichtige black-box zij-effecten (`CTRL: verifieerbare-logica` · `CTRL: solid-algoritme`)
+* `solid-labels/`: Semantische, machineleesbare labels (RDF/Turtle / JSON-LD) op berichten, dossiers en architectuurelementen voor herkomst, vertrouwensniveau, retentie en compliance-status (`STD: W3C-RDF` · `CTRL: semantische-labeling` · `CTRL: solid-labels`)
+
+---
+
+## Bijlage A — Labelregister
+
+* `AV-002`: Twelve-Factor App / stateless pods (Thema 01)
+* `AV-103`: Sealed secrets (SMTP-, DKIM-, PKIoverheid-sleutels) (Thema 01)
+* `AV-105`: Eigen beheer externe DNS (Thema 03)
+* `AV-106`: E-mailauthenticatie (SPF/DKIM/DMARC) (Thema 03)
+* `AV-301`: Platform-mail-relay en reputatiebeheer (Thema 02)
+* `ZT`: Zero-Trust architectuurprincipe (expliciete verificatie, minimale rechten, geen impliciet vertrouwen) (Thema 01, 02, 03, 04, 05, 07)
+* `CTRL: AAA`: Authentication, Authorization, Accounting & Auditing (Thema 01, 04, 07)
+* `W3C`: W3C-standaarden, Solid PODs, Solid UI, Solid AI, Solid Algoritme & Solid Labels (Thema 04, 07)
+* `A11Y: WCAG-2.2-AAA`: Strenge toegankelijkheidsnorm voor interfaces en rapportages (Thema 04, 07)
+
+---
+
+## Bijlage B — Standaardenregister
+
+* **IETF RFC 7208:** SPF (Thema 03)
+* **IETF RFC 6376:** DKIM (Thema 03)
+* **IETF RFC 7489:** DMARC (Thema 03)
+* **IETF RFC 7505:** Null MX (`MX 0 .`) (Thema 03)
+* **IETF RFC 4033–4035 & RFC 7672:** DNSSEC & DANE/TLSA (Thema 03)
+* **IETF RFC 8601:** `Authentication-Results`-header (Thema 04)
+* **IETF RFC 5321/5322 & RFC 2595:** SMTP, Message-ID, Return-Path, mailformaat en POP3 STLS (Thema 02, 04)
+* **IETF RFC 3207/4954/6409:** ESMTPS / ESMTPSA / Submission (STARTTLS / AUTH) (Thema 02)
+* **OWASP:** Container-, API-, SMTP- en webbeveiligingsrichtlijnen (invoervalidatie, SSRF/CRLF-preventie, hardening) (Thema 01, 02, 05)
+* **W3C & Solid:** W3C Solid PODs (`RDF`/`Turtle`/`.acl`), semantische labeling, Solid UI, Solid AI en Solid Algoritmen (Thema 04, 07)
+* **WCAG 2.2 Level AAA:** Hoog contrast, toetsenbordtoegankelijkheid en semantische structuur (Thema 04, 07)
+* **Twelve-Factor App:** Stateless containerisatie (Thema 01)
+* **SHA-256:** Hashing origineel berichtbestand (Thema 04)
+* **BIO / AVG / Forum Standaardisatie / internet.nl:** Compliance- en toetsingskader (Thema 05)
