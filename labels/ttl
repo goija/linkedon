@@ -1,0 +1,145 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix schema:  <https://schema.org/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:      <https://example.org/shapes/recepten#> .
+
+# ==============================================================================
+# 1. Validatie van de hoofdcollectie (Dataset / Collection)
+# ==============================================================================
+
+ex:ReceptenCollectieShape a sh:NodeShape ;
+    sh:targetClass schema:Dataset ;
+    sh:property [
+        sh:path dcterms:title ;
+        sh:minCount 1 ;
+        sh:datatype rdf:langString ;
+        sh:message "De receptencollectie moet minimaal één titel met taaltag (bijv. @nl) bevatten."@nl ;
+    ] ;
+    sh:property [
+        sh:path dcterms:created ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:date ;
+        sh:message "dcterms:created is verplicht en moet een geldige xsd:date zijn (YYYY-MM-DD)."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:numberOfItems ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "schema:numberOfItems is verplicht en moet een positief geheel getal zijn."@nl ;
+    ] ;
+    sh:property [
+        sh:path dcterms:hasPart ;
+        sh:minCount 1 ;
+        sh:node ex:ReceptShape ;
+        sh:message "De collectie moet minimaal één geldig recept via dcterms:hasPart bevatten."@nl ;
+    ] .
+
+# ==============================================================================
+# 2. Validatie van individuele recepten (schema:Recipe)
+# ==============================================================================
+
+ex:ReceptShape a sh:NodeShape ;
+    sh:targetClass schema:Recipe ;
+    sh:property [
+        sh:path dcterms:identifier ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^REC-[0-9]{3,}$" ;
+        sh:message "dcterms:identifier is verplicht en moet het formaat 'REC-001' volgen."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:name ;
+        sh:minCount 1 ;
+        sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+        sh:message "Elk recept moet een naam (schema:name) bevatten."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:description ;
+        sh:minCount 1 ;
+        sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+        sh:message "Elk recept moet een korte omschrijving (schema:description) bevatten."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:recipeCategory ;
+        sh:minCount 1 ;
+        sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+        sh:message "Elk recept moet een categorie (schema:recipeCategory) bevatten."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:recipeYield ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+        sh:message "Elk recept moet één opbrengst/portieaanduiding (schema:recipeYield) bevatten."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:prepTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:duration ;
+        sh:pattern "^P(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$" ;
+        sh:message "schema:prepTime is verplicht als geldige ISO-8601 xsd:duration (bijv. PT15M)."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:cookTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:duration ;
+        sh:pattern "^P(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$" ;
+        sh:message "schema:cookTime is verplicht als geldige ISO-8601 xsd:duration (bijv. PT10M)."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:totalTime ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:duration ;
+        sh:pattern "^P(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$" ;
+        sh:message "schema:totalTime is verplicht als geldige ISO-8601 xsd:duration (bijv. PT25M)."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:image ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "schema:image moet (indien aanwezig) een geldige IRI of relatief pad zijn (bijv. <./media/foto.jpg>)."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:recipeIngredient ;
+        sh:minCount 1 ;
+        sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+        sh:message "Elk recept moet minimaal één ingrediënt (schema:recipeIngredient) bevatten."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:recipeInstructions ;
+        sh:minCount 1 ;
+        sh:node ex:BereidingsStapShape ;
+        sh:message "Elk recept moet minimaal één geldige bereidingsstap (schema:HowToStep) bevatten."@nl ;
+    ] .
+
+# ==============================================================================
+# 3. Validatie van genummerde bereidingsstappen (schema:HowToStep)
+# ==============================================================================
+
+ex:BereidingsStapShape a sh:NodeShape ;
+    sh:targetClass schema:HowToStep ;
+    sh:property [
+        sh:path schema:position ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "Elke bereidingsstap moet exact één positief stapnummer (schema:position >= 1) hebben."@nl ;
+    ] ;
+    sh:property [
+        sh:path schema:text ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+        sh:minLength 5 ;
+        sh:message "Elke bereidingsstap moet een duidelijke instructietekst (schema:text) van minimaal 5 tekens bevatten."@nl ;
+    ] .
