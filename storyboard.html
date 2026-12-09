@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-mailarchitectuur, Dreigingsmodel &amp; Soevereiniteit op Kubernetes binnen de Rijksoverheid</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            rijk: {
+              DEFAULT: '#154273',
+              dark: '#0f2f54',
+              light: '#e8eff7',
+              accent: '#01689b',
+            },
+            redteam: {
+              DEFAULT: '#d52b1e',
+              dark: '#991b1b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-rijk selection:text-white">
+
+  <!-- Sticky Topbar met afspeelbediening en voortgang -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Titel & metadata -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-lg bg-rijk text-white flex items-center justify-center shrink-0 font-bold text-sm tracking-tight shadow-sm">
+            K8s
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">
+              E-mailarchitectuur, Dreigingsmodel &amp; Soevereiniteit op Kubernetes
+            </h1>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span class="font-medium text-rijk">Rijksoverheid Storyboard</span>
+              <span>•</span>
+              <span id="global-time-indicator" class="font-mono font-medium text-slate-700">00:00 / 11:30</span>
+              <span>•</span>
+              <span id="speech-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+                <span id="speech-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span id="speech-status-text">Gereed</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voorleesbediening -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-play-all" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rijk hover:bg-rijk-dark text-white text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            <span>Speel volledig script af</span>
+          </button>
+
+          <button id="btn-pause-resume" type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+            <span id="pause-resume-label">Pauzeer</span>
+          </button>
+
+          <button id="btn-stop-all" type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="1.5"/></svg>
+            <span>Stop</span>
+          </button>
+
+          <!-- Snelheidsregelaar -->
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200" role="group" aria-label="Voorleessnelheid">
+            <button type="button" data-rate="0.8" class="rate-btn px-2 py-1 rounded text-xs font-mono font-medium text-slate-600 hover:text-slate-900 cursor-pointer">0.8x</button>
+            <button type="button" data-rate="1" class="rate-btn px-2 py-1 rounded text-xs font-mono font-semibold bg-white text-rijk shadow-sm cursor-pointer">1.0x</button>
+            <button type="button" data-rate="1.25" class="rate-btn px-2 py-1 rounded text-xs font-mono font-medium text-slate-600 hover:text-slate-900 cursor-pointer">1.25x</button>
+            <button type="button" data-rate="1.5" class="rate-btn px-2 py-1 rounded text-xs font-mono font-medium text-slate-600 hover:text-slate-900 cursor-pointer">1.5x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voortgangsbalk -->
+      <div class="mt-3 w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="global-progress-bar" class="h-full bg-rijk transition-all duration-500 rounded-full" style="width: 11%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Fallback melding als SpeechSynthesis niet wordt ondersteund -->
+  <div id="speech-fallback-banner" class="hidden max-w-6xl mx-auto px-4 sm:px-6 mt-4">
+    <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-start gap-3 text-sm text-amber-900">
+      <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+      <div>
+        <p class="font-semibold">Spraaksynthese niet beschikbaar in deze browser</p>
+        <p class="text-xs text-amber-800 mt-0.5">Je kunt het volledige storyboard, de tijdlijn, de SVG-diagrammen en alle Nederlandse voice-overteksten gewoon interactief bekijken en lezen.</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Interactieve Tijdlijn (00:00 - 11:30) -->
+    <section aria-label="Interactieve tijdlijn" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Interactieve Tijdlijn (7 Scènes • 11:30)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Klik op een segment om direct naar de bijbehorende scène te springen en deze te openen.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rijk"></span>Architectuur</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-redteam"></span>Red Team</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-700"></span>Governance</span>
+        </div>
+      </div>
+
+      <!-- Segmenten -->
+      <div id="timeline-bar" class="grid grid-cols-1 sm:grid-cols-7 gap-1.5">
+        <!-- Gevuld via JS -->
+      </div>
+    </section>
+
+    <!-- Filter & Uitklap-balk -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Modus-toggle -->
+      <div class="inline-flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-sm" role="tablist" aria-label="Filter scènes">
+        <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rijk text-white transition cursor-pointer">
+          Alle scènes (7)
+        </button>
+        <button type="button" data-filter="architectuur" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          Architectuur (Lagen 01-05)
+        </button>
+        <button type="button" data-filter="redteam" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-redteam transition cursor-pointer">
+          Red Team (Dreigingsmodel)
+        </button>
+      </div>
+
+      <!-- Alles uitklappen / inklappen -->
+      <div class="flex items-center gap-2">
+        <button id="btn-expand-all" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
+          Alles uitklappen
+        </button>
+        <button id="btn-collapse-all" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
+          Alles inklappen
+        </button>
+      </div>
+    </section>
+
+    <!-- Scènekaarten Container -->
+    <section id="scenes-container" class="space-y-4" aria-label="Storyboard scènes">
+      <!-- Gevuld via JS -->
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 border-t border-slate-200 mt-8 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p>Interactief Storyboard — E-mailarchitectuur, Dreigingsmodel &amp; Soevereiniteit op Kubernetes binnen de Rijksoverheid.</p>
+    <p class="font-mono">Logius Standaard Platform • Forum Standaardisatie • NCSC • BIO2 / Cbw</p>
+  </footer>
+
+  <script>
+    /**
+     * Datastructuur voor alle 7 scènes van het storyboard (totaal 11:30 = 690s).
+     */
+    const SCENES = [
+      {
+        id: 1,
+        code: 'Scène 1',
+        title: 'Introductie: Waarom e-mail op Kubernetes geen bijzaak is',
+        timeRange: '00:00 – 01:15',
+        startSec: 0,
+        endSec: 75,
+        category: 'architectuur',
+        badgeLabel: 'Architectuur',
+        isRedTeam: false,
+        screenText: 'Kubernetes = Stateless | E-mail = Stateful & Ketenafhankelijk',
+        visualDesc: 'Klassieke mailserver valt uiteen in kleine, vluchtige containers binnen een Kubernetes-cluster. Daarboven verschijnen 5 genummerde lagen (01 Platform t/m 05 Governance) met 3 pijlen: Techniek, Open Standaarden en Zeggenschap.',
+        voiceOver: 'Een e-mail versturen vanuit een moderne Kubernetes-omgeving lijkt eenvoudig, maar binnen de Rijksoverheid is het een van de meest kwetsbare schakels in de keten. Containers zijn vluchtig en stateless, terwijl e-mail draait om reputatie, cryptografisch vertrouwen en juridische bewijskracht. In deze video lopen we door de volledige vijf-laagse architectuur — gebaseerd op het Logius Standaard Platform, de verplichte open standaarden en de lessen rond digitale soevereiniteit. Daarna draaien we het perspectief om en bekijken we hoe een aanvaller deze keten kan misbruiken.',
+        svg: `
+          <svg viewBox="0 0 720 190" class="w-full h-auto" role="img" aria-label="Diagram van klassieke mailserver naar 5-laagse Kubernetes architectuur">
+            <rect x="0" y="0" width="720" height="190" rx="12" fill="#f8fafc"/>
+            <!-- Links: Klassieke mailserver -->
+            <rect x="20" y="50" width="110" height="90" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="75" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Klassieke</text>
+            <text x="75" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Mailserver</text>
+            <text x="75" y="122" text-anchor="middle" font-size="9" fill="#64748b">(Monoliet)</text>
+            <!-- Pijl -->
+            <path d="M138 95 L172 95" stroke="#154273" stroke-width="2" marker-end="url(#arrow-blue)"/>
+            <!-- Midden: Vluchtige containers -->
+            <rect x="180" y="42" width="130" height="106" rx="8" fill="#e8eff7" stroke="#154273" stroke-width="1.5"/>
+            <text x="245" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#154273">Kubernetes Cluster</text>
+            <rect x="192" y="70" width="48" height="28" rx="5" fill="#ffffff" stroke="#154273" stroke-width="1.2"/>
+            <text x="216" y="88" text-anchor="middle" font-size="9" font-weight="600" fill="#0f172a">Pod A</text>
+            <rect x="250" y="70" width="48" height="28" rx="5" fill="#ffffff" stroke="#154273" stroke-width="1.2"/>
+            <text x="274" y="88" text-anchor="middle" font-size="9" font-weight="600" fill="#0f172a">Pod B</text>
+            <rect x="192" y="106" width="106" height="28" rx="5" fill="#154273"/>
+            <text x="245" y="124" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">Stateless Containers</text>
+            <!-- Pijl -->
+            <path d="M318 95 L350 95" stroke="#154273" stroke-width="2" marker-end="url(#arrow-blue)"/>
+            <!-- Rechts: 5 lagen -->
+            <g font-size="10" font-weight="600">
+              <rect x="358" y="18" width="195" height="26" rx="5" fill="#0369a1"/><text x="455" y="35" text-anchor="middle" fill="#fff">05 Governance &amp; Soevereiniteit</text>
+              <rect x="358" y="49" width="195" height="26" rx="5" fill="#1e40af"/><text x="455" y="66" text-anchor="middle" fill="#fff">04 Forensiek &amp; Audit</text>
+              <rect x="358" y="80" width="195" height="26" rx="5" fill="#154273"/><text x="455" y="97" text-anchor="middle" fill="#fff">03 Externe DNS &amp; Auth</text>
+              <rect x="358" y="111" width="195" height="26" rx="5" fill="#0f766e"/><text x="455" y="128" text-anchor="middle" fill="#fff">02 E-mailtransport</text>
+              <rect x="358" y="142" width="195" height="26" rx="5" fill="#334155"/><text x="455" y="159" text-anchor="middle" fill="#fff">01 Kubernetes-platform</text>
+            </g>
+            <!-- 3 Pijlers rechts -->
+            <g font-size="10" font-weight="700" fill="#154273">
+              <rect x="572" y="26" width="130" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/><text x="637" y="47" text-anchor="middle">1. Techniek</text>
+              <rect x="572" y="76" width="130" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/><text x="637" y="97" text-anchor="middle">2. Open Standaarden</text>
+              <rect x="572" y="126" width="130" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/><text x="637" y="147" text-anchor="middle">3. Zeggenschap</text>
+            </g>
+            <defs>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#154273"/>
+              </marker>
+            </defs>
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        code: 'Scène 2',
+        title: 'Laag 01: Het Kubernetes-platform en zelfredzaamheid',
+        timeRange: '01:15 – 03:00',
+        startSec: 75,
+        endSec: 180,
+        category: 'architectuur',
+        badgeLabel: 'Architectuur • Laag 01',
+        isRedTeam: false,
+        screenText: 'AV-001 t/m AV-501 | Rootless OCI (<250 MiB) | Wie uitrolt, die beheert',
+        visualDesc: 'Logius Standaard Platform met CI/CD-straat (GitLab, Harbor, Nexus) naar geïsoleerde Kubernetes-namespaces, rode Deny-by-Default muur, Sealed Secrets & Certmanager kluizen, en observability (Fluentbit → Elastic → Kibana & Prometheus → Thanos → Grafana).',
+        voiceOver: 'De fundering is het containerplatform, zoals het multi-tenant Standaard Platform van Logius. Applicaties draaien hier geïsoleerd in eigen namespaces volgens de Twelve-Factor App-principes: stateless, rootless gebouwd volgens de OCI-standaard, en bij voorkeur kleiner dan 250 megabyte. Het platform levert krachtige bouwstenen: automatische TLS-certificaten via Certmanager, veilige opslag van wachtwoorden en PKIoverheid-certificaten via Sealed Secrets — want platte tekst in Git is strikt verboden — en centrale logging via Fluentbit, Elastic en Kibana met een bewaartermijn van minstens dertig dagen in productie. Maar de aansluitvoorwaarden zijn glashelder: het platform neemt de regie niet over. Je hebt zelf aantoonbare Kubernetes-kennis nodig, je beheert zelf je logging, monitoring en transactionele backups, en bij een beveiligingsincident mag Logius een applicatie zonder voorafgaande aankondiging afsluiten. De vrijwaring in AV-501 legt de eindverantwoordelijkheid volledig bij de afnemer.',
+        svg: `
+          <svg viewBox="0 0 720 190" class="w-full h-auto" role="img" aria-label="Diagram van Logius Standaard Platform">
+            <rect x="0" y="0" width="720" height="190" rx="12" fill="#f8fafc"/>
+            <!-- CI/CD -->
+            <rect x="18" y="25" width="135" height="140" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="85" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#154273">CI/CD Straat</text>
+            <rect x="32" y="56" width="107" height="26" rx="5" fill="#e8eff7"/><text x="85" y="73" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">GitLab</text>
+            <rect x="32" y="90" width="107" height="26" rx="5" fill="#e8eff7"/><text x="85" y="107" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">Harbor (OCI)</text>
+            <rect x="32" y="124" width="107" height="26" rx="5" fill="#e8eff7"/><text x="85" y="141" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">Nexus</text>
+            <!-- Pijl -->
+            <path d="M155 95 L182 95" stroke="#154273" stroke-width="2"/>
+            <!-- Namespace + Deny by Default muur -->
+            <rect x="186" y="20" width="230" height="150" rx="10" fill="#ffffff" stroke="#d52b1e" stroke-width="2.5" stroke-dasharray="6 3"/>
+            <rect x="236" y="10" width="130" height="20" rx="4" fill="#d52b1e"/>
+            <text x="301" y="23" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">DENY BY DEFAULT</text>
+            <text x="301" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#154273">Geïsoleerde Namespace</text>
+            <rect x="204" y="58" width="90" height="44" rx="6" fill="#154273"/><text x="249" y="78" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">Rootless Pod</text><text x="249" y="92" text-anchor="middle" font-size="8" fill="#cbd5e1">&lt; 250 MiB</text>
+            <rect x="308" y="58" width="90" height="44" rx="6" fill="#154273"/><text x="353" y="78" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">Stateless App</text><text x="353" y="92" text-anchor="middle" font-size="8" fill="#cbd5e1">12-Factor</text>
+            <!-- Kluizen -->
+            <rect x="204" y="114" width="92" height="42" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+            <text x="250" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#065f46">Sealed Secrets</text>
+            <text x="250" y="146" text-anchor="middle" font-size="8" fill="#047857">PKI &amp; SMTP</text>
+            <rect x="306" y="114" width="92" height="42" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+            <text x="352" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#065f46">Certmanager</text>
+            <text x="352" y="146" text-anchor="middle" font-size="8" fill="#047857">Auto TLS</text>
+            <!-- Observability rechts -->
+            <rect x="442" y="25" width="260" height="64" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="572" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#154273">Logging (≥30d Prod)</text>
+            <text x="572" y="68" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">Fluentbit → Elastic → Kibana</text>
+            <rect x="442" y="101" width="260" height="64" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="572" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#154273">Monitoring &amp; Alerts</text>
+            <text x="572" y="144" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">Prometheus → Thanos → Grafana</text>
+            <path d="M416 62 L440 62" stroke="#64748b" stroke-width="1.5"/>
+            <path d="M416 130 L440 130" stroke="#64748b" stroke-width="1.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        code: 'Scène 3',
+        title: 'Laag 02: E-mailtransport en ketenkoppeling',
+        timeRange: '03:00 – 04:45',
+        startSec: 180,
+        endSec: 285,
+        category: 'architectuur',
+        badgeLabel: 'Architectuur • Laag 02',
+        isRedTeam: false,
+        screenText: 'AV-301 Gedeelde Relay | STARTTLS + DANE (RFC 3207 / 7672) | Host-to-Host vs. End-to-End',
+        visualDesc: 'E-mailpakket verlaat stateless pod via NetworkPolicy naar gedeelde Platform Mail-Relay of externe SMTP (poort 587). Groene tunnel STARTTLS + DANE weerstaat rode STRIPTLS-schaar dankzij DNSSEC-slotje. Inkomend: spam-/virusscan en mail-forward of POP3S (poort 995) met zaak-prefix [Prefix 1458-ae34dc].',
+        voiceOver: 'Omdat containers geen eigen lokale mailserver draaien, verloopt uitgaand verkeer via de gedeelde platform mail-relay of een geauthenticeerde externe SMTP-server op poort 587. Op een gedeelde relay draag je medeverantwoordelijkheid voor de reputatie: één slordige configuratie kan het hele platform op een blokkeerlijst zetten. Onderweg tussen mailservers is alleen STARTTLS niet genoeg. Een actieve aanvaller kan de versleuteling wegstrippen — een zogeheten STRIPTLS-aanval. Daarom verplichten het Forum Standaardisatie en het NCSC de combinatie van STARTTLS én DANE, ondersteund door TLSA-records in DNS. Bedenk daarbij wel het verschil: STARTTLS met DANE beveiligt het transport tussen servers, inclusief metadata, maar voor bescherming van de inhoud óp de mailserver blijft end-to-end versleuteling zoals S/MIME of OpenPGP nodig. Voor inkomende mail naar bijvoorbeeld zaaksystemen wordt verkeer na spam- en virusscanning doorgestuurd via een mail-forward of opgehaald via POP3S, waarbij een code in het onderwerp bepaalt in welk dossier het bericht landt.',
+        svg: `
+          <svg viewBox="0 0 720 190" class="w-full h-auto" role="img" aria-label="Diagram van STARTTLS + DANE tunnel en inkomende mailkoppeling">
+            <rect x="0" y="0" width="720" height="190" rx="12" fill="#f8fafc"/>
+            <!-- Uitgaand pad (boven) -->
+            <rect x="18" y="24" width="110" height="52" rx="7" fill="#154273"/>
+            <text x="73" y="47" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Stateless Pod</text>
+            <text x="73" y="62" text-anchor="middle" font-size="8" fill="#cbd5e1">NetworkPolicy</text>
+            <path d="M128 50 L165 50" stroke="#154273" stroke-width="2"/>
+            <rect x="168" y="24" width="135" height="52" rx="7" fill="#ffffff" stroke="#154273" stroke-width="1.5"/>
+            <text x="235" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#154273">Platform Mail-Relay</text>
+            <text x="235" y="61" text-anchor="middle" font-size="8" fill="#475569">of SMTP :587 (AV-301)</text>
+            <!-- Groene STARTTLS + DANE tunnel -->
+            <rect x="318" y="28" width="215" height="44" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <text x="425" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">STARTTLS + DANE Tunnel</text>
+            <text x="425" y="62" text-anchor="middle" font-size="8" fill="#15803d">TLSA + DNSSEC Slotje</text>
+            <!-- Rode STRIPTLS blokkade -->
+            <rect x="368" y="78" width="115" height="22" rx="4" fill="#fee2e2" stroke="#d52b1e" stroke-width="1"/>
+            <text x="425" y="92" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b91c1c">✕ STRIPTLS geblokkeerd</text>
+            <!-- Ontvangende server -->
+            <rect x="550" y="24" width="150" height="52" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+            <text x="625" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Ontvangende MTA</text>
+            <text x="625" y="61" text-anchor="middle" font-size="8" fill="#475569">Optioneel S/MIME / PGP</text>
+            <!-- Inkomend pad (onder) -->
+            <rect x="18" y="118" width="682" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="34" y="138" font-size="9.5" font-weight="700" fill="#154273">INKOMEND:</text>
+            <rect x="115" y="128" width="135" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+            <text x="182" y="148" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">Spam- &amp; Virusscan</text>
+            <text x="266" y="148" text-anchor="middle" font-size="12" fill="#64748b">→</text>
+            <rect x="282" y="128" width="170" height="32" rx="5" fill="#e8eff7" stroke="#154273"/>
+            <text x="367" y="148" text-anchor="middle" font-size="9.5" font-weight="600" fill="#154273">Forward / POP3S (:995)</text>
+            <text x="468" y="148" text-anchor="middle" font-size="12" fill="#64748b">→</text>
+            <rect x="484" y="128" width="200" height="32" rx="5" fill="#ecfdf5" stroke="#059669"/>
+            <text x="584" y="148" text-anchor="middle" font-size="9" font-family="monospace" font-weight="600" fill="#065f46">[Prefix 1458-ae34dc] → Zaak</text>
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        code: 'Scène 4',
+        title: 'Laag 03: Externe DNS en cryptografische authenticatie',
+        timeRange: '04:45 – 06:30',
+        startSec: 285,
+        endSec: 390,
+        category: 'architectuur',
+        badgeLabel: 'Architectuur • Laag 03',
+        isRedTeam: false,
+        screenText: 'DNSSEC → SPF (≤10 lookups) → DKIM (2048-bit) → DMARC (BIO 5.14.01) → Null-MX',
+        visualDesc: 'Externe DNS (Eigen beheer) met 5 schildjes: DNSSEC, SPF (v=spf1 max 10 lookups), DKIM (2048-bit RSA/Ed25519 + CNAME-rotatie), DMARC (p=none → quarantine → reject), rDNS (A ↔ PTR) en Null-MX (MX 0 .).',
+        voiceOver: 'Externe DNS valt buiten het Logius-platform en is volledig de verantwoordelijkheid van de afnemer. Hier staat of valt de echtheid van elke e-mail. Het fundament is DNSSEC: zonder digitale handtekening op je DNS-zone kunnen aanvallers antwoorden manipuleren en werkt DANE niet. Daarbovenop liggen drie verplichte open standaarden. Ten eerste SPF: een TXT-record dat vastlegt welke servers namens jouw domein mogen mailen, met een harde limiet van tien DNS-lookups. Ten tweede DKIM: een cryptografische handtekening op elk bericht — met minimaal een 2048-bit RSA- of Ed25519-sleutel — zodat de ontvanger ziet dat de mail onderweg niet is gewijzigd. Door CNAME-records te gebruiken kun je sleutels roteren zonder downtime. Ten derde DMARC, inmiddels ook opgenomen in de BIO. Daarmee dwing je af wat er gebeurt als SPF of DKIM faalt: je start met p=none om rapporten te lezen en schaalt op naar p=quarantine of p=reject. Let bij rapportages wel op de privacy: het Forum Standaardisatie raadt forensische ruf-rapporten af omdat daarin ook legitieme e-mails kunnen lekken. Sluit het af met een kloppend reverse DNS PTR-record en plaats een Null-MX record — MX 0 . — op domeinen die geen mail ontvangen, zodat niemand die kan misbruiken.',
+        svg: `
+          <svg viewBox="0 0 720 190" class="w-full h-auto" role="img" aria-label="Diagram van externe DNS schildjes: DNSSEC, SPF, DKIM, DMARC, rDNS en Null-MX">
+            <rect x="0" y="0" width="720" height="190" rx="12" fill="#f8fafc"/>
+            <!-- Fundament DNSSEC -->
+            <rect x="20" y="138" width="680" height="36" rx="8" fill="#154273"/>
+            <text x="360" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">FUNDAMENT: DNSSEC (Digitaal ondertekende DNS-zone • Eigen beheer AV-105)</text>
+            <!-- 4 Schildjes bovenop -->
+            <g>
+              <rect x="20" y="22" width="158" height="102" rx="8" fill="#ffffff" stroke="#154273" stroke-width="1.5"/>
+              <text x="99" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#154273">1. SPF (TXT)</text>
+              <text x="99" y="66" text-anchor="middle" font-size="9" font-family="monospace" fill="#334155">v=spf1 ... -all</text>
+              <rect x="38" y="80" width="122" height="24" rx="4" fill="#e8eff7"/>
+              <text x="99" y="96" text-anchor="middle" font-size="9" font-weight="600" fill="#154273">Max. 10 lookups</text>
+            </g>
+            <g>
+              <rect x="194" y="22" width="158" height="102" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+              <text x="273" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">2. DKIM</text>
+              <text x="273" y="66" text-anchor="middle" font-size="9" font-family="monospace" fill="#334155">2048-bit / Ed25519</text>
+              <rect x="212" y="80" width="122" height="24" rx="4" fill="#ecfdf5"/>
+              <text x="273" y="96" text-anchor="middle" font-size="9" font-weight="600" fill="#065f46">CNAME-rotatie</text>
+            </g>
+            <g>
+              <rect x="368" y="22" width="158" height="102" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+              <text x="447" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">3. DMARC</text>
+              <text x="447" y="66" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#334155">none → quar → reject</text>
+              <rect x="386" y="80" width="122" height="24" rx="4" fill="#e0f2fe"/>
+              <text x="447" y="96" text-anchor="middle" font-size="9" font-weight="600" fill="#0369a1">BIO 5.14.01 • rua</text>
+            </g>
+            <g>
+              <rect x="542" y="22" width="158" height="102" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+              <text x="621" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">4. rDNS &amp; Null-MX</text>
+              <text x="621" y="66" text-anchor="middle" font-size="9" font-family="monospace" fill="#334155">A ↔ PTR match</text>
+              <rect x="560" y="80" width="122" height="24" rx="4" fill="#f1f5f9"/>
+              <text x="621" y="96" text-anchor="middle" font-size="9" font-family="monospace" font-weight="600" fill="#334155">MX 0 . (parked)</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        code: 'Scène 5',
+        title: 'Laag 04: Forensiek, logging en audit',
+        timeRange: '06:30 – 07:45',
+        startSec: 390,
+        endSec: 465,
+        category: 'architectuur',
+        badgeLabel: 'Architectuur • Laag 04',
+        isRedTeam: false,
+        screenText: 'Received-keten | Authentication-Results | SHA-256 Integriteit',
+        visualDesc: 'Geopend .eml-bestand met vergrootglas op Received-keten, Authentication-Results en From vs. Return-Path, verzegeld met SHA-256-hash. Onderaan de 5-staps PvIB-keten: Logging → Normaliseren → Verrijken → Aggregeren → Correleren.',
+        voiceOver: 'Wanneer een bericht wordt betwist of er een incident plaatsvindt, is platformlogging alleen niet genoeg. Dan begint forensiek op berichtniveau. Elke e-mail draagt zijn eigen reisverslag mee in de MIME-headers: de Received-keten toont elke server-hop, Authentication-Results toont het oordeel van de ontvangende server op SPF, DKIM en DMARC, en een vergelijking tussen From en Return-Path legt spoofing bloot. Door het originele .eml-bestand direct bij ontvangst te voorzien van een SHA-256-hash en logregels systematisch te normaliseren, verrijken en correleren, blijft de bewijsketen intact voor de CISO, de auditor en eventuele juridische toetsing.',
+        svg: `
+          <svg viewBox="0 0 720 190" class="w-full h-auto" role="img" aria-label="Diagram van .eml forensiek, SHA-256 verzegeling en 5-staps PvIB logketen">
+            <rect x="0" y="0" width="720" height="190" rx="12" fill="#f8fafc"/>
+            <!-- .eml kaart -->
+            <rect x="20" y="18" width="440" height="104" rx="8" fill="#ffffff" stroke="#154273" stroke-width="1.5"/>
+            <rect x="20" y="18" width="440" height="24" rx="8" fill="#154273"/>
+            <text x="34" y="34" font-size="10" font-weight="700" fill="#ffffff">Origineel bericht (.eml) — MIME Headers</text>
+            <text x="34" y="60" font-size="9.5" font-family="monospace" fill="#0f172a"><tspan font-weight="700" fill="#154273">Received:</tspan> from relay.rijk.nl by mta.ontvanger.nl (ESMTPS)</text>
+            <text x="34" y="80" font-size="9.5" font-family="monospace" fill="#0f172a"><tspan font-weight="700" fill="#059669">Authentication-Results:</tspan> spf=pass dkim=pass dmarc=pass</text>
+            <text x="34" y="100" font-size="9.5" font-family="monospace" fill="#0f172a"><tspan font-weight="700" fill="#b45309">From vs. Return-Path:</tspan> identieke domein-alignment</text>
+            <!-- SHA-256 zegel -->
+            <path d="M462 70 L492 70" stroke="#059669" stroke-width="2"/>
+            <rect x="496" y="24" width="204" height="92" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+            <text x="598" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">SHA-256 Verzegeling</text>
+            <text x="598" y="70" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#047857">e3b0c44298fc1c14...</text>
+            <text x="598" y="94" text-anchor="middle" font-size="9" font-weight="600" fill="#065f46">Juridisch &amp; Audit-proof</text>
+            <!-- 5-staps PvIB keten -->
+            <g font-size="9.5" font-weight="700" fill="#ffffff">
+              <rect x="20" y="140" width="124" height="32" rx="6" fill="#334155"/><text x="82" y="160" text-anchor="middle">1. Logging</text>
+              <rect x="159" y="140" width="124" height="32" rx="6" fill="#1e3a8a"/><text x="221" y="160" text-anchor="middle">2. Normaliseren</text>
+              <rect x="298" y="140" width="124" height="32" rx="6" fill="#154273"/><text x="360" y="160" text-anchor="middle">3. Verrijken</text>
+              <rect x="437" y="140" width="124" height="32" rx="6" fill="#0369a1"/><text x="499" y="160" text-anchor="middle">4. Aggregeren</text>
+              <rect x="576" y="140" width="124" height="32" rx="6" fill="#0f766e"/><text x="638" y="160" text-anchor="middle">5. Correleren</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 6,
+        code: 'Scène 6',
+        title: 'Het Dreigingsmodel: Drie kritieke ketenaanvallen',
+        timeRange: '07:45 – 09:45',
+        startSec: 465,
+        endSec: 585,
+        category: 'redteam',
+        badgeLabel: 'Red Team • Dreigingsmodel',
+        isRedTeam: true,
+        screenText: 'RED TEAM | 1. Pod-naar-Relay | 2. DNS/MIME-manipulatie | 3. Supply Chain & CLOUD Act',
+        visualDesc: 'Donkere Red Team-weergave met 3 rode aanvalspaden door de architectuurlagen heen. Klik hieronder op de 3 aanvalskaarten om het aanvalspad, de directe impact en de mitigatie te inspecteren.',
+        voiceOver: 'Waar gaat het in de praktijk mis? Niet op één los onderdeel, maar op de naden tussen de lagen. In aanval één — Pod-naar-Relay Escalatie — misbruikt een aanvaller een kwetsbaarheid in een container om via een te ruime netwerkregel de gedeelde mail-relay te bereiken. Zonder strikte egress-filtering en afzendercontrole per namespace verbrandt één gecompromitteerde pod de reputatie van alle andere tenants. In aanval twee — Protocol- en Forensische Manipulatie — benut de aanvaller vergeten restanten: een zwevend DKIM CNAME-record van een oude leverancier, een SPF-record dat door te veel includes een PermError geeft, of een voorspelbare zaak-prefix om valse documenten direct in een dossier te injecteren. En in aanval drie — Supply Chain en Soevereiniteit — komt de dreiging van bovenaf: een gecompromitteerd basisimage in de keten, of een juridisch conflict waarbij Amerikaanse wetgeving zoals de CLOUD Act botst met de Europese AVG en de nieuwe Cyberbeveiligingswet.',
+        svg: `
+          <svg viewBox="0 0 720 175" class="w-full h-auto" role="img" aria-label="Red Team diagram met drie rode ketenaanvallen">
+            <rect x="0" y="0" width="720" height="175" rx="12" fill="#0f172a"/>
+            <!-- Aanval 1 -->
+            <rect x="20" y="22" width="215" height="130" rx="8" fill="#1e293b" stroke="#d52b1e" stroke-width="1.5"/>
+            <text x="127" y="45" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fca5a5">AANVAL 1: POD → RELAY</text>
+            <text x="127" y="72" text-anchor="middle" font-size="9.5" fill="#e2e8f0">SSRF/RCE in Container</text>
+            <text x="127" y="92" text-anchor="middle" font-size="11" fill="#d52b1e">↓</text>
+            <text x="127" y="112" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Gedeelde Relay (AV-301)</text>
+            <text x="127" y="135" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#f87171">Spamhaus &amp; Afsluiting</text>
+            <!-- Aanval 2 -->
+            <rect x="252" y="22" width="215" height="130" rx="8" fill="#1e293b" stroke="#d52b1e" stroke-width="1.5"/>
+            <text x="359" y="45" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fca5a5">AANVAL 2: DNS / MIME</text>
+            <text x="359" y="72" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Dangling DKIM CNAME</text>
+            <text x="359" y="92" text-anchor="middle" font-size="9.5" fill="#e2e8f0">SPF &gt;10 (PermError)</text>
+            <text x="359" y="112" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Zaak-prefix injectie</text>
+            <text x="359" y="135" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#f87171">Spoofing &amp; Dossierlek</text>
+            <!-- Aanval 3 -->
+            <rect x="484" y="22" width="215" height="130" rx="8" fill="#1e293b" stroke="#d52b1e" stroke-width="1.5"/>
+            <text x="591" y="45" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fca5a5">AANVAL 3: SUPPLY CHAIN</text>
+            <text x="591" y="72" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Besmet Base-Image</text>
+            <text x="591" y="92" text-anchor="middle" font-size="11" fill="#d52b1e">+</text>
+            <text x="591" y="112" text-anchor="middle" font-size="9.5" fill="#e2e8f0">US CLOUD Act / Sancties</text>
+            <text x="591" y="135" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#f87171">AVG-conflict &amp; Uitval</text>
+          </svg>
+        `
+      },
+      {
+        id: 7,
+        code: 'Scène 7',
+        title: 'Laag 05: Governance, soevereiniteit & vier kernacties',
+        timeRange: '09:45 – 11:30',
+        startSec: 585,
+        endSec: 690,
+        category: 'architectuur',
+        badgeLabel: 'Governance • Laag 05',
+        isRedTeam: false,
+        screenText: 'BIO2 | Cbw | Wwke | ABRO / NBIV | 90-dagen Exit-SLA',
+        visualDesc: 'Stevig blauw governance-kader rondom de hele architectuur met 90-dagen exit-klok en de 4 kernacties als afvinkbare checklist.',
+        voiceOver: 'De belangrijkste les uit recente dossiers rond PICARD en de geblokkeerde overname van Solvinity door Kyndryl is pijnlijk helder: technische stabiliteit is geen vervanging voor zeggenschap. Datacenters in Europa zijn waardeloos als je zonder de leverancier je eigen infrastructuur niet binnen afzienbare tijd elders kunt opstarten. Daarom verschuift het rijksbeleid — via VIR-BI 2025, de BIO2, de ABRO onder toezicht van het NBIV en de Cyberbeveiligingswet — naar aantoonbare portabiliteit: eigen sleutelbeheer, Infrastructure as Code in escrow en een periodiek geteste exit-strategie. Samengevat vier concrete opdrachten voor elke architect en beheerder: Eén: veranker de volledige e-mailketen in je eigen organisatie en leun niet blind op de platformlaag. Twee: automatiseer DNSSEC, 2048-bit DKIM, STARTTLS met DANE en DMARC p=reject, en toets dit continu op internet.nl. Drie: borg forensische integriteit met SHA-256 hashes en volledige header-validatie. En vier: test je IaC-escrow en uitwijkplan jaarlijks, zodat je bij een crisis of leverancierswissel écht aan de knoppen zit.',
+        svg: `
+          <svg viewBox="0 0 720 180" class="w-full h-auto" role="img" aria-label="Diagram van Governance-kader met 90-dagen Exit-SLA">
+            <rect x="0" y="0" width="720" height="180" rx="12" fill="#e8eff7" stroke="#154273" stroke-width="2"/>
+            <text x="360" y="30" text-anchor="middle" font-size="12" font-weight="800" fill="#154273">PUBLIEKE ZEGGENSCHAP &amp; DIGITALE SOEVEREINITEIT</text>
+            <!-- Kadertjes -->
+            <g font-size="10" font-weight="700" fill="#154273">
+              <rect x="28" y="48" width="120" height="36" rx="6" fill="#ffffff" stroke="#93c5fd"/><text x="88" y="70" text-anchor="middle">VIR-BI 2025</text>
+              <rect x="162" y="48" width="120" height="36" rx="6" fill="#ffffff" stroke="#93c5fd"/><text x="222" y="70" text-anchor="middle">BIO2 &amp; AVG</text>
+              <rect x="296" y="48" width="120" height="36" rx="6" fill="#ffffff" stroke="#93c5fd"/><text x="356" y="70" text-anchor="middle">Cbw &amp; Wwke</text>
+              <rect x="430" y="48" width="120" height="36" rx="6" fill="#ffffff" stroke="#93c5fd"/><text x="490" y="70" text-anchor="middle">ABRO / NBIV</text>
+            </g>
+            <!-- 90-dagen klok -->
+            <rect x="566" y="46" width="130" height="106" rx="10" fill="#154273"/>
+            <circle cx="631" cy="84" r="24" fill="none" stroke="#38bdf8" stroke-width="3"/>
+            <path d="M631 84 L631 68 M631 84 L643 84" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="631" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">90 DAGEN</text>
+            <text x="631" y="141" text-anchor="middle" font-size="8.5" fill="#bae6fd">Geteste Exit-SLA</text>
+            <!-- Onderste balk -->
+            <rect x="28" y="102" width="522" height="50" rx="8" fill="#ffffff" stroke="#154273" stroke-width="1.2"/>
+            <text x="289" y="123" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Portabiliteit = Eigen Sleutelbeheer + IaC-Escrow + Jaarlijkse Uitwijktest</text>
+            <text x="289" y="140" text-anchor="middle" font-size="9" fill="#475569">Lessen uit PICARD &amp; Solvinity/Kyndryl: stabiliteit is geen vervanging voor zeggenschap</text>
+          </svg>
+        `
+      }
+    ];
+
+    const RED_TEAM_ATTACKS = [
+      {
+        id: 'atk1',
+        title: '1. Pod-naar-Relay Escalatie',
+        vector: 'SSRF of RCE in een container zonder strikte egress-regels geeft directe toegang tot de gedeelde platform mail-relay (AV-301).',
+        impact: 'Massale DKIM-ondertekende phishing namens de overheid; gedeelde IP belandt op Spamhaus; Logius sluit applicatie direct af (AV-403).',
+        mitigation: 'Strikt NetworkPolicy per pod (egress alleen naar geautoriseerde poorten) en afzendervalidatie per Kubernetes-namespace.'
+      },
+      {
+        id: 'atk2',
+        title: '2. DNS- & MIME-manipulatie',
+        vector: 'Overname van een zwevend (dangling) DKIM CNAME-record, SPF PermError (>10 lookups) of misbruik van een voorspelbare zaak-prefix.',
+        impact: 'Cryptografisch geldige phishing namens het hoofddomein, of kwaadaardige bijlagen direct in een lopend zaakdossier.',
+        mitigation: 'CNAME-hygiëne, DMARC p=reject, geautomatiseerde internet.nl-checks in CI/CD en strikte validatie op inkomende koppelingen.'
+      },
+      {
+        id: 'atk3',
+        title: '3. Supply Chain & CLOUD Act',
+        vector: 'Gecompromitteerd basisimage in de CI/CD-straat, gecombineerd met extraterritoriale vorderingen (US CLOUD Act / sancties) op niet-EU infrastructuur.',
+        impact: 'Verlies van vertrouwelijkheid of acute uitval van vitale diensten, met AVG-boetes en bestuurdersaansprakelijkheid onder de Cbw.',
+        mitigation: 'CVE-scanning via eigen Harbor-registry (AV-009), Sealed Secrets, NBIV-sleutelbeheer en Europese infrastructuur met geteste exit.'
+      }
+    ];
+
+    const GOVERNANCE_CHECKLIST = [
+      'Veranker de volledige e-mailketen in de eigen organisatie (leun niet blind op de platformlaag).',
+      'Automatiseer DNSSEC, 2048-bit DKIM, STARTTLS + DANE en DMARC p=reject, en toets continu op internet.nl.',
+      'Borg forensische integriteit met SHA-256 hashes op .eml-bestanden en volledige header-validatie.',
+      'Test de IaC-escrow en het 90-dagen uitwijkplan jaarlijks om vendor lock-in te voorkomen.'
+    ];
+
+    // Applicatiestatus
+    const state = {
+      activeSceneId: 1,
+      expandedIds: new Set([1]),
+      filter: 'all',
+      speechSupported: 'speechSynthesis' in window,
+      isPlaying: false,
+      isPaused: false,
+      playingFullScript: false,
+      speakingSceneId: null,
+      rate: 1.0,
+      selectedAttackId: 'atk1',
+      checkedItems: new Set()
+    };
+
+    const TOTAL_SECONDS = 690; // 11:30
+
+    // DOM-elementen
+    const timelineBar = document.getElementById('timeline-bar');
+    const scenesContainer = document.getElementById('scenes-container');
+    const globalProgressBar = document.getElementById('global-progress-bar');
+    const globalTimeIndicator = document.getElementById('global-time-indicator');
+    const speechStatusDot = document.getElementById('speech-status-dot');
+    const speechStatusText = document.getElementById('speech-status-text');
+    const btnPlayAll = document.getElementById('btn-play-all');
+    const btnPauseResume = document.getElementById('btn-pause-resume');
+    const pauseResumeLabel = document.getElementById('pause-resume-label');
+    const btnStopAll = document.getElementById('btn-stop-all');
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateProgressUI(sceneId) {
+      const scene = SCENES.find(s => s.id === sceneId) || SCENES[0];
+      const pct = Math.round((scene.endSec / TOTAL_SECONDS) * 100);
+      globalProgressBar.style.width = `${pct}%`;
+      globalProgressBar.className = `h-full transition-all duration-500 rounded-full ${scene.isRedTeam ? 'bg-redteam' : 'bg-rijk'}`;
+      globalTimeIndicator.textContent = `${formatTime(scene.startSec)} / 11:30`;
+    }
+
+    function updateSpeechStatusUI() {
+      if (!state.speechSupported) {
+        speechStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        speechStatusText.textContent = 'Geen audio';
+        btnPlayAll.disabled = true;
+        btnPlayAll.classList.add('opacity-40', 'cursor-not-allowed');
+        return;
+      }
+
+      btnPauseResume.disabled = !state.isPlaying;
+      btnStopAll.disabled = !state.isPlaying;
+
+      if (state.isPlaying && !state.isPaused) {
+        speechStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+        speechStatusText.textContent = `Leest Scène ${state.speakingSceneId} voor (${state.rate}x)`;
+        pauseResumeLabel.textContent = 'Pauzeer';
+      } else if (state.isPlaying && state.isPaused) {
+        speechStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        speechStatusText.textContent = `Gepauzeerd (Scène ${state.speakingSceneId})`;
+        pauseResumeLabel.textContent = 'Hervat';
+      } else {
+        speechStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+        speechStatusText.textContent = 'Gereed';
+        pauseResumeLabel.textContent = 'Pauzeer';
+      }
+    }
+
+    // Render tijdlijn
+    function renderTimeline() {
+      timelineBar.innerHTML = SCENES.map(scene => {
+        const isActive = state.activeSceneId === scene.id;
+        const isSpeaking = state.speakingSceneId === scene.id && state.isPlaying;
+        let bgClass = 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200';
+        if (isActive || isSpeaking) {
+          if (scene.isRedTeam) {
+            bgClass = 'bg-redteam text-white border-redteam shadow-sm ring-2 ring-redteam/30';
+          } else if (scene.id === 7) {
+            bgClass = 'bg-sky-700 text-white border-sky-700 shadow-sm ring-2 ring-sky-700/30';
+          } else {
+            bgClass = 'bg-rijk text-white border-rijk shadow-sm ring-2 ring-rijk/30';
+          }
+        }
+        return `
+          <button type="button" onclick="jumpToScene(${scene.id})"
+            class="text-left p-2.5 rounded-xl border transition-all cursor-pointer ${bgClass}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold uppercase tracking-wide">${scene.code}</span>
+              ${isSpeaking ? '<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>' : ''}
+            </div>
+            <div class="text-[11px] font-mono opacity-85 mt-0.5">${scene.timeRange}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Render Red Team interactieve kaarten voor Scène 6
+    function renderRedTeamWidget() {
+      const selected = RED_TEAM_ATTACKS.find(a => a.id === state.selectedAttackId) || RED_TEAM_ATTACKS[0];
+      return `
+        <div class="mt-4 pt-4 border-t border-slate-700/80">
+          <div class="text-xs font-bold uppercase tracking-wider text-red-400 mb-2.5">Interactieve Aanvalspaden (klik om te inspecteren)</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-3">
+            ${RED_TEAM_ATTACKS.map(atk => {
+              const active = atk.id === selected.id;
+              return `
+                <button type="button" onclick="selectAttack('${atk.id}')"
+                  class="text-left p-3 rounded-xl border transition cursor-pointer ${active ? 'bg-redteam/20 border-redteam text-white' : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500'}">
+                  <div class="text-xs font-bold">${atk.title}</div>
+                  <div class="text-[11px] text-slate-400 mt-1 line-clamp-2">${atk.vector}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-slate-700 p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <div class="font-bold text-red-400 uppercase tracking-wide mb-1">Aanvalsvector</div>
+              <p class="text-slate-200 leading-relaxed">${selected.vector}</p>
+            </div>
+            <div>
+              <div class="font-bold text-amber-400 uppercase tracking-wide mb-1">Directe Impact</div>
+              <p class="text-slate-200 leading-relaxed">${selected.impact}</p>
+            </div>
+            <div>
+              <div class="font-bold text-emerald-400 uppercase tracking-wide mb-1">Verdediging / Mitigatie</div>
+              <p class="text-slate-200 leading-relaxed">${selected.mitigation}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Governance checklist voor Scène 7
+    function renderGovernanceChecklist() {
+      const doneCount = state.checkedItems.size;
+      return `
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-rijk">Vier Kernacties voor Architecten &amp; Beheerders</span>
+            <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-rijk-light text-rijk">${doneCount} / ${GOVERNANCE_CHECKLIST.length} afgevinkt</span>
+          </div>
+          <div class="space-y-2">
+            ${GOVERNANCE_CHECKLIST.map((item, idx) => {
+              const checked = state.checkedItems.has(idx);
+              return `
+                <label class="flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ${checked ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklist(${idx})" class="mt-0.5 w-4 h-4 rounded accent-rijk cursor-pointer">
+                  <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-500' : 'text-slate-800 font-medium'}">${item}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Render alle (gefilterde) scènekaarten
+    function renderScenes() {
+      const visibleScenes = SCENES.filter(scene => {
+        if (state.filter === 'all') return true;
+        return scene.category === state.filter;
+      });
+
+      scenesContainer.innerHTML = visibleScenes.map(scene => {
+        const isExpanded = state.expandedIds.has(scene.id);
+        const isSpeaking = state.speakingSceneId === scene.id && state.isPlaying;
+        const isRed = scene.isRedTeam;
+
+        const cardClasses = isRed
+          ? `bg-slate-900 text-slate-100 border-redteam/70 ${isSpeaking ? 'ring-2 ring-redteam shadow-lg' : 'shadow-sm'}`
+          : `bg-white text-slate-900 border-slate-200 ${isSpeaking ? 'ring-2 ring-rijk shadow-lg' : 'shadow-sm'}`;
+
+        const badgeClasses = isRed
+          ? 'bg-redteam/20 text-red-300 border border-redteam/40'
+          : scene.id === 7
+            ? 'bg-sky-50 text-sky-800 border border-sky-200'
+            : 'bg-rijk-light text-rijk border border-rijk/20';
+
+        return `
+          <article id="scene-card-${scene.id}" class="rounded-2xl border overflow-hidden transition-all ${cardClasses}">
+            <!-- Kaart Header -->
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <button type="button" onclick="toggleScene(${scene.id})" class="flex items-start sm:items-center gap-3 text-left flex-1 cursor-pointer">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0 ${isRed ? 'bg-redteam text-white' : 'bg-rijk text-white'}">
+                  0${scene.id}
+                </span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                    <span class="text-xs font-mono ${isRed ? 'text-slate-400' : 'text-slate-500'}">${scene.timeRange}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeClasses}">${scene.badgeLabel}</span>
+                    ${isSpeaking ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">Leest voor...</span>' : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold leading-snug ${isRed ? 'text-white' : 'text-slate-900'}">${scene.title}</h3>
+                </div>
+              </button>
+
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <button type="button" onclick="toggleSpeakScene(${scene.id})"
+                  ${!state.speechSupported ? 'disabled' : ''}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    isSpeaking
+                      ? 'bg-redteam hover:bg-redteam-dark text-white'
+                      : isRed
+                        ? 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700'
+                        : 'bg-slate-100 hover:bg-rijk hover:text-white text-slate-800'
+                  }">
+                  ${isSpeaking
+                    ? '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="1.5"/></svg><span>Stop scène</span>'
+                    : '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg><span>Lees scène voor</span>'
+                  }
+                </button>
+
+                <button type="button" onclick="toggleScene(${scene.id})" aria-expanded="${isExpanded}" aria-label="Klap scène ${scene.id} in of uit"
+                  class="p-2 rounded-lg transition cursor-pointer ${isRed ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-500'}">
+                  <svg class="w-5 h-5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Uitklapbare Inhoud -->
+            ${isExpanded ? `
+              <div class="px-4 sm:px-5 pb-5 pt-2 border-t ${isRed ? 'border-slate-800' : 'border-slate-100'} space-y-4">
+                <!-- SVG Schets -->
+                <div class="rounded-xl overflow-hidden border ${isRed ? 'border-slate-700' : 'border-slate-200'}">
+                  ${scene.svg}
+                </div>
+
+                <!-- Tekst op scherm banner -->
+                <div class="rounded-xl px-4 py-3 font-mono text-xs sm:text-sm font-semibold flex items-center gap-2.5 ${isRed ? 'bg-redteam/15 border border-redteam/40 text-red-200' : 'bg-slate-900 text-sky-300'}">
+                  <span class="uppercase text-[10px] tracking-wider px-1.5 py-0.5 rounded ${isRed ? 'bg-redteam text-white' : 'bg-rijk text-white'} shrink-0">Scherm</span>
+                  <span class="break-words">${scene.screenText}</span>
+                </div>
+
+                <!-- Beeld & Voice-over grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                  <div class="lg:col-span-2 rounded-xl p-4 ${isRed ? 'bg-slate-800/70 border border-slate-700' : 'bg-slate-50 border border-slate-200'}">
+                    <h4 class="text-xs font-bold uppercase tracking-wider mb-1.5 ${isRed ? 'text-red-400' : 'text-rijk'}">Beeld &amp; Animatie</h4>
+                    <p class="text-xs sm:text-sm leading-relaxed ${isRed ? 'text-slate-300' : 'text-slate-700'}">${scene.visualDesc}</p>
+                  </div>
+                  <div class="lg:col-span-3 rounded-xl p-4 ${isRed ? 'bg-slate-800/70 border border-slate-700' : 'bg-white border border-slate-200'}">
+                    <h4 class="text-xs font-bold uppercase tracking-wider mb-1.5 ${isRed ? 'text-slate-400' : 'text-slate-500'}">Voice-over (NL)</h4>
+                    <p class="text-sm leading-relaxed ${isRed ? 'text-slate-100' : 'text-slate-800'}">“${scene.voiceOver}”</p>
+                  </div>
+                </div>
+
+                ${scene.id === 6 ? renderRedTeamWidget() : ''}
+                ${scene.id === 7 ? renderGovernanceChecklist() : ''}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Navigatie & Interactie
+    window.jumpToScene = function(id) {
+      state.activeSceneId = id;
+      state.expandedIds.add(id);
+      if (state.filter !== 'all') {
+        const scene = SCENES.find(s => s.id === id);
+        if (scene && scene.category !== state.filter) {
+          state.filter = 'all';
+          updateFilterButtons();
+        }
+      }
+      updateProgressUI(id);
+      renderTimeline();
+      renderScenes();
+      const el = document.getElementById(`scene-card-${id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    window.toggleScene = function(id) {
+      if (state.expandedIds.has(id)) {
+        state.expandedIds.delete(id);
+      } else {
+        state.expandedIds.add(id);
+        state.activeSceneId = id;
+        updateProgressUI(id);
+      }
+      renderTimeline();
+      renderScenes();
+    };
+
+    window.selectAttack = function(atkId) {
+      state.selectedAttackId = atkId;
+      renderScenes();
+    };
+
+    window.toggleChecklist = function(idx) {
+      if (state.checkedItems.has(idx)) {
+        state.checkedItems.delete(idx);
+      } else {
+        state.checkedItems.add(idx);
+      }
+      renderScenes();
+    };
+
+    // Web Speech API (nl-NL)
+    function getDutchVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('nl-nl'))
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('nl'))
+        || null;
+    }
+
+    function stopSpeech() {
+      if (!state.speechSupported) return;
+      window.speechSynthesis.cancel();
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.playingFullScript = false;
+      state.speakingSceneId = null;
+      updateSpeechStatusUI();
+      renderTimeline();
+      renderScenes();
+    }
+
+    function speakSceneById(id, continueNext = false) {
+      if (!state.speechSupported) return;
+      const scene = SCENES.find(s => s.id === id);
+      if (!scene) {
+        stopSpeech();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.playingFullScript = continueNext;
+      state.speakingSceneId = id;
+      state.activeSceneId = id;
+      state.expandedIds.add(id);
+
+      // Zorg dat de scène zichtbaar is
+      if (state.filter !== 'all' && scene.category !== state.filter) {
+        state.filter = 'all';
+        updateFilterButtons();
+      }
+
+      updateProgressUI(id);
+      updateSpeechStatusUI();
+      renderTimeline();
+      renderScenes();
+
+      const el = document.getElementById(`scene-card-${id}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const utterance = new SpeechSynthesisUtterance(`${scene.code}. ${scene.title}. ${scene.voiceOver}`);
+      utterance.lang = 'nl-NL';
+      utterance.rate = state.rate;
+      const nlVoice = getDutchVoice();
+      if (nlVoice) utterance.voice = nlVoice;
+
+      utterance.onend = () => {
+        if (state.playingFullScript && state.isPlaying && id < SCENES.length) {
+          speakSceneById(id + 1, true);
+        } else {
+          stopSpeech();
+        }
+      };
+
+      utterance.onerror = () => {
+        stopSpeech();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    window.toggleSpeakScene = function(id) {
+      if (state.isPlaying && state.speakingSceneId === id) {
+        stopSpeech();
+      } else {
+        speakSceneById(id, false);
+      }
+    };
+
+    // Knoppen koppelen
+    btnPlayAll.addEventListener('click', () => {
+      speakSceneById(1, true);
+    });
+
+    btnPauseResume.addEventListener('click', () => {
+      if (!state.speechSupported || !state.isPlaying) return;
+      if (state.isPaused) {
+        window.speechSynthesis.resume();
+        state.isPaused = false;
+      } else {
+        window.speechSynthesis.pause();
+        state.isPaused = true;
+      }
+      updateSpeechStatusUI();
+    });
+
+    btnStopAll.addEventListener('click', stopSpeech);
+
+    // Snelheidsregelaar
+    document.querySelectorAll('.rate-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rate = parseFloat(btn.dataset.rate);
+        document.querySelectorAll('.rate-btn').forEach(b => {
+          b.className = 'rate-btn px-2 py-1 rounded text-xs font-mono font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+        });
+        btn.className = 'rate-btn px-2 py-1 rounded text-xs font-mono font-semibold bg-white text-rijk shadow-sm cursor-pointer';
+        if (state.isPlaying && state.speakingSceneId) {
+          speakSceneById(state.speakingSceneId, state.playingFullScript);
+        } else {
+          updateSpeechStatusUI();
+        }
+      });
+    });
+
+    // Filterknoppen
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isSelected = btn.dataset.filter === state.filter;
+        if (isSelected) {
+          btn.className = `filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${state.filter === 'redteam' ? 'bg-redteam text-white' : 'bg-rijk text-white'}`;
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        updateFilterButtons();
+        renderScenes();
+      });
+    });
+
+    // Alles uitklappen / inklappen
+    document.getElementById('btn-expand-all').addEventListener('click', () => {
+      SCENES.forEach(s => state.expandedIds.add(s.id));
+      renderScenes();
+    });
+
+    document.getElementById('btn-collapse-all').addEventListener('click', () => {
+      state.expandedIds.clear();
+      renderScenes();
+    });
+
+    // Initialisatie
+    if (!state.speechSupported) {
+      document.getElementById('speech-fallback-banner').classList.remove('hidden');
+    } else {
+      window.speechSynthesis.onvoiceschanged = () => getDutchVoice();
+    }
+
+    updateProgressUI(1);
+    updateSpeechStatusUI();
+    renderTimeline();
+    renderScenes();
+  </script>
+</body>
+</html>
