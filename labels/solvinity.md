@@ -693,4 +693,214 @@ De **Rechtspraak**, het **Openbaar Ministerie (OM)**, de **Nationale Politie** e
 * *Toetsingsresultaat:* **Genuanceerd.** B2B-partnerships, private-equitybelangen en gesponsorde duo-interviews leiden tot ongefilterde PR-framing bij commerciële tech-titels en een scherpe asymmetrie in kritiek op Amerikaanse zeggenschap (Solvinity/Kyndryl vs. Red Hat/IBM).
 * De hardening-checklist is bijgewerkt met vier nieuwe controlepunten onder de categorie **Cryptografie, Jurisdictie & Exit-Escrow**, gericht op exclusief sleutelbeheer door de Staat (ter mitigatie van het wetsconflict tussen AVG artikel 48 en de US CLOUD Act), onafhankelijke herbouwtesten vanuit IaC-escrow en strikte voorafgaande autorisatie en intrekbaarheid voor onderaannemers.
 
+## Aanbestedings- en Contractpakket ADV: DigiD-Platformbeheer (post-5 augustus 2028)
+
+Dit pakket vertaalt alle architectuur-, jurisdictie-, IETF-, OWASP- en ketenafwijkingen uit Versie 4 van het *Dossier Logius, Solvinity & DigiD (2023–2026)* naar juridisch en technisch afdwingbare **knock-out-eisen** (Deel I), **kwalitatieve gunningscriteria** (Deel II) en **exit- en escrowclausules** (Deel III) voor de nieuwe aanbesteding onder de **Aanbestedingswet op het gebied van defensie en veiligheid (ADV)** ter vervanging van het per 5 augustus 2028 aflopende contract.
+
+---
+
+## Deel I — Harde Knock-out-eisen (Minimumeisen / Uitsluitingsgronden)
+
+Inschrijvers dienen aantoonbaar en onvoorwaardelijk aan alle onderstaande zestien minimumeisen te voldoen. Het niet voldoen aan één of meer van deze eisen leidt tot directe uitsluiting van de aanbestedingsprocedure.
+
+### 1.1 Jurisdictie, Zeggenschap & Fysieke Housing
+
+* **KO-1 — Volledige EER-zeggenschap en uitsluiting van extraterritoriale wetgeving:**
+De opdrachtnemer, haar statutair bestuurders, haar uiteindelijke belanghebbenden (UBO's), haar onderaannemers, de ingeschakelde datacenterexploitanten en de leveranciers van de onderliggende platform- en virtualisatiesoftware zijn uitsluitend gevestigd binnen de Europese Economische Ruimte (EER) en staan niet onder directe of indirecte zeggenschap, eigendom of instructiebevoegdheid van een entiteit buiten de EER. Entiteiten die zijn onderworpen aan extraterritoriale wetgeving die verplicht tot gegevensoverlegging, toegang of opschorting van licenties en beveiligingsupdates in strijd met artikel 48 van de Algemene verordening gegevensbescherming (AVG) — waaronder de *US CLOUD Act*, *FISA Section 702*, *Executive Order 12333* of Amerikaanse export- en sanctieregels (*EAR / OFAC*) — zijn in alle ketenlagen uitgesloten (opheffing van het wetsconflict uit stellingen J1–J3 en eliminatie van de drie Amerikaanse ketenschakels).
+* **KO-2 — Fysieke huisvesting binnen overheidsdatacenters (ODC's) onder EER-jurisdictie:**
+Alle primaire productieomgevingen, back-upvoorzieningen, uitwijklocaties en netwerkknooppunten bevinden zich fysiek in Nederland binnen aangewezen overheidsdatacenters (ODC's) of colocatiefaciliteiten waarvan zowel de Nederlandse exploitant als de uiteindelijke moedermaatschappij volledig onder EER-jurisdictie valt. Colocatie bij of netwerkroutering via datacenters met een niet-EER-moedermaatschappij (zoals voorheen bij Equinix AM2/AM3 en het Koppelnet Publieke Sector) is uitgesloten.
+* **KO-3 — Voorafgaande goedkeuring bij wijziging van eigendom of zeggenschap:**
+Elke voorgenomen wijziging in de juridische of economische eigendomsstructuur van de opdrachtnemer of een goedgekeurde ketenpartner (inclusief participaties door private-equityfondsen, zoals voorheen bij Vitruvian Partners) vereist voorafgaande schriftelijke toestemming van de Staat (Ministerie van BZK / Logius) en een voorafgaande veiligheidstoetsing op grond van hoofdstuk 14a van de Telecommunicatiewet en de ADV.
+* **KO-4 — Exclusief cryptografisch sleutelbeheer bij de Staat (HYOK / HSM):**
+Alle cryptografische sleutels (*Hold Your Own Key* / HYOK via FIPS 140-3 Level 3 of gelijkwaardige EER-gecertificeerde Hardware Security Modules) en alle PKIoverheid-ondertekeningssleutels voor SAML-tokens, OIDC-assertions en versleuteling (*in-transit* en *at-rest*) berusten fysiek en logisch exclusief bij Logius. De beheerleverancier en eventuele onderaannemers hebben technisch noch organisatorisch toegang tot sleutelmateriaal of niet-versleutelde persoons- en authenticatiegegevens.
+
+### 1.2 Architectuur, Standaardisatie & Afsluitbaarheid
+
+* **KO-5 — Verbod op gesloten maatwerk-integratielagen en commerciële platform-lock-in:**
+De platformarchitectuur wordt opgebouwd uit open, gestandaardiseerde en cloud-agnostische componenten zonder gesloten maatwerk-integratielagen (herstel van het AcICT-advies van 24 april 2023 rond PICARD) en zonder verplichte commerciële enterprise-distributies met niet-EER-afhankelijkheid (herstel van de commerciële Red Hat OpenShift / IBM-onderlaag). Alle gebruikte platformcomponenten voldoen aan het *pas-toe-of-leg-uit*-beleid van het Forum Standaardisatie.
+* **KO-6 — Directe technische afsluitbaarheid (*Kill-Switch* binnen 15 minuten):**
+De infrastructuur, identiteitsproviders en toegangsbeheersystemen (IAM/PAM met hardwarematige multi-factorauthenticatie en tijdelijke *Just-in-Time*-autorisaties zonder permanente beheeraccounts) zijn zodanig ingericht dat Logius zelfstandig — en zonder medewerking van de opdrachtnemer — binnen **vijftien (15) minuten** alle technische toegangen, sessietokens, certificaten en netwerkverbindingen van de beheerleverancier kan afsluiten zonder verstoring van de eindgebruikersdienstverlening (herstel van OWASP `A01:2021`, `API3:2023` en de interne veiligheidsanalyse van november 2025).
+* **KO-7 — Volledig declaratieve *Infrastructure as Code* (100% IaC):**
+De volledige infrastructuur-, netwerk-, cluster- en beveiligingsconfiguratie is vastgelegd in versiebeheerde, reproduceerbare en leveranciersonafhankelijke *Infrastructure as Code* (IaC) en geautomatiseerde runbooks. Handmatige configuratiewijzigingen buiten geautomatiseerde CI/CD-pijplijnen zijn op acceptatie- en productieomgevingen technisch geblokkeerd (herstel van OWASP `A04:2021` en `SAMM`).
+* **KO-8 — Strikte OTAP-, namespace- en kernscheiding (`AV-102`, `AV-403` & `AV-407`):**
+Tussen Ontwikkel-, Test-, Acceptatie- en Productieomgevingen (OTAP) en tussen afzonderlijke afnemers en diensten geldt een strikte logische en netwerkscheiding op basis van *deny-by-default* en harde isolatie tegen container- of kerneluitbraak (conform Logius Aansluitvoorwaarden `AV-102` en `AV-403`). Alle beheerhandelingen worden real-time vastgelegd in gecentraliseerde, onwijzigbare (*append-only*) audit-logs buiten schrijfbereik van de beheerleverancier (`AV-407`).
+
+### 1.3 Verplichte IETF- & E-mailbeveiligingsstandaarden (BIO 5.14.01 & AV-301)
+
+* **KO-9 — Volledige DNSSEC-ondertekening en DANE/TLSA-afdwinging:**
+Alle betrokken e-maildomein- en TLSA-zones zijn volledig ondertekend met DNSSEC (`IETF RFC 4033–4035`) en dwingen versleuteld transport af via STARTTLS met DANE (`RFC 3207`, `RFC 7672`) en/of MTA-STS (`RFC 8461`), zodat actieve STRIPTLS-downgrade-aanvallen en DNS cache poisoning technisch zijn uitgesloten (`AV-301`, `BIO 5.14.01`).
+* **KO-10 — Moderne DKIM-cryptografie zonder `rsa-sha1`:**
+Alle uitgaande systeem- en notificatieberichten worden voorzien van strikte header-alignment en ondertekend met DKIM op basis van `rsa-sha256` (2048-bit) of `ed25519-sha256` (`IETF RFC 6376`, `RFC 8301`, `RFC 8463` en NCSC-richtlijnen). Het gebruik van verouderd `rsa-sha1` is uitgesloten.
+* **KO-11 — DMARC `p=reject` met `rua` en technisch verbod op `ruf`:**
+Alle domeinen voeren een strikte DMARC-policy `p=reject` (`IETF RFC 7489`) met geaggregeerde rapportage (`rua`), waarbij forensische Failure Reports (`ruf`) uitdrukkelijk zijn uitgeschakeld om datalekken van legitieme e-mailinhoud en persoonsgegevens naar derden te voorkomen (`RFC 7489` §12.1–12.2, `AV-106`, `AV-301`).
+* **KO-12 — Afscherming van geparkeerde domeinen en geautomatiseerde DNS-hygiëne:**
+Alle geparkeerde en niet-mailende domeinen zijn ingericht met Null MX (`MX 0 .`, `IETF RFC 7505`) en strikte SPF (`v=spf1 -all`, `RFC 7208`) om fallback op `A`/`AAAA`-records en domeinspoofing uit te sluiten. De opdrachtnemer voert geautomatiseerde controles uit op *dangling CNAME-records* (`RFC 1034`) en behaalt aantoonbaar 100% op de relevante `internet.nl`-standaarden (`AV-106`, `AV-301`).
+
+### 1.4 OWASP-, Container- & Ketenbeveiliging (Cbw / NIS2 & AV-009 t/m AV-407)
+
+* **KO-13 — Lokale container-image-registry met geautomatiseerde CVE-poortcontrole:**
+Publieke container-images worden nimmer rechtstreeks vanaf internet in clusters geladen, maar uitsluitend betrokken via een door de Staat gecontroleerde lokale proxy en registry met geautomatiseerde kwetsbaarhedenscanning en een strikt *comply-or-explain*-regime (`OWASP A06:2021`, `K02`, `CICD-SEC-3`, `AV-009`, `AV-309`).
+* **KO-14 — Cryptografische validatie van derde-partij operators en ketencomponenten:**
+Derde-partij operator-images en externe softwarecomponenten worden uitsluitend uitgerold na verificatie van een volledige *Software Bill of Materials* (SBOM), cryptografische ondertekening en voorafgaande goedkeuring door Logius (`OWASP CICD-SEC-8`, `SAMM`, `AV-107`, `AV-404`).
+* **KO-15 — Verplichte SAST, DAST, WAF, upload-scanning en verbod op debug-logging:**
+De CI/CD-pijplijn bevat verplichte statische (SAST) en dynamische (DAST) beveiligingsanalyses vóór uitrol naar productie, bescherming via een OWASP-conforme Web Application Firewall (WAF), geautomatiseerde malware- en antivirusscanning op bestandsuploads (`OWASP ASVS V12`, `AV-309`, `AV-310`) en een technisch verbod op debug-logging in productieomgevingen (`OWASP A09:2021`, `AV-407`).
+* **KO-16 — Voorafgaande schriftelijke toestemming en Ketenregister voor onderaannemers:**
+Het inschakelen van onderaannemers of ketenpartners is uitsluitend toegestaan na voorafgaande specifieke schriftelijke toestemming van Logius, opname in een actueel, digitaal en rechtstreeks voor Logius inzagerechtelijk **Ketenregister** (conform de Cyberbeveiligingswet / NIS2 en `AV-407`) en met technische intrekbaarheid van toegangsrechten binnen 15 minuten (ter voorkoming van ongeautoriseerde ketentoegang zoals in het NAFIN-incident, `OWASP CICD-SEC-2`).
+
+---
+
+## Deel II — Kwalitatieve Gunningscriteria (Beste Prijs-Kwaliteitverhouding / EMVI)
+
+Inschrijvingen die aan alle zestien knock-out-eisen voldoen, worden op kwaliteit beoordeeld aan de hand van vier gunningscriteria:
+
+* **GC-1 — Aantoonbare snelheid en autonomie van herbouw en overdracht (*Proof of Portability*, weging 30%):**
+Inschrijvers overleggen een uitgewerkt en getest draaiboek waarmee een onafhankelijk team zonder operationele bijstand van de inschrijver de volledige platformarchitectuur vanuit de live IaC-escrow kan herbouwen en opstarten op een schone overheidscloudomgeving. Hoe korter de aantoonbare herbouw- en overstaptijd (streefnorm: maximaal **vijf (5) werkdagen**, ten opzichte van de historische 6 tot 12 maanden bij PICARD), hoe hoger de kwaliteitsscore.
+* **GC-2 — Architectonische openheid, open-source-volwassenheid en kennisoverdracht aan de Staat (weging 25%):**
+Beoordeling van de mate waarin de voorgestelde oplossing berust op zuivere, licentievrije open-source technologie zonder afhankelijkheid van commerciële enterprise-distributies, gecombineerd met een concreet opleidings- en kennisborgingsplan waarmee eigen architecten en engineers van Logius gedurende de contractperiode volledig worden opgeleid om het technisch beheer desgewenst zelfstandig in eigen beheer te nemen.
+* **GC-3 — Geautomatiseerde ketenweerbaarheid en *Continuous Compliance Monitoring* (weging 25%):**
+Beoordeling van de geautomatiseerde beveiligings- en compliance-controles in de ontwikkel- en beheerketen, waaronder *policy-as-code*-afdwinging van BIO2 v1.3, OWASP ASVS/SAMM en IETF-standaarden, de fijnmazigheid van *Just-in-Time* toegangsbeheer en de snelheid waarmee kritieke kwetsbaarheden (CVE's) geautomatiseerd en zonder dienstonderbreking worden gepatched.
+* **GC-4 — Migratie- en ketenafstemmingsplan vóór 5 augustus 2028 (weging 20%):**
+Beoordeling van de kwaliteit, risicobeheersing en ketenafstemming van het transitieplan van de huidige PICARD-omgeving (Solvinity / Equinix AM2/AM3) naar de nieuwe omgeving ruim vóór het verstrijken van de verlengde contracttermijn op 5 augustus 2028, met aantoonbare borging van ononderbroken dienstverlening voor burgers en ketenpartners (Nationale Politie, Openbaar Ministerie, Rechtspraak, gemeenten, Belastingdienst, UWV en zorginstellingen).
+
+---
+
+## Deel III — Contractuele Exit-, Escrow- & Sanctieclausules
+
+Onderstaande bepalingen worden als onvervreemdbare kernbedingen opgenomen in de uitvoeringsovereenkomst onder de ADV:
+
+### Artikel E.1 — Onvoorwaardelijke eigendomsoverdracht van configuraties en IaC
+
+Alle door of namens de opdrachtnemer ten behoeve van de opdracht ontwikkelde, geconfigureerde of aangepaste *Infrastructure as Code*-templates, automatiseringsscripts, netwerk- en firewalldefinities, Helm-charts, runbooks, architectuurbeschrijvingen en CI/CD-pijplijnen worden bij totstandkoming onvoorwaardelijk en om niet in eigendom en intellectueel eigendom overgedragen aan de Staat der Nederlanden (Ministerie van BZK / Logius). De opdrachtnemer doet uitdrukkelijk afstand van ieder retentie- of opschortingsrecht.
+
+### Artikel E.2 — Doorlopende Live-Escrow via staatsbeheerde GitOps-spiegeling
+
+In plaats van periodieke statische escrow-depots worden alle broncode, IaC-repositories, container-images, SBOM's (*Software Bills of Materials*), systeemconfiguraties en actuele beheerrunbooks real-time en geautomatiseerd gespiegeld naar een exclusief door Logius beheerde GitOps- en artifact-omgeving binnen de Rijkscloud. Wijzigingen in productie zijn technisch onmogelijk zonder voorafgaande vastlegging in deze staatsbeheerde repository.
+
+### Artikel E.3 — Verplichte halfjaarlijkse onafhankelijke herbouw- en exit-test
+
+Logius voert ten minste tweemaal per kalenderjaar — met een eigen of door Logius aangewezen onafhankelijk testteam en **zonder operationele bijstand van de opdrachtnemer** — een volledige herbouw- en overnametest uit op basis van de live-escrow uit Artikel E.2. De opdrachtnemer faciliteert deze test kosteloos. Indien de herbouw en inbedrijfstelling op een schone testomgeving niet binnen de contractueel gegarandeerde hersteltijd (maximaal tien werkdagen) slagen, is de opdrachtnemer zonder ingebrekestelling in verzuim en verplicht de geconstateerde tekortkomingen binnen vijftien werkdagen op eigen kosten te verhelpen.
+
+### Artikel E.4 — Exit-begeleiding en overdracht aan Staat of opvolgend leverancier
+
+Bij het eindigen van de overeenkomst — ongeacht de grond van beëindiging — verleent de opdrachtnemer onvoorwaardelijke medewerking aan een volledige en ongestoorde overdracht van het technisch beheer aan Logius zelf of aan een door Logius aangewezen opvolgend leverancier, tegen vooraf in het contract vastgelegde en gemaximeerde transitietarieven. Het achterhouden van documentatie, configuraties, kennis of toegangen is contractueel uitgesloten.
+
+### Artikel E.5 — Direct opeisbare boetes en buitengerechtelijke ontbinding
+
+Bij iedere overtreding van de knock-out-eisen inzake EER-zeggenschap (KO-1 tot en met KO-3), exclusief sleutelbeheer (KO-4), afsluitbaarheid binnen 15 minuten (KO-6), voorafgaande toestemming en het Ketenregister voor onderaannemers (KO-16) of het actueel houden van de live-escrow (Artikel E.2) verkeert de opdrachtnemer van rechtswege en zonder ingebrekestelling in verzuim. De opdrachtnemer verbeurt alsdan een direct opeisbare boete van **€ 100.000** per overtreding, vermeerderd met **€ 10.000** voor iedere dag dat de overtreding voortduurt, onverminderd het recht van de Staat op volledige schadevergoeding en onmiddellijke buitengerechtelijke ontbinding van de overeenkomst.
+* 
+## Controle- en Testprotocol: Halfjaarlijkse Onafhankelijke Herbouw- en Exit-test (ADV Artikel E.3)
+
+*Bestemd als bindende bijlage bij de uitvoeringsovereenkomst onder de Aanbestedingswet op het gebied van defensie en veiligheid (ADV) voor het DigiD-platformbeheer (ter operationalisering van Artikel E.2, Artikel E.3, Knock-out-eisen KO-4 t/m KO-16 en BIO2 v1.3).*
+
+---
+
+### 1. Doel, Reikwijdte en het Zero-Assistance Principe
+
+1. **Doelstelling:** Dit protocol borgt dat de Staat der Nederlanden (Ministerie van BZK / Logius) ten minste tweemaal per kalenderjaar feitelijk aantoont dat de volledige DigiD-platforminfrastructuur zelfstandig, reproduceerbaar en zonder operationele hulp van de zittende beheerleverancier kan worden herbouwd en in bedrijf genomen vanuit de staatsbeheerde live-escrow (Artikel E.2). Hiermee wordt voorkomen dat een beheeroverdracht 6 tot 12 maanden vergt (zoals vastgesteld bij het historische PICARD-platform).
+2. **Zero-Assistance Principe:** Gedurende de gehele testuitvoering is iedere vorm van technische bijstand, mondelinge toelichting, ad-hoc scripting of handmatige interventie door medewerkers van de zittende opdrachtnemer of haar onderaannemers uitdrukkelijk verboden. Het onafhankelijke testteam van Logius (eventueel aangevuld met een vooraf gecontracteerde, EER-gevestigde opvolgend beheerpartij) werkt uitsluitend met de documentatie, runbooks, configuraties en *Infrastructure as Code* (IaC) die op het moment van de teststart in de staatsbeheerde GitOps- en artifact-omgeving aanwezig zijn.
+3. **Doorlooptijd en contractuele norm:** De volledige herbouw, beveiligingsvalidatie en functionele ketentest op een schone overheidscloudomgeving wordt afgerond binnen de kwalitatieve streefnorm van **vijf (5) werkdagen** (Gunningscriterium GC-1) en uiterlijk binnen de harde contractuele bovengrens van **tien (10) werkdagen** (Artikel E.3).
+
+---
+
+### 2. Testorganisatie en Rolverdeling
+
+* **Testleider Logius (Opdrachtgever):** Eindverantwoordelijk voor het onaangekondigd of gepland bevriezen van de escrow-snapshot, de aansturing van het onafhankelijke herbouwteam en de formele goed- of afkeuring van het testresultaat.
+* **Onafhankelijk Herbouwteam (Blue / Rebuild Team):** Engineers en architecten van Logius (of een onafhankelijke derde) die geen betrokkenheid hebben bij de dagelijkse operatie van de zittende opdrachtnemer. Zij beschikken uitsluitend over leesrechten op de escrow-repository en beheerrechten op de schone doelomgeving.
+* **Audit- en Security-waarnemer (Logius CISO / RE-auditor):** Controleert tijdens en na de herbouw de naleving van BIO2 v1.3, de Logius Aansluitvoorwaarden (`AV-009` t/m `AV-407`), de IETF- en OWASP-eisen en de cryptografische scheiding.
+* **Zittende Opdrachtnemer (Passieve Facilitatie):** Levert voorafgaand aan de test geen aanvullende instructies, maar faciliteert uitsluitend de fysieke of virtuele beschikbaarstelling van een geïsoleerd testcompartiment binnen de Rijkscloud indien dit contractueel bij de opdrachtnemer is belegd.
+
+---
+
+### 3. Stapsgewijs Testprotocol (Zes Fasen)
+
+#### Fase 1: Bevriezing en Cryptografische Integriteitscontrole van de Live-Escrow (Dag 1 — Ochtend)
+
+* **Stap 1.1 — Snapshot-isolatie:** De Testleider Logius maakt een onwijzigbare (*read-only*) afsplitsing (tag/snapshot) van alle staatsbeheerde GitOps-repositories, IaC-modules, Helm-charts, netwerkdefinities, runbooks en de lokale container-image-registry (Artikel E.2).
+* **Stap 1.2 — Hash- en signatuurverificatie:** Het testteam controleert de SHA-256-controlesommen, cryptografische commit-handtekeningen en de *Software Bills of Materials* (SBOM's) van alle container-images en operator-packages om vast te stellen dat de escrow-set volledig, consistent en vrij van ongeautoriseerde externe afhankelijkheden is (`KO-13`, `KO-14`, `AV-009`, `AV-107`).
+* **Stap 1.3 — Volledigheidstoets documentatie en runbooks:** Verificatie of alle architectuurdiagrammen, netwerkpoortmatrices, disaster-recovery-draaiboeken en herstelprocedures zonder externe verwijzingen naar afgeschermde leveranciersportalen bruikbaar zijn. Ontbrekende bestanden of dode verwijzingen worden direct geregistreerd als tekortkoming.
+
+#### Fase 2: Geautomatiseerde Provisioning van de Schone Doelomgeving (Dag 1 — Middag t/m Dag 2)
+
+* **Stap 2.1 — Uitrol van fundament en netwerksegmentatie:** Vanuit een volledig lege, geïsoleerde omgeving binnen een EER-soeverein overheidsdatacenter (zoals ODC-Noord) voert het testteam de declaratieve IaC-scripts (bijvoorbeeld OpenTofu/Terraform en Ansible) uit om compute-, opslag-, loadbalancing- en netwerkcomponenten op te bouwen (`KO-2`, `KO-7`).
+* **Stap 2.2 — Afdwinging van *deny-by-default* en OTAP-isolatie:** Controle of de netwerkpolicies, firewalls en Kubernetes-namespaces automatisch worden ingericht volgens het *deny-by-default*-principe met harde scheiding tussen omgevingen en bescherming tegen container- of kerneluitbraak (`KO-8`, `AV-102`, `AV-403`).
+* **Stap 2.3 — Verbod op handmatige herstelstappen:** Iedere handmatige aanpassing in configuratiebestanden of CLI-commando's die nodig blijkt om een script foutloos te laten draaien, wordt vastgelegd als een afwijking op Knock-out-eis `KO-7` (100% reproduceerbare IaC).
+
+#### Fase 3: Koppeling van Staats-HSM (HYOK), PKIoverheid en Identiteitsbeheer (Dag 2 — Middag t/m Dag 3)
+
+* **Stap 3.1 — Exclusieve sleutelkoppeling (HYOK):** Het testteam koppelt de nieuw opgebouwde platformomgeving aan de exclusief door Logius beheerde FIPS 140-3 Level 3 Hardware Security Modules (HSM/KMS) en laadt de test-PKIoverheid-certificaten voor SAML- en OIDC-ondertekening (`KO-4`).
+* **Stap 3.2 — Verificatie van gegevensontsleuteling:** Validatie dat versleutelde database-snapshots en configuratiegeheimen (*secrets*) uitsluitend met de staatsbeheerde sleutels worden ontsleuteld en dat geen enkele sleutel of *master secret* in de code of bij de beheerleverancier is opgeslagen (opheffing van het wetsconflict tussen artikel 48 AVG en de US CLOUD Act).
+* **Stap 3.3 — Inrichting Zero-Trust IAM/PAM en Kill-Switch-test:** Configuratie van tijdelijke *Just-in-Time* beheertoegang met hardwarematige MFA. Vervolgens voert Logius een live test uit van de **15-minuten Kill-Switch** (`KO-6` en `Artikel X.3`): alle beheeraccounts, API-tokens en netwerkpaden van simulatie-beheerders en onderaannemers worden ingetrokken, waarbij wordt gemeten of volledige afsluiting binnen 15 minuten plaatsvindt zonder impact op het authenticatieverkeer.
+
+#### Fase 4: Geautomatiseerde Security-, IETF- & OWASP-Validatie (Dag 3 — Middag t/m Dag 4)
+
+* **Stap 4.1 — E-mail- en DNS-protocoltoets (IETF / BIO 5.14.01 / AV-301):** Geautomatiseerde verificatie van de opgebouwde mail- en DNS-koppelvlakken op:
+* volledige DNSSEC-ondertekening op domein- en TLSA-zones (`RFC 4033–4035`);
+* afgedwongen STARTTLS met DANE (`TLSA`-records, `RFC 7672`) en/of MTA-STS (`RFC 8461`);
+* DKIM-ondertekening met `rsa-sha256` (2048-bit) of `ed25519-sha256` zonder `rsa-sha1` (`RFC 8301`, `RFC 8463`);
+* DMARC-policy `p=reject` met geaggregeerde `rua`-rapportage en uitgeschakelde `ruf`-rapportage (`RFC 7489` §12.1–12.2);
+* Null MX (`MX 0 .`, `RFC 7505`) en SPF `-all` (`RFC 7208`) op geparkeerde domeinen, vrij van *dangling CNAME's* (`RFC 1034`).
+
+
+* **Stap 4.2 — CI/CD-, WAF- en containerhardening (OWASP / AV-309 / AV-310):** Controle of de CI/CD-pijplijn in de herbouwde omgeving automatisch SAST- en DAST-scans uitvoert, de Web Application Firewall (WAF) actief is en antivirusscanning op uploads functioneert.
+* **Stap 4.3 — Logging- en Ketenregistercontrole (`AV-407` & Cbw/NIS2):** Verificatie dat debug-logging in productie technisch is uitgeschakeld, audit-logs onwijzigbaar (*append-only*) worden weggeschreven buiten bereik van beheerders en het Ketenregister (`Artikel X.2`) exact overeenkomt met de actieve systeemkoppelingen.
+
+#### Fase 5: Functionele End-to-End Ketentest en Prestatievalidatie (Dag 4 — Middag t/m Dag 5)
+
+* **Stap 5.1 — Synthetische DigiD-authenticatiestromen:** Uitvoering van geautomatiseerde end-to-end tests voor DigiD Basis, Midden, Substantieel en Hoog (inclusief DigiD App, SAML- en OIDC-koppelingen).
+* **Stap 5.2 — Ketenpartner-simulaties:** Validatie van de koppelingen op de test- en acceptatie-koppelvlakken met ketenpartners, waaronder RvIG (BSN- en documentvalidatie), MijnOverheid (notificaties), Digikoppeling / Diginetwerk en de aansluitingen voor Nationale Politie, Openbaar Ministerie, De Rechtspraak, gemeenten, Belastingdienst en UWV.
+* **Stap 5.3 — Belasting- en uitwijktest (RTO/RPO):** Uitvoering van een piekbelastingstest en een gecontroleerde datacenter-failover om aan te tonen dat de herbouwde omgeving voldoet aan de gestelde beschikbaarheids-, hersteltijd- (RTO) en gegevensbehoudnormen (RPO = 0 seconden voor authenticatietransacties).
+
+#### Fase 6: Beoordeling, Rapportage en Contractuele Opvolging (Dag 5 — uiterlijk Dag 10)
+
+* **Stap 6.1 — Toetsing aan harde acceptatiecriteria:** De Testleider en de Audit-waarnemer stellen binnen twee werkdagen na afronding van Fase 5 het formele **Test- en Validatierapport** op. De test is uitsluitend geslaagd indien cumulatief is voldaan aan alle volgende voorwaarden:
+* nul uren operationele hulp of toelichting van de zittende opdrachtnemer;
+* volledige herbouw en geslaagde ketentest binnen 5 werkdagen (streefnorm) en uiterlijk binnen 10 werkdagen (harde contractgrens);
+* nul kritieke of hoge bevindingen op IETF-, OWASP-, BIO2- en Logius AV-controles;
+* aantoonbare werking van exclusief staats-sleutelbeheer (HYOK) en de 15-minuten Kill-Switch.
+
+
+* **Stap 6.2 — Herstelplicht en boetemechanisme bij falen:** Indien de test niet binnen tien werkdagen slaagt of tekortkomingen in de IaC-escrow aan het licht brengt, verkeert de opdrachtnemer conform Artikel E.3 zonder ingebrekestelling in verzuim. De opdrachtnemer herstelt alle geconstateerde gebreken binnen **vijftien (15) werkdagen** volledig op eigen kosten, waarna een verplichte hertest plaatsvindt. Bij uitblijven van tijdig herstel treden de direct opeisbare boetes en ontbindingsrechten uit Artikel E.5 in werking.
+
+Modelclausule: Exclusief Cryptografisch Sleutelbeheer (HYOK/HSM) en PKI-Signing door de Staat (AVG art. 48 & BIO2)
+
+Bestemd voor opname in uitvoeringsovereenkomsten, verwerkersovereenkomsten en bestekken onder de Aanbestedingswet op het gebied van defensie en veiligheid (ADV) voor het DigiD-platformbeheer en de Generieke Digitale Infrastructuur (ter operationalisering van Knock-out-eis KO-4, BIO2 v1.3 en artikel 48 AVG).
+Artikel C.1 — Exclusief eigendom en zeggenschap over cryptografisch sleutelmateriaal (Hold Your Own Key)
+
+    Principe van exclusief staatsbeheer (HYOK): Alle cryptografische sleutels die worden gebruikt voor de versleuteling, ontsleuteling, integriteitsborging en authenticatie binnen de DigiD-infrastructuur en aanverwante voorzieningen — waaronder begrepen Master Keys, Key Encryption Keys (KEK's), Data Encryption Keys (DEK's), Root Secrets en geheime sleutels voor digitale handtekeningen — worden uitsluitend door de Staat der Nederlanden (Ministerie van BZK / Logius) gegenereerd, opgeslagen, beheerd, geroteerd en ingetrokken volgens het principe van Hold Your Own Key (HYOK).
+
+    Verbod op sleutelbeheer of sleutelexport bij derden: Het gebruik van modellen waarbij cryptografisch sleutelmateriaal wordt gegenereerd, opgeslagen, geëxporteerd of in escrow gehouden binnen een Key Management Service (KMS) of Hardware Security Module (HSM) onder beheer of zeggenschap van Opdrachtnemer, een onderaannemer, een datacenterexploitant of een leverancier van virtualisatie- of containerplatformen (waaronder Bring Your Own Key-constructies waarbij een kopie van de sleutel buiten de staats-HSM wordt geladen), is uitdrukkelijk verboden.
+
+    Juridische afscherming tegen extraterritoriale vorderingen (AVG art. 48): De cryptografische architectuur wordt zodanig ingericht dat noch Opdrachtnemer, noch enige onderaannemer, datacenterexploitant of platformleverancier (ongeacht of deze direct of indirect is onderworpen aan wetgeving van buiten de Europese Economische Ruimte, zoals de US CLOUD Act, FISA Section 702, Executive Order 12333 of Amerikaanse export- en sanctieregels EAR/OFAC) feitelijke of juridische zeggenschap (possession, custody, or control) heeft over ontsleutelingssleutels of niet-versleutelde persoons- en authenticatiegegevens. Hiermee wordt technisch gewaarborgd dat een bevel van een autoriteit buiten de EER niet kan leiden tot ongeoorloofde gegevensverstrekking in strijd met artikel 48 van de Algemene verordening gegevensbescherming (AVG).
+
+Artikel C.2 — Technische inrichting van HSM/KMS-architectuur en omgevingscheiding
+
+    Hardwarematige beveiliging en fysieke locatie: Het sleutelbeheer vindt uitsluitend plaats binnen FIPS 140-3 Level 3 (of gelijkwaardig EER-gecertificeerd) Hardware Security Modules (HSM's) die fysiek zijn geplaatst in door de Staat aangewezen en beheerde overheidsdatacenters (ODC's) in Nederland onder volledige EER-jurisdictie.
+
+    Algehele versleuteling (at-rest en in-transit): Alle persoonsgegevens, authenticatielogs, sessiegegevens, databases, opslagvolumes, container-secrets, back-ups (waaronder Velero-back-ups) en systeem-snapshots worden doorlopend versleuteld (encryption at-rest met minimaal AES-256-GCM) op basis van sleutels die zijn verankerd in de staats-HSM. Alle interne en externe netwerkverbindingen tussen componenten en koppelvlakken worden beveiligd met wederzijdse cryptografische authenticatie (mutual TLS / TLS 1.3) op basis van niet-exporteerbare sleutels.
+
+    Harde scheiding tussen infrastructuurbeheer en sleutelbeheer: Opdrachtnemer richt de besturingssystemen, hypervisors en containerclusters zodanig in dat systeem- en clusterbeheerders van Opdrachtnemer (inclusief root- en cluster-admin-accounts) geen toegang hebben tot de beheerinterfaces of partities van de staats-HSM, geen geheugendumps (core dumps of swap-ruimte) kunnen uitlezen waarin actieve sessiesleutels staan, en geen bevoegdheid hebben om eigen encryptiesleutels of certificaten aan de vertrouwensketen toe te voegen.
+
+Artikel C.3 — Exclusief beheer van PKIoverheid en token-ondertekening (PKI-signing)
+
+    Niet-exporteerbare ondertekeningssleutels: Alle private sleutels behorend bij PKIoverheid-certificaten, alsmede alle ondertekeningssleutels voor SAML 2.0-assertions, OpenID Connect (OIDC) / JSON Web Tokens (IETF RFC 7519), domein- en e-mailauthenticatie (DKIM RFC 8301/8463 en DNSSEC RFC 4033–4035) en container-image-signing, worden uitsluitend gegenereerd en bewaard binnen de staats-HSM met de hardwarematige markering dat export van de private sleutel onmogelijk is (CKA_EXTRACTABLE = FALSE).
+
+    Strikt begrensde ondertekenings-API's: Applicatie- en platformcomponenten die door Opdrachtnemer technisch worden beheerd, verkrijgen geen directe toegang tot sleutelmateriaal, maar roepen uitsluitend via een door Logius beheerde, geauthenticeerde cryptografische interface (zoals PKCS#11 of KMIP over mTLS) specifieke ondertekenings- of ontsleutelingsoperaties aan voor vooraf geautoriseerde en gecontroleerde service-identiteiten.
+
+Artikel C.4 — Cryptografische Kill-Switch, Sleutelrotatie en Noodprocedures
+
+    Onafhankelijke cryptografische afsluiting binnen 15 minuten: Logius beschikt te allen tijde over de zelfstandige technische mogelijkheid om — zonder medewerking of voorafgaande kennisgeving aan Opdrachtnemer — binnen vijftien (15) minuten de cryptografische API-koppelingen vanuit de beheeromgeving naar de staats-HSM te onderbreken dan wel specifieke DEK's, KEK's of ondertekeningssleutels in te trekken (conform Knock-out-eis KO-6 en Artikel X.3). Na intrekking zijn alle opgeslagen gegevens en tokens onmiddellijk en onomkeerbaar onleesbaar respectievelijk ongeldig (crypto-shredding).
+
+    Periodieke en noodrotatie van sleutels: Opdrachtnemer ondersteunt geautomatiseerde, dienstonderbrekingsvrije sleutelrotatie (zero-downtime key rotation) conform de door Logius vastgestelde rotatiecycli in het informatiebeveiligingsplan (BIO2 v1.3), alsmede onmiddellijke noodrotatie binnen één (1) uur na een beveiligingsincident of vermoeden van compromittering.
+
+Artikel C.5 — Audit-logging, toezicht en sancties bij schending
+
+    Onwijzigbare cryptografische audit-logging (AV-407): Elke aanroep van de staats-HSM/KMS, iedere sleutelrotatie, iedere wijziging in cryptografische beleidsregels en elke geweigerde toegangspoging wordt real-time vastgelegd in gecentraliseerde, onwijzigbare (append-only) audit-logs die uitsluitend onder beheer en schrijfbereik van Logius staan.
+
+    Audit- en inspectierecht: Logius, de Chief Information Security Officer (CISO) van Logius en door hen aangewezen onafhankelijke RE-auditors zijn te allen tijde gerechtigd de naleving van dit artikel en de fysieke en logische scheiding rondom het sleutelbeheer onaangekondigd te verifiëren.
+
+    Verzuim, boete en ontbinding: Elke poging tot het exporteren, kopiëren, omzeilen of onbevoegd benaderen van cryptografisch sleutelmateriaal, alsmede het inrichten van schaduw-sleutelbeheer buiten de staats-HSM, levert zonder nadere ingebrekestelling een toerekenbare tekortkoming op. Opdrachtnemer verbeurt in dat geval een direct opeisbare boete van € 100.000 per overtreding, vermeerderd met € 10.000 voor iedere dag dat de overtreding voortduurt (conform Artikel E.5), onverminderd het recht van de Staat op volledige schadevergoeding, onmiddellijke cryptografische afsluiting en buitengerechtelijke ontbinding van de Overeenkomst.
+
+Toelichting bij juridische en technische werking (AVG art. 48 vs. US CLOUD Act)
+
+    Doorbreking van het *possession, custody
 * 
