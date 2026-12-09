@@ -1,0 +1,17 @@
+@prefix acl:  <http://www.w3.org/ns/auth/acl#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Eigenaar: volledige rechten (lezen, schrijven en toegangsbeheer)
+<#owner>
+    a acl:Authorization ;
+    acl:agent <https://jouw-pod.example/profile/card#me> ;
+    acl:accessTo <./ecli-nl-rbrot-2026-8586.ttl> ;
+    acl:mode acl:Read, acl:Write, acl:Control .
+
+# 2. Optioneel: publieke alleen-lezen toegang
+# Verwijder de '#' voor de onderstaande regels om het document openbaar leesbaar te maken.
+# <#public>
+#     a acl:Authorization ;
+#     acl:agentClass foaf:Agent ;
+#     acl:accessTo <./ecli-nl-rbrot-2026-8586.ttl> ;
+#     acl:mode acl:Read .

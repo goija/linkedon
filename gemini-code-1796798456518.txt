@@ -1,0 +1,383 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<> a schema:Dataset, schema:Collection ;
+    dcterms:title "Bronnenoverzicht Onderzoeksrapport BZK 2025 & Solvinity-casus"@nl ;
+    dcterms:description "Volledig overzicht van 46 primaire en secundaire bronnen, geordend in 7 categorieën, voor opname in een Solid POD."@nl ;
+    dcterms:created "2026-12-09"^^xsd:date ;
+    dcterms:language "nl" ;
+    schema:numberOfItems 46 ;
+    dcterms:hasPart
+        <#cat-1>, <#cat-2>, <#cat-3>, <#cat-4>, <#cat-5>, <#cat-6>, <#cat-7> .
+
+# ==============================================================================
+# Categorie 1: Kamerstukken, Kamervragen & Officiële Bekendmakingen
+# ==============================================================================
+
+<#cat-1> a schema:Collection ;
+    dcterms:identifier "1" ;
+    dcterms:title "Kamerstukken, Kamervragen & Officiële Bekendmakingen"@nl ;
+    dcterms:hasPart
+        <#bron-1-1>, <#bron-1-2>, <#bron-1-3>, <#bron-1-4>,
+        <#bron-1-5>, <#bron-1-6>, <#bron-1-7> .
+
+<#bron-1-1> a schema:LegislationObject ;
+    dcterms:identifier "1.1" ;
+    dcterms:title "Kamerstuk 26643, nr. 1093"@nl ;
+    dcterms:description "Verslag van een schriftelijk overleg over Logius/PICARD 1.2."@nl ;
+    dcterms:date "2023-12-07"^^xsd:date .
+
+<#bron-1-2> a schema:LegislationObject ;
+    dcterms:identifier "1.2" ;
+    dcterms:title "Kamervragen (Aanhangsel) 2025–2026, nr. 764"@nl ;
+    dcterms:description "Eigendomsstructuur DigiD, PICARD en Solvinity."@nl ;
+    dcterms:date "2025-12-19"^^xsd:date .
+
+<#bron-1-3> a schema:LegislationObject ;
+    dcterms:identifier "1.3" ;
+    dcterms:title "Kamerstuk 26643, nr. 1463"@nl ;
+    dcterms:description "Kamerbrief over de casus Solvinity, driesporenbeleid en digitale autonomie."@nl ;
+    dcterms:date "2026-02-10"^^xsd:date .
+
+<#bron-1-4> a schema:LegislationObject ;
+    dcterms:identifier "1.4" ;
+    dcterms:title "Kamerstuk 26643, nr. 1505 (PDF)"@nl ;
+    dcterms:description "Kamerbrief over de veiligheidsanalyse en de melder bij Logius."@nl ;
+    dcterms:date "2026-04-21"^^xsd:date .
+
+<#bron-1-5> a schema:LegislationObject ;
+    dcterms:identifier "1.5" ;
+    dcterms:title "Kamerstuk 36945-VII, nr. 1 (PDF)"@nl ;
+    dcterms:description "Jaarverslag en Slotwet Ministerie van BZK 2025."@nl ;
+    dcterms:date "2026-05-20"^^xsd:date .
+
+<#bron-1-6> a schema:LegislationObject ;
+    dcterms:identifier "1.6" ;
+    dcterms:title "Kamervragen (Aanhangsel) 2025–2026, nr. 2359 (PDF)"@nl ;
+    dcterms:description "Vragen over digitale soevereiniteit en de ADV-aanbesteding voor PICARD-beheer."@nl ;
+    dcterms:date "2026-06-25"^^xsd:date .
+
+<#bron-1-7> a schema:LegislationObject ;
+    dcterms:identifier "1.7" ;
+    dcterms:title "Kamerbrief Toekomst DigiD Dienstverlening Solvinity (Kamerstuk 26643 / 32761, nr. 1572)"@nl ;
+    dcterms:description "Brief over openstaande moties en de toekomst van DigiD/Solvinity."@nl ;
+    dcterms:date "2026-10-16"^^xsd:date .
+
+# ==============================================================================
+# Categorie 2: Algemene Rekenkamer & Adviescollege ICT-toetsing (AcICT)
+# ==============================================================================
+
+<#cat-2> a schema:Collection ;
+    dcterms:identifier "2" ;
+    dcterms:title "Algemene Rekenkamer & Adviescollege ICT-toetsing (AcICT)"@nl ;
+    dcterms:hasPart
+        <#bron-2-1>, <#bron-2-2>, <#bron-2-3>, <#bron-2-4>, <#bron-2-5>,
+        <#bron-2-6>, <#bron-2-7>, <#bron-2-8>, <#bron-2-9>, <#bron-2-10>,
+        <#bron-2-11> .
+
+<#bron-2-1> a schema:Report ;
+    dcterms:identifier "2.1" ;
+    dcterms:title "Advies Logius ICT-infrastructuur (PDF)"@nl ;
+    dcterms:description "AcICT-advies."@nl ;
+    dcterms:date "2023-04-12"^^xsd:date .
+
+<#bron-2-2> a schema:Report ;
+    dcterms:identifier "2.2" ;
+    dcterms:title "Advies Herbouw Digipoort (PDF)"@nl ;
+    dcterms:description "AcICT-advies."@nl ;
+    dcterms:date "2025-04-17"^^xsd:date .
+
+<#bron-2-3> a schema:Report ;
+    dcterms:identifier "2.3" ;
+    dcterms:title "De kracht en kwetsbaarheid van het digitale krijgsmachtnetwerk NAFIN"@nl ;
+    dcterms:description "Rapport Algemene Rekenkamer."@nl ;
+    dcterms:date "2024-11-07"^^xsd:date .
+
+<#bron-2-4> a schema:Report ;
+    dcterms:identifier "2.4" ;
+    dcterms:title "Het Rijk in de cloud: Donkere wolken pakken samen (PDF)"@nl ;
+    dcterms:description "Rapport Algemene Rekenkamer."@nl ;
+    dcterms:date "2025-01-15"^^xsd:date .
+
+<#bron-2-5> a schema:Report ;
+    dcterms:identifier "2.5" ;
+    dcterms:title "Verslag van werkzaamheden 2025 (Algemene Rekenkamer)"@nl ;
+    dcterms:description "Aanbiedingsbrief en verslag aan de Eerste Kamer."@nl ;
+    dcterms:date "2026-03-25"^^xsd:date .
+
+<#bron-2-6> a schema:NewsArticle ;
+    dcterms:identifier "2.6" ;
+    dcterms:title "Mark Smolenaars beëdigd door Koning als secretaris Algemene Rekenkamer"@nl ;
+    dcterms:description "Nieuwsbericht Algemene Rekenkamer."@nl ;
+    dcterms:date "2026-05-13"^^xsd:date .
+
+<#bron-2-7> a schema:Report ;
+    dcterms:identifier "2.7" ;
+    dcterms:title "Resultaten verantwoordingsonderzoek 2025 BZK, Gemeentefonds en Provinciefonds"@nl ;
+    dcterms:description "Rapport Algemene Rekenkamer."@nl ;
+    dcterms:date "2026-05-20"^^xsd:date .
+
+<#bron-2-8> a schema:WebPage ;
+    dcterms:identifier "2.8" ;
+    dcterms:title "College | Algemene Rekenkamer"@nl ;
+    dcterms:description "Overzichtspagina Collegeleden."@nl .
+
+<#bron-2-9> a schema:ProfilePage ;
+    dcterms:identifier "2.9" ;
+    dcterms:title "Pieter Duisenberg | Algemene Rekenkamer"@nl ;
+    dcterms:description "Profielpagina president Algemene Rekenkamer."@nl .
+
+<#bron-2-10> a schema:WebPage ;
+    dcterms:identifier "2.10" ;
+    dcterms:title "Managementteam | Algemene Rekenkamer"@nl ;
+    dcterms:description "Overzichtspagina onderzoeksdirecties en staf."@nl .
+
+<#bron-2-11> a schema:ProfilePage ;
+    dcterms:identifier "2.11" ;
+    dcterms:title "Frederike van Nieuwenhoven, auteur op Platform O"@nl ;
+    dcterms:description "Auteurspagina onderzoeker Algemene Rekenkamer."@nl .
+
+# ==============================================================================
+# Categorie 3: Logius, Rijks ICT-dashboard & TenderNed
+# ==============================================================================
+
+<#cat-3> a schema:Collection ;
+    dcterms:identifier "3" ;
+    dcterms:title "Logius, Rijks ICT-dashboard & TenderNed"@nl ;
+    dcterms:hasPart
+        <#bron-3-1>, <#bron-3-2>, <#bron-3-3>, <#bron-3-4>, <#bron-3-5>,
+        <#bron-3-6> .
+
+<#bron-3-1> a schema:TechArticle ;
+    dcterms:identifier "3.1" ;
+    dcterms:title "Diensten op het Standaard Platform (Kubernetes & OpenShift)"@nl ;
+    dcterms:description "Technische platformdocumentatie Logius (versie 1.0)."@nl ;
+    dcterms:date "2022-03-08"^^xsd:date .
+
+<#bron-3-2> a schema:DigitalDocument ;
+    dcterms:identifier "3.2" ;
+    dcterms:title "Aansluitvoorwaarden Standaard Platform"@nl ;
+    dcterms:description "Bouw- en aansluitvoorwaarden AV-001 t/m AV-501 (ingangsdatum)."@nl ;
+    dcterms:date "2026-09-01"^^xsd:date .
+
+<#bron-3-3> a schema:Article ;
+    dcterms:identifier "3.3" ;
+    dcterms:title "Logius waarborgt beschikbaarheid DigiD in een veranderende wereld"@nl ;
+    dcterms:description "Verklaring Logius-directeur Bert Voorbraak."@nl ;
+    dcterms:date "2026-01-21"^^xsd:date .
+
+<#bron-3-4> a schema:WebPage ;
+    dcterms:identifier "3.4" ;
+    dcterms:title "IT fundament Logius (Rijks ICT-dashboard)"@nl ;
+    dcterms:description "Projectpagina PICARD-programma (laatst gewijzigd)."@nl ;
+    dcterms:modified "2026-03-18"^^xsd:date .
+
+<#bron-3-5> a schema:DigitalDocument ;
+    dcterms:identifier "3.5" ;
+    dcterms:title "Uitbesteden Infrastructuurdiensten en SIEM/SOC diensten ten behoeve van Logius"@nl ;
+    dcterms:description "TenderNed-kenmerk 170184 (publicatie-API document 4602416; via TenderNed Aankondigingen)."@nl ;
+    dcterms:date "2019-07-08"^^xsd:date .
+
+<#bron-3-6> a schema:DigitalDocument ;
+    dcterms:identifier "3.6" ;
+    dcterms:title "Wijzigingsovereenkomst Logius - Hosting Infrastructuur KOOP"@nl ;
+    dcterms:description "TenderNed-kenmerk 499528 / PB/S 728467-2024, gekoppeld aan de Mercell-aankondiging (PID 417502)."@nl ;
+    dcterms:date "2024-11-29"^^xsd:date .
+
+# ==============================================================================
+# Categorie 4: Kyndryl Beursdocumentatie (SEC EDGAR) & Investor Relations
+# ==============================================================================
+
+<#cat-4> a schema:Collection ;
+    dcterms:identifier "4" ;
+    dcterms:title "Kyndryl Beursdocumentatie (SEC EDGAR) & Investor Relations"@nl ;
+    dcterms:hasPart
+        <#bron-4-1>, <#bron-4-2>, <#bron-4-3>, <#bron-4-4>, <#bron-4-5>,
+        <#bron-4-6>, <#bron-4-7>, <#bron-4-8>, <#bron-4-9>, <#bron-4-10>,
+        <#bron-4-11>, <#bron-4-12> .
+
+<#bron-4-1> a schema:Report ;
+    dcterms:identifier "4.1" ;
+    dcterms:title "SEC Information Statement: Spin-off Kyndryl van IBM (2021)"@nl ;
+    dcterms:description "Form 10, Exhibit 99.1."@en ;
+    dcterms:date "2021"^^xsd:gYear .
+
+<#bron-4-2> a schema:Report ;
+    dcterms:identifier "4.2" ;
+    dcterms:title "Kyndryl Form 12b-25 / NT 10-Q"@en ;
+    dcterms:description "Melding van uitgestelde 10-Q en SEC-onderzoek."@nl ;
+    dcterms:date "2026-02-09"^^xsd:date .
+
+<#bron-4-3> a schema:Report ;
+    dcterms:identifier "4.3" ;
+    dcterms:title "Kyndryl Form 8-K: Vertrek CFO, General Counsel & Controller"@nl ;
+    dcterms:description "Bestuurswisselingen per 5 februari 2026."@nl ;
+    dcterms:date "2026-02-09"^^xsd:date .
+
+<#bron-4-4> a schema:Report ;
+    dcterms:identifier "4.4" ;
+    dcterms:title "Kyndryl Form 8-K Exhibit 99.1: Q3 FY2026 & Solvinity-aankondiging"@nl ;
+    dcterms:description "Kwartaalbericht Q3 FY2026."@nl ;
+    dcterms:date "2026-02-09"^^xsd:date .
+
+<#bron-4-5> a schema:Report ;
+    dcterms:identifier "4.5" ;
+    dcterms:title "Kyndryl Form 10-K/A: Herzien jaarverslag FY2025 (Filing-index)"@nl ;
+    dcterms:description "Geamendeerd jaarverslag FY2025."@nl ;
+    dcterms:date "2026-02-17"^^xsd:date .
+
+<#bron-4-6> a schema:Report ;
+    dcterms:identifier "4.6" ;
+    dcterms:title "Kyndryl Form 10-Q/A: Herzien kwartaalverslag Q2 FY2026"@nl ;
+    dcterms:description "Geamendeerd kwartaalverslag Q2 FY2026 (tm266165d2_10qa.htm)."@nl ;
+    dcterms:date "2026-02-17"^^xsd:date .
+
+<#bron-4-7> a schema:Report ;
+    dcterms:identifier "4.7" ;
+    dcterms:title "Kyndryl Form 10-Q Q3 FY2026"@en ;
+    dcterms:description "Kwartaalverslag Q3 FY2026 (t/m 31 december 2025)."@nl ;
+    dcterms:date "2026-02-17"^^xsd:date .
+
+<#bron-4-8> a schema:Report ;
+    dcterms:identifier "4.8" ;
+    dcterms:title "Kyndryl Form 8-K/A: Compensatie interim-bestuurders"@nl ;
+    dcterms:description "Amendement compensatie interim-CFO en interim-Controller."@nl ;
+    dcterms:date "2026-02-17"^^xsd:date .
+
+<#bron-4-9> a schema:Report ;
+    dcterms:identifier "4.9" ;
+    dcterms:title "Kyndryl Annual Report / Financial Filing (IR Static File)"@en ;
+    dcterms:description "Form 8-K & Exhibit 99.1 jaarcijfers FY2026."@nl ;
+    dcterms:date "2026-05-06"^^xsd:date .
+
+<#bron-4-10> a schema:Report ;
+    dcterms:identifier "4.10" ;
+    dcterms:title "Kyndryl Form 10-K: Jaarverslag FY2026"@nl ;
+    dcterms:description "Officieel jaarverslag boekjaar 2026 (t/m 31 maart 2026)."@nl ;
+    dcterms:date "2026-05-29"^^xsd:date .
+
+<#bron-4-11> a schema:WebPage ;
+    dcterms:identifier "4.11" ;
+    dcterms:title "Kyndryl Investor Relations: Annual Reports & Proxy Statements"@en ;
+    dcterms:description "Overzichtspagina jaarverslagen en proxy statements."@nl .
+
+<#bron-4-12> a schema:Article ;
+    dcterms:identifier "4.12" ;
+    dcterms:title "Kyndryl Statement on BTI Decision"@en ;
+    dcterms:description "Officiële verklaring van Kyndryl Nederland over het BTI-verbod."@nl ;
+    dcterms:date "2026"^^xsd:gYear .
+
+# ==============================================================================
+# Categorie 5: Vakmedia, Analyses & Achtergrond
+# ==============================================================================
+
+<#cat-5> a schema:Collection ;
+    dcterms:identifier "5" ;
+    dcterms:title "Vakmedia, Analyses & Achtergrond"@nl ;
+    dcterms:hasPart
+        <#bron-5-1>, <#bron-5-2>, <#bron-5-3>, <#bron-5-4>, <#bron-5-5>,
+        <#bron-5-6>, <#bron-5-7> .
+
+<#bron-5-1> a schema:Article ;
+    dcterms:identifier "5.1" ;
+    dcterms:title "What is Kyndryl? IBM's managed infrastructure services spin-off explained (CIO.com)"@en ;
+    dcterms:description "Achtergrondartikel over de spin-off van IBM."@nl ;
+    dcterms:date "2023-11-07"^^xsd:date .
+
+<#bron-5-2> a schema:Article ;
+    dcterms:identifier "5.2" ;
+    dcterms:title "Solvinity en de illusie van Nederlands eigenaarschap (iBestuur)"@nl ;
+    dcterms:description "Analyse door Ronald Scherpenisse."@nl ;
+    dcterms:creator "Ronald Scherpenisse" ;
+    dcterms:date "2025-12-02"^^xsd:date .
+
+<#bron-5-3> a schema:Article ;
+    dcterms:identifier "5.3" ;
+    dcterms:title "DigiD en Solvinity: Waarom mitigatie geen vervanging is voor zeggenschap (iBestuur)"@nl ;
+    dcterms:description "Analyse door Ronald Scherpenisse."@nl ;
+    dcterms:creator "Ronald Scherpenisse" ;
+    dcterms:date "2026-01-26"^^xsd:date .
+
+<#bron-5-4> a schema:Article ;
+    dcterms:identifier "5.4" ;
+    dcterms:title "De CPO van Logius slaat alarm (Pieter van Oordt) (Enreach)"@nl ;
+    dcterms:description "Artikel over de waarschuwing van Logius-CPO Pieter van Oordt."@nl ;
+    dcterms:date "2026-04-20"^^xsd:date .
+
+<#bron-5-5> a schema:Article ;
+    dcterms:identifier "5.5" ;
+    dcterms:title "Het Solvinity-verbod en de grenzen van het publiek belang (ICTRecht)"@nl ;
+    dcterms:description "Juridische analyse door Arnoud Engelfriet."@nl ;
+    dcterms:creator "Arnoud Engelfriet" ;
+    dcterms:date "2026-05-29"^^xsd:date .
+
+<#bron-5-6> a schema:Article ;
+    dcterms:identifier "5.6" ;
+    dcterms:title "Lessen van de geblokkeerde overname van Solvinity (iBestuur)"@nl ;
+    dcterms:description "Analyse."@nl ;
+    dcterms:date "2026-06-02"^^xsd:date .
+
+<#bron-5-7> a schema:NewsArticle ;
+    dcterms:identifier "5.7" ;
+    dcterms:title "Overheid wilde Solvinity zelf niet kopen, stelt bedrijf (iBestuur)"@nl ;
+    dcterms:description "Verslag kort geding rechtbank Rotterdam."@nl ;
+    dcterms:date "2026-07-06"^^xsd:date .
+
+# ==============================================================================
+# Categorie 6: Interne Onderzoeksrapporten in het Notebook
+# ==============================================================================
+
+<#cat-6> a schema:Collection ;
+    dcterms:identifier "6" ;
+    dcterms:title "Interne Onderzoeksrapporten in het Notebook"@nl ;
+    rdfs:comment "Interne Markdown-overzichten zonder eigen externe URL."@nl ;
+    dcterms:hasPart <#bron-6-1>, <#bron-6-2> .
+
+<#bron-6-1> a schema:DigitalDocument ;
+    dcterms:identifier "6.1" ;
+    dcterms:title "Onderzoeksrapport: Logius, PICARD, NAFIN, Solvinity en DigiD"@nl ;
+    dcterms:description "Intern Markdown-overzicht."@nl .
+
+<#bron-6-2> a schema:DigitalDocument ;
+    dcterms:identifier "6.2" ;
+    dcterms:title "Onderzoeksrapport: Personen bij de Algemene Rekenkamer (2024–2026)"@nl ;
+    dcterms:description "Intern Markdown-overzicht."@nl .
+
+# ==============================================================================
+# Categorie 7: Rechtspraak & Jurisprudentie
+# ==============================================================================
+
+<#cat-7> a schema:Collection ;
+    dcterms:identifier "7" ;
+    dcterms:title "Rechtspraak & Jurisprudentie"@nl ;
+    dcterms:hasPart <#bron-7-1> .
+
+<#bron-7-1> a schema:LegislationObject, schema:CreativeWork ;
+    dcterms:identifier "7.1", "ECLI:NL:RBROT:2026:8586" ;
+    dcterms:alternative "ROT 26/5003" ;
+    dcterms:title "Rechtbank Rotterdam, ECLI:NL:RBROT:2026:8586 (zaaknummer ROT 26/5003)"@nl ;
+    dcterms:description "Bestuursrechtelijke voorlopige voorziening (mr. A.C. Rop): Host Lux S.à r.l. en Solvinity tegen de staatssecretaris van Economische Zaken over het WOZT-overnameverbod van 25 mei 2026."@nl ;
+    dcterms:date "2026-07-14"^^xsd:date ;
+    schema:sameAs <https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586> ;
+    dcterms:isReferencedBy <#vindplaats-7-1-rechtspraak>, <#vindplaats-7-1-tr>, <#vindplaats-7-1-jor> .
+
+<#vindplaats-7-1-rechtspraak> a schema:PublicationIssue ;
+    dcterms:title "Rechtspraak.nl — ECLI:NL:RBROT:2026:8586"@nl ;
+    dcterms:issued "2026-07-14"^^xsd:date ;
+    schema:url <https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586> .
+
+<#vindplaats-7-1-tr> a schema:PublicationIssue ;
+    dcterms:title "Telecom & Recht (T&R 1844)"@nl ;
+    dcterms:identifier "T&R 1844" .
+
+<#vindplaats-7-1-jor> a schema:PublicationIssue ;
+    dcterms:title "Jurisprudentie Onderneming & Recht (JOR 2026, afl. 11)"@nl ;
+    dcterms:issued "2026-11-17"^^xsd:date ;
+    dcterms:contributor [
+        a foaf:Person ;
+        foaf:name "mr. T.M. Stevens" ;
+        rdfs:comment "Annotator"@nl
+    ] .

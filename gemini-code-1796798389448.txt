@@ -1,0 +1,64 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<> a schema:DigitalDocument ;
+    dcterms:title "RDF-beschrijving ECLI:NL:RBROT:2026:8586 (ROT 26/5003)"@nl ;
+    dcterms:created "2026-12-09"^^xsd:date ;
+    dcterms:subject <#uitspraak> .
+
+<#uitspraak> a schema:LegislationObject, schema:CreativeWork ;
+    dcterms:identifier "ECLI:NL:RBROT:2026:8586" ;
+    dcterms:alternative "ROT 26/5003" ;
+    dcterms:title "Uitspraak Voorzieningenrechter Rechtbank Rotterdam (ECLI:NL:RBROT:2026:8586)"@nl ;
+    dcterms:description "Bestuursrechtelijke voorlopige voorziening (mr. A.C. Rop) aangespannen door Host Lux S.à r.l. en Solvinity tegen de staatssecretaris van Economische Zaken over het WOZT-overnameverbod van 25 mei 2026 (hoofdstuk 14a Telecommunicatiewet). Het schorsingsverzoek werd afgewezen wegens het ontbreken van spoedeisend belang, met een voorlopig rechtmatigheidsoordeel over de WOZT-bevoegdheid, het publiek belang en de onderzoeksplicht naar mitigerende maatregelen."@nl ;
+    dcterms:date "2026-07-14"^^xsd:date ;
+    dcterms:issued "2026-07-14"^^xsd:date ;
+    dcterms:language "nl" ;
+    dcterms:type "Bestuursrecht — Voorlopige voorziening"@nl ;
+    dcterms:publisher <#rechtbank-rotterdam> ;
+    dcterms:contributor <#rechter-rop> ;
+    dcterms:relation <#verzoeker-solvinity>, <#verzoeker-host-lux>, <#verweerder-ez> ;
+    dcterms:subject "WOZT"@nl, "Telecommunicatiewet hoofdstuk 14a"@nl, "Solvinity"@nl, "Kyndryl"@nl, "BTI-overnameverbod"@nl, "DigiD"@nl ;
+    schema:sameAs <https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586> ;
+    dcterms:isReferencedBy <#vindplaats-rechtspraak>, <#vindplaats-tr>, <#vindplaats-jor> .
+
+<#rechtbank-rotterdam> a schema:GovernmentOrganization ;
+    schema:name "Rechtbank Rotterdam"@nl ;
+    schema:department "Team Bestuursrecht — Voorzieningenrechter"@nl .
+
+<#rechter-rop> a foaf:Person, schema:Person ;
+    foaf:name "mr. A.C. Rop" ;
+    schema:jobTitle "Voorzieningenrechter"@nl .
+
+<#verzoeker-solvinity> a schema:Organization ;
+    schema:name "Solvinity" ;
+    rdfs:comment "Verzoekende partij"@nl .
+
+<#verzoeker-host-lux> a schema:Organization ;
+    schema:name "Host Lux S.à r.l." ;
+    rdfs:comment "Verzoekende partij (meerderheidsaandeelhouder Solvinity)"@nl .
+
+<#verweerder-ez> a schema:GovernmentOrganization ;
+    schema:name "Staatssecretaris van Economische Zaken"@nl ;
+    rdfs:comment "Verwerende partij"@nl .
+
+<#vindplaats-rechtspraak> a schema:PublicationIssue ;
+    dcterms:title "Rechtspraak.nl — ECLI:NL:RBROT:2026:8586"@nl ;
+    dcterms:issued "2026-07-14"^^xsd:date ;
+    schema:url <https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586> .
+
+<#vindplaats-tr> a schema:PublicationIssue ;
+    dcterms:title "Telecom & Recht (T&R 1844)"@nl ;
+    dcterms:identifier "T&R 1844" .
+
+<#vindplaats-jor> a schema:PublicationIssue ;
+    dcterms:title "Jurisprudentie Onderneming & Recht (JOR 2026, afl. 11)"@nl ;
+    dcterms:issued "2026-11-17"^^xsd:date ;
+    dcterms:contributor [
+        a foaf:Person ;
+        foaf:name "mr. T.M. Stevens" ;
+        rdfs:comment "Annotator"@nl
+    ] .

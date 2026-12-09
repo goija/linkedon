@@ -1,0 +1,113 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<> a schema:Dataset, schema:Collection ;
+    dcterms:title "Bronnenoverzicht Onderzoeksrapport BZK 2025 & Solvinity-casus"@nl ;
+    dcterms:description "Volledig overzicht van 46 primaire en secundaire bronnen, geordend in 7 categorieën, voor opname in een Solid POD."@nl ;
+    dcterms:created "2026-12-09"^^xsd:date ;
+    dcterms:language "nl" ;
+    schema:numberOfItems 46 ;
+    dcterms:hasPart
+        <#cat-1>, <#cat-2>, <#cat-3>, <#cat-4>, <#cat-5>, <#cat-6>, <#cat-7> .
+
+# ==============================================================================
+# Categorie 1: Kamerstukken, Kamervragen & Officiële Bekendmakingen
+# ==============================================================================
+
+<#cat-1> a schema:Collection ;
+    dcterms:identifier "1" ;
+    dcterms:title "Kamerstukken, Kamervragen & Officiële Bekendmakingen"@nl ;
+    dcterms:hasPart
+        <#bron-1-1>, <#bron-1-2>, <#bron-1-3>, <#bron-1-4>,
+        <#bron-1-5>, <#bron-1-6>, <#bron-1-7> .
+
+<#bron-1-1> a schema:LegislationObject ;
+    dcterms:identifier "1.1" ;
+    dcterms:title "Kamerstuk 26643, nr. 1093"@nl ;
+    dcterms:description "Verslag van een schriftelijk overleg over Logius/PICARD 1.2."@nl ;
+    dcterms:date "2023-12-07"^^xsd:date .
+
+<#bron-1-2> a schema:LegislationObject ;
+    dcterms:identifier "1.2" ;
+    dcterms:title "Kamervragen (Aanhangsel) 2025–2026, nr. 764"@nl ;
+    dcterms:description "Eigendomsstructuur DigiD, PICARD en Solvinity."@nl ;
+    dcterms:date "2025-12-19"^^xsd:date .
+
+<#bron-1-3> a schema:LegislationObject ;
+    dcterms:identifier "1.3" ;
+    dcterms:title "Kamerstuk 26643, nr. 1463"@nl ;
+    dcterms:description "Kamerbrief over de casus Solvinity, driesporenbeleid en digitale autonomie."@nl ;
+    dcterms:date "2026-02-10"^^xsd:date .
+
+<#bron-1-4> a schema:LegislationObject ;
+    dcterms:identifier "1.4" ;
+    dcterms:title "Kamerstuk 26643, nr. 1505 (PDF)"@nl ;
+    dcterms:description "Kamerbrief over de veiligheidsanalyse en de melder bij Logius."@nl ;
+    dcterms:date "2026-04-21"^^xsd:date .
+
+<#bron-1-5> a schema:LegislationObject ;
+    dcterms:identifier "1.5" ;
+    dcterms:title "Kamerstuk 36945-VII, nr. 1 (PDF)"@nl ;
+    dcterms:description "Jaarverslag en Slotwet Ministerie van BZK 2025."@nl ;
+    dcterms:date "2026-05-20"^^xsd:date .
+
+<#bron-1-6> a schema:LegislationObject ;
+    dcterms:identifier "1.6" ;
+    dcterms:title "Kamervragen (Aanhangsel) 2025–2026, nr. 2359 (PDF)"@nl ;
+    dcterms:description "Vragen over digitale soevereiniteit en de ADV-aanbesteding voor PICARD-beheer."@nl ;
+    dcterms:date "2026-06-25"^^xsd:date .
+
+<#bron-1-7> a schema:LegislationObject ;
+    dcterms:identifier "1.7" ;
+    dcterms:title "Kamerbrief Toekomst DigiD Dienstverlening Solvinity (Kamerstuk 26643 / 32761, nr. 1572)"@nl ;
+    dcterms:description "Brief over openstaande moties en de toekomst van DigiD/Solvinity."@nl ;
+    dcterms:date "2026-10-16"^^xsd:date .
+
+# ==============================================================================
+# Categorie 2: Algemene Rekenkamer & Adviescollege ICT-toetsing (AcICT)
+# ==============================================================================
+
+<#cat-2> a schema:Collection ;
+    dcterms:identifier "2" ;
+    dcterms:title "Algemene Rekenkamer & Adviescollege ICT-toetsing (AcICT)"@nl ;
+    dcterms:hasPart
+        <#bron-2-1>, <#bron-2-2>, <#bron-2-3>, <#bron-2-4>, <#bron-2-5>,
+        <#bron-2-6>, <#bron-2-7>, <#bron-2-8>, <#bron-2-9>, <#bron-2-10>,
+        <#bron-2-11> .
+
+<#bron-2-1> a schema:Report ;
+    dcterms:identifier "2.1" ;
+    dcterms:title "Advies Logius ICT-infrastructuur (PDF)"@nl ;
+    dcterms:description "AcICT-advies."@nl ;
+    dcterms:date "2023-04-12"^^xsd:date .
+
+<#bron-2-2> a schema:Report ;
+    dcterms:identifier "2.2" ;
+    dcterms:title "Advies Herbouw Digipoort (PDF)"@nl ;
+    dcterms:description "AcICT-advies."@nl ;
+    dcterms:date "2025-04-17"^^xsd:date .
+
+<#bron-2-3> a schema:Report ;
+    dcterms:identifier "2.3" ;
+    dcterms:title "De kracht en kwetsbaarheid van het digitale krijgsmachtnetwerk NAFIN"@nl ;
+    dcterms:description "Rapport Algemene Rekenkamer."@nl ;
+    dcterms:date "2024-11-07"^^xsd:date .
+
+<#bron-2-4> a schema:Report ;
+    dcterms:identifier "2.4" ;
+    dcterms:title "Het Rijk in de cloud: Donkere wolken pakken samen (PDF)"@nl ;
+    dcterms:description "Rapport Algemene Rekenkamer."@nl ;
+    dcterms:date "2025-01-15"^^xsd:date .
+
+<#bron-2-5> a schema:Report ;
+    dcterms:identifier "2.5" ;
+    dcterms:title "Verslag van werkzaamheden 2025 (Algemene Rekenkamer)"@nl ;
+    dcterms:description "Aanbiedingsbrief en verslag aan de Eerste Kamer."@nl ;
+    dcterms:date "2026-03-25"^^xsd:date .
+
+<#bron-2-6> a schema:NewsArticle ;
+    dcterms:identifier "2.6" ;
+    dcterms:title "Mark Smolenaars beëdigd door Koning als secretaris Algemene Rekenkamer"@nl ;
