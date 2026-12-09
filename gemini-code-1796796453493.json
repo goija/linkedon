@@ -1,0 +1,314 @@
+{
+  "bronnenoverzicht": {
+    "totaal_aantal_bronnen": 45,
+    "categorieen": [
+      {
+        "id": 1,
+        "naam": "Kamerstukken, Kamervragen & Officiële Bekendmakingen",
+        "bronnen": [
+          {
+            "id": "1.1",
+            "titel": "Kamerstuk 26643, nr. 1093",
+            "omschrijving": "Verslag van een schriftelijk overleg over Logius/PICARD 1.2",
+            "datum": "2023-12-07"
+          },
+          {
+            "id": "1.2",
+            "titel": "Kamervragen (Aanhangsel) 2025–2026, nr. 764",
+            "omschrijving": "Eigendomsstructuur DigiD, PICARD en Solvinity",
+            "datum": "2025-12-19"
+          },
+          {
+            "id": "1.3",
+            "titel": "Kamerstuk 26643, nr. 1463",
+            "omschrijving": "Kamerbrief over de casus Solvinity, driesporenbeleid en digitale autonomie",
+            "datum": "2026-02-10"
+          },
+          {
+            "id": "1.4",
+            "titel": "Kamerstuk 26643, nr. 1505 (PDF)",
+            "omschrijving": "Kamerbrief over de veiligheidsanalyse en de melder bij Logius",
+            "datum": "2026-04-21"
+          },
+          {
+            "id": "1.5",
+            "titel": "Kamerstuk 36945-VII, nr. 1 (PDF)",
+            "omschrijving": "Jaarverslag en Slotwet Ministerie van BZK 2025",
+            "datum": "2026-05-20"
+          },
+          {
+            "id": "1.6",
+            "titel": "Kamervragen (Aanhangsel) 2025–2026, nr. 2359 (PDF)",
+            "omschrijving": "Vragen over digitale soevereiniteit en de ADV-aanbesteding voor PICARD-beheer",
+            "datum": "2026-06-25"
+          },
+          {
+            "id": "1.7",
+            "titel": "Kamerbrief Toekomst DigiD Dienstverlening Solvinity (Kamerstuk 26643 / 32761, nr. 1572)",
+            "omschrijving": "Brief over openstaande moties en de toekomst van DigiD/Solvinity",
+            "datum": "2026-10-16"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "naam": "Algemene Rekenkamer & Adviescollege ICT-toetsing (AcICT)",
+        "bronnen": [
+          {
+            "id": "2.1",
+            "titel": "Advies Logius ICT-infrastructuur (PDF)",
+            "omschrijving": "AcICT-advies",
+            "datum": "2023-04-12"
+          },
+          {
+            "id": "2.2",
+            "titel": "Advies Herbouw Digipoort (PDF)",
+            "omschrijving": "AcICT-advies",
+            "datum": "2025-04-17"
+          },
+          {
+            "id": "2.3",
+            "titel": "De kracht en kwetsbaarheid van het digitale krijgsmachtnetwerk NAFIN",
+            "omschrijving": "Rapport Algemene Rekenkamer",
+            "datum": "2024-11-07"
+          },
+          {
+            "id": "2.4",
+            "titel": "Het Rijk in de cloud: Donkere wolken pakken samen (PDF)",
+            "omschrijving": "Rapport Algemene Rekenkamer",
+            "datum": "2025-01-15"
+          },
+          {
+            "id": "2.5",
+            "titel": "Verslag van werkzaamheden 2025 (Algemene Rekenkamer)",
+            "omschrijving": "Aanbiedingsbrief en verslag aan de Eerste Kamer",
+            "datum": "2026-03-25"
+          },
+          {
+            "id": "2.6",
+            "titel": "Mark Smolenaars beëdigd door Koning als secretaris Algemene Rekenkamer",
+            "omschrijving": "Nieuwsbericht Algemene Rekenkamer",
+            "datum": "2026-05-13"
+          },
+          {
+            "id": "2.7",
+            "titel": "Resultaten verantwoordingsonderzoek 2025 BZK, Gemeentefonds en Provinciefonds",
+            "omschrijving": "Rapport Algemene Rekenkamer",
+            "datum": "2026-05-20"
+          },
+          {
+            "id": "2.8",
+            "titel": "College | Algemene Rekenkamer",
+            "omschrijving": "Overzichtspagina Collegeleden",
+            "datum": null
+          },
+          {
+            "id": "2.9",
+            "titel": "Pieter Duisenberg | Algemene Rekenkamer",
+            "omschrijving": "Profielpagina president Algemene Rekenkamer",
+            "datum": null
+          },
+          {
+            "id": "2.10",
+            "titel": "Managementteam | Algemene Rekenkamer",
+            "omschrijving": "Overzichtspagina onderzoeksdirecties en staf",
+            "datum": null
+          },
+          {
+            "id": "2.11",
+            "titel": "Frederike van Nieuwenhoven, auteur op Platform O",
+            "omschrijving": "Auteurspagina onderzoeker Algemene Rekenkamer",
+            "datum": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "naam": "Logius, Rijks ICT-dashboard & TenderNed",
+        "bronnen": [
+          {
+            "id": "3.1",
+            "titel": "Diensten op het Standaard Platform (Kubernetes & OpenShift)",
+            "omschrijving": "Technische platformdocumentatie Logius (versie 1.0)",
+            "datum": "2022-03-08"
+          },
+          {
+            "id": "3.2",
+            "titel": "Aansluitvoorwaarden Standaard Platform",
+            "omschrijving": "Bouw- en aansluitvoorwaarden AV-001 t/m AV-501",
+            "datum": "2026-09-01"
+          },
+          {
+            "id": "3.3",
+            "titel": "Logius waarborgt beschikbaarheid DigiD in een veranderende wereld",
+            "omschrijving": "Verklaring Logius-directeur Bert Voorbraak",
+            "datum": "2026-01-21"
+          },
+          {
+            "id": "3.4",
+            "titel": "IT fundament Logius (Rijks ICT-dashboard)",
+            "omschrijving": "Projectpagina PICARD-programma (laatst gewijzigd)",
+            "datum": "2026-03-18"
+          },
+          {
+            "id": "3.5",
+            "titel": "Uitbesteden Infrastructuurdiensten en SIEM/SOC diensten ten behoeve van Logius",
+            "omschrijving": "TenderNed-kenmerk 170184 (publicatie-API document 4602416; via TenderNed Aankondigingen)",
+            "datum": "2019-07-08"
+          },
+          {
+            "id": "3.6",
+            "titel": "Wijzigingsovereenkomst Logius - Hosting Infrastructuur KOOP",
+            "omschrijving": "TenderNed-kenmerk 499528 / PB/S 728467-2024, gekoppeld aan de Mercell-aankondiging (PID 417502)",
+            "datum": "2024-11-29"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "naam": "Kyndryl Beursdocumentatie (SEC EDGAR) & Investor Relations",
+        "bronnen": [
+          {
+            "id": "4.1",
+            "titel": "SEC Information Statement: Spin-off Kyndryl van IBM (2021)",
+            "omschrijving": "Form 10, Exhibit 99.1",
+            "datum": "2021"
+          },
+          {
+            "id": "4.2",
+            "titel": "Kyndryl Form 12b-25 / NT 10-Q",
+            "omschrijving": "Melding van uitgestelde 10-Q en SEC-onderzoek",
+            "datum": "2026-02-09"
+          },
+          {
+            "id": "4.3",
+            "titel": "Kyndryl Form 8-K: Vertrek CFO, General Counsel & Controller",
+            "omschrijving": "Bestuurswisselingen per 5 februari 2026",
+            "datum": "2026-02-09"
+          },
+          {
+            "id": "4.4",
+            "titel": "Kyndryl Form 8-K Exhibit 99.1: Q3 FY2026 & Solvinity-aankondiging",
+            "omschrijving": "Kwartaalbericht Q3 FY2026",
+            "datum": "2026-02-09"
+          },
+          {
+            "id": "4.5",
+            "titel": "Kyndryl Form 10-K/A: Herzien jaarverslag FY2025 (Filing-index)",
+            "omschrijving": "Geamendeerd jaarverslag FY2025",
+            "datum": "2026-02-17"
+          },
+          {
+            "id": "4.6",
+            "titel": "Kyndryl Form 10-Q/A: Herzien kwartaalverslag Q2 FY2026",
+            "omschrijving": "Geamendeerd kwartaalverslag Q2 FY2026 (tm266165d2_10qa.htm)",
+            "datum": "2026-02-17"
+          },
+          {
+            "id": "4.7",
+            "titel": "Kyndryl Form 10-Q Q3 FY2026",
+            "omschrijving": "Kwartaalverslag Q3 FY2026 (t/m 31 december 2025)",
+            "datum": "2026-02-17"
+          },
+          {
+            "id": "4.8",
+            "titel": "Kyndryl Form 8-K/A: Compensatie interim-bestuurders",
+            "omschrijving": "Amendement compensatie interim-CFO en interim-Controller",
+            "datum": "2026-02-17"
+          },
+          {
+            "id": "4.9",
+            "titel": "Kyndryl Annual Report / Financial Filing (IR Static File)",
+            "omschrijving": "Form 8-K & Exhibit 99.1 jaarcijfers FY2026",
+            "datum": "2026-05-06"
+          },
+          {
+            "id": "4.10",
+            "titel": "Kyndryl Form 10-K: Jaarverslag FY2026",
+            "omschrijving": "Officieel jaarverslag boekjaar 2026 (t/m 31 maart 2026)",
+            "datum": "2026-05-29"
+          },
+          {
+            "id": "4.11",
+            "titel": "Kyndryl Investor Relations: Annual Reports & Proxy Statements",
+            "omschrijving": "Overzichtspagina jaarverslagen en proxy statements",
+            "datum": null
+          },
+          {
+            "id": "4.12",
+            "titel": "Kyndryl Statement on BTI Decision",
+            "omschrijving": "Officiële verklaring van Kyndryl Nederland over het BTI-verbod",
+            "datum": "2026"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "naam": "Vakmedia, Analyses & Achtergrond",
+        "bronnen": [
+          {
+            "id": "5.1",
+            "titel": "What is Kyndryl? IBM's managed infrastructure services spin-off explained (CIO.com)",
+            "omschrijving": "Achtergrondartikel over de spin-off van IBM",
+            "datum": "2023-11-07"
+          },
+          {
+            "id": "5.2",
+            "titel": "Solvinity en de illusie van Nederlands eigenaarschap (iBestuur)",
+            "omschrijving": "Analyse door Ronald Scherpenisse",
+            "datum": "2025-12-02"
+          },
+          {
+            "id": "5.3",
+            "titel": "DigiD en Solvinity: Waarom mitigatie geen vervanging is voor zeggenschap (iBestuur)",
+            "omschrijving": "Analyse door Ronald Scherpenisse",
+            "datum": "2026-01-26"
+          },
+          {
+            "id": "5.4",
+            "titel": "De CPO van Logius slaat alarm (Pieter van Oordt) (Enreach)",
+            "omschrijving": "Artikel over de waarschuwing van Logius-CPO Pieter van Oordt",
+            "datum": "2026-04-20"
+          },
+          {
+            "id": "5.5",
+            "titel": "Het Solvinity-verbod en de grenzen van het publiek belang (ICTRecht)",
+            "omschrijving": "Juridische analyse door Arnoud Engelfriet",
+            "datum": "2026-05-29"
+          },
+          {
+            "id": "5.6",
+            "titel": "Lessen van de geblokkeerde overname van Solvinity (iBestuur)",
+            "omschrijving": "Analyse",
+            "datum": "2026-06-02"
+          },
+          {
+            "id": "5.7",
+            "titel": "Overheid wilde Solvinity zelf niet kopen, stelt bedrijf (iBestuur)",
+            "omschrijving": "Verslag kort geding rechtbank Rotterdam",
+            "datum": "2026-07-06"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "naam": "Interne Onderzoeksrapporten in het Notebook",
+        "opmerking": "Interne Markdown-overzichten zonder eigen externe URL.",
+        "bronnen": [
+          {
+            "id": "6.1",
+            "titel": "Onderzoeksrapport: Logius, PICARD, NAFIN, Solvinity en DigiD",
+            "omschrijving": "Intern Markdown-overzicht",
+            "datum": null
+          },
+          {
+            "id": "6.2",
+            "titel": "Onderzoeksrapport: Personen bij de Algemene Rekenkamer (2024–2026)",
+            "omschrijving": "Intern Markdown-overzicht",
+            "datum": null
+          }
+        ]
+      }
+    ]
+  }
+}
