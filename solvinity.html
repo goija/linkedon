@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#A31C1C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Onderzoeksplatform Pro — Mobiel &amp; Desktop (API, Solid POD, Audio, Jupyter, Office &amp; RBAC — WCAG 2.2 AAA)</title>
+  <title>Onderzoeksplatform Pro v5 — Bevindingen, Werkbank, Bestandbeheer, Verwerkingswerkplaats, Audio, Solid POD &amp; RBAC (WCAG 2.2 AAA)</title>
   <style>
     /* ==========================================================================
        WCAG 2.2 LEVEL AAA DESIGN TOKENS (ALLE CONTRASTVERHOUDINGEN >= 7.0:1)
@@ -39,7 +39,7 @@
       --mark-active: #FFD24C;
       --font-size: 19px;
       --radius: 6px;
-      --sidebar-w: 310px;
+      --sidebar-w: 315px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif;
       --font-mono: ui-monospace, "Cascadia Mono", "Liberation Mono", Consolas, monospace;
     }
@@ -276,7 +276,7 @@
     .inline-confirm { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; background: var(--warn-bg); border: 2px solid var(--warn-fg); border-radius: 4px; padding: 0.2rem 0.45rem; }
 
     /* ==========================================================================
-       READER, HIGHLIGHTS & AUDIO
+       READER, HIGHLIGHTS, AUDIO & DROPZONES
        ========================================================================== */
     .reader-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1.1rem; align-items: start; }
     @media (max-width: 980px) {
@@ -295,7 +295,18 @@
     .rec-indicator { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--font-mono); font-weight: 800; padding: 0.35rem 0.7rem; border-radius: 4px; border: 2px solid var(--border); background: var(--bg); }
     .rec-indicator.recording { background: var(--crit-bg); color: var(--crit-fg); border-color: var(--crit-fg); }
 
-    .upload-dropzone { border: 2px dashed var(--accent); background: var(--bg); border-radius: var(--radius); padding: 0.85rem; margin-top: 0.65rem; }
+    .upload-dropzone {
+      border: 2px dashed var(--accent);
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      margin-top: 0.5rem;
+      transition: background 0.15s ease;
+    }
+    .upload-dropzone.drag-over {
+      background: var(--accent-tint);
+      outline: 3px solid var(--accent);
+    }
 
     audio, video { width: 100%; border: 2px solid var(--border); border-radius: 4px; margin: 0.5rem 0; background: #000; }
 
@@ -303,7 +314,7 @@
        JUPYTER NOTEBOOK, OFFICE SUITE & TOEGANKELIJK DIALOG
        ========================================================================== */
     .nb-cell { background: var(--bg); border: 2px solid var(--border); border-left: 6px solid var(--info-fg); border-radius: var(--radius); padding: 0.8rem; margin-bottom: 0.85rem; }
-    .nb-output { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.6rem; font-family: var(--font-mono); font-size: 0.85em; white-space: pre-wrap; margin-top: 0.5rem; max-height: 260px; overflow: auto; }
+    .nb-output { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.6rem; font-family: var(--font-mono); font-size: 0.85em; white-space: pre-wrap; margin-top: 0.5rem; max-height: 280px; overflow: auto; }
 
     .subtabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
     .subtab-panel { display: none; }
@@ -349,25 +360,26 @@
   <a class="skip-link" href="#hoofdwerkruimte">Direct naar hoofdwerkruimte</a>
 
   <div class="app-shell">
-    <!-- BOVENBALK (MET INKLAPBARE MOBIELE TOOLS) -->
+    <!-- BOVENBALK -->
     <header class="topbar" role="banner">
       <div class="topbar-primary-row">
-        <span class="brand-title">Onderzoeksplatform Pro</span>
+        <span class="brand-title">Onderzoeksplatform Pro v5</span>
         <button type="button" id="mob-tools-toggle" class="mob-tools-toggle" aria-expanded="false" aria-controls="topbar-tools">☰ Tools &amp; Zoek</button>
       </div>
 
       <div id="topbar-tools" class="topbar-tools">
         <div class="topbar-group">
-          <button type="button" id="top-dictate-btn" class="primary">🎙 Audio &amp; Dicteer</button>
+          <button type="button" id="top-files-btn" class="primary">🗂 Werkplaats</button>
+          <button type="button" id="top-dictate-btn">🎙 Audio</button>
           <button type="button" id="top-backup-exp" data-perm="export" title="Exporteer volledige staat als JSON (optioneel AES-GCM versleuteld)">⬇ Backup</button>
           <button type="button" id="top-backup-imp" data-perm="import" title="Herstel staat uit JSON-backup">⬆ Herstel</button>
           <input type="file" id="top-backup-file" accept=".json" class="sr-only" aria-label="Selecteer JSON-backupbestand">
           <button type="button" id="top-reset-btn" class="danger" data-perm="admin" title="Herstel standaarddata en wis IndexedDB">↺ Reset</button>
         </div>
 
-        <div class="topbar-group" style="flex:1 1 180px; max-width:320px;">
+        <div class="topbar-group" style="flex:1 1 180px; max-width:300px;">
           <label for="global-quick-search" class="sr-only">Snelle globale zoekbalk</label>
-          <input type="search" id="global-quick-search" style="width:100%;" placeholder="Snel zoeken in alles...">
+          <input type="search" id="global-quick-search" style="width:100%;" placeholder="Zoek in alles (+ bestanden &amp; audio)...">
         </div>
 
         <div class="topbar-group topbar-desktop-only">
@@ -388,13 +400,13 @@
       <!-- DESKTOP ZIJBALK -->
       <nav class="sidebar" aria-label="Hoofdnavigatie desktop">
         <button type="button" class="nav-item" data-mod="mod-afwijkingen" aria-current="page">
-          <span>1. Afwijkingen</span><span class="nav-count" id="cnt-afw">17</span>
+          <span>1. Bevindingen &amp; Afwijkingen</span><span class="nav-count" id="cnt-afw">17</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-reader">
           <span>2. Dossiers &amp; Reader</span><span class="nav-count" id="cnt-dos">7</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-werkbank">
-          <span>3. Werkbank &amp; Solid POD</span><span class="nav-count" id="cnt-wb">17</span>
+          <span>3. Werkbank &amp; Bestanden</span><span class="nav-count" id="cnt-wb">17</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-search">
           <span>4. Zoekmachine (Alles)</span><span class="nav-count" id="cnt-srch">0</span>
@@ -402,43 +414,81 @@
         <button type="button" class="nav-item" data-mod="mod-studio">
           <span>5. Audio Uploader &amp; Dicteer</span><span class="nav-count" id="cnt-rec">0</span>
         </button>
+        <button type="button" class="nav-item" data-mod="mod-files">
+          <span>6. Bestandbeheer &amp; Werkplaats</span><span class="nav-count" id="cnt-files">0</span>
+        </button>
         <button type="button" class="nav-item" data-mod="mod-bugs">
-          <span>6. Bugtracker</span><span class="nav-count" id="cnt-bugs">11</span>
+          <span>7. Bugtracker</span><span class="nav-count" id="cnt-bugs">11</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-notebook">
-          <span>7. Jupyter / Pyodide</span><span class="nav-count" id="cnt-nb">2</span>
+          <span>8. Jupyter / Pyodide</span><span class="nav-count" id="cnt-nb">2</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-media">
-          <span>8. Media, API's &amp; WebRTC</span><span class="nav-count" id="cnt-med">1</span>
+          <span>9. Media, API's &amp; WebRTC</span><span class="nav-count" id="cnt-med">1</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-office">
-          <span>9. Office Suite (Libre)</span><span class="nav-count" id="cnt-off">4</span>
+          <span>10. Office Suite (Libre)</span><span class="nav-count" id="cnt-off">4</span>
         </button>
         <button type="button" class="nav-item" data-mod="mod-rollen">
-          <span>10. Architecten &amp; Toegang</span><span class="nav-count" id="cnt-rol">6</span>
+          <span>11. Architecten &amp; Toegang</span><span class="nav-count" id="cnt-rol">6</span>
         </button>
       </nav>
 
       <!-- HOOFDWERKRUIMTE -->
       <main id="hoofdwerkruimte" class="workspace" tabindex="-1">
 
-        <!-- MODULE 1: AFWIJKINGEN -->
-        <section id="mod-afwijkingen" class="module-view active" aria-label="Afwijkingen en gekoppelde dossiers">
-          <h2>1. Afwijkingen &amp; Gekoppelde Dossiers (17 Afwijkingen)</h2>
+        <!-- MODULE 1: BEVINDINGEN & AFWIJKINGEN (MET INVOERFORMULIER) -->
+        <section id="mod-afwijkingen" class="module-view active" aria-label="Bevindingen en afwijkingen">
+          <h2>1. Bevindingen, Afwijkingen &amp; Gekoppelde Dossiers (<span id="afw-total-title">17</span>)</h2>
           <div class="kpi-grid" id="afw-kpis"></div>
-          <div class="panel" role="search" aria-label="Filter afwijkingen">
+
+          <!-- NIEUWE BEVINDING / AFWIJKING INVOEREN -->
+          <div class="panel">
+            <details id="afw-add-details">
+              <summary style="cursor:pointer; font-weight:700; padding:0.25rem 0;">+ Nieuwe bevinding of afwijking invoeren</summary>
+              <form id="afw-add-form" style="margin-top:0.75rem;">
+                <div class="row">
+                  <input type="text" id="afw-new-title" style="flex:2 1 240px;" required placeholder="Titel van bevinding of afwijking...">
+                  <select id="afw-new-cat" aria-label="Categorie" style="flex:1 1 220px;">
+                    <option value="01">01. Cijfer-, Tekst- en Datumafwijkingen</option>
+                    <option value="02">02. Beleid op Papier vs. Uitvoeringspraktijk</option>
+                    <option value="03">03. Financiële Onrechtmatigheden &amp; Normoverschrijdingen</option>
+                    <option value="04">04. Juridische en Bestuurlijke Inconsistenties</option>
+                    <option value="05">05. Nieuwe Onderzoeksbevinding / Audit</option>
+                  </select>
+                  <select id="afw-new-sev" aria-label="Ernst">
+                    <option value="Hoog">Hoog</option>
+                    <option value="Midden" selected>Midden</option>
+                    <option value="Laag">Laag</option>
+                  </select>
+                </div>
+                <div class="row">
+                  <select id="afw-new-dos" aria-label="Koppel aan dossier" style="flex:1 1 220px;"></select>
+                  <input type="text" id="afw-new-highlight" style="flex:2 1 260px;" placeholder="Optioneel: exacte tekst om in Reader te markeren...">
+                </div>
+                <textarea id="afw-new-desc" required placeholder="Omschrijving van de bevinding, afwijking, bronverwijzing of normoverschrijding..."></textarea>
+                <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
+                  <button type="submit" class="primary" data-perm="write">💾 Bevinding opslaan &amp; koppelen aan Werkbank</button>
+                </div>
+              </form>
+            </details>
+          </div>
+
+          <div class="panel" role="search" aria-label="Filter bevindingen en afwijkingen">
             <div class="row" style="margin-bottom:0;">
               <select id="afw-cat-filter" aria-label="Filter op categorie" style="flex:1 1 240px;">
-                <option value="ALL">Alle 4 categorieën (17)</option>
-                <option value="01">01. Cijfer-, Tekst- en Datumafwijkingen (6)</option>
-                <option value="02">02. Beleid op Papier vs. Uitvoeringspraktijk (3)</option>
-                <option value="03">03. Financiële Onrechtmatigheden &amp; Normoverschrijdingen (4)</option>
-                <option value="04">04. Juridische en Bestuurlijke Inconsistenties (4)</option>
+                <option value="ALL">Alle categorieën</option>
+                <option value="01">01. Cijfer-, Tekst- en Datumafwijkingen</option>
+                <option value="02">02. Beleid op Papier vs. Uitvoeringspraktijk</option>
+                <option value="03">03. Financiële Onrechtmatigheden &amp; Normoverschrijdingen</option>
+                <option value="04">04. Juridische en Bestuurlijke Inconsistenties</option>
+                <option value="05">05. Nieuwe Onderzoeksbevinding / Audit</option>
               </select>
               <select id="afw-sev-filter" aria-label="Filter op ernst">
                 <option value="ALL">Alle ernstniveaus</option>
                 <option value="Hoog">Hoog</option>
                 <option value="Midden">Midden</option>
+                <option value="Laag">Laag</option>
               </select>
               <select id="afw-dos-filter" aria-label="Filter op dossier" style="flex:1 1 200px;"></select>
               <span id="afw-shown-count" class="badge mono" aria-live="polite">17 / 17</span>
@@ -466,7 +516,7 @@
                 <div class="row">
                   <input type="text" id="dos-new-title" style="flex:2 1 220px;" required placeholder="Titel van nieuw dossier...">
                   <input type="text" id="dos-new-date" style="flex:1 1 130px;" placeholder="Datum (bijv. 2026-12-09)">
-                  <input type="file" id="dos-file-import" data-perm="import" accept=".txt,.md,.json,.csv,.html" aria-label="Importeer lokaal bestand">
+                  <input type="file" id="dos-file-import" data-perm="import" accept=".txt,.md,.json,.csv,.tsv,.html,.xml,.ttl,.acl,.js,.py,.sql,.log,.yaml,.yml,.ini,.rtf,.tex" aria-label="Importeer lokaal bestand">
                 </div>
                 <textarea id="dos-new-text" required placeholder="Plak of typ de volledige dossiertekst..."></textarea>
                 <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
@@ -485,9 +535,25 @@
           </div>
         </section>
 
-        <!-- MODULE 3: WERKBANK & SOLID POD EXPORT -->
+        <!-- MODULE 3: WERKBANK + UPLOAD & DOWNLOAD ALLE LEESBARE BESTANDEN -->
         <section id="mod-werkbank" class="module-view" aria-label="Werkbank">
-          <h2>3. Werkbank (Notities, Afwijkingen &amp; Solid POD Export)</h2>
+          <h2>3. Werkbank — Notities, Bestanden Upload/Download &amp; Solid POD</h2>
+
+          <!-- DIRECTE UPLOAD & DOWNLOAD ALLE LEESBARE BESTANDEN -->
+          <div class="panel">
+            <h3>Upload &amp; Download Alle Leesbare Bestanden (Direct in Zoekmachine)</h3>
+            <div class="row">
+              <label for="wb-file-upload" class="sr-only">Upload leesbare bestanden of audio naar werkbank</label>
+              <input type="file" id="wb-file-upload" multiple data-perm="import"
+                accept=".txt,.md,.json,.csv,.tsv,.html,.htm,.xml,.ttl,.acl,.rdf,.js,.ts,.css,.py,.r,.rs,.c,.cpp,.sql,.log,.yaml,.yml,.toml,.ini,.env,.rtf,.tex,.sh,audio/*"
+                style="flex:2 1 260px;">
+              <button type="button" id="wb-dl-all-md" class="primary" data-perm="export">⬇ Download alle leesbare (.md)</button>
+              <button type="button" id="wb-dl-all-json" data-perm="export">⬇ Download alle leesbare (.json)</button>
+              <button type="button" id="wb-open-workshop">🗂 Open Verwerkingswerkplaats</button>
+            </div>
+            <div id="wb-files-strip" class="row" style="margin-bottom:0;"></div>
+          </div>
+
           <div class="panel">
             <div class="row">
               <select id="wb-type-filter" aria-label="Filter op type">
@@ -495,6 +561,7 @@
                 <option value="Afwijking">Afwijking</option>
                 <option value="Eigen notitie">Eigen notitie</option>
                 <option value="Spraak-transcriptie">Spraak-transcriptie</option>
+                <option value="Bestandsnotitie">Bestandsnotitie</option>
               </select>
               <select id="wb-dos-filter" aria-label="Filter op dossier" style="flex:1 1 180px;"></select>
               <button type="button" id="wb-exp-md" data-perm="export">⬇ .md</button>
@@ -520,37 +587,36 @@
           <div id="wb-list"></div>
         </section>
 
-        <!-- MODULE 4: UITGEBREIDE ZOEKMACHINE + BULK IMPORT + EXPORTEER ALLES -->
+        <!-- MODULE 4: UITGEBREIDE ZOEKMACHINE (INCL. LEESBARE BESTANDEN & AUDIO) -->
         <section id="mod-search" class="module-view" aria-label="Uitgebreide Zoekmachine">
-          <h2>4. Uitgebreide Alles-in-1 Zoekmachine</h2>
+          <h2>4. Uitgebreide Alles-in-1 Zoekmachine (incl. Bestanden &amp; Audio)</h2>
 
           <div class="panel" aria-label="Bulk import naar zoekmachine en alles exporteren">
             <div class="row" style="margin-bottom:0.5rem;">
-              <label for="srch-bulk-files" class="sr-only">Importeer meerdere bestanden naar zoekmachine</label>
+              <label for="srch-bulk-files" class="sr-only">Importeer leesbare bestanden en audio naar zoekmachine</label>
               <input type="file" id="srch-bulk-files" multiple data-perm="import"
-                accept=".txt,.md,.json,.csv,.html,.xml,.ttl,.acl,.js,.py,.sql,.log"
-                style="flex:1 1 240px;">
+                accept=".txt,.md,.json,.csv,.tsv,.html,.htm,.xml,.ttl,.acl,.rdf,.js,.ts,.css,.py,.r,.rs,.sql,.log,.yaml,.yml,.ini,.rtf,.tex,audio/*"
+                style="flex:1 1 260px;">
               <button type="button" id="exp-all-json" class="primary" data-perm="export">⬇ Exporteer Alles (.json)</button>
               <button type="button" id="exp-all-md" data-perm="export">⬇ Exporteer Alles (.md)</button>
               <button type="button" id="exp-all-ttl" data-perm="export">⬇ Exporteer Alles (Solid .ttl)</button>
             </div>
             <div id="srch-imported-status" class="mono" style="font-size:0.85em; color:var(--muted);" aria-live="polite">
-              Geïmporteerde bestanden in zoekindex: 0
+              Geïndexeerde leesbare bestanden: 0 | Geïndexeerde audiobestanden: 0
             </div>
-            <div id="srch-imported-list" style="margin-top:0.5rem;"></div>
           </div>
 
           <div class="panel" role="search">
             <div class="row">
-              <input type="search" id="srch-q" style="flex:2 1 240px;" placeholder='Zoek: woord, "exacte zin", -uitsluiten, of Regex...'>
+              <input type="search" id="srch-q" style="flex:2 1 240px;" placeholder='Zoek: woord, "exacte zin", -uitsluiten, bestandsnaam, audio of Regex...'>
               <select id="srch-src" aria-label="Filter op bron">
                 <option value="ALL">Alle bronnen</option>
                 <option value="DOSSIER">Dossiers</option>
-                <option value="BESTAND">Geïmporteerde bestanden</option>
-                <option value="LINK">Externe links (YouTube/LinkedIn/Mastodon)</option>
-                <option value="AFWIJKING">Afwijkingen</option>
+                <option value="BESTAND">Leesbare bestanden</option>
+                <option value="AUDIO">Audiobestanden &amp; Opnames</option>
+                <option value="AFWIJKING">Bevindingen &amp; Afwijkingen</option>
                 <option value="WERKBANK">Werkbank</option>
-                <option value="OPNAME">Opnames &amp; Audio</option>
+                <option value="LINK">Externe links</option>
                 <option value="BUG">Bugtracker</option>
                 <option value="NOTEBOOK">Jupyter Notebook</option>
                 <option value="OFFICE">Office (Writer/Impress)</option>
@@ -567,7 +633,7 @@
           <div id="srch-results" aria-live="polite"></div>
         </section>
 
-        <!-- MODULE 5: AUDIO UPLOADER, DICTEER- & OPNAMESTUDIO (INDEXEDDB + GOLFVORM) -->
+        <!-- MODULE 5: AUDIO UPLOADER, DICTEER- & OPNAMESTUDIO -->
         <section id="mod-studio" class="module-view" aria-label="Audio Uploader, Dicteer- en Opnamestudio">
           <h2>5. Audio Uploader, Dicteer- &amp; Opnamestudio (IndexedDB + Golfvorm)</h2>
           <div class="grid-2">
@@ -593,7 +659,7 @@
 
               <div class="upload-dropzone">
                 <label for="rec-audio-upload" style="display:block; font-weight:700; margin-bottom:0.35rem;">
-                  ⬆ Upload audiobestand (.mp3, .wav, .ogg, .m4a, .webm — 100% lokaal):
+                  ⬆ Upload audiobestand (.mp3, .wav, .ogg, .m4a, .webm, .flac — 100% lokaal):
                 </label>
                 <input type="file" id="rec-audio-upload" data-perm="import" accept="audio/*" style="width:100%;">
               </div>
@@ -607,11 +673,11 @@
             <div class="row">
               <input type="text" id="tr-title" style="flex:2 1 200px;" placeholder="Titel van opname of geüploade audio...">
               <select id="tr-dossier" aria-label="Koppel aan dossier" style="flex:1 1 180px;"></select>
-              <select id="tr-afwijking" aria-label="Koppel aan afwijking" style="flex:1 1 180px;"></select>
+              <select id="tr-afwijking" aria-label="Koppel aan bevinding/afwijking" style="flex:1 1 180px;"></select>
             </div>
-            <textarea id="tr-text" placeholder="Gedicteerde tekst of notities bij het audiobestand..."></textarea>
+            <textarea id="tr-text" placeholder="Gedicteerde tekst of notities bij het audiobestand (wordt direct doorzoekbaar)..."></textarea>
             <div class="row" style="margin-top:0.5rem; margin-bottom:0;">
-              <button type="button" id="tr-save-btn" class="primary" data-perm="write">💾 Opslaan in IndexedDB &amp; Werkbank</button>
+              <button type="button" id="tr-save-btn" class="primary" data-perm="write">💾 Opslaan in IndexedDB, Zoekmachine &amp; Werkbank</button>
               <button type="button" id="tr-clear-btn">Leeg editor</button>
             </div>
           </div>
@@ -620,9 +686,75 @@
           <div id="rec-list"></div>
         </section>
 
-        <!-- MODULE 6: BUGTRACKER -->
+        <!-- MODULE 6: BESTANDBEHEER, OPSLAG & VERWERKINGSWERKPLAATS -->
+        <section id="mod-files" class="module-view" aria-label="Bestandbeheer, Opslag en Verwerkingswerkplaats">
+          <h2>6. Bestandbeheer, Opslag &amp; Verwerkingswerkplaats</h2>
+          <div class="kpi-grid" id="fm-kpis"></div>
+
+          <div class="panel">
+            <h3>Universele Upload &amp; Opslag (Alle leesbare bestanden + Audio)</h3>
+            <div id="fm-dropzone" class="upload-dropzone" tabindex="0" aria-label="Sleep bestanden hierheen of kies bestanden">
+              <label for="fm-file-input" style="display:block; font-weight:700; margin-bottom:0.4rem;">
+                ⬆ Sleep bestanden hierheen of selecteer meerdere leesbare bestanden (.txt, .md, .csv, .json, .html, .xml, .ttl, .py, .js, .sql, .log, .yaml) en audiobestanden (.mp3, .wav, .ogg, .m4a, .webm):
+              </label>
+              <input type="file" id="fm-file-input" multiple data-perm="import"
+                accept=".txt,.md,.json,.csv,.tsv,.html,.htm,.xml,.ttl,.acl,.rdf,.js,.ts,.css,.py,.r,.rs,.c,.cpp,.sql,.log,.yaml,.yml,.toml,.ini,.rtf,.tex,.sh,audio/*"
+                style="width:100%;">
+            </div>
+            <div class="row" style="margin-top:0.75rem; margin-bottom:0;">
+              <select id="fm-filter" aria-label="Filter bestandstype">
+                <option value="ALL">Alle bestanden (Leesbaar + Audio)</option>
+                <option value="TEXT">Alleen leesbare bestanden</option>
+                <option value="AUDIO">Alleen audiobestanden</option>
+              </select>
+              <button type="button" id="fm-dl-all-md" class="primary" data-perm="export">⬇ Download alle leesbare (.md)</button>
+              <button type="button" id="fm-dl-all-json" data-perm="export">⬇ Download alle leesbare (.json)</button>
+              <button type="button" id="fm-refresh-quota">🔄 Ververs opslagstatus</button>
+            </div>
+          </div>
+
+          <!-- VERWERKINGSWERKPLAATS -->
+          <div class="panel" id="fm-workshop-panel">
+            <h3>🔧 Verwerkingswerkplaats (Inspecteren, Analyseren, Zwart lakken &amp; Converteren)</h3>
+            <div class="row">
+              <label for="ws-file-select" style="font-weight:700;">Actief bestand:</label>
+              <select id="ws-file-select" style="flex:2 1 240px;"></select>
+              <input type="text" id="ws-filename" style="flex:1 1 180px;" placeholder="Bestandsnaam (bijv. bewerkt.md)">
+            </div>
+            <textarea id="ws-editor" class="mono" style="min-height:190px;" placeholder="Selecteer een leesbaar bestand uit Bestandbeheer of typ/plak hier tekst om te verwerken..."></textarea>
+
+            <div class="row" style="margin-top:0.65rem;">
+              <input type="text" id="ws-redact-terms" style="flex:1 1 240px;" placeholder="Extra termen om zwart te lakken (kommagescheiden)...">
+              <button type="button" id="ws-act-analyze" class="primary">📊 Analyseer (cijfers/URL/mail)</button>
+              <button type="button" id="ws-act-redact" class="danger">⬛ Zwart lakken / Anonimiseer</button>
+              <button type="button" id="ws-act-clean">🧹 Opschonen</button>
+            </div>
+
+            <div class="row" style="margin-bottom:0.5rem;">
+              <button type="button" id="ws-save-file" class="primary" data-perm="write">💾 Opslaan in Bestandbeheer</button>
+              <button type="button" id="ws-to-dossier" data-perm="write">→ Maak Dossier</button>
+              <button type="button" id="ws-to-note" data-perm="write">→ Naar Werkbank</button>
+              <button type="button" id="ws-to-anomaly" data-perm="write">→ Maak Bevinding</button>
+              <select id="ws-export-fmt" aria-label="Downloadformaat">
+                <option value="orig">Origineel / .txt</option>
+                <option value="md">Markdown (.md)</option>
+                <option value="json">JSON (.json)</option>
+                <option value="csv">CSV (.csv)</option>
+                <option value="ttl">Solid POD (.ttl)</option>
+              </select>
+              <button type="button" id="ws-download-btn" data-perm="export">⬇ Download verwerkt</button>
+            </div>
+
+            <div id="ws-analysis-out" class="nb-output" style="display:none;" aria-live="polite"></div>
+          </div>
+
+          <h3>Opgeslagen Bestanden (<span id="fm-list-count">0</span>)</h3>
+          <div id="fm-list"></div>
+        </section>
+
+        <!-- MODULE 7: BUGTRACKER -->
         <section id="mod-bugs" class="module-view" aria-label="Bugtracker">
-          <h2>6. Bugtracker (Gevonden &amp; Opgeloste Bugs)</h2>
+          <h2>7. Bugtracker (Gevonden &amp; Opgeloste Bugs)</h2>
           <div class="panel">
             <form id="bug-form">
               <div class="row">
@@ -644,9 +776,9 @@
           <div id="bug-list"></div>
         </section>
 
-        <!-- MODULE 7: JUPYTER / PYODIDE NOTEBOOK -->
+        <!-- MODULE 8: JUPYTER / PYODIDE NOTEBOOK -->
         <section id="mod-notebook" class="module-view" aria-label="Rekenwerkbank Jupyter Notebook">
-          <h2>7. Rekenwerkbank — Jupyter (JavaScript &amp; Optionele Pyodide Python)</h2>
+          <h2>8. Rekenwerkbank — Jupyter (JavaScript &amp; Optionele Pyodide Python)</h2>
           <div class="panel">
             <div class="row" style="margin-bottom:0;">
               <button type="button" id="nb-add-code" class="primary" data-perm="write">+ Code-cel</button>
@@ -657,17 +789,16 @@
               <input type="file" id="nb-imp-ipynb" data-perm="import" accept=".ipynb,.json" aria-label="Importeer .ipynb">
             </div>
             <p class="mono" style="margin-top:0.5rem; margin-bottom:0; color:var(--muted);">
-              JS verwerkers: <code>sum(a)</code>, <code>mean(a)</code>, <code>median(a)</code>, <code>std(a)</code>, <code>DOSSIERS</code>, <code>ANOMALIES</code>, <code>API</code> (<code>window.OnderzoeksplatformAPI</code>), <code>print(...)</code>. Voor Python: laad Pyodide en begin cel met <code>#py</code>.
+              JS verwerkers: <code>sum(a)</code>, <code>mean(a)</code>, <code>median(a)</code>, <code>std(a)</code>, <code>DOSSIERS</code>, <code>ANOMALIES</code>, <code>FILES</code>, <code>API</code>, <code>print(...)</code>. Voor Python: laad Pyodide en begin cel met <code>#py</code>.
             </p>
           </div>
           <div id="nb-cells"></div>
         </section>
 
-        <!-- MODULE 8: MEDIA, EXTERN API-CONNECTOR (LINKEDIN / MASTODON / YOUTUBE), WEBRTC & BROWSER API'S -->
+        <!-- MODULE 9: MEDIA, EXTERNE API'S (LINKEDIN / MASTODON / YOUTUBE), WEBRTC & BROWSER API'S -->
         <section id="mod-media" class="module-view" aria-label="Media, API Connector, WebRTC en Browser APIs">
-          <h2>8. Externe API's (LinkedIn, Mastodon, YouTube), Media &amp; WebRTC</h2>
+          <h2>9. Externe API's (LinkedIn, Mastodon, YouTube), Media &amp; WebRTC</h2>
 
-          <!-- EXTERNE KANALEN & LIVE API-CONNECTOR -->
           <div class="panel" id="social-links-panel">
             <h3>Externe Kanalen &amp; API-Connector (LinkedIn, Mastodon &amp; YouTube)</h3>
             <form id="social-links-form">
@@ -694,15 +825,14 @@
 
             <div id="social-links-preview" class="row" style="margin-top:0.5rem; margin-bottom:0.6rem;"></div>
 
-            <!-- LINKEDIN OAUTH2 / PROXY API-CONFIGURATIE (RAM-ONLY TOKEN) -->
             <details style="border-top:2px solid var(--border-soft); padding-top:0.65rem; margin-top:0.5rem;">
-              <summary style="cursor:pointer; font-weight:700;">🔌 LinkedIn REST/OIDC API-koppeling (RAM-only Bearer Token &amp; optionele proxy)</summary>
+              <summary style="cursor:pointer; font-weight:700;">🔌 LinkedIn REST/OIDC API-koppeling (RAM-only Bearer Token &amp; lokale proxy)</summary>
               <p class="mono" style="margin:0.45rem 0; color:var(--muted);">
-                LinkedIn blokkeert directe browser-requests (CORS) zonder OAuth2 Bearer-token en proxy. Het token blijft uitsluitend in werkgeheugen (RAM) en wordt nooit in <code>localStorage</code> opgeslagen.
+                Token blijft uitsluitend in werkgeheugen (RAM). Met <code>linkedin_proxy.py</code> gebruik je <code>http://127.0.0.1:8787/linkedin/userinfo</code>.
               </p>
               <div class="row">
                 <label for="li-api-endpoint" style="min-width:140px; font-weight:700;">API Endpoint:</label>
-                <input type="url" id="li-api-endpoint" style="flex:1 1 260px;" value="https://api.linkedin.com/v2/userinfo" placeholder="https://eigen-proxy.local/linkedin/userinfo">
+                <input type="url" id="li-api-endpoint" style="flex:1 1 260px;" value="http://127.0.0.1:8787/linkedin/userinfo">
               </div>
               <div class="row">
                 <label for="li-api-token" style="min-width:140px; font-weight:700;">Bearer Token:</label>
@@ -774,9 +904,9 @@
           </div>
         </section>
 
-        <!-- MODULE 9: OFFICE SUITE -->
+        <!-- MODULE 10: OFFICE SUITE -->
         <section id="mod-office" class="module-view" aria-label="Office Suite">
-          <h2>9. Office &amp; Samenwerk-Suite (Writer, Calc, Impress &amp; Draw)</h2>
+          <h2>10. Office &amp; Samenwerk-Suite (Writer, Calc, Impress &amp; Draw)</h2>
           <div class="subtabs" role="tablist">
             <button type="button" class="off-tab primary" data-tab="off-writer">📝 Writer (Tekst)</button>
             <button type="button" class="off-tab" data-tab="off-calc">📊 Calc (Rekenblad)</button>
@@ -832,9 +962,9 @@
           </div>
         </section>
 
-        <!-- MODULE 10: ARCHITECTENROLLEN & OPTIONEEL TOEGANGSBEHEER (RBAC) -->
+        <!-- MODULE 11: ARCHITECTENROLLEN & OPTIONEEL TOEGANGSBEHEER (RBAC) -->
         <section id="mod-rollen" class="module-view" aria-label="Architectenrollen en optioneel toegangsbeheer">
-          <h2>10. Architectenrollen &amp; Optioneel Toegangsbeheer (RBAC)</h2>
+          <h2>11. Architectenrollen &amp; Optioneel Toegangsbeheer (RBAC)</h2>
 
           <div class="panel">
             <div class="row">
@@ -879,11 +1009,12 @@
 
     <!-- MOBIELE ONDERSTE NAVIGATIEBALK -->
     <nav class="mobile-nav" aria-label="Mobiele navigatie">
-      <button type="button" class="mob-item" data-mod="mod-afwijkingen" aria-current="page"><span>⚠</span><span>Afwijk.</span></button>
+      <button type="button" class="mob-item" data-mod="mod-afwijkingen" aria-current="page"><span>⚠</span><span>Bevind.</span></button>
       <button type="button" class="mob-item" data-mod="mod-reader"><span>📖</span><span>Dossiers</span></button>
       <button type="button" class="mob-item" data-mod="mod-werkbank"><span>📝</span><span>Werkb.</span></button>
       <button type="button" class="mob-item" data-mod="mod-search"><span>🔍</span><span>Zoek</span></button>
       <button type="button" class="mob-item" data-mod="mod-studio"><span>🎙</span><span>Audio</span></button>
+      <button type="button" class="mob-item" data-mod="mod-files"><span>🗂</span><span>Bestand</span></button>
       <button type="button" class="mob-item" data-mod="mod-bugs"><span>🐞</span><span>Bugs</span></button>
       <button type="button" class="mob-item" data-mod="mod-notebook"><span>📓</span><span>Jupyter</span></button>
       <button type="button" class="mob-item" data-mod="mod-media"><span>📡</span><span>API's</span></button>
@@ -911,12 +1042,21 @@
   <script>
     (function () {
       "use strict";
-      const STORE_KEY = "onderzoeksplatform_pro_v4";
+      const STORE_KEY = "onderzoeksplatform_pro_v5";
       const DEFAULT_LINKEDIN_URL = "https://www.linkedin.com/in/base-glot-6a9800208/";
       let activeMediaVideoUrl = null;
+      let activeWorkshopFileId = "";
+
+      const CAT_LABELS = {
+        "01": "01. Cijfer-, Tekst- en Datumafwijkingen",
+        "02": "02. Beleid op Papier vs. Uitvoeringspraktijk",
+        "03": "03. Financiële Onrechtmatigheden & Normoverschrijdingen",
+        "04": "04. Juridische en Bestuurlijke Inconsistenties",
+        "05": "05. Nieuwe Onderzoeksbevinding / Audit"
+      };
 
       /* ======================================================================
-         1. INDEXEDDB: LOKALE BLOB-OPSLAG VOOR AUDIO & VIDEO
+         1. INDEXEDDB: LOKALE BLOB-OPSLAG VOOR AUDIO & MEDIA
          ====================================================================== */
       const MediaDB = (() => {
         const DB_NAME = "OnderzoeksplatformMediaDB";
@@ -1054,24 +1194,24 @@
         { id: "DOS-IBESTUUR", title: "iBestuur — DigiD en Solvinity: Mitigatie vs. Zeggenschap", date: "27 jan 2026", text: `iBestuur noemt ruim 16,5 miljoen gebruikers van DigiD. Het advies van de Landsadvocaat bevestigt dat een Amerikaans moederbedrijf onder CLOUD Act, FISA 702 & EO 12333 valt.` }
       ];
 
-      const ANOMALIES = [
-        { id: "N1", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Hoog", title: "Logius Doorontwikkeling (Tabel 35)", desc: "€ 39.632k begroot vs. € 43.036k gerealiseerd (+€ 3.404k), terwijl toelichting spreekt van lagere realisatie.", dossiers: ["DOS-BZK"], highlight: "€ 39.632k begroot tegenover € 43.036k gerealiseerd" },
-        { id: "N2", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Logius Omzet Optelling", desc: "Subregels € 380.149k / € 376.070k vs. totaalregel € 380.146k / € 376.072k.", dossiers: ["DOS-BZK"], highlight: "€ 380.149k begroot en € 376.070k realisatie" },
-        { id: "N3", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Hoog", title: "Onrechtmatigheden Logius 2025", desc: "Totaal € 80.545k vs. som 3 hoofdcategorieën € 78,9 mln.", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "€ 80.545k (ca. € 80,5 mln.)" },
-        { id: "N4", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Werkplekken SSC-ICT", desc: "VO 2025 noemt ca. 58.000 werkplekken vs. BZK 59.000 ambtenaren.", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "ca. 58.000 digitale werkplekken" },
-        { id: "N5", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "DigiD Gebruikersaantallen", desc: "iBestuur noemt ruim 16,5 miljoen gebruikers vs. Logius cijfers.", dossiers: ["DOS-IBESTUUR", "DOS-BZK"], highlight: "ruim 16,5 miljoen gebruikers" },
-        { id: "N6", cat: "01", catName: "01. Cijfer-, Tekst- en Datumafwijkingen", sev: "Midden", title: "Datumverschillen tussen Stukken", desc: "Kamerstuk 1463 (10 vs. 11 feb), ABRO (nov vs. dec 2025).", dossiers: ["DOS-SOLV", "DOS-BZK"], highlight: "Datumverschillen tussen stukken" },
-        { id: "N7", cat: "02", catName: "02. Beleid vs. Uitvoering", sev: "Hoog", title: "Rijksbreed Cloudgebruik", desc: "84 (67%) van 126 public cloud-diensten zonder voorafgaande risicoafweging.", dossiers: ["DOS-CLOUD"], highlight: "84 (67%) geen voorafgaande risicoafweging" },
-        { id: "N8", cat: "02", catName: "02. Beleid vs. Uitvoering", sev: "Hoog", title: "Defensienetwerk NAFIN", desc: "3 van 4 beveiligingspunten kwetsbaar; ketenverlies via KPN.", dossiers: ["DOS-NAFIN"], highlight: "3 van 4 beveiligingspunten kwetsbaar" },
-        { id: "N9", cat: "02", catName: "02. Beleid vs. Uitvoering", sev: "Hoog", title: "SSC-ICT Cyberweerbaarheid", desc: "Hersteltijd na langdurige cyberverstoring onduidelijk.", dossiers: ["DOS-VO"], highlight: "hersteltijd na langdurige cyberverstoring" },
-        { id: "N10", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Hoog", title: "Tolerantie Kerndepartement BZK", desc: "€ 120,4 mln. fouten/onzekerheden (tolerantie € 93,5 mln.).", dossiers: ["DOS-VO"], highlight: "€ 120,4 mln. (tolerantie € 93,5 mln.)" },
-        { id: "N11", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Hoog", title: "Tolerantie Agentschappen BZK", desc: "€ 164,8 mln. fouten/onzekerheden (tolerantie € 37,2 mln.).", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "€ 164,8 mln. (tolerantie € 37,2 mln." },
-        { id: "N12", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Midden", title: "Begroting vs. Realisatie Art. 6", desc: "€ 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd.", dossiers: ["DOS-BZK"], highlight: "€ 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd" },
-        { id: "N13", cat: "03", catName: "03. Financiële Onrechtmatigheden", sev: "Hoog", title: "Operationele Normafwijkingen", desc: "Logius betaalnorm 84,3% (norm 95%); SSC-ICT 43,8% (norm 80%).", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "Logius betaalnorm bedroeg 84,3% op tijd" },
-        { id: "N14", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Midden", title: "Rol Solvinity vs. Beeldvorming", desc: "Beheert platform PICARD, niet applicatie DigiD.", dossiers: ["DOS-SOLV"], highlight: "Solvinity beheert niet de applicatie DigiD (Logius)" },
-        { id: "N15", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Hoog", title: "Ongelijke Maatstaf VS-Leveranciers", desc: "Solvinity verboden, Microsoft 365/Azure massaal gebruikt.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "ongelijke maatstaf bij Amerikaanse leveranciers" },
-        { id: "N16", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Hoog", title: "Knelpunten WOZT Onderbouwing", desc: "Drempelwaarden passen niet evident.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "knelpunten in de WOZT-onderbouwing" },
-        { id: "N17", cat: "04", catName: "04. Juridische Inconsistenties", sev: "Hoog", title: "Formeel Eigendom vs. Zeggenschap", desc: "CLOUD Act, FISA 702 & EO 12333 ondermijnen mitigatie.", dossiers: ["DOS-IBESTUUR", "DOS-SOLV"], highlight: "CLOUD Act, FISA 702 & EO 12333" }
+      const DEFAULT_ANOMALIES = [
+        { id: "N1", cat: "01", catName: CAT_LABELS["01"], sev: "Hoog", title: "Logius Doorontwikkeling (Tabel 35)", desc: "€ 39.632k begroot vs. € 43.036k gerealiseerd (+€ 3.404k), terwijl toelichting spreekt van lagere realisatie.", dossiers: ["DOS-BZK"], highlight: "€ 39.632k begroot tegenover € 43.036k gerealiseerd" },
+        { id: "N2", cat: "01", catName: CAT_LABELS["01"], sev: "Midden", title: "Logius Omzet Optelling", desc: "Subregels € 380.149k / € 376.070k vs. totaalregel € 380.146k / € 376.072k.", dossiers: ["DOS-BZK"], highlight: "€ 380.149k begroot en € 376.070k realisatie" },
+        { id: "N3", cat: "01", catName: CAT_LABELS["01"], sev: "Hoog", title: "Onrechtmatigheden Logius 2025", desc: "Totaal € 80.545k vs. som 3 hoofdcategorieën € 78,9 mln.", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "€ 80.545k (ca. € 80,5 mln.)" },
+        { id: "N4", cat: "01", catName: CAT_LABELS["01"], sev: "Midden", title: "Werkplekken SSC-ICT", desc: "VO 2025 noemt ca. 58.000 werkplekken vs. BZK 59.000 ambtenaren.", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "ca. 58.000 digitale werkplekken" },
+        { id: "N5", cat: "01", catName: CAT_LABELS["01"], sev: "Midden", title: "DigiD Gebruikersaantallen", desc: "iBestuur noemt ruim 16,5 miljoen gebruikers vs. Logius cijfers.", dossiers: ["DOS-IBESTUUR", "DOS-BZK"], highlight: "ruim 16,5 miljoen gebruikers" },
+        { id: "N6", cat: "01", catName: CAT_LABELS["01"], sev: "Midden", title: "Datumverschillen tussen Stukken", desc: "Kamerstuk 1463 (10 vs. 11 feb), ABRO (nov vs. dec 2025).", dossiers: ["DOS-SOLV", "DOS-BZK"], highlight: "Datumverschillen tussen stukken" },
+        { id: "N7", cat: "02", catName: CAT_LABELS["02"], sev: "Hoog", title: "Rijksbreed Cloudgebruik", desc: "84 (67%) van 126 public cloud-diensten zonder voorafgaande risicoafweging.", dossiers: ["DOS-CLOUD"], highlight: "84 (67%) geen voorafgaande risicoafweging" },
+        { id: "N8", cat: "02", catName: CAT_LABELS["02"], sev: "Hoog", title: "Defensienetwerk NAFIN", desc: "3 van 4 beveiligingspunten kwetsbaar; ketenverlies via KPN.", dossiers: ["DOS-NAFIN"], highlight: "3 van 4 beveiligingspunten kwetsbaar" },
+        { id: "N9", cat: "02", catName: CAT_LABELS["02"], sev: "Hoog", title: "SSC-ICT Cyberweerbaarheid", desc: "Hersteltijd na langdurige cyberverstoring onduidelijk.", dossiers: ["DOS-VO"], highlight: "hersteltijd na langdurige cyberverstoring" },
+        { id: "N10", cat: "03", catName: CAT_LABELS["03"], sev: "Hoog", title: "Tolerantie Kerndepartement BZK", desc: "€ 120,4 mln. fouten/onzekerheden (tolerantie € 93,5 mln.).", dossiers: ["DOS-VO"], highlight: "€ 120,4 mln. (tolerantie € 93,5 mln.)" },
+        { id: "N11", cat: "03", catName: CAT_LABELS["03"], sev: "Hoog", title: "Tolerantie Agentschappen BZK", desc: "€ 164,8 mln. fouten/onzekerheden (tolerantie € 37,2 mln.).", dossiers: ["DOS-VO", "DOS-BZK"], highlight: "€ 164,8 mln. (tolerantie € 37,2 mln." },
+        { id: "N12", cat: "03", catName: CAT_LABELS["03"], sev: "Midden", title: "Begroting vs. Realisatie Art. 6", desc: "€ 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd.", dossiers: ["DOS-BZK"], highlight: "€ 536,9 mln. begroot vs. € 603,4 mln. gerealiseerd" },
+        { id: "N13", cat: "03", catName: CAT_LABELS["03"], sev: "Hoog", title: "Operationele Normafwijkingen", desc: "Logius betaalnorm 84,3% (norm 95%); SSC-ICT 43,8% (norm 80%).", dossiers: ["DOS-BZK", "DOS-VO"], highlight: "Logius betaalnorm bedroeg 84,3% op tijd" },
+        { id: "N14", cat: "04", catName: CAT_LABELS["04"], sev: "Midden", title: "Rol Solvinity vs. Beeldvorming", desc: "Beheert platform PICARD, niet applicatie DigiD.", dossiers: ["DOS-SOLV"], highlight: "Solvinity beheert niet de applicatie DigiD (Logius)" },
+        { id: "N15", cat: "04", catName: CAT_LABELS["04"], sev: "Hoog", title: "Ongelijke Maatstaf VS-Leveranciers", desc: "Solvinity verboden, Microsoft 365/Azure massaal gebruikt.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "ongelijke maatstaf bij Amerikaanse leveranciers" },
+        { id: "N16", cat: "04", catName: CAT_LABELS["04"], sev: "Hoog", title: "Knelpunten WOZT Onderbouwing", desc: "Drempelwaarden passen niet evident.", dossiers: ["DOS-ICTRECHT", "DOS-SOLV"], highlight: "knelpunten in de WOZT-onderbouwing" },
+        { id: "N17", cat: "04", catName: CAT_LABELS["04"], sev: "Hoog", title: "Formeel Eigendom vs. Zeggenschap", desc: "CLOUD Act, FISA 702 & EO 12333 ondermijnen mitigatie.", dossiers: ["DOS-IBESTUUR", "DOS-SOLV"], highlight: "CLOUD Act, FISA 702 & EO 12333" }
       ];
 
       const DEFAULT_BUGS = [
@@ -1089,19 +1229,19 @@
       ];
 
       const DEFAULT_CELLS = [
-        { id: "C1", type: "markdown", content: "# Rekenwerkbank — BZK 2025 Onrechtmatigheden\nBereken direct met JS (inclusief `API.getHash()`) of laad Pyodide voor Python (`#py`).", output: "" },
-        { id: "C2", type: "code", content: "const fouten = [80.5, 55.7, 20.5];\nprint('Som (mln):', sum(fouten).toFixed(1));\nprint('Gemiddelde:', mean(fouten).toFixed(2));\nprint('Standaardafwijking:', std(fouten).toFixed(2));\nprint('LinkedIn:', API.getState().socialLinks.linkedin);", output: "" }
+        { id: "C1", type: "markdown", content: "# Rekenwerkbank — BZK 2025 & Bestandsanalyse\nBereken direct met JS (`ANOMALIES`, `FILES`, `API`) of laad Pyodide voor Python (`#py`).", output: "" },
+        { id: "C2", type: "code", content: "const fouten = [80.5, 55.7, 20.5];\nprint('Som (mln):', sum(fouten).toFixed(1));\nprint('Aantal bevindingen:', ANOMALIES.length);\nprint('Aantal leesbare bestanden:', FILES.length);", output: "" }
       ];
 
       const DEFAULT_SLIDES = [
-        { title: "Onderzoeksplatform Pro — Overzicht", body: "17 gedocumenteerde afwijkingen\nMobiele & Desktop UI, LinkedIn/Mastodon/YouTube API\n100% lokaal & WCAG 2.2 AAA" },
+        { title: "Onderzoeksplatform Pro v5 — Overzicht", body: "Dynamische bevindingen & afwijkingen\nBestandbeheer, Opslag & Verwerkingswerkplaats\nZoekmachine incl. leesbare bestanden & audio (IndexedDB)" },
         { title: "Belangrijkste Financiële Bevindingen", body: "Kerndepartement: € 120,4 mln. (tolerantie € 93,5 mln.)\nAgentschappen: € 164,8 mln. (tolerantie € 37,2 mln.)\nLogius betaalnorm: 84,3% (norm 95%)" }
       ];
 
       const DEFAULT_ROLES = [
-        { id: "ROL-HOOFD", name: "Hoofdarchitect", desc: "Volledige regie over architectuur, dossiers, export en toegangsbeheer.", perms: ["read", "import", "write", "delete", "export", "admin"], pinHash: "" },
-        { id: "ROL-DATA",  name: "Data-architect", desc: "Beheer van dossiers, bulk-imports, Jupyter-analyses en datakwaliteit.", perms: ["read", "import", "write", "export"], pinHash: "" },
-        { id: "ROL-SEC",   name: "Beveiligingsarchitect", desc: "Audit, SHA-256 integriteit, bugtracker, Solid .acl en versleutelde backups.", perms: ["read", "write", "export", "admin"], pinHash: "" },
+        { id: "ROL-HOOFD", name: "Hoofdarchitect", desc: "Volledige regie over architectuur, dossiers, bestandbeheer, export en toegangsbeheer.", perms: ["read", "import", "write", "delete", "export", "admin"], pinHash: "" },
+        { id: "ROL-DATA",  name: "Data-architect", desc: "Beheer van dossiers, bulk-imports, verwerkingswerkplaats en Jupyter-analyses.", perms: ["read", "import", "write", "export"], pinHash: "" },
+        { id: "ROL-SEC",   name: "Beveiligingsarchitect", desc: "Audit, SHA-256 integriteit, zwart lakken, bugtracker, Solid .acl en backups.", perms: ["read", "write", "export", "admin"], pinHash: "" },
         { id: "ROL-APP",   name: "Applicatiearchitect", desc: "Werkbank, notebook-verwerkers, Office-suite en bugfixes.", perms: ["read", "import", "write", "export"], pinHash: "" },
         { id: "ROL-INFRA", name: "Infrastructuurarchitect", desc: "WebRTC P2P, Web Audio, IndexedDB en lokale browser-API's.", perms: ["read", "import", "write", "export"], pinHash: "" },
         { id: "ROL-REV",   name: "Externe Reviewer", desc: "Alleen-lezen toegang tot dossiers, zoekmachine en rapportages.", perms: ["read"], pinHash: "" }
@@ -1114,8 +1254,9 @@
           pendingDeleteId: null,
           liveHash: "",
           dossiers: JSON.parse(JSON.stringify(DEFAULT_DOSSIERS)),
+          anomalies: JSON.parse(JSON.stringify(DEFAULT_ANOMALIES)),
           importedFiles: [],
-          notes: ANOMALIES.map(a => ({ id: a.id, type: "Afwijking", sev: a.sev, title: a.title, body: a.desc, dossierId: a.dossiers[0], dossiers: a.dossiers, date: "2026-12-09" })),
+          notes: DEFAULT_ANOMALIES.map(a => ({ id: a.id, type: "Afwijking", sev: a.sev, title: a.title, body: a.desc, dossierId: a.dossiers[0], dossiers: a.dossiers, date: "2026-12-09" })),
           recordings: [],
           bugs: JSON.parse(JSON.stringify(DEFAULT_BUGS)),
           cells: JSON.parse(JSON.stringify(DEFAULT_CELLS)),
@@ -1138,13 +1279,15 @@
         const saved = localStorage.getItem(STORE_KEY);
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {}
+      state.anomalies = Array.isArray(state.anomalies) && state.anomalies.length ? state.anomalies : JSON.parse(JSON.stringify(DEFAULT_ANOMALIES));
       state.importedFiles = state.importedFiles || [];
+      state.recordings = state.recordings || [];
       state.rbac = state.rbac || { enabled: false, activeRoleId: "ROL-HOOFD", roles: JSON.parse(JSON.stringify(DEFAULT_ROLES)) };
       state.socialLinks = state.socialLinks || { youtube: "", linkedin: DEFAULT_LINKEDIN_URL, mastodon: "" };
       if (!state.socialLinks.linkedin) state.socialLinks.linkedin = DEFAULT_LINKEDIN_URL;
 
       /* ======================================================================
-         4. HULPFUNCTIES (OPSLAG, HASH, ESCAPING, DOWNLOAD, NAVIGATIE)
+         4. HULPFUNCTIES (OPSLAG, HASH, BESTANDS-INGEST, ESCAPING, DOWNLOAD)
          ====================================================================== */
       function nextNumericId(prefix, list) {
         const max = list.reduce((acc, item) => {
@@ -1158,7 +1301,9 @@
         try {
           const toSave = { ...state, recordings: state.recordings.map(r => ({ ...r, audioUrl: null })) };
           localStorage.setItem(STORE_KEY, JSON.stringify(toSave));
-        } catch (e) {}
+        } catch (e) {
+          showToast("Waarschuwing: localStorage zit vol. Verwijder grote tekstbestanden of maak een backup.");
+        }
       }
 
       async function hydrateMediaBlobs() {
@@ -1170,6 +1315,7 @@
           } catch (e) { r.audioUrl = null; }
         }
         renderRecordings();
+        renderFileManager();
       }
 
       function showToast(msg) {
@@ -1213,7 +1359,9 @@
       }
 
       async function sha256(input) {
-        const buf = new TextEncoder().encode(String(input));
+        const buf = input instanceof ArrayBuffer
+          ? input
+          : (ArrayBuffer.isView(input) ? input.buffer : new TextEncoder().encode(String(input)));
         const digest = await crypto.subtle.digest("SHA-256", buf);
         return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
       }
@@ -1223,6 +1371,7 @@
         try {
           state.liveHash = await sha256(JSON.stringify({
             d: state.dossiers.length,
+            a: state.anomalies.length,
             f: state.importedFiles.length,
             n: state.notes.length,
             b: state.bugs.length,
@@ -1236,13 +1385,96 @@
       }
 
       function downloadFile(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
+        const blob = content instanceof Blob ? content : new Blob([content], { type: mime || "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url; a.download = filename;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast(`Geëxporteerd: ${filename}`);
+      }
+
+      function isAudioFile(file) {
+        return Boolean(
+          (file.type && file.type.startsWith("audio/")) ||
+          /\.(mp3|wav|ogg|m4a|webm|flac|aac|opus)$/i.test(file.name || "")
+        );
+      }
+
+      /* Universele bestands-ingest (leesbare bestanden + audiobestanden) */
+      async function ingestFiles(fileList) {
+        if (!hasPerm("import")) { showToast("Geen importrechten voor huidige rol."); return { textCount: 0, audioCount: 0 }; }
+        const files = Array.from(fileList || []);
+        if (!files.length) return { textCount: 0, audioCount: 0 };
+        let textCount = 0, audioCount = 0;
+
+        for (const file of files) {
+          try {
+            if (isAudioFile(file)) {
+              const recId = nextNumericId("REC-", state.recordings);
+              const arrBuf = await file.arrayBuffer();
+              const hash = await sha256(arrBuf);
+              await MediaDB.put(recId, file);
+              const audioUrl = URL.createObjectURL(file);
+              state.recordings.unshift({
+                id: recId,
+                title: file.name.replace(/\.[^.]+$/, ""),
+                fileName: file.name,
+                mime: file.type || "audio/*",
+                size: file.size,
+                sha256: hash,
+                dossierId: state.activeDossierId,
+                transcript: `(Geüpload audiobestand: ${file.name} — voeg transcriptie toe in Audio Studio)`,
+                audioUrl,
+                duration: `${(file.size / 1048576).toFixed(2)} MB`,
+                date: new Date().toISOString().slice(0, 10)
+              });
+              audioCount++;
+            } else {
+              const text = await file.text();
+              const hash = await sha256(text);
+              const fileId = nextNumericId("FILE-", state.importedFiles);
+              const ext = (file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "txt");
+              state.importedFiles.unshift({
+                id: fileId,
+                name: file.name,
+                ext,
+                mime: file.type || "text/plain;charset=utf-8",
+                size: file.size,
+                date: new Date().toISOString().slice(0, 10),
+                sha256: hash,
+                text
+              });
+              activeWorkshopFileId = fileId;
+              textCount++;
+            }
+          } catch (err) {}
+        }
+
+        await refreshAll();
+        if (textCount || audioCount) {
+          showToast(`Geïmporteerd & geïndexeerd: ${textCount} leesbaar bestand(en), ${audioCount} audiobestand(en).`);
+        }
+        return { textCount, audioCount };
+      }
+
+      function exportAllReadableFilesMd() {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        if (!state.importedFiles.length) { showToast("Geen leesbare bestanden om te downloaden."); return; }
+        const md = state.importedFiles.map(f =>
+          `# ${f.name}\n- ID: ${f.id}\n- Datum: ${f.date}\n- Grootte: ${(f.size / 1024).toFixed(1)} KB\n- SHA-256: ${f.sha256}\n\n\`\`\`${f.ext || "txt"}\n${f.text}\n\`\`\``
+        ).join("\n\n---\n\n");
+        downloadFile(`alle-leesbare-bestanden-${new Date().toISOString().slice(0, 10)}.md`, md, "text/markdown;charset=utf-8");
+      }
+
+      function exportAllReadableFilesJson() {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        if (!state.importedFiles.length) { showToast("Geen leesbare bestanden om te downloaden."); return; }
+        downloadFile(
+          `alle-leesbare-bestanden-${new Date().toISOString().slice(0, 10)}.json`,
+          JSON.stringify({ exportedAt: new Date().toISOString(), count: state.importedFiles.length, files: state.importedFiles }, null, 2),
+          "application/json;charset=utf-8"
+        );
       }
 
       function getDossierName(dosId) {
@@ -1264,42 +1496,58 @@
         document.getElementById("cnt-dos").textContent = String(state.dossiers.length);
         const dosOpts = state.dossiers.map(d => `<option value="${d.id}">${esc(d.title)}</option>`).join("");
         document.getElementById("afw-dos-filter").innerHTML = `<option value="ALL">Alle dossiers (${state.dossiers.length})</option>` + dosOpts;
+        document.getElementById("afw-new-dos").innerHTML = dosOpts;
         document.getElementById("reader-dossier-select").innerHTML = dosOpts;
         document.getElementById("wb-dos-filter").innerHTML = `<option value="ALL">Alle dossiers</option>` + dosOpts;
         document.getElementById("wb-dossier").innerHTML = dosOpts;
         document.getElementById("tr-dossier").innerHTML = dosOpts;
-        document.getElementById("tr-afwijking").innerHTML = `<option value="">Geen specifieke afwijking</option>` +
-          ANOMALIES.map(a => `<option value="${a.id}">[${a.id}] ${esc(a.title)}</option>`).join("");
+        document.getElementById("tr-afwijking").innerHTML = `<option value="">Geen specifieke bevinding/afwijking</option>` +
+          state.anomalies.map(a => `<option value="${a.id}">[${a.id}] ${esc(a.title)}</option>`).join("");
       }
 
       /* ======================================================================
-         5. MODULE 1: AFWIJKINGEN
+         5. MODULE 1: BEVINDINGEN & AFWIJKINGEN (DYNAMISCH)
          ====================================================================== */
       function renderAfwijkingen() {
+        const total = state.anomalies.length;
+        document.getElementById("cnt-afw").textContent = String(total);
+        document.getElementById("afw-total-title").textContent = String(total);
+
         const cat = document.getElementById("afw-cat-filter").value;
         const sev = document.getElementById("afw-sev-filter").value;
         const dos = document.getElementById("afw-dos-filter").value;
-        const hoogCnt = ANOMALIES.filter(a => a.sev === "Hoog").length;
-        const midCnt = ANOMALIES.filter(a => a.sev === "Midden").length;
+        const hoogCnt = state.anomalies.filter(a => a.sev === "Hoog").length;
+        const midCnt = state.anomalies.filter(a => a.sev === "Midden").length;
+
         document.getElementById("afw-kpis").innerHTML = `
-          <article class="card"><div class="badge badge-hoog">Hoog risico</div><div class="kpi-val">${hoogCnt}</div><p style="margin:0;font-size:0.85em;">Kritieke afwijkingen</p></article>
-          <article class="card"><div class="badge badge-midden">Midden</div><div class="kpi-val">${midCnt}</div><p style="margin:0;font-size:0.85em;">Tel- &amp; datumverschillen</p></article>
-          <article class="card"><div class="badge badge-info">Dossiers</div><div class="kpi-val">${state.dossiers.length}</div><p style="margin:0;font-size:0.85em;">Direct doorzoekbaar</p></article>
+          <article class="card"><div class="badge badge-hoog">Hoog risico</div><div class="kpi-val">${hoogCnt}</div><p style="margin:0;font-size:0.85em;">Kritieke bevindingen</p></article>
+          <article class="card"><div class="badge badge-midden">Midden / Laag</div><div class="kpi-val">${total - hoogCnt}</div><p style="margin:0;font-size:0.85em;">Overige afwijkingen (${midCnt} midden)</p></article>
+          <article class="card"><div class="badge badge-info">Bestanden &amp; Audio</div><div class="kpi-val">${state.importedFiles.length + state.recordings.length}</div><p style="margin:0;font-size:0.85em;">${state.importedFiles.length} leesbaar · ${state.recordings.length} audio</p></article>
           <article class="card"><div class="badge badge-ok">Werkbank</div><div class="kpi-val">${state.notes.length}</div><p style="margin:0;font-size:0.85em;">Notities &amp; bevindingen</p></article>
         `;
-        const filtered = ANOMALIES.filter(a => (cat === "ALL" || a.cat === cat) && (sev === "ALL" || a.sev === sev) && (dos === "ALL" || a.dossiers.includes(dos)));
-        document.getElementById("afw-shown-count").textContent = `${filtered.length} / ${ANOMALIES.length}`;
+
+        const filtered = state.anomalies.filter(a =>
+          (cat === "ALL" || a.cat === cat) &&
+          (sev === "ALL" || a.sev === sev) &&
+          (dos === "ALL" || (a.dossiers && a.dossiers.includes(dos)))
+        );
+        document.getElementById("afw-shown-count").textContent = `${filtered.length} / ${total}`;
         document.getElementById("afw-list").innerHTML = filtered.map(a => `
           <article class="card">
-            <div style="margin-bottom:0.3rem;"><span class="badge mono">[${a.id}]</span><span class="badge ${a.sev === "Hoog" ? "badge-hoog" : "badge-midden"}">${a.sev}</span><span class="badge">${esc(a.catName)}</span></div>
+            <div style="margin-bottom:0.3rem;">
+              <span class="badge mono">[${esc(a.id)}]</span>
+              <span class="badge ${a.sev === "Hoog" ? "badge-hoog" : (a.sev === "Midden" ? "badge-midden" : "badge-info")}">${esc(a.sev)}</span>
+              <span class="badge">${esc(a.catName || CAT_LABELS[a.cat] || a.cat)}</span>
+            </div>
             <h3 style="margin:0.15rem 0 0.3rem 0;">${esc(a.title)}</h3>
             <p style="margin:0 0 0.5rem 0; font-size:0.93em;">${esc(a.desc)}</p>
             <div class="row" style="margin-bottom:0;">
-              <button type="button" class="primary open-reader-dos" data-dos="${a.dossiers[0]}" data-note="${a.id}">Open in Reader</button>
-              <button type="button" class="open-wb-note" data-note="${a.id}">Bekijk in Werkbank</button>
+              <button type="button" class="primary open-reader-dos" data-dos="${esc(a.dossiers[0] || state.dossiers[0]?.id || "")}" data-note="${esc(a.id)}">Open in Reader</button>
+              <button type="button" class="open-wb-note" data-note="${esc(a.id)}">Bekijk in Werkbank</button>
+              <button type="button" class="danger afw-del-btn" data-id="${esc(a.id)}" data-perm="delete">Verwijder</button>
             </div>
           </article>
-        `).join("") || `<div class="card">Geen afwijkingen voor deze filterselectie.</div>`;
+        `).join("") || `<div class="card">Geen bevindingen of afwijkingen voor deze filterselectie.</div>`;
       }
 
       /* ======================================================================
@@ -1312,7 +1560,7 @@
         state.activeDossierId = dos.id;
         document.getElementById("reader-dossier-select").value = dos.id;
 
-        const relatedAnomalies = ANOMALIES.filter(a => a.dossiers.includes(dos.id));
+        const relatedAnomalies = state.anomalies.filter(a => a.dossiers && a.dossiers.includes(dos.id));
         const relatedNotes = state.notes.filter(n => n.dossierId === dos.id || (n.dossiers && n.dossiers.includes(dos.id)));
 
         let safeText = esc(dos.text);
@@ -1320,7 +1568,7 @@
           if (!a.highlight) return;
           const escHl = esc(a.highlight);
           const rx = new RegExp("(" + escHl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "i");
-          safeText = safeText.replace(rx, `<mark class="anomaly-mark ${focusNoteId === a.id ? "active" : ""}" tabindex="0" role="button" data-note="${a.id}">$1<span class="note-tag">[${a.id}]</span></mark>`);
+          safeText = safeText.replace(rx, `<mark class="anomaly-mark ${focusNoteId === a.id ? "active" : ""}" tabindex="0" role="button" data-note="${esc(a.id)}">$1<span class="note-tag">[${esc(a.id)}]</span></mark>`);
         });
 
         document.getElementById("reader-article").innerHTML = `
@@ -1330,7 +1578,7 @@
         `;
         document.getElementById("reader-notes-count").textContent = String(relatedNotes.length);
         document.getElementById("reader-notes-list").innerHTML = relatedNotes.map(n => `
-          <div class="card ${focusNoteId === n.id ? "note-card-active" : ""}" id="rnote-${n.id}">
+          <div class="card ${focusNoteId === n.id ? "note-card-active" : ""}" id="rnote-${esc(n.id)}">
             <div><span class="badge mono">[${esc(n.id)}]</span><span class="badge badge-info">${esc(n.type)}</span></div>
             <strong>${esc(n.title)}</strong>
             <p style="margin:0.3rem 0 0 0; font-size:0.88em;">${esc(n.body)}</p>
@@ -1339,15 +1587,27 @@
       }
 
       /* ======================================================================
-         7. MODULE 3: WERKBANK
+         7. MODULE 3: WERKBANK (+ LEESBARE BESTANDEN STRIP)
          ====================================================================== */
       function renderWerkbank() {
         document.getElementById("cnt-wb").textContent = String(state.notes.length);
+
+        const strip = document.getElementById("wb-files-strip");
+        strip.innerHTML = state.importedFiles.length
+          ? state.importedFiles.slice(0, 8).map(f => `
+              <span class="badge badge-info">
+                📄 ${esc(f.name)}
+                <button type="button" class="fm-dl-text" data-id="${esc(f.id)}" data-perm="export" style="min-height:28px; padding:0.1rem 0.35rem; margin-left:0.25rem;">⬇</button>
+                <button type="button" class="fm-open-ws" data-id="${esc(f.id)}" style="min-height:28px; padding:0.1rem 0.35rem;">🔧</button>
+              </span>
+            `).join("")
+          : `<span class="mono" style="font-size:0.84em; color:var(--muted);">Nog geen leesbare bestanden geüpload. Upload hierboven of in Bestandbeheer.</span>`;
+
         const typeF = document.getElementById("wb-type-filter").value;
         const dosF = document.getElementById("wb-dos-filter").value;
         const filtered = state.notes.filter(n => (typeF === "ALL" || n.type === typeF) && (dosF === "ALL" || n.dossierId === dosF || (n.dossiers && n.dossiers.includes(dosF))));
         document.getElementById("wb-list").innerHTML = filtered.map(n => `
-          <article class="card ${state.activeNoteId === n.id ? "note-card-active" : ""}" id="wb-card-${n.id}">
+          <article class="card ${state.activeNoteId === n.id ? "note-card-active" : ""}" id="wb-card-${esc(n.id)}">
             <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
               <div><span class="badge mono">[${esc(n.id)}]</span><span class="badge badge-info">${esc(n.type)}</span><span class="badge">${esc(getDossierName(n.dossierId))}</span></div>
               <span class="mono" style="font-size:0.8em; color:var(--muted);">${esc(n.date)}</span>
@@ -1355,40 +1615,37 @@
             <h3 style="margin:0.1rem 0 0.3rem 0;">${esc(n.title)}</h3>
             <p style="margin:0 0 0.5rem 0; font-size:0.93em; white-space:pre-wrap;">${esc(n.body)}</p>
             <div class="row" style="margin-bottom:0;">
-              <button type="button" class="open-reader-dos" data-dos="${n.dossierId}" data-note="${n.id}">Open in Reader</button>
-              <button type="button" class="wb-edit-btn" data-id="${n.id}" data-perm="write">Bewerken</button>
+              <button type="button" class="open-reader-dos" data-dos="${esc(n.dossierId)}" data-note="${esc(n.id)}">Open in Reader</button>
+              <button type="button" class="wb-edit-btn" data-id="${esc(n.id)}" data-perm="write">Bewerken</button>
               ${state.pendingDeleteId === n.id
-                ? `<span class="inline-confirm"><button type="button" class="primary wb-conf-del" data-id="${n.id}" data-perm="delete">Bevestig</button><button type="button" class="wb-cancel-del">Annuleer</button></span>`
-                : `<button type="button" class="danger wb-ask-del" data-id="${n.id}" data-perm="delete">Verwijder</button>`}
+                ? `<span class="inline-confirm"><button type="button" class="primary wb-conf-del" data-id="${esc(n.id)}" data-perm="delete">Bevestig</button><button type="button" class="wb-cancel-del">Annuleer</button></span>`
+                : `<button type="button" class="danger wb-ask-del" data-id="${esc(n.id)}" data-perm="delete">Verwijder</button>`}
             </div>
           </article>
         `).join("") || `<div class="card">Geen notities gevonden.</div>`;
       }
 
       /* ======================================================================
-         8. MODULE 4: ZOEKMACHINE + GEÏMPORTEERDE BESTANDEN
+         8. MODULE 4: UITGEBREIDE ZOEKMACHINE (INCL. LEESBARE BESTANDEN & AUDIO)
          ====================================================================== */
       let lastSearchHits = [];
-      function renderImportedFiles() {
-        const statusEl = document.getElementById("srch-imported-status");
-        const listEl = document.getElementById("srch-imported-list");
-        statusEl.textContent = `Geïmporteerde bestanden in zoekindex: ${state.importedFiles.length}`;
-        listEl.innerHTML = state.importedFiles.map(f => `
-          <div class="row" style="justify-content:space-between; margin-bottom:0.35rem; padding:0.35rem 0.5rem; background:var(--bg); border:1px solid var(--border-soft); border-radius:4px;">
-            <span class="mono" style="font-size:0.82em;">📄 <strong>${esc(f.name)}</strong> (${(f.size / 1024).toFixed(1)} KB | SHA-256: ${esc(f.sha256.slice(0, 10))}…)</span>
-            <button type="button" class="danger imp-file-del" data-id="${f.id}" data-perm="delete" style="min-height:36px; padding:0.15rem 0.5rem;">Verwijder</button>
-          </div>
-        `).join("");
-      }
 
       function buildSearchCorpus() {
         return [
           ...state.dossiers.map(d => ({ src: "DOSSIER", id: d.id, mod: "mod-reader", dosId: d.id, title: d.title, body: d.text })),
-          ...state.importedFiles.map(f => ({ src: "BESTAND", id: f.id, mod: "mod-search", dosId: "", title: `📄 ${f.name}`, body: f.text })),
-          ...Object.entries(state.socialLinks || {}).filter(([, v]) => v).map(([k, v]) => ({ src: "LINK", id: "URL-" + k.toUpperCase(), mod: "mod-media", dosId: "", title: `🔗 Externe link: ${k.toUpperCase()}`, body: v })),
-          ...ANOMALIES.map(a => ({ src: "AFWIJKING", id: a.id, mod: "mod-reader", dosId: a.dossiers[0], title: `[${a.id}] ${a.title}`, body: a.desc })),
+          ...state.importedFiles.map(f => ({
+            src: "BESTAND", id: f.id, mod: "mod-files", dosId: "", fileId: f.id,
+            title: `📄 ${f.name} (${(f.size / 1024).toFixed(1)} KB)`,
+            body: `${f.text}\n[SHA-256: ${f.sha256} | .${f.ext}]`
+          })),
+          ...state.recordings.map(r => ({
+            src: "AUDIO", id: r.id, mod: "mod-studio", dosId: r.dossierId || "", recId: r.id,
+            title: `🎙 ${r.title}${r.fileName ? ` (${r.fileName})` : ""}`,
+            body: `${r.transcript || ""}\n[Audio: ${r.duration || "n.v.t."} | ${r.mime || "audio"} | SHA-256: ${r.sha256 || "n.v.t."}]`
+          })),
+          ...state.anomalies.map(a => ({ src: "AFWIJKING", id: a.id, mod: "mod-reader", dosId: a.dossiers[0] || "", title: `[${a.id}] ${a.title}`, body: a.desc })),
           ...state.notes.map(n => ({ src: "WERKBANK", id: n.id, mod: "mod-werkbank", dosId: n.dossierId, title: `[${n.type}] ${n.title}`, body: n.body })),
-          ...state.recordings.map(r => ({ src: "OPNAME", id: r.id, mod: "mod-studio", dosId: r.dossierId, title: `🎙 ${r.title}`, body: r.transcript })),
+          ...Object.entries(state.socialLinks || {}).filter(([, v]) => v).map(([k, v]) => ({ src: "LINK", id: "URL-" + k.toUpperCase(), mod: "mod-media", dosId: "", title: `🔗 Externe link: ${k.toUpperCase()}`, body: v })),
           ...state.bugs.map(b => ({ src: "BUG", id: b.id, mod: "mod-bugs", dosId: "", title: `[${b.id}] ${b.title} (${b.status})`, body: b.desc })),
           ...state.cells.map(c => ({ src: "NOTEBOOK", id: c.id, mod: "mod-notebook", dosId: "", title: `Jupyter Cel ${c.id} (${c.type})`, body: c.content + "\n" + c.output })),
           { src: "OFFICE", id: "WRITER", mod: "mod-office", dosId: "", title: `Writer: ${state.writer.title}`, body: state.writer.html.replace(/<[^>]+>/g, " ") },
@@ -1420,7 +1677,9 @@
       }
 
       function renderSearch() {
-        renderImportedFiles();
+        document.getElementById("srch-imported-status").textContent =
+          `Geïndexeerde leesbare bestanden: ${state.importedFiles.length} | Geïndexeerde audiobestanden: ${state.recordings.length}`;
+
         const raw = document.getElementById("srch-q").value;
         const srcF = document.getElementById("srch-src").value;
         const useRegex = document.getElementById("srch-regex").checked;
@@ -1430,16 +1689,24 @@
         document.getElementById("cnt-srch").textContent = String(lastSearchHits.length);
         document.getElementById("srch-count-lbl").textContent = `${lastSearchHits.length} resultaten`;
 
-        document.getElementById("srch-results").innerHTML = lastSearchHits.slice(0, 60).map(h => `
-          <article class="card">
-            <div class="row" style="justify-content:space-between; margin-bottom:0.2rem;">
-              <strong>${safeHighlight(h.title, posTerms, useRegex)}</strong>
-              <span class="badge mono">${esc(h.src)}</span>
-            </div>
-            <p style="font-size:0.9em; margin-bottom:0.45rem;">${safeHighlight(h.body.slice(0, 220) + (h.body.length > 220 ? "…" : ""), posTerms, useRegex)}</p>
-            <button type="button" class="primary srch-jump" data-mod="${h.mod}" data-dos="${h.dosId}" data-id="${h.id}">Open in module</button>
-          </article>
-        `).join("") || `<div class="card">Geen resultaten gevonden.</div>`;
+        document.getElementById("srch-results").innerHTML = lastSearchHits.slice(0, 80).map(h => {
+          const recObj = h.src === "AUDIO" ? state.recordings.find(r => r.id === h.recId) : null;
+          return `
+            <article class="card">
+              <div class="row" style="justify-content:space-between; margin-bottom:0.2rem;">
+                <strong>${safeHighlight(h.title, posTerms, useRegex)}</strong>
+                <span class="badge mono">${esc(h.src)}</span>
+              </div>
+              <p style="font-size:0.9em; margin-bottom:0.45rem;">${safeHighlight(h.body.slice(0, 240) + (h.body.length > 240 ? "…" : ""), posTerms, useRegex)}</p>
+              ${recObj && recObj.audioUrl ? `<audio controls src="${recObj.audioUrl}" style="margin-bottom:0.5rem;"></audio>` : ""}
+              <div class="row" style="margin-bottom:0;">
+                <button type="button" class="primary srch-jump" data-mod="${esc(h.mod)}" data-dos="${esc(h.dosId)}" data-file="${esc(h.fileId || "")}" data-id="${esc(h.id)}">Open in module</button>
+                ${h.src === "BESTAND" ? `<button type="button" class="fm-dl-text" data-id="${esc(h.fileId)}" data-perm="export">⬇ Download bestand</button>` : ""}
+                ${h.src === "AUDIO" ? `<button type="button" class="fm-dl-audio" data-id="${esc(h.recId)}" data-perm="export">⬇ Download audio</button>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("") || `<div class="card">Geen resultaten gevonden.</div>`;
       }
 
       /* ======================================================================
@@ -1466,7 +1733,7 @@
         recognition.onend = () => { isDictating = false; document.getElementById("dictate-start").disabled = false; document.getElementById("dictate-stop").disabled = true; document.getElementById("dictate-status").textContent = "Gestopt"; };
       }
 
-      let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0, latestAudioBlob = null, latestAudioUrl = null, latestSourceLabel = "Opname";
+      let mediaRecorder = null, audioChunks = [], recTimerId = null, recSeconds = 0, latestAudioBlob = null, latestAudioUrl = null, latestSourceLabel = "Opname", latestFileName = "";
       const fmtTime = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
 
       async function drawAudioWaveform(blob, canvasEl) {
@@ -1510,7 +1777,7 @@
               <strong>🎙 ${esc(r.title)}</strong>
               <div class="row" style="margin:0;">
                 <span class="badge mono">${esc(r.duration || "Audio")}</span>
-                <select class="audio-speed-sel" data-target="aud-${r.id}" aria-label="Afspeelsnelheid" style="min-height:36px; padding:0.15rem 0.4rem;">
+                <select class="audio-speed-sel" data-target="aud-${esc(r.id)}" aria-label="Afspeelsnelheid" style="min-height:36px; padding:0.15rem 0.4rem;">
                   <option value="0.5">0.5x</option>
                   <option value="0.75">0.75x</option>
                   <option value="1" selected>1.0x</option>
@@ -1518,11 +1785,12 @@
                   <option value="1.5">1.5x</option>
                   <option value="2">2.0x</option>
                 </select>
-                <button type="button" class="danger rec-del" data-id="${r.id}" data-perm="delete" style="min-height:36px; padding:0.2rem 0.5rem;">Verwijder</button>
+                <button type="button" class="fm-dl-audio" data-id="${esc(r.id)}" data-perm="export" style="min-height:36px; padding:0.2rem 0.5rem;">⬇ Download</button>
+                <button type="button" class="danger rec-del" data-id="${esc(r.id)}" data-perm="delete" style="min-height:36px; padding:0.2rem 0.5rem;">Verwijder</button>
               </div>
             </div>
             ${r.audioUrl
-              ? `<canvas id="wave-${r.id}" class="viz-canvas" width="600" height="64" style="height:64px; margin-bottom:0.35rem;" aria-label="Golfvorm"></canvas><audio id="aud-${r.id}" controls src="${r.audioUrl}"></audio>`
+              ? `<canvas id="wave-${esc(r.id)}" class="viz-canvas" width="600" height="64" style="height:64px; margin-bottom:0.35rem;" aria-label="Golfvorm"></canvas><audio id="aud-${esc(r.id)}" controls src="${r.audioUrl}"></audio>`
               : `<p class="mono" style="font-size:0.8em; color:var(--muted);">(Geen audio-blob gevonden in IndexedDB)</p>`}
             <p style="font-size:0.9em; white-space:pre-wrap; margin:0;">${esc(r.transcript)}</p>
           </article>
@@ -1538,7 +1806,107 @@
       }
 
       /* ======================================================================
-         10. MODULE 6: BUGTRACKER
+         10. MODULE 6: BESTANDBEHEER, OPSLAG & VERWERKINGSWERKPLAATS
+         ====================================================================== */
+      async function renderStorageKpis() {
+        const totalTextBytes = state.importedFiles.reduce((s, f) => s + (f.size || f.text.length), 0);
+        const totalAudioBytes = state.recordings.reduce((s, r) => s + (r.size || 0), 0);
+        let quotaTxt = "n.v.t.";
+        try {
+          if (navigator.storage?.estimate) {
+            const est = await navigator.storage.estimate();
+            quotaTxt = `${((est.usage || 0) / 1048576).toFixed(2)} / ${((est.quota || 0) / 1048576).toFixed(0)} MB`;
+          }
+        } catch (e) {}
+
+        document.getElementById("fm-kpis").innerHTML = `
+          <article class="card"><div class="badge badge-info">Leesbare bestanden</div><div class="kpi-val">${state.importedFiles.length}</div><p style="margin:0;font-size:0.85em;">${(totalTextBytes / 1024).toFixed(1)} KB tekst/data</p></article>
+          <article class="card"><div class="badge badge-ok">Audiobestanden</div><div class="kpi-val">${state.recordings.length}</div><p style="margin:0;font-size:0.85em;">${(totalAudioBytes / 1048576).toFixed(2)} MB in IndexedDB</p></article>
+          <article class="card"><div class="badge">Dossiers</div><div class="kpi-val">${state.dossiers.length}</div><p style="margin:0;font-size:0.85em;">Volledig geïndexeerd</p></article>
+          <article class="card"><div class="badge badge-midden">Browser-opslag</div><div class="kpi-val" style="font-size:1.05em;">${esc(quotaTxt)}</div><p style="margin:0;font-size:0.85em;">100% lokaal (Zero-Cloud)</p></article>
+        `;
+      }
+
+      function loadFileIntoWorkshop(fileId) {
+        activeWorkshopFileId = fileId || "";
+        const f = state.importedFiles.find(x => x.id === activeWorkshopFileId);
+        const sel = document.getElementById("ws-file-select");
+        if (sel) sel.value = activeWorkshopFileId;
+        if (f) {
+          document.getElementById("ws-filename").value = f.name;
+          document.getElementById("ws-editor").value = f.text;
+        }
+      }
+
+      function renderFileManager() {
+        const totalCount = state.importedFiles.length + state.recordings.length;
+        document.getElementById("cnt-files").textContent = String(totalCount);
+
+        const sel = document.getElementById("ws-file-select");
+        sel.innerHTML = `<option value="">-- Nieuw / handmatig tekstdocument --</option>` +
+          state.importedFiles.map(f => `<option value="${esc(f.id)}" ${f.id === activeWorkshopFileId ? "selected" : ""}>📄 ${esc(f.name)} (${(f.size / 1024).toFixed(1)} KB)</option>`).join("");
+        if (activeWorkshopFileId && state.importedFiles.some(x => x.id === activeWorkshopFileId)) {
+          loadFileIntoWorkshop(activeWorkshopFileId);
+        }
+
+        const filter = document.getElementById("fm-filter").value;
+        const rows = [];
+
+        if (filter === "ALL" || filter === "TEXT") {
+          state.importedFiles.forEach(f => {
+            rows.push(`
+              <article class="card">
+                <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+                  <div>
+                    <strong>📄 ${esc(f.name)}</strong>
+                    <span class="badge badge-info">.${esc(f.ext || "txt")}</span>
+                    <span class="badge mono">${(f.size / 1024).toFixed(1)} KB</span>
+                  </div>
+                  <span class="mono" style="font-size:0.8em; color:var(--muted);">SHA-256: ${esc((f.sha256 || "").slice(0, 12))}…</span>
+                </div>
+                <p style="font-size:0.88em; color:var(--muted); margin-bottom:0.5rem;">${esc(f.text.slice(0, 180))}${f.text.length > 180 ? "…" : ""}</p>
+                <div class="row" style="margin-bottom:0;">
+                  <button type="button" class="primary fm-open-ws" data-id="${esc(f.id)}">🔧 Open in Verwerker</button>
+                  <button type="button" class="fm-dl-text" data-id="${esc(f.id)}" data-perm="export">⬇ Download</button>
+                  <button type="button" class="fm-to-dos" data-id="${esc(f.id)}" data-perm="write">→ Dossier</button>
+                  <button type="button" class="danger imp-file-del" data-id="${esc(f.id)}" data-perm="delete">Verwijder</button>
+                </div>
+              </article>
+            `);
+          });
+        }
+
+        if (filter === "ALL" || filter === "AUDIO") {
+          state.recordings.forEach(r => {
+            rows.push(`
+              <article class="card" style="border-left-color:var(--ok-fg);">
+                <div class="row" style="justify-content:space-between; margin-bottom:0.25rem;">
+                  <div>
+                    <strong>🎙 ${esc(r.title)}</strong>
+                    <span class="badge badge-ok">AUDIO</span>
+                    <span class="badge mono">${esc(r.duration || "Audio")}</span>
+                  </div>
+                  <span class="mono" style="font-size:0.8em; color:var(--muted);">SHA-256: ${esc((r.sha256 || "IndexedDB").slice(0, 12))}…</span>
+                </div>
+                ${r.audioUrl ? `<audio controls src="${r.audioUrl}"></audio>` : `<p class="mono" style="font-size:0.8em; color:var(--muted);">(Audio-blob in IndexedDB laden...)</p>`}
+                <p style="font-size:0.88em; margin-bottom:0.5rem;">${esc(r.transcript || "")}</p>
+                <div class="row" style="margin-bottom:0;">
+                  <button type="button" class="primary fm-open-audio" data-id="${esc(r.id)}">🎙 Open in Audio Studio</button>
+                  <button type="button" class="fm-dl-audio" data-id="${esc(r.id)}" data-perm="export">⬇ Download audio</button>
+                  <button type="button" class="danger rec-del" data-id="${esc(r.id)}" data-perm="delete">Verwijder</button>
+                </div>
+              </article>
+            `);
+          });
+        }
+
+        document.getElementById("fm-list-count").textContent = String(rows.length);
+        document.getElementById("fm-list").innerHTML = rows.join("") || `<div class="card">Nog geen bestanden opgeslagen. Upload leesbare bestanden of audio hierboven.</div>`;
+        renderStorageKpis();
+      }
+
+      /* ======================================================================
+         11. MODULE 7: BUGTRACKER
          ====================================================================== */
       function renderBugs() {
         document.getElementById("cnt-bugs").textContent = String(state.bugs.length);
@@ -1551,8 +1919,8 @@
                 <span class="badge ${b.status === "Opgelost" ? "badge-ok" : "badge-hoog"}">${esc(b.status)}</span>
               </div>
               <div class="row" style="margin:0;">
-                <button type="button" class="bug-toggle" data-id="${b.id}" data-perm="write">${b.status === "Opgelost" ? "Heropen" : "✓ Opgelost"}</button>
-                <button type="button" class="danger bug-del" data-id="${b.id}" data-perm="delete">Verwijder</button>
+                <button type="button" class="bug-toggle" data-id="${esc(b.id)}" data-perm="write">${b.status === "Opgelost" ? "Heropen" : "✓ Opgelost"}</button>
+                <button type="button" class="danger bug-del" data-id="${esc(b.id)}" data-perm="delete">Verwijder</button>
               </div>
             </div>
             <strong>${esc(b.title)}</strong>
@@ -1562,7 +1930,7 @@
       }
 
       /* ======================================================================
-         11. MODULE 7: JUPYTER / PYODIDE
+         12. MODULE 8: JUPYTER / PYODIDE
          ====================================================================== */
       let pyodideInstance = null;
       function evalCodeCell(code) {
@@ -1573,8 +1941,8 @@
         const median = a => { const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
         const std = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
         try {
-          const fn = new Function("print", "sum", "mean", "median", "std", "DOSSIERS", "ANOMALIES", "API", "Math", code);
-          const res = fn(print, sum, mean, median, std, state.dossiers, ANOMALIES, window.OnderzoeksplatformAPI, Math);
+          const fn = new Function("print", "sum", "mean", "median", "std", "DOSSIERS", "ANOMALIES", "FILES", "API", "Math", code);
+          const res = fn(print, sum, mean, median, std, state.dossiers, state.anomalies, state.importedFiles, window.OnderzoeksplatformAPI, Math);
           if (res !== undefined) logs.push("=> " + (typeof res === "object" ? JSON.stringify(res) : String(res)));
           return logs.join("\n") || "(Uitgevoerd zonder uitvoer)";
         } catch (err) { return "Fout: " + err.message; }
@@ -1609,7 +1977,7 @@
       }
 
       /* ======================================================================
-         12. MODULE 8: EXTERNE LINKS, API-CONNECTORS, WEBAUDIO & WEBRTC
+         13. MODULE 9: EXTERNE LINKS, API-CONNECTORS, WEBAUDIO & WEBRTC
          ====================================================================== */
       function showExternalApiOut(text) {
         const el = document.getElementById("external-api-output");
@@ -1655,10 +2023,7 @@
         if (!cleanEndpoint) throw new Error("Ongeldige LinkedIn API endpoint-URL.");
         if (!token) throw new Error("Voer eerst een OAuth2 Bearer-token in (RAM-only).");
         const res = await fetch(cleanEndpoint, {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/json"
-          }
+          headers: { "Authorization": `Bearer ${token}`, "Accept": "application/json" }
         });
         if (!res.ok) throw new Error(`LinkedIn API HTTP ${res.status} (${res.statusText})`);
         return res.json();
@@ -1708,7 +2073,7 @@
       function bindDc() { dc.onopen = () => logRtc("P2P DataChannel GEOPEND!"); dc.onmessage = e => logRtc("Peer: " + e.data); }
 
       /* ======================================================================
-         13. MODULE 9: OFFICE SUITE (VEILIGE CALC-EVALUATOR)
+         14. MODULE 10: OFFICE SUITE (VEILIGE CALC-EVALUATOR)
          ====================================================================== */
       function evalCalcCell(raw, grid, depth = 0) {
         if (!String(raw).startsWith("=")) return raw;
@@ -1765,7 +2130,7 @@
       }
 
       /* ======================================================================
-         14. MODULE 10: ARCHITECTENROLLEN & OPTIONEEL TOEGANGSBEHEER (RBAC)
+         15. MODULE 11: ARCHITECTENROLLEN & OPTIONEEL TOEGANGSBEHEER (RBAC)
          ====================================================================== */
       function getActiveRole() {
         return state.rbac.roles.find(r => r.id === state.rbac.activeRoleId) || state.rbac.roles[0];
@@ -1795,7 +2160,7 @@
         document.getElementById("cnt-rol").textContent = String(state.rbac.roles.length);
         const sel = document.getElementById("rbac-active-role");
         sel.innerHTML = state.rbac.roles.map(r =>
-          `<option value="${r.id}" ${r.id === state.rbac.activeRoleId ? "selected" : ""}>${esc(r.name)}</option>`
+          `<option value="${esc(r.id)}" ${r.id === state.rbac.activeRoleId ? "selected" : ""}>${esc(r.name)}</option>`
         ).join("");
 
         document.getElementById("rbac-roles-list").innerHTML = state.rbac.roles.map(r => `
@@ -1807,8 +2172,8 @@
                 ${r.pinHash ? `<span class="badge badge-ok">PIN beveiligd</span>` : `<span class="badge">Geen PIN</span>`}
               </div>
               <div class="row" style="margin:0;">
-                <button type="button" class="rbac-select-btn primary" data-id="${r.id}">Activeer rol</button>
-                ${r.id !== "ROL-HOOFD" ? `<button type="button" class="danger rbac-del-btn" data-id="${r.id}" data-perm="admin">Verwijder</button>` : ""}
+                <button type="button" class="rbac-select-btn primary" data-id="${esc(r.id)}">Activeer rol</button>
+                ${r.id !== "ROL-HOOFD" ? `<button type="button" class="danger rbac-del-btn" data-id="${esc(r.id)}" data-perm="admin">Verwijder</button>` : ""}
               </div>
             </div>
             <p style="margin:0 0 0.4rem 0; font-size:0.9em;">${esc(r.desc)}</p>
@@ -1842,6 +2207,7 @@
         renderWerkbank();
         renderSearch();
         renderRecordings();
+        renderFileManager();
         renderBugs();
         renderNotebook();
         renderSocialLinks();
@@ -1854,13 +2220,22 @@
       }
 
       /* ======================================================================
-         15. INTERNE PLATFORM JAVASCRIPT API (window.OnderzoeksplatformAPI)
+         16. INTERNE PLATFORM JAVASCRIPT API (window.OnderzoeksplatformAPI)
          ====================================================================== */
       window.OnderzoeksplatformAPI = Object.freeze({
-        version: "4.0",
+        version: "5.0",
         getState: () => JSON.parse(JSON.stringify({ ...state, recordings: state.recordings.map(r => ({ ...r, audioUrl: null })) })),
         getHash: () => state.liveHash,
         search: (query, src = "ALL", useRegex = false) => executeSearch(query, src, useRegex).hits,
+        addAnomaly: async ({ title, desc, cat = "05", sev = "Midden", dossierId = state.activeDossierId, highlight = "" }) => {
+          if (!hasPerm("write")) throw new Error("Geen schrijfrechten.");
+          const id = nextNumericId("N", state.anomalies);
+          const item = { id, cat, catName: CAT_LABELS[cat] || CAT_LABELS["05"], sev, title: String(title), desc: String(desc), dossiers: [dossierId], highlight: String(highlight || "") };
+          state.anomalies.unshift(item);
+          state.notes.unshift({ id, type: "Afwijking", sev, title: item.title, body: item.desc, dossierId, dossiers: [dossierId], date: new Date().toISOString().slice(0, 10) });
+          await refreshAll();
+          return item;
+        },
         addNote: async ({ title, body, dossierId = state.activeDossierId, type = "Eigen notitie" }) => {
           if (!hasPerm("write")) throw new Error("Geen schrijfrechten.");
           const item = { id: "E-" + Date.now().toString().slice(-4), type, sev: "Midden", title: String(title || "Notitie"), body: String(body || ""), dossierId, dossiers: [dossierId], date: new Date().toISOString().slice(0, 10) };
@@ -1881,9 +2256,8 @@
       });
 
       /* ======================================================================
-         16. EVENT LISTENERS
+         17. EVENT LISTENERS
          ====================================================================== */
-      // Mobiele topbar toggle
       document.getElementById("mob-tools-toggle").addEventListener("click", e => {
         const panel = document.getElementById("topbar-tools");
         const isOpen = panel.classList.toggle("open");
@@ -1892,13 +2266,14 @@
 
       document.querySelectorAll(".nav-item, .mob-item").forEach(b => b.addEventListener("click", () => switchModule(b.dataset.mod)));
       document.getElementById("top-dictate-btn").addEventListener("click", () => switchModule("mod-studio"));
+      document.getElementById("top-files-btn").addEventListener("click", () => switchModule("mod-files"));
 
-      // Backup & Herstel (met optionele AES-GCM 256-bit versleuteling via <dialog>)
+      // Backup & Herstel
       document.getElementById("top-backup-exp").addEventListener("click", async () => {
         if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
         const payload = { ...state, recordings: state.recordings.map(r => ({ ...r, audioUrl: null })) };
         const checksum = await sha256(JSON.stringify(payload));
-        const plainBackup = { format: "onderzoeksplatform-pro-backup", version: 4, exportedAt: new Date().toISOString(), sha256: checksum, state: payload };
+        const plainBackup = { format: "onderzoeksplatform-pro-backup", version: 5, exportedAt: new Date().toISOString(), sha256: checksum, state: payload };
         const pwd = await askPasswordDialog("Backup versleuteling (optioneel)", "Voer een wachtwoord in voor AES-GCM 256-bit versleuteling, of laat leeg voor onversleutelde JSON:");
         if (pwd === null) return;
         const out = pwd.trim() ? await encryptBackupJson(plainBackup, pwd.trim()) : plainBackup;
@@ -1934,7 +2309,7 @@
             await refreshAll();
             await hydrateMediaBlobs();
             showToast("Backup succesvol hersteld.");
-          } catch (err) { showToast("Ontsleutelen of inlezen mislukt (verkeerd wachtwoord of corrupt bestand)."); }
+          } catch (err) { showToast("Ontsleutelen of inlezen mislukt."); }
           finally { e.target.value = ""; }
         };
         reader.readAsText(file);
@@ -1945,8 +2320,11 @@
         localStorage.removeItem(STORE_KEY);
         try { await MediaDB.clear(); } catch (e) {}
         state = createDefaultState();
+        activeWorkshopFileId = "";
         document.getElementById("yt-embed-slot").innerHTML = "";
         document.getElementById("external-api-output").style.display = "none";
+        document.getElementById("ws-editor").value = "";
+        document.getElementById("ws-filename").value = "";
         await refreshAll();
         showToast("Standaarddata & IndexedDB hersteld.");
       });
@@ -1967,8 +2345,30 @@
         e.currentTarget.setAttribute("aria-pressed", String(!h));
       });
 
-      // Module 1 & 2
+      // Module 1: Nieuwe bevinding / afwijking toevoegen + filters
+      document.getElementById("afw-add-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
+        const title = document.getElementById("afw-new-title").value.trim();
+        const cat = document.getElementById("afw-new-cat").value;
+        const sev = document.getElementById("afw-new-sev").value;
+        const dosId = document.getElementById("afw-new-dos").value;
+        const highlight = document.getElementById("afw-new-highlight").value.trim();
+        const desc = document.getElementById("afw-new-desc").value.trim();
+        const id = nextNumericId("N", state.anomalies);
+
+        state.anomalies.unshift({ id, cat, catName: CAT_LABELS[cat] || CAT_LABELS["05"], sev, title, desc, dossiers: [dosId], highlight });
+        state.notes.unshift({ id, type: "Afwijking", sev, title, body: desc, dossierId: dosId, dossiers: [dosId], date: new Date().toISOString().slice(0, 10) });
+
+        e.target.reset();
+        document.getElementById("afw-add-details").open = false;
+        await refreshAll();
+        showToast(`Bevinding [${id}] toegevoegd aan Afwijkingen, Werkbank & Zoekmachine.`);
+      });
+
       ["afw-cat-filter", "afw-sev-filter", "afw-dos-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderAfwijkingen));
+
+      // Module 2: Reader & Dossiers
       document.getElementById("reader-dossier-select").addEventListener("change", e => { state.activeDossierId = e.target.value; state.activeNoteId = null; renderReader(null); });
       document.getElementById("reader-tts-play").addEventListener("click", () => { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(document.getElementById("reader-article").innerText); u.lang = "nl-NL"; speechSynthesis.speak(u); });
       document.getElementById("reader-tts-stop").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
@@ -1979,7 +2379,6 @@
         state.notes.unshift({ id: "E-" + Date.now().toString().slice(-4), type: "Eigen notitie", sev: "Midden", title: `Selectie uit ${getDossierName(state.activeDossierId)}`, body: sel, dossierId: state.activeDossierId, dossiers: [state.activeDossierId], date: new Date().toISOString().slice(0, 10) });
         await refreshAll(); showToast("Selectie opgeslagen in Werkbank.");
       });
-
       document.getElementById("dos-file-import").addEventListener("change", e => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader();
@@ -2006,7 +2405,15 @@
         await refreshAll(); showToast("Dossier verwijderd.");
       });
 
-      // Module 3: Werkbank & Solid POD
+      // Module 3: Werkbank + Bestanden upload/download
+      document.getElementById("wb-file-upload").addEventListener("change", async e => {
+        await ingestFiles(e.target.files);
+        e.target.value = "";
+      });
+      document.getElementById("wb-dl-all-md").addEventListener("click", exportAllReadableFilesMd);
+      document.getElementById("wb-dl-all-json").addEventListener("click", exportAllReadableFilesJson);
+      document.getElementById("wb-open-workshop").addEventListener("click", () => switchModule("mod-files"));
+
       ["wb-type-filter", "wb-dos-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderWerkbank));
       document.getElementById("wb-add-form").addEventListener("submit", async e => {
         e.preventDefault();
@@ -2040,7 +2447,7 @@
           "@prefix schema:  <https://schema.org/> .",
           "@prefix ex:      <https://localhost/onderzoek#> .", "",
           `<#dataset> a schema:Dataset ;`,
-          `  dcterms:title "Onderzoeksplatform Pro Export" ;`,
+          `  dcterms:title "Onderzoeksplatform Pro v5 Export" ;`,
           `  dcterms:modified "${new Date().toISOString()}" ;`,
           `  ex:sha256 "${state.liveHash}" .`, ""
         ];
@@ -2059,26 +2466,8 @@
 
       // Module 4: Zoekmachine + Bulk Import + Exporteer Alles
       document.getElementById("srch-bulk-files").addEventListener("change", async e => {
-        if (!hasPerm("import")) { showToast("Geen importrechten voor huidige rol."); return; }
-        const files = Array.from(e.target.files || []);
-        if (!files.length) return;
-        let added = 0;
-        for (const file of files) {
-          try {
-            const text = await file.text();
-            const hash = await sha256(text);
-            state.importedFiles.unshift({
-              id: "FILE-" + Date.now().toString().slice(-4) + "-" + added,
-              name: file.name, size: file.size,
-              date: new Date().toISOString().slice(0, 10),
-              sha256: hash, text
-            });
-            added++;
-          } catch (err) {}
-        }
+        await ingestFiles(e.target.files);
         e.target.value = "";
-        await refreshAll();
-        showToast(`${added} bestand(en) geïmporteerd en geïndexeerd.`);
       });
 
       document.getElementById("exp-all-json").addEventListener("click", async () => {
@@ -2087,6 +2476,7 @@
           exportedAt: new Date().toISOString(),
           activeRole: getActiveRole().name,
           dossiers: state.dossiers,
+          anomalies: state.anomalies,
           importedFiles: state.importedFiles,
           socialLinks: state.socialLinks,
           notes: state.notes,
@@ -2106,13 +2496,14 @@
         if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
         const linkLines = Object.entries(state.socialLinks || {}).filter(([, v]) => v).map(([k, v]) => `- **${k}**: ${v}`);
         const parts = [
-          `# Volledige Export Onderzoeksplatform Pro (${new Date().toISOString().slice(0, 10)})`,
-          `## 1. Dossiers (${state.dossiers.length})\n` + state.dossiers.map(d => `### ${d.title}\n${d.text}`).join("\n\n"),
-          `## 2. Geïmporteerde Bestanden (${state.importedFiles.length})\n` + state.importedFiles.map(f => `### ${f.name} (SHA-256: ${f.sha256.slice(0,12)})\n${f.text}`).join("\n\n"),
-          `## 3. Externe Kanalen (${linkLines.length})\n` + (linkLines.join("\n") || "(Geen)"),
-          `## 4. Werkbank Notities (${state.notes.length})\n` + state.notes.map(n => `### [${n.id}] ${n.title}\n${n.body}`).join("\n\n"),
-          `## 5. Bugtracker (${state.bugs.length})\n` + state.bugs.map(b => `- [${b.status}] ${b.id}: ${b.title} — ${b.desc}`).join("\n"),
-          `## 6. Architectenrollen (${state.rbac.roles.length})\n` + state.rbac.roles.map(r => `- **${r.name}** (${r.perms.join(", ")}): ${r.desc}`).join("\n")
+          `# Volledige Export Onderzoeksplatform Pro v5 (${new Date().toISOString().slice(0, 10)})`,
+          `## 1. Bevindingen & Afwijkingen (${state.anomalies.length})\n` + state.anomalies.map(a => `- **[${a.id}] (${a.sev}) ${a.title}**: ${a.desc}`).join("\n"),
+          `## 2. Dossiers (${state.dossiers.length})\n` + state.dossiers.map(d => `### ${d.title}\n${d.text}`).join("\n\n"),
+          `## 3. Leesbare Bestanden (${state.importedFiles.length})\n` + state.importedFiles.map(f => `### ${f.name} (SHA-256: ${f.sha256.slice(0,12)})\n${f.text}`).join("\n\n"),
+          `## 4. Audiobestanden & Transcripties (${state.recordings.length})\n` + state.recordings.map(r => `### ${r.title} (${r.duration})\n${r.transcript}`).join("\n\n"),
+          `## 5. Externe Kanalen (${linkLines.length})\n` + (linkLines.join("\n") || "(Geen)"),
+          `## 6. Werkbank Notities (${state.notes.length})\n` + state.notes.map(n => `### [${n.id}] ${n.title}\n${n.body}`).join("\n\n"),
+          `## 7. Bugtracker (${state.bugs.length})\n` + state.bugs.map(b => `- [${b.status}] ${b.id}: ${b.title} — ${b.desc}`).join("\n")
         ];
         downloadFile(`alles-export-${new Date().toISOString().slice(0, 10)}.md`, parts.join("\n\n---\n\n"), "text/markdown;charset=utf-8");
       });
@@ -2125,13 +2516,14 @@
           "@prefix schema:  <https://schema.org/> .",
           "@prefix ex:      <https://localhost/onderzoek#> .", ""
         ];
+        state.anomalies.forEach(a => lines.push(`<#${a.id}> a schema:Claim ; dcterms:title "${escTtl(a.title)}" ; ex:severity "${escTtl(a.sev)}" ; schema:text "${escTtl(a.desc)}" .`));
         state.dossiers.forEach(d => lines.push(`<#${d.id}> a schema:DigitalDocument ; dcterms:title "${escTtl(d.title)}" ; schema:text "${escTtl(d.text)}" .`));
         state.importedFiles.forEach(f => lines.push(`<#${f.id}> a schema:MediaObject ; dcterms:title "${escTtl(f.name)}" ; ex:sha256 "${f.sha256}" ; schema:text "${escTtl(f.text)}" .`));
+        state.recordings.forEach(r => lines.push(`<#${r.id}> a schema:AudioObject ; dcterms:title "${escTtl(r.title)}" ; schema:transcript "${escTtl(r.transcript)}" .`));
         Object.entries(state.socialLinks || {}).forEach(([k, v]) => {
           if (v) lines.push(`<#url-${k}> a schema:WebPage ; dcterms:title "${escTtl(k)}" ; schema:sameAs <${v}> ; schema:url <${v}> .`);
         });
         state.notes.forEach(n => lines.push(`<#${n.id}> a schema:Comment ; dcterms:title "${escTtl(n.title)}" ; schema:text "${escTtl(n.body)}" .`));
-        state.rbac.roles.forEach(r => lines.push(`<#${r.id}> a schema:Role ; schema:roleName "${escTtl(r.name)}" ; dcterms:description "${escTtl(r.desc)}" .`));
         downloadFile("alles-solid-pod.ttl", lines.join("\n"), "text/turtle;charset=utf-8");
       });
 
@@ -2139,7 +2531,7 @@
       document.getElementById("srch-clear").addEventListener("click", () => { document.getElementById("srch-q").value = ""; document.getElementById("global-quick-search").value = ""; renderSearch(); });
       document.getElementById("srch-exp-json").addEventListener("click", () => { if (hasPerm("export")) downloadFile("zoekresultaten.json", JSON.stringify(lastSearchHits, null, 2), "application/json"); });
 
-      // Module 5: Audio Uploader + Dicteer + Opname (IndexedDB + Golfvorm)
+      // Module 5: Audio Uploader + Dicteer + Opname
       document.getElementById("dictate-start").addEventListener("click", () => { if (recognition && !isDictating) try { recognition.start(); } catch (e) {} });
       document.getElementById("dictate-stop").addEventListener("click", () => { if (recognition && isDictating) recognition.stop(); });
 
@@ -2149,6 +2541,7 @@
         if (latestAudioUrl) { try { URL.revokeObjectURL(latestAudioUrl); } catch (err) {} }
         latestAudioBlob = file;
         latestAudioUrl = URL.createObjectURL(file);
+        latestFileName = file.name;
         latestSourceLabel = `Upload (${(file.size / 1048576).toFixed(2)} MB)`;
         const titleEl = document.getElementById("tr-title");
         if (!titleEl.value.trim()) titleEl.value = file.name.replace(/\.[^.]+$/, "");
@@ -2182,6 +2575,7 @@
             if (latestAudioUrl) { try { URL.revokeObjectURL(latestAudioUrl); } catch (err) {} }
             latestAudioBlob = new Blob(audioChunks, { type: opts.mimeType || "audio/mp4" });
             latestAudioUrl = URL.createObjectURL(latestAudioBlob);
+            latestFileName = `opname-${Date.now()}.webm`;
             latestSourceLabel = fmtTime(recSeconds);
             document.getElementById("rec-preview-slot").innerHTML = `
               <canvas id="rec-prev-wave" class="viz-canvas" width="600" height="80" style="height:80px; margin-top:0.5rem;" aria-label="Golfvorm van opname"></canvas>
@@ -2210,23 +2604,173 @@
         const transcript = document.getElementById("tr-text").value.trim();
         const dosId = document.getElementById("tr-dossier").value;
         if (!transcript && !latestAudioBlob) { showToast("Upload/neem eerst audio op of typ tekst."); return; }
-        const recId = "REC-" + Date.now().toString().slice(-4);
-        if (latestAudioBlob) await MediaDB.put(recId, latestAudioBlob);
+        const recId = nextNumericId("REC-", state.recordings);
+        let hash = "", size = 0, mime = "audio/webm";
+        if (latestAudioBlob) {
+          await MediaDB.put(recId, latestAudioBlob);
+          hash = await sha256(await latestAudioBlob.arrayBuffer());
+          size = latestAudioBlob.size;
+          mime = latestAudioBlob.type || "audio/webm";
+        }
         state.notes.unshift({ id: "SP-" + Date.now().toString().slice(-4), type: "Spraak-transcriptie", sev: "Midden", title: `🎙 ${title}`, body: transcript || "(Audiobestand zonder teksttranscriptie)", dossierId: dosId, dossiers: [dosId], date: new Date().toISOString().slice(0, 10) });
-        state.recordings.unshift({ id: recId, title, dossierId: dosId, transcript: transcript || "(Geen teksttranscriptie)", audioUrl: latestAudioUrl, duration: latestSourceLabel });
-        latestAudioBlob = null; latestAudioUrl = null; latestSourceLabel = "Opname";
+        state.recordings.unshift({ id: recId, title, fileName: latestFileName || `${title}.webm`, mime, size, sha256: hash, dossierId: dosId, transcript: transcript || "(Geen teksttranscriptie)", audioUrl: latestAudioUrl, duration: latestSourceLabel, date: new Date().toISOString().slice(0, 10) });
+        latestAudioBlob = null; latestAudioUrl = null; latestSourceLabel = "Opname"; latestFileName = "";
         document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = "";
         document.getElementById("rec-audio-upload").value = ""; document.getElementById("rec-preview-slot").innerHTML = "";
-        await refreshAll(); showToast("Audio & transcriptie permanent opgeslagen in IndexedDB.");
+        await refreshAll(); showToast("Audio & transcriptie opgeslagen in IndexedDB en geïndexeerd in de zoekmachine.");
       });
       document.getElementById("tr-clear-btn").addEventListener("click", () => {
         if (latestAudioUrl) { try { URL.revokeObjectURL(latestAudioUrl); } catch (err) {} }
         document.getElementById("tr-title").value = ""; document.getElementById("tr-text").value = "";
         document.getElementById("rec-audio-upload").value = ""; document.getElementById("rec-preview-slot").innerHTML = "";
-        latestAudioBlob = null; latestAudioUrl = null;
+        latestAudioBlob = null; latestAudioUrl = null; latestFileName = "";
       });
 
-      // Module 6: Bugtracker
+      // Module 6: Bestandbeheer, Opslag & Verwerkingswerkplaats
+      const dropzone = document.getElementById("fm-dropzone");
+      ["dragenter", "dragover"].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add("drag-over"); }));
+      ["dragleave", "drop"].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove("drag-over"); }));
+      dropzone.addEventListener("drop", async e => {
+        if (e.dataTransfer?.files?.length) await ingestFiles(e.dataTransfer.files);
+      });
+
+      document.getElementById("fm-file-input").addEventListener("change", async e => {
+        await ingestFiles(e.target.files);
+        e.target.value = "";
+      });
+      document.getElementById("fm-filter").addEventListener("change", renderFileManager);
+      document.getElementById("fm-dl-all-md").addEventListener("click", exportAllReadableFilesMd);
+      document.getElementById("fm-dl-all-json").addEventListener("click", exportAllReadableFilesJson);
+      document.getElementById("fm-refresh-quota").addEventListener("click", () => { renderStorageKpis(); showToast("Opslagstatus vernieuwd."); });
+
+      document.getElementById("ws-file-select").addEventListener("change", e => {
+        activeWorkshopFileId = e.target.value;
+        if (!activeWorkshopFileId) {
+          document.getElementById("ws-filename").value = "";
+          document.getElementById("ws-editor").value = "";
+        } else {
+          loadFileIntoWorkshop(activeWorkshopFileId);
+        }
+      });
+
+      document.getElementById("ws-act-analyze").addEventListener("click", () => {
+        const txt = document.getElementById("ws-editor").value || "";
+        const lines = txt ? txt.split(/\r?\n/).length : 0;
+        const words = (txt.match(/\b[\wÀ-ÿ'-]+\b/g) || []).length;
+        const emails = [...new Set(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])];
+        const urls = [...new Set(txt.match(/https?:\/\/[^\s"'<>]+/g) || [])];
+        const euros = [...new Set(txt.match(/€\s?[\d.,]+(?:\s?(?:k|mln\.?|mld\.?))?/gi) || [])];
+        const dates = [...new Set(txt.match(/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\b/g) || [])];
+
+        const out = document.getElementById("ws-analysis-out");
+        out.style.display = "block";
+        out.textContent = [
+          `Tekstanalyse (${document.getElementById("ws-filename").value || "werkblad"}):`,
+          `- Tekens: ${txt.length} | Woorden: ${words} | Regels: ${lines}`,
+          `- Bedragen (€): ${euros.length ? euros.slice(0, 15).join(", ") : "geen"}`,
+          `- Datums: ${dates.length ? dates.slice(0, 15).join(", ") : "geen"}`,
+          `- URL's (${urls.length}): ${urls.slice(0, 8).join(", ") || "geen"}`,
+          `- E-mailadressen (${emails.length}): ${emails.slice(0, 8).join(", ") || "geen"}`
+        ].join("\n");
+      });
+
+      document.getElementById("ws-act-redact").addEventListener("click", () => {
+        const ta = document.getElementById("ws-editor");
+        let txt = ta.value || "";
+        // Standaard: e-mailadressen & Nederlandse/internationale telefoonnummers zwart lakken
+        txt = txt.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[ZWARTGELAKT-EMAIL]");
+        txt = txt.replace(/(?:\+31|0031|0)[1-9](?:[\s-]?\d){7,9}/g, "[ZWARTGELAKT-TEL]");
+        const custom = document.getElementById("ws-redact-terms").value
+          .split(",").map(s => s.trim()).filter(Boolean);
+        custom.forEach(term => {
+          const rx = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+          txt = txt.replace(rx, "[ZWARTGELAKT]");
+        });
+        ta.value = txt;
+        showToast("Persoonsgegevens en opgegeven termen zwart gelakt in de werkplaats.");
+      });
+
+      document.getElementById("ws-act-clean").addEventListener("click", () => {
+        const ta = document.getElementById("ws-editor");
+        ta.value = (ta.value || "").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+        showToast("Tekst opgeschoond.");
+      });
+
+      document.getElementById("ws-save-file").addEventListener("click", async () => {
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
+        const text = document.getElementById("ws-editor").value;
+        const name = document.getElementById("ws-filename").value.trim() || `werkplaats-${Date.now().toString().slice(-4)}.txt`;
+        const hash = await sha256(text);
+        const size = new Blob([text]).size;
+        const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "txt";
+
+        const existing = state.importedFiles.find(f => f.id === activeWorkshopFileId);
+        if (existing) {
+          existing.name = name;
+          existing.ext = ext;
+          existing.text = text;
+          existing.size = size;
+          existing.sha256 = hash;
+          existing.date = new Date().toISOString().slice(0, 10);
+          showToast(`Bestand '${name}' bijgewerkt in opslag & zoekmachine.`);
+        } else {
+          const id = nextNumericId("FILE-", state.importedFiles);
+          state.importedFiles.unshift({ id, name, ext, mime: "text/plain;charset=utf-8", size, date: new Date().toISOString().slice(0, 10), sha256: hash, text });
+          activeWorkshopFileId = id;
+          showToast(`Nieuw bestand '${name}' opgeslagen in Bestandbeheer & zoekmachine.`);
+        }
+        await refreshAll();
+      });
+
+      document.getElementById("ws-to-dossier").addEventListener("click", async () => {
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
+        const text = document.getElementById("ws-editor").value.trim();
+        if (!text) { showToast("Werkplaats is leeg."); return; }
+        const title = document.getElementById("ws-filename").value.trim() || "Werkplaats Dossier";
+        const id = "DOS-" + Date.now().toString().slice(-4);
+        state.dossiers.unshift({ id, title, date: new Date().toISOString().slice(0, 10), text });
+        state.activeDossierId = id;
+        await refreshAll();
+        showToast(`Opgeslagen als Dossier '${title}'.`);
+      });
+
+      document.getElementById("ws-to-note").addEventListener("click", async () => {
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
+        const text = document.getElementById("ws-editor").value.trim();
+        if (!text) { showToast("Werkplaats is leeg."); return; }
+        const title = document.getElementById("ws-filename").value.trim() || "Werkplaats Notitie";
+        state.notes.unshift({ id: "E-" + Date.now().toString().slice(-4), type: "Bestandsnotitie", sev: "Midden", title, body: text, dossierId: state.activeDossierId, dossiers: [state.activeDossierId], date: new Date().toISOString().slice(0, 10) });
+        await refreshAll();
+        showToast("Verwerkte tekst toegevoegd aan Werkbank.");
+      });
+
+      document.getElementById("ws-to-anomaly").addEventListener("click", async () => {
+        if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
+        const text = document.getElementById("ws-editor").value.trim();
+        if (!text) { showToast("Werkplaats is leeg."); return; }
+        const title = document.getElementById("ws-filename").value.trim() || "Nieuwe bevinding uit werkplaats";
+        await window.OnderzoeksplatformAPI.addAnomaly({ title, desc: text.slice(0, 600), cat: "05", sev: "Hoog", dossierId: state.activeDossierId });
+        showToast("Nieuwe bevinding aangemaakt in Module 1.");
+      });
+
+      document.getElementById("ws-download-btn").addEventListener("click", async () => {
+        if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+        const txt = document.getElementById("ws-editor").value || "";
+        const base = (document.getElementById("ws-filename").value.trim() || "werkplaats").replace(/\.[^.]+$/, "");
+        const fmt = document.getElementById("ws-export-fmt").value;
+        if (fmt === "md") downloadFile(`${base}.md`, `# ${base}\n\n${txt}`, "text/markdown;charset=utf-8");
+        else if (fmt === "json") downloadFile(`${base}.json`, JSON.stringify({ name: base, sha256: await sha256(txt), content: txt }, null, 2), "application/json;charset=utf-8");
+        else if (fmt === "csv") downloadFile(`${base}.csv`, "\uFEFF" + txt.split(/\r?\n/).map(l => `"${l.replace(/"/g, '""')}"`).join("\n"), "text/csv;charset=utf-8");
+        else if (fmt === "ttl") {
+          const escTtl = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
+          downloadFile(`${base}.ttl`, `@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix schema: <https://schema.org/> .\n\n<#doc> a schema:DigitalDocument ;\n  dcterms:title "${escTtl(base)}" ;\n  schema:text "${escTtl(txt)}" .\n`, "text/turtle;charset=utf-8");
+        } else {
+          const fn = document.getElementById("ws-filename").value.trim() || `${base}.txt`;
+          downloadFile(fn, txt, "text/plain;charset=utf-8");
+        }
+      });
+
+      // Module 7: Bugtracker
       document.getElementById("bug-form").addEventListener("submit", async e => {
         e.preventDefault();
         if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
@@ -2240,7 +2784,7 @@
         e.target.reset(); await refreshAll(); showToast("Bug geregistreerd.");
       });
 
-      // Module 7: Notebook + Pyodide
+      // Module 8: Notebook + Pyodide
       document.getElementById("nb-load-py").addEventListener("click", async e => {
         const btn = e.currentTarget;
         btn.disabled = true; btn.textContent = "🐍 Pyodide laden...";
@@ -2294,7 +2838,7 @@
         r.readAsText(f);
       });
 
-      // Module 8: Externe Links, LinkedIn/Mastodon/YouTube API, Media, WebAudio, WebRTC
+      // Module 9: Externe API's, Media, WebAudio, WebRTC
       document.getElementById("social-links-form").addEventListener("submit", async e => {
         e.preventDefault();
         if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
@@ -2305,7 +2849,7 @@
         };
         document.getElementById("yt-embed-slot").innerHTML = "";
         await refreshAll();
-        showToast("Externe URL's (LinkedIn, Mastodon, YouTube) opgeslagen en geïndexeerd.");
+        showToast("Externe URL's opgeslagen en geïndexeerd.");
       });
 
       document.getElementById("li-share-btn").addEventListener("click", () => {
@@ -2322,12 +2866,7 @@
           showExternalApiOut("LinkedIn API resultaat:\n" + JSON.stringify(data, null, 2));
           showToast("LinkedIn API-gegevens opgehaald.");
         } catch (err) {
-          showExternalApiOut(
-            `LinkedIn API fout: ${err.message}\n\n` +
-            `Tip: LinkedIn blokkeert directe browser-aanroepen via CORS.\n` +
-            `Gebruik een lokale proxy (bijv. http://localhost:8787/linkedin/userinfo) met geldig OAuth2 Bearer-token.\n` +
-            `Gekoppeld profiel: ${state.socialLinks.linkedin || DEFAULT_LINKEDIN_URL}`
-          );
+          showExternalApiOut(`LinkedIn API fout: ${err.message}\n\nStart lokaal: python3 linkedin_proxy.py en gebruik http://127.0.0.1:8787/linkedin/userinfo`);
         }
       });
 
@@ -2355,17 +2894,13 @@
         const inputUrl = sanitizeHttpUrl(document.getElementById("url-youtube").value);
         const ytUrl = inputUrl || state.socialLinks?.youtube || "";
         const vidId = extractYouTubeId(ytUrl);
-        if (!vidId) {
-          showToast("Geen geldige YouTube video-URL gevonden (gebruik /watch?v=... of youtu.be/...).");
-          return;
-        }
+        if (!vidId) { showToast("Geen geldige YouTube video-URL gevonden."); return; }
 
         const isFileProtocol = window.location.protocol === "file:";
         const fileWarn = isFileProtocol
           ? `<div class="badge badge-midden" style="display:block; margin-bottom:0.5rem;">
-               Let op: Geopend via <code>file://</code>. YouTube blokkeert embeds zonder lokale webserver (Fout 153).
-               Start lokaal met <code>python3 -m http.server 8000</code> of
-               <a href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;">open direct op YouTube ↗</a>.
+               Let op: Geopend via <code>file://</code>. Start lokaal met <code>python3 -m http.server 8000</code> of
+               <a href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;">open op YouTube ↗</a>.
              </div>`
           : "";
 
@@ -2379,17 +2914,13 @@
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen></iframe>
         `;
-
         try {
           const meta = await fetchYouTubeOEmbed(ytUrl);
           if (meta) showExternalApiOut(`YouTube oEmbed:\nTitel: ${meta.title}\nKanaal: ${meta.author_name}\nURL: ${ytUrl}`);
         } catch (err) {}
       });
 
-      document.getElementById("yt-clear-embed").addEventListener("click", () => {
-        document.getElementById("yt-embed-slot").innerHTML = "";
-      });
-
+      document.getElementById("yt-clear-embed").addEventListener("click", () => { document.getElementById("yt-embed-slot").innerHTML = ""; });
       document.getElementById("media-file-in").addEventListener("change", e => {
         const f = e.target.files[0]; if (!f) return;
         if (activeMediaVideoUrl) { try { URL.revokeObjectURL(activeMediaVideoUrl); } catch (err) {} }
@@ -2418,21 +2949,13 @@
       });
       document.getElementById("api-clip-btn").addEventListener("click", async () => {
         try {
-          if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(state.liveHash);
-            showToast("SHA-256 gekopieerd naar klembord.");
-            return;
-          }
+          if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(state.liveHash); showToast("SHA-256 gekopieerd."); return; }
         } catch (e) {}
-        const ta = document.createElement("textarea");
-        ta.value = state.liveHash;
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); showToast("SHA-256 gekopieerd naar klembord."); }
-        catch (e) { showToast("Kopiëren mislukt."); }
-        finally { ta.remove(); }
+        const ta = document.createElement("textarea"); ta.value = state.liveHash; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); showToast("SHA-256 gekopieerd."); } catch (e) { showToast("Kopiëren mislukt."); } finally { ta.remove(); }
       });
 
-      // Module 9: Office Suite
+      // Module 10: Office Suite
       document.querySelectorAll(".off-tab").forEach(b => b.addEventListener("click", () => {
         document.querySelectorAll(".off-tab").forEach(x => x.classList.remove("primary"));
         b.classList.add("primary");
@@ -2481,7 +3004,7 @@
         const a = document.createElement("a"); a.href = document.getElementById("draw-canvas").toDataURL("image/png"); a.download = "tekening-draw.png"; a.click();
       });
 
-      // Module 10: RBAC Listeners
+      // Module 11: RBAC Listeners
       document.getElementById("rbac-enabled").addEventListener("change", async e => {
         state.rbac.enabled = e.target.checked;
         await refreshAll();
@@ -2538,13 +3061,69 @@
         if (mark) { state.activeNoteId = mark.dataset.note; renderReader(state.activeNoteId); return; }
         const openWb = e.target.closest(".open-wb-note");
         if (openWb) { state.activeNoteId = openWb.dataset.note; switchModule("mod-werkbank"); renderWerkbank(); return; }
+
         const srchJump = e.target.closest(".srch-jump");
         if (srchJump) {
           if (srchJump.dataset.dos) state.activeDossierId = srchJump.dataset.dos;
+          if (srchJump.dataset.file) loadFileIntoWorkshop(srchJump.dataset.file);
           switchModule(srchJump.dataset.mod);
           if (srchJump.dataset.mod === "mod-reader") renderReader(null);
           return;
         }
+
+        const afwDel = e.target.closest(".afw-del-btn");
+        if (afwDel) {
+          if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
+          const id = afwDel.dataset.id;
+          state.anomalies = state.anomalies.filter(a => a.id !== id);
+          await refreshAll();
+          showToast(`Bevinding [${id}] verwijderd.`);
+          return;
+        }
+
+        const openWs = e.target.closest(".fm-open-ws");
+        if (openWs) {
+          loadFileIntoWorkshop(openWs.dataset.id);
+          switchModule("mod-files");
+          document.getElementById("ws-editor").focus();
+          return;
+        }
+
+        const dlText = e.target.closest(".fm-dl-text");
+        if (dlText) {
+          if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+          const f = state.importedFiles.find(x => x.id === dlText.dataset.id);
+          if (f) downloadFile(f.name, f.text, f.mime || "text/plain;charset=utf-8");
+          return;
+        }
+
+        const fmToDos = e.target.closest(".fm-to-dos");
+        if (fmToDos) {
+          if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
+          const f = state.importedFiles.find(x => x.id === fmToDos.dataset.id);
+          if (f) {
+            const id = "DOS-" + Date.now().toString().slice(-4);
+            state.dossiers.unshift({ id, title: f.name, date: f.date, text: f.text });
+            state.activeDossierId = id;
+            await refreshAll();
+            showToast(`Bestand '${f.name}' toegevoegd als Dossier.`);
+          }
+          return;
+        }
+
+        const dlAudio = e.target.closest(".fm-dl-audio");
+        if (dlAudio) {
+          if (!hasPerm("export")) { showToast("Geen exportrechten."); return; }
+          const id = dlAudio.dataset.id;
+          const rec = state.recordings.find(r => r.id === id);
+          const blob = await MediaDB.get(id);
+          if (blob) downloadFile(rec?.fileName || `${rec?.title || id}.webm`, blob, blob.type || "audio/webm");
+          else showToast("Audio-blob niet gevonden in IndexedDB.");
+          return;
+        }
+
+        const openAudio = e.target.closest(".fm-open-audio");
+        if (openAudio) { switchModule("mod-studio"); return; }
 
         if (e.target.closest(".wb-edit-btn")) {
           if (!hasPerm("write")) { showToast("Geen schrijfrechten."); return; }
@@ -2570,7 +3149,7 @@
           state.recordings = state.recordings.filter(r => r.id !== id);
           try { await MediaDB.del(id); } catch (err) {}
           await refreshAll();
-          showToast("Audio-item verwijderd uit IndexedDB.");
+          showToast("Audiobestand verwijderd uit IndexedDB & zoekmachine.");
           return;
         }
 
@@ -2605,8 +3184,13 @@
           if (!hasPerm("delete")) { showToast("Geen verwijderrechten."); return; }
           const id = e.target.closest(".imp-file-del").dataset.id;
           state.importedFiles = state.importedFiles.filter(f => f.id !== id);
+          if (activeWorkshopFileId === id) {
+            activeWorkshopFileId = "";
+            document.getElementById("ws-filename").value = "";
+            document.getElementById("ws-editor").value = "";
+          }
           await refreshAll();
-          showToast("Geïmporteerd bestand verwijderd uit zoekindex.");
+          showToast("Bestand verwijderd uit Bestandbeheer & zoekindex.");
           return;
         }
 
