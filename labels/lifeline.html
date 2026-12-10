@@ -1,12 +1,3 @@
-De volledige interface is uitgebreid met een **nieuwe, 7e hoofdviewport: `7. Groot Scherm Camera (PiP / Theater)` (`#vp-camera-groot`)** (inclusief eigen knop in het wegklikbare viewport-menu, het wegklikbare zijmenu en een ✕-wegklikknop op de viewport zelf), én een kleine CSS-typfout (`- { box-sizing: border-box; }` gecorrigeerd naar `* { box-sizing: border-box; }`) is direct hersteld.
-
-### Wat er nieuw is in `Viewport 7 — Groot Scherm Camera`
-
-* **Beeldvullend podium met 3 lay-outs:** Wissel tussen **PiP** (hoofdcamera op groot scherm + tweede camera/peer in de hoek), **50/50** (twee videofeeds naast elkaar) en **Solo** (100% schermbreedte), plus **Theatermodus** en **Volledig Scherm (`Fullscreen API`)**.
-* **Hardware- & beeldregelaars:** Kies uit aangesloten camera's en microfoons (`enumerateDevices`), stel resolutie in (`720p`, `1080p`, `4K UHD`), deel je scherm (`getDisplayMedia`), spiegel het beeld, roteer per `90°`, zoom digitaal (`1.0x–3.0x`) en zet een optioneel kalibratie-kruisdraad aan (standaard `UIT`).
-* **Directe koppeling met Solid POD & RAM:** Maak een EXIF-vrije PNG-snapshot of `.webm`-video-opname in RAM, en stuur de snapshot- en camerametadata met één klik onder het label `#Camera-Groot` naar je **Solid POD UI**.
-
-```html
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -2374,5 +2365,3 @@ De volledige interface is uitgebreid met een **nieuwe, 7e hoofdviewport: `7. Gro
   </script>
 </body>
 </html>
-
-```
