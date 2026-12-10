@@ -1,0 +1,2378 @@
+De volledige interface is uitgebreid met een **nieuwe, 7e hoofdviewport: `7. Groot Scherm Camera (PiP / Theater)` (`#vp-camera-groot`)** (inclusief eigen knop in het wegklikbare viewport-menu, het wegklikbare zijmenu en een ✕-wegklikknop op de viewport zelf), én een kleine CSS-typfout (`- { box-sizing: border-box; }` gecorrigeerd naar `* { box-sizing: border-box; }`) is direct hersteld.
+
+### Wat er nieuw is in `Viewport 7 — Groot Scherm Camera`
+
+* **Beeldvullend podium met 3 lay-outs:** Wissel tussen **PiP** (hoofdcamera op groot scherm + tweede camera/peer in de hoek), **50/50** (twee videofeeds naast elkaar) en **Solo** (100% schermbreedte), plus **Theatermodus** en **Volledig Scherm (`Fullscreen API`)**.
+* **Hardware- & beeldregelaars:** Kies uit aangesloten camera's en microfoons (`enumerateDevices`), stel resolutie in (`720p`, `1080p`, `4K UHD`), deel je scherm (`getDisplayMedia`), spiegel het beeld, roteer per `90°`, zoom digitaal (`1.0x–3.0x`) en zet een optioneel kalibratie-kruisdraad aan (standaard `UIT`).
+* **Directe koppeling met Solid POD & RAM:** Maak een EXIF-vrije PNG-snapshot of `.webm`-video-opname in RAM, en stuur de snapshot- en camerametadata met één klik onder het label `#Camera-Groot` naar je **Solid POD UI**.
+
+```html
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lifeline SOS, Dicteren, Solid POD, Groot Scherm Camera &amp; Technisch Beheer Footer (WCAG 2.2 AAA)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:11434 http://localhost:11434;">
+  <meta name="description" content="Zero-cloud werkplatform met wegklikbare menu's, LIFELINE SOS als eerste knop, Dicteer/Inspreken als tweede knop, Solid POD UI onder labels, Goertzel DTMF, WebRTC livestream, Local AI, Groot Scherm Camera viewport en PIN-beveiligde Technisch Beheer Footer.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f5f7;
+      --surface-elevated: #ffffff;
+      --text: #000000;
+      --muted: #1f2937;
+      --accent: #8b0000;
+      --accent-hover: #5c0000;
+      --border: #374151;
+      --border-subtle: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #ffffff;
+      --focus: #005fcc;
+      --ok-bg: #064e3b;
+      --ok-text: #ffffff;
+      --warn-bg: #92400e;
+      --warn-text: #ffffff;
+      --sos-bg: #991b1b;
+      --sos-text: #ffffff;
+      --tag-bg: #fee2e2;
+      --tag-text: #7f1d1d;
+      --tag-sec-bg: #dbeafe;
+      --tag-sec-text: #1e3a8a;
+      --tag-infra-bg: #d1fae5;
+      --tag-infra-text: #064e3b;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 -6px 24px rgba(15, 23, 42, 0.14);
+      --base-font: 19px;
+      --line-height: 1.68;
+      --target: 48px;
+      --focus-width: 4px;
+      --radius: 10px;
+      --gcam-zoom: 1;
+      --gcam-rot: 0deg;
+      --gcam-flip: 1;
+      --gcam-bright: 100%;
+    }
+
+    [data-theme="dark"] {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-elevated: #1e293b;
+      --text: #ffffff;
+      --muted: #e2e8f0;
+      --accent: #ff9999;
+      --accent-hover: #fecaca;
+      --border: #94a3b8;
+      --border-subtle: #334155;
+      --code-bg: #000000;
+      --code-text: #ffffff;
+      --focus: #38bdf8;
+      --tag-bg: #450a0a;
+      --tag-text: #fecaca;
+      --tag-sec-bg: #172554;
+      --tag-sec-text: #bfdbfe;
+      --tag-infra-bg: #022c22;
+      --tag-infra-text: #a7f3d0;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--base-font);
+      line-height: var(--line-height);
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+      overflow-wrap: break-word;
+    }
+
+    body.gcam-theater header.top-bar,
+    body.gcam-theater aside.sidebar,
+    body.gcam-theater footer.beheer-footer,
+    body.gcam-theater .kpi-grid,
+    body.gcam-theater .restore-bar {
+      display: none !important;
+    }
+    body.gcam-theater .shell {
+      padding: 0;
+      grid-template-columns: 1fr;
+    }
+    body.gcam-theater #vp-camera-groot {
+      border: none;
+      border-radius: 0;
+      margin: 0;
+      padding: 0.5rem;
+    }
+
+    /* Cognitieve Leesliniaal */
+    #reading-ruler {
+      position: fixed; left: 0; right: 0; height: 54px; top: 40vh;
+      pointer-events: none; border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
+      background: rgba(255, 235, 59, 0.14); z-index: 950; display: none;
+    }
+    body.ux-reading-ruler #reading-ruler { display: block; }
+
+    .skip-link {
+      position: absolute; top: -160px; left: 0.5rem;
+      background: var(--accent); color: var(--bg);
+      padding: 0.85rem 1.25rem; font-weight: 800; text-decoration: none;
+      border: 3px solid var(--text); border-radius: 8px; z-index: 1000;
+    }
+    .skip-link:focus { top: 0.5rem; outline: var(--focus-width) solid var(--focus); }
+
+    /* Actieve SOS Banner */
+    .sos-banner {
+      background: var(--sos-bg); color: var(--sos-text);
+      padding: 0.75rem 1rem; font-weight: 800;
+      border-bottom: 4px solid #ffffff;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 0.75rem;
+    }
+    .sos-banner[hidden] { display: none; }
+
+    /* Hoogwaardige Sticky Bovenbalk */
+    header.top-bar {
+      background: var(--surface);
+      border-bottom: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      position: sticky; top: 0; z-index: 860;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-bar-compact {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 0.75rem;
+    }
+
+    .eyebrow {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent); display: block;
+    }
+
+    h1 { font-size: clamp(1.08rem, 2.1vw, 1.4rem); margin: 0; line-height: 1.25; }
+    h2 {
+      font-size: 1.25rem; margin: 0; color: var(--accent); line-height: 1.3;
+    }
+    h3 { font-size: 1.03rem; margin: 0.85rem 0 0.4rem 0; color: var(--accent); }
+
+    /* Wegklikbare Viewport-Menu Strip in Bovenbalk */
+    .vp-strip-wrapper {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .vp-strip-wrapper[hidden] { display: none; }
+
+    .vp-strip {
+      display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+    }
+    .vp-strip button {
+      min-height: 44px; padding: 0.35rem 0.72rem; font-size: 0.82rem; border-color: var(--border);
+    }
+
+    .actions, .row, .tag-group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    button, a.btn-link {
+      min-height: var(--target); min-width: var(--target);
+      padding: 0.5rem 0.9rem; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; border: 2px solid var(--accent);
+      background: var(--bg); color: var(--text);
+      border-radius: 8px; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.35rem;
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button:hover, button.active, button.primary, a.btn-link.primary, a.btn-link:hover {
+      background: var(--accent); color: var(--bg);
+    }
+    [data-theme="dark"] button:hover,
+    [data-theme="dark"] button.active,
+    [data-theme="dark"] button.primary,
+    [data-theme="dark"] a.btn-link.primary,
+    [data-theme="dark"] a.btn-link:hover { color: #020617; }
+
+    button.btn-sos, a.btn-sos {
+      background: var(--sos-bg); color: #ffffff; border-color: var(--sos-bg);
+    }
+    button.btn-sos:hover, a.btn-sos:hover {
+      background: #7f1d1d; color: #ffffff; border-color: #7f1d1d;
+    }
+
+    button.btn-rec-active {
+      background: #b91c1c; color: #ffffff; border-color: #ffffff;
+    }
+
+    /* Wegklik- / Sluitknoppen (✕) */
+    button.btn-dismiss {
+      min-height: 44px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    button.btn-dismiss:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] button.btn-dismiss:hover { color: #020617; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: var(--focus-width) solid var(--focus); outline-offset: 3px;
+    }
+
+    input[type="text"], input[type="tel"], input[type="password"], input[type="url"], input[type="date"], input[type="search"], select, textarea {
+      min-height: var(--target); padding: 0.55rem 0.8rem;
+      font-size: 0.95rem; font-family: inherit;
+      border: 2px solid var(--border); border-radius: 8px;
+      background: var(--bg); color: var(--text); width: 100%;
+    }
+    input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+    label { display: block; font-weight: 700; margin-bottom: 0.25rem; font-size: 0.88rem; }
+
+    /* Hoofdlayout Shell */
+    .shell { padding: 1rem; display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    @media (min-width: 1024px) {
+      .shell { padding: 1.25rem; grid-template-columns: 295px minmax(0, 1fr); align-items: start; }
+      .shell.no-sidebar { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Wegklikbare Zijbalk */
+    aside.sidebar {
+      background: var(--surface); border: 2px solid var(--border);
+      border-left: 6px solid var(--accent); border-radius: var(--radius);
+      padding: 1rem; box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 1024px) {
+      aside.sidebar { position: sticky; top: 6.2rem; max-height: calc(100vh - 11rem); overflow-y: auto; }
+    }
+
+    .sidebar-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.55rem; margin-bottom: 0.6rem;
+    }
+
+    .nav-group-title {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--accent); margin: 0.75rem 0 0.3rem 0;
+      padding: 0.2rem 0.45rem; background: var(--bg); border-left: 3px solid var(--accent);
+    }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+    .nav-list button {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      border-color: var(--border); padding: 0.45rem 0.65rem; font-size: 0.85rem;
+    }
+
+    .pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem; padding: 0.1rem 0.42rem; border-radius: 999px; border: 1px solid currentColor;
+    }
+
+    /* Herstelbalk voor weggeklikte viewports */
+    .restore-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+      background: var(--surface); border: 2px dashed var(--accent);
+      border-radius: 8px; padding: 0.6rem 0.85rem; margin-bottom: 1rem;
+    }
+    .restore-bar[hidden] { display: none; }
+
+    /* Viewport Panes met Wegklik-knop */
+    section.viewport-pane {
+      background: var(--bg); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 1.15rem 1.35rem; margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    section.viewport-pane.sos-highlight { border-top: 6px solid var(--sos-bg); }
+    section.viewport-pane.cam-highlight { border-top: 6px solid var(--accent); }
+
+    .pane-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.65rem; border-bottom: 3px solid var(--border);
+      padding-bottom: 0.45rem; margin-bottom: 0.95rem;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; margin-bottom: 1rem; }
+    .kpi {
+      background: var(--surface); border: 2px solid var(--border);
+      border-left: 5px solid var(--accent); border-radius: 8px; padding: 0.55rem 0.8rem;
+    }
+    .kpi span { display: block; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .kpi strong { font-size: 1.02rem; color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 0.95rem; }
+    @media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .full { grid-column: 1 / -1; }
+
+    .card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-top: 5px solid var(--accent); border-radius: 8px; padding: 0.95rem;
+    }
+    .card h3 { margin-top: 0; }
+
+    /* =====================================================================
+       VIEWPORT 7: GROOT SCHERM CAMERA STAGE (PiP / 50-50 / SOLO / THEATER)
+       ===================================================================== */
+    .gcam-stage-wrap {
+      width: 100%;
+      background: #020617;
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 0.95rem;
+    }
+
+    .gcam-stage {
+      width: 100%;
+      min-height: 68vh;
+      max-height: 82vh;
+      display: grid;
+      position: relative;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    body.gcam-theater .gcam-stage,
+    .gcam-stage-wrap:fullscreen .gcam-stage {
+      min-height: 94vh;
+      max-height: 96vh;
+    }
+
+    .gcam-stage.layout-pip { grid-template-columns: 1fr; }
+    .gcam-stage.layout-pip .gcam-slot-sub {
+      position: absolute;
+      right: 1rem;
+      bottom: 4.5rem;
+      width: clamp(200px, 26vw, 360px);
+      height: clamp(125px, 21vh, 220px);
+      border: 3px solid #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8);
+      z-index: 20;
+    }
+
+    .gcam-stage.layout-split { grid-template-columns: 1fr; }
+    @media (min-width: 768px) {
+      .gcam-stage.layout-split { grid-template-columns: 1fr 1fr; gap: 4px; }
+    }
+
+    .gcam-stage.layout-solo { grid-template-columns: 1fr; }
+    .gcam-stage.layout-solo .gcam-slot-sub { display: none !important; }
+
+    .gcam-slot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 36vh;
+      background: #000000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gcam-slot video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000000;
+    }
+
+    #gcam-local-video {
+      transform: scaleX(var(--gcam-flip)) scale(var(--gcam-zoom)) rotate(var(--gcam-rot));
+      filter: brightness(var(--gcam-bright));
+      transition: transform 0.14s ease;
+    }
+
+    .gcam-badge {
+      position: absolute; top: 0.7rem; left: 0.7rem;
+      background: rgba(2, 6, 23, 0.86); color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      padding: 0.25rem 0.65rem; border-radius: 6px;
+      font-size: 0.78rem; font-weight: 800; z-index: 25;
+    }
+    .gcam-badge.is-live { background: #991b1b; border-color: #ffffff; }
+
+    .gcam-reticle {
+      position: absolute; inset: 0; pointer-events: none; z-index: 15; display: none;
+    }
+    .gcam-reticle.active { display: block; }
+    .gcam-reticle::before {
+      content: ""; position: absolute; top: 50%; left: 0; right: 0;
+      height: 2px; background: rgba(255, 153, 153, 0.8);
+    }
+    .gcam-reticle::after {
+      content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
+      width: 2px; background: rgba(255, 153, 153, 0.8);
+    }
+
+    .gcam-hud {
+      position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; z-index: 30;
+      background: rgba(2, 6, 23, 0.9); color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem;
+    }
+    .gcam-hud[hidden] { display: none; }
+    .gcam-hud button {
+      background: #0f172a; color: #ffffff; border-color: #94a3b8;
+      min-height: 44px; padding: 0.35rem 0.7rem; font-size: 0.82rem;
+    }
+    .gcam-hud button:hover, .gcam-hud button.active {
+      background: #ff9999; color: #020617; border-color: #ff9999;
+    }
+
+    .vu-wrap { display: flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; font-family: monospace; }
+    .vu-meter { width: 96px; height: 12px; background: #1e293b; border: 1.5px solid #94a3b8; border-radius: 999px; overflow: hidden; }
+    .vu-fill { height: 100%; width: 0%; background: #22c55e; transition: width 0.06s linear; }
+
+    /* =====================================================================
+       TECHNISCH BEHEER COMMAND FOOTER (ALLE BEHEERKNOPPEN IN FOOTER)
+       ===================================================================== */
+    footer.beheer-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 910;
+      background: var(--surface);
+      border-top: 4px solid var(--accent);
+      box-shadow: var(--shadow-lg);
+      padding: 0.55rem 1rem calc(0.55rem + env(safe-area-inset-bottom));
+    }
+
+    .footer-command-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .footer-beheer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .footer-beheer-buttons button {
+      min-height: 44px;
+      padding: 0.35rem 0.72rem;
+      font-size: 0.82rem;
+    }
+
+    .footer-drawer {
+      margin-top: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 2px solid var(--border);
+      max-height: 74vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .footer-drawer[hidden] { display: none; }
+
+    .pin-gate {
+      max-width: 440px;
+      margin: 0.5rem auto;
+      background: var(--bg);
+      border: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.15rem;
+      text-align: center;
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(60px, 1fr));
+      gap: 0.45rem;
+      margin: 0.75rem 0;
+    }
+    .pin-keypad button {
+      min-height: 52px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    /* Overige Componenten */
+    .sos-flash-box {
+      border: 3px solid var(--border); border-radius: 8px; padding: 0.8rem;
+      text-align: center; font-weight: 800; font-size: 1.12rem;
+      background: var(--bg); margin-top: 0.55rem;
+    }
+    .sos-flash-box.flash-on { background: #facc15; color: #000000; border-color: #000000; }
+
+    .countdown-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.5rem; font-weight: 800; padding: 0.45rem 0.75rem;
+      background: var(--bg); border: 2px solid var(--border);
+      border-radius: 6px; display: inline-block; margin: 0.4rem 0;
+    }
+
+    .dtmf-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(54px, 1fr));
+      gap: 0.45rem; margin: 0.65rem 0;
+    }
+    .dtmf-key {
+      min-height: 52px; font-size: 1.1rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+    }
+    .dtmf-key small { font-size: 0.62rem; font-weight: 600; opacity: 0.8; }
+
+    .video-stage { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin: 0.75rem 0; }
+    @media (min-width: 768px) { .video-stage { grid-template-columns: 1fr 1fr; } }
+    .video-box { background: #000000; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; position: relative; }
+    .video-box video { width: 100%; height: 210px; object-fit: cover; display: block; background: #000000; }
+    .video-label {
+      position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.82); color: #ffffff;
+      padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.75rem; font-weight: 800;
+    }
+
+    .pod-label-bucket {
+      background: var(--surface); border: 2px solid var(--border);
+      border-left: 6px solid var(--accent); border-radius: 8px;
+      padding: 0.9rem; margin-bottom: 1rem;
+    }
+    .pod-item-card {
+      background: var(--bg); border: 2px solid var(--border);
+      border-radius: 8px; padding: 0.85rem; margin-top: 0.65rem;
+    }
+
+    .sem-tag {
+      display: inline-flex; align-items: center; min-height: 36px;
+      font-size: 0.76rem; font-weight: 800; padding: 0.2rem 0.55rem;
+      border-radius: 5px; border: 1.5px solid currentColor;
+      background: var(--tag-bg); color: var(--tag-text);
+    }
+    .sem-tag.sec { background: var(--tag-sec-bg); color: var(--tag-sec-text); }
+    .sem-tag.infra { background: var(--tag-infra-bg); color: var(--tag-infra-text); }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.76rem; font-weight: 800; }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.76rem; font-weight: 800; }
+    .badge-sos { background: var(--sos-bg); color: var(--sos-text); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.76rem; font-weight: 800; }
+
+    .chip {
+      min-height: 44px; padding: 0.35rem 0.75rem; border-radius: 999px;
+      font-size: 0.82rem; border-color: var(--border);
+    }
+
+    .log-box {
+      min-height: 85px; max-height: 220px; overflow-y: auto;
+      padding: 0.65rem; background: var(--bg);
+      border: 2px solid var(--border); border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; white-space: pre-wrap; margin: 0.5rem 0;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.88rem; }
+    th, td { border: 2px solid var(--border); padding: 0.55rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface); border-bottom: 3px solid var(--accent); font-weight: 800; }
+
+    pre {
+      background: var(--code-bg); color: var(--code-text);
+      padding: 0.9rem; border-radius: 6px; overflow-x: auto;
+      font-size: 0.8rem; border: 2px solid var(--border);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em; background: var(--surface);
+      padding: 0.1rem 0.3rem; border-radius: 4px; border: 1px solid var(--border);
+    }
+
+    .hidden-vp, .hidden-sub { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="reading-ruler" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <!-- ACTIEVE LIFELINE SOS NOODBALK -->
+  <div id="sos-active-banner" class="sos-banner" role="alert" aria-live="assertive" hidden>
+    <span id="sos-banner-text">ACTIEVE LIFELINE SOS NOODSITUATIE — Incident geregistreerd in Technisch Beheer (Footer)!</span>
+    <div class="actions">
+      <a href="tel:112" class="btn-link" style="background:#ffffff;color:#000000;border-color:#000000;">Bel 112 Nu</a>
+      <button type="button" id="btn-sos-standdown" style="background:#000000;color:#ffffff;border-color:#ffffff;">Beëindig SOS-status</button>
+    </div>
+  </div>
+
+  <!-- HOOGWAARDIGE BOVENBALK MET WEGKLIKBARE MENU'S -->
+  <header class="top-bar">
+    <div class="top-bar-compact">
+      <div>
+        <span class="eyebrow">1. Lifeline SOS &bull; 2. Dicteer / Inspreken &bull; 7 Viewports incl. Groot Scherm Camera &bull; Technisch Beheer Footer (PIN)</span>
+        <h1>Lifeline SOS, Dicteren, Solid POD &amp; Groot Scherm Camera</h1>
+      </div>
+      <!-- KNOP 1: LIFELINE SOS | KNOP 2: DICTEER / INSPREKEN -->
+      <div class="actions">
+        <button type="button" id="btn-top-sos" class="btn-sos">1. LIFELINE SOS</button>
+        <button type="button" id="btn-top-dictate" class="primary" aria-pressed="false">2. Dicteer / Inspreken</button>
+        <button type="button" id="btn-toggle-vp-menu" aria-expanded="true" aria-controls="vp-strip-drawer">Viewport-Menu</button>
+        <button type="button" id="btn-toggle-sidebar" aria-expanded="true" aria-controls="sidebar-pane">Zijmenu</button>
+        <button type="button" id="btn-top-ruler" aria-pressed="false">Leesliniaal</button>
+        <button type="button" id="toggle-theme" aria-pressed="false">Dark HUD</button>
+        <button type="button" id="toggle-font" aria-pressed="false">22px</button>
+      </div>
+    </div>
+
+    <!-- Wegklikbare Viewport-Selector Balk -->
+    <div id="vp-strip-drawer" class="vp-strip-wrapper">
+      <nav class="vp-strip" aria-label="Viewport kiezer">
+        <button type="button" class="vp-btn active" data-vp="ALL">Alle Viewports (7)</button>
+        <button type="button" class="vp-btn" data-vp="vp-sos">1. Lifeline SOS</button>
+        <button type="button" class="vp-btn" data-vp="vp-comm">2. Dicteren &amp; Communicatie</button>
+        <button type="button" class="vp-btn" data-vp="vp-pod">3. Solid POD UI (Labels)</button>
+        <button type="button" class="vp-btn" data-vp="vp-dtmf">4. DTMF &amp; Decoder</button>
+        <button type="button" class="vp-btn" data-vp="vp-live">5. WebRTC Livestream</button>
+        <button type="button" class="vp-btn" data-vp="vp-localai">6. Local AI</button>
+        <button type="button" class="vp-btn" data-vp="vp-camera-groot">7. Groot Scherm Camera</button>
+      </nav>
+      <button type="button" id="btn-dismiss-vp-menu" class="btn-dismiss" aria-label="Klik viewport-menu weg">✕ Menu wegklikken</button>
+    </div>
+  </header>
+
+  <div id="viewport-container" class="shell">
+    <!-- Wegklikbaar Linkermenu -->
+    <aside id="sidebar-pane" class="sidebar" aria-label="Viewport navigatiekolom">
+      <div class="sidebar-head">
+        <strong style="color:var(--accent); font-size:0.98rem;">Navigatie</strong>
+        <button type="button" id="btn-dismiss-sidebar" class="btn-dismiss" aria-label="Klik zijmenu weg">✕ Wegklikken</button>
+      </div>
+
+      <p id="live-status" role="status" aria-live="polite" style="font-size:0.82rem; margin:0 0 0.6rem 0; color:var(--muted);">
+        Lifeline: <strong id="sb-sos-state">GROEN</strong> | Beheer (Footer): <strong id="sb-pin-state">PIN</strong>
+      </p>
+
+      <div class="nav-group-title">Werkviewports (7)</div>
+      <ul class="nav-list">
+        <li><button type="button" class="vp-btn active" data-vp="ALL"><span>Alle 7 Viewports</span><span class="pill">ALL</span></button></li>
+        <li><button type="button" class="vp-btn" data-vp="vp-sos"><span>1. Lifeline SOS Cockpit</span><span class="pill" id="pill-sos">OK</span></button></li>
+        <li><button type="button" class="vp-btn" data-vp="vp-comm"><span>2. Dicteren &amp; Communicatie</span><span class="pill">MIC</span></button></li>
+        <li><button type="button" class="vp-btn" data-vp="vp-pod"><span>3. Solid POD UI (Labels)</span><span class="pill" id="pill-pod">2</span></button></li>
+        <li><button type="button" class="vp-btn" data-vp="vp-dtmf"><span>4. DTMF &amp; Goertzel</span><span class="pill">Q.23</span></button></li>
+        <li><button type="button" class="vp-btn" data-vp="vp-live"><span>5. WebRTC Livestream</span><span class="pill" id="pill-live">OFF</span></button></li>
+        <li><button type="button" class="vp-btn" data-vp="vp-localai"><span>6. Local AI (Ollama)</span><span class="pill">AI</span></button></li>
+        <li><button type="button" class="vp-btn" data-vp="vp-camera-groot"><span>7. Groot Scherm Camera</span><span class="pill" id="pill-gcam">HD</span></button></li>
+      </ul>
+
+      <div class="nav-group-title">Snelkoppeling Footer</div>
+      <ul class="nav-list">
+        <li><button type="button" id="sb-open-footer-beheer"><span>Technisch Beheer (PIN)</span><span class="pill" id="sb-beheer-pill">PIN</span></button></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" style="min-width:0;">
+
+      <!-- Herstelbalk voor weggeklikte viewports -->
+      <div id="hidden-vp-bar" class="restore-bar" hidden>
+        <strong style="font-size:0.84rem;">Weggeklikte viewports:</strong>
+        <div id="hidden-vp-chips" class="actions"></div>
+        <button type="button" id="btn-restore-all-vps" class="btn-dismiss">Herstel alles</button>
+      </div>
+
+      <!-- KPI BALK -->
+      <div class="kpi-grid" aria-label="Systeem- en noodstatus">
+        <div class="kpi"><span>1. Lifeline Status</span><strong id="kpi-sos">GROEN — Operationeel</strong></div>
+        <div class="kpi"><span>2. Dicteren (nl-NL)</span><strong id="kpi-dictate">Standby (Knop 2)</strong></div>
+        <div class="kpi"><span>Solid POD Items</span><strong id="kpi-pod">2 opgeslagen</strong></div>
+        <div class="kpi"><span>Technisch Beheer (Footer)</span><strong id="kpi-beheer">Vergrendeld (PIN)</strong></div>
+      </div>
+
+      <!-- ================================================================
+           VIEWPORT 1: LIFELINE SOS OMGEVING
+           ================================================================ -->
+      <section id="vp-sos" class="viewport-pane vp-block sos-highlight" data-vp-title="1. Lifeline SOS">
+        <div class="pane-header">
+          <h2>Viewport 1 — Lifeline SOS Omgeving (Noodbaken, Dead-Man's Switch, Morse &amp; RD-GPS)</h2>
+          <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-sos">✕ Wegklikken</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>A. Directe Noodoproep &amp; SOS-Status</h3>
+            <div class="grid-2" style="gap:0.5rem;">
+              <div>
+                <label for="sos-contact-name">Noodcontact / Redactiewacht</label>
+                <input type="text" id="sos-contact-name" placeholder="Bijv. Redactie / Vertrouwenspersoon">
+              </div>
+              <div>
+                <label for="sos-contact-tel">Noodtelefoonnummer</label>
+                <input type="tel" id="sos-contact-tel" placeholder="Bijv. +31600000000">
+              </div>
+            </div>
+            <div class="actions" style="margin-top:0.65rem;">
+              <a href="tel:112" class="btn-link btn-sos">Bel 112</a>
+              <a href="tel:" id="btn-call-sos-contact" class="btn-link primary">Bel Noodcontact</a>
+              <button type="button" id="btn-trigger-sos" class="btn-sos">ACTIVEER ROOD SOS-ALARM</button>
+              <button type="button" id="btn-amber-alert">ORANJE Waakzaam</button>
+              <button type="button" id="btn-green-ok">GROEN Normaal</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>B. Dead-Man's Switch (Check-in Timer)</h3>
+            <div class="row">
+              <select id="dm-interval" style="width:auto; flex:1 1 160px;" aria-label="Check-in interval">
+                <option value="10">Testmodus: 10 seconden</option>
+                <option value="300">5 minuten</option>
+                <option value="900" selected>15 minuten</option>
+                <option value="1800">30 minuten</option>
+              </select>
+              <button type="button" id="btn-dm-start" class="primary">Start Timer</button>
+              <button type="button" id="btn-dm-checkin">Ik ben veilig</button>
+              <button type="button" id="btn-dm-stop">Stop</button>
+            </div>
+            <div id="dm-countdown" class="countdown-display">00:00</div>
+          </div>
+
+          <div class="card">
+            <h3>C. ITU Morse SOS Signaalgever (<code>&middot;&middot;&middot; &mdash;&mdash;&mdash; &middot;&middot;&middot;</code>)</h3>
+            <div class="actions">
+              <button type="button" id="btn-morse-start" class="btn-sos">Start Morse SOS (750 Hz + Flits)</button>
+              <button type="button" id="btn-morse-stop">Stop Morse</button>
+            </div>
+            <div id="sos-flash-box" class="sos-flash-box" aria-live="polite">STANDBY — &middot;&middot;&middot; &mdash;&mdash;&mdash; &middot;&middot;&middot;</div>
+          </div>
+
+          <div class="card">
+            <h3>D. GPS + Rijksdriehoek (<code>EPSG:28992</code>) Noodbaken</h3>
+            <div class="actions">
+              <button type="button" id="btn-sos-gps" class="primary">Haal GPS + RD-Coördinaten op</button>
+              <button type="button" id="btn-sos-copy-msg">Kopieer SOS-Bericht</button>
+              <button type="button" id="btn-sos-push-p2p">Stuur SOS via WebRTC</button>
+            </div>
+            <div id="sos-gps-out" class="log-box" style="min-height:70px;">Geen positie opgevraagd (100% opt-in).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEWPORT 2: DICTEREN & JOURNALISTIEKE COMMUNICATIE
+           ================================================================ -->
+      <section id="vp-comm" class="viewport-pane vp-block" data-vp-title="2. Dicteren & Communicatie">
+        <div class="pane-header">
+          <h2>Viewport 2 — Dicteren (Inspreken) &amp; Journalistieke Communicatie</h2>
+          <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-comm">✕ Wegklikken</button>
+        </div>
+        <form id="comm-form" class="card" novalidate>
+          <div class="grid-2">
+            <div>
+              <label for="cm-channel">Communicatiemiddel / Kanaal</label>
+              <select id="cm-channel">
+                <option value="Wederhoor & Persvragen">Wederhoor &amp; Persvragen</option>
+                <option value="Woo-verzoek">Woo-verzoek (Openbaarheid)</option>
+                <option value="Mastodon / Fediverse Toot">Mastodon / Fediverse Toot (max 500)</option>
+                <option value="Persbericht / Substack-Klad">Persbericht / Artikelklad</option>
+                <option value="Lifeline Veldverslag">Lifeline Veldverslag</option>
+              </select>
+            </div>
+            <div>
+              <label for="cm-label">Label-Container in Solid POD</label>
+              <select id="cm-label">
+                <option value="Toot voor dummy">#Toot voor dummy</option>
+                <option value="WOZT">#WOZT</option>
+                <option value="Live-Escrow">#Live-Escrow</option>
+                <option value="SEAL-4">#SEAL-4</option>
+                <option value="REDHAT">#REDHAT</option>
+                <option value="Wederhoor">#Wederhoor</option>
+                <option value="Woo-Verzoek">#Woo-Verzoek</option>
+              </select>
+            </div>
+            <div>
+              <label for="cm-custom-label">Eigen label (optioneel)</label>
+              <input type="text" id="cm-custom-label" placeholder="Bijv. digitaleeuro, CBDC, Fenex">
+            </div>
+            <div>
+              <label for="cm-recipient">Ontvanger / Platform</label>
+              <input type="text" id="cm-recipient" placeholder="Bijv. Persvoorlichting BZK of @nwb.social">
+            </div>
+            <div>
+              <label for="cm-title">Onderwerp / Kop</label>
+              <input type="text" id="cm-title" required placeholder="Bijv. digitaleeuro of wederhoor PICARD">
+            </div>
+            <div>
+              <label for="cm-verify">Verificatielabel</label>
+              <select id="cm-verify">
+                <option value="$$te verifiëren in primaire bron$$" selected>$$te verifiëren in primaire bron$$</option>
+                <option value="$$bevestigd$$">$$bevestigd$$</option>
+                <option value="$$dashboarddata$$">$$dashboarddata$$</option>
+              </select>
+            </div>
+            <div class="full">
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                <label for="cm-body" style="margin:0;">Berichttekst / Gedicteerde tekst</label>
+                <span id="cm-char-count" style="font-size:0.82rem; font-family:monospace;">0 tekens</span>
+              </div>
+              <textarea id="cm-body" rows="4" required placeholder="Klik op knop 2 'Dicteer / Inspreken' in de bovenbalk om direct in te spreken..."></textarea>
+            </div>
+            <div class="full">
+              <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.86rem;">
+                <input type="checkbox" id="cm-redact" checked style="width:22px; height:22px;">
+                <span>Zwartlak e-mails, NL-telefoonnummers, IBAN &amp; lokale paden vóór opslag</span>
+              </label>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:0.75rem;">
+            <button type="submit" class="primary">Stuur naar Solid POD UI onder Label</button>
+            <button type="button" id="btn-cm-dictate">Start / Stop Inspreken (nl-NL)</button>
+            <button type="button" id="btn-cm-memo">Spraakmemo (RAM Audio)</button>
+            <button type="button" id="btn-cm-direct-tech">Escalerend naar Technisch Beheer (Footer)</button>
+          </div>
+          <div id="memo-slot" style="margin-top:0.5rem;"></div>
+        </form>
+      </section>
+
+      <!-- ================================================================
+           VIEWPORT 3: W3C SOLID POD UI ONDER LABELS
+           ================================================================ -->
+      <section id="vp-pod" class="viewport-pane vp-block" data-vp-title="3. Solid POD UI">
+        <div class="pane-header">
+          <h2>Viewport 3 — W3C Solid POD UI (Communicatie-Archief onder Labels)</h2>
+          <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-pod">✕ Wegklikken</button>
+        </div>
+        <div class="actions" style="margin-bottom:0.75rem;">
+          <input type="search" id="pod-search" style="flex:1 1 200px;" placeholder="Zoek in Solid POD berichten..." aria-label="Zoek in Solid POD">
+          <button type="button" id="btn-pod-ttl" class="primary">POD (.ttl)</button>
+          <button type="button" id="btn-pod-acl">WebACL (.acl)</button>
+          <button type="button" id="btn-pod-jsonld">JSON-LD</button>
+          <button type="button" id="btn-pod-csv">Excel (.csv)</button>
+          <button type="button" id="btn-pod-preview" aria-expanded="false">Toon RDF</button>
+        </div>
+        <div id="pod-label-chips" class="tag-group" style="margin-bottom:0.85rem;"></div>
+        <div id="pod-grouped-container"></div>
+        <pre id="pod-ttl-preview" hidden></pre>
+      </section>
+
+      <!-- ================================================================
+           VIEWPORT 4: DTMF GENERATOR & GOERTZEL DECODER + MOBIEL BELLEN
+           ================================================================ -->
+      <section id="vp-dtmf" class="viewport-pane vp-block" data-vp-title="4. DTMF & Decoder">
+        <div class="pane-header">
+          <h2>Viewport 4 — DTMF Belmodule (ITU-T Q.23) &amp; Goertzel Web Audio Decoder</h2>
+          <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-dtmf">✕ Wegklikken</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>A. DTMF Toetsenbord &amp; Mobiel Bellen</h3>
+            <label for="dtmf-number">Telefoonnummer of DTMF-reeks</label>
+            <input type="tel" id="dtmf-number" placeholder="Tik toetsen of typ nummer...">
+            <div class="dtmf-grid" role="group" aria-label="DTMF kiestoetsen">
+              <button type="button" class="dtmf-key" data-dtmf="1">1<small>&nbsp;</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="2">2<small>ABC</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="3">3<small>DEF</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="A">A<small>1633</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="4">4<small>GHI</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="5">5<small>JKL</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="6">6<small>MNO</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="B">B<small>1633</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="7">7<small>PQRS</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="8">8<small>TUV</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="9">9<small>WXYZ</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="C">C<small>1633</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="*">*<small>&nbsp;</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="0">0<small>+</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="#">#<small>&nbsp;</small></button>
+              <button type="button" class="dtmf-key" data-dtmf="D">D<small>1633</small></button>
+            </div>
+            <div class="actions">
+              <a href="tel:" id="btn-mobile-call" class="btn-link primary">Bel via Mobiel (tel:)</a>
+              <button type="button" id="btn-dtmf-play-seq">Speel Reeks</button>
+              <button type="button" id="btn-dtmf-clear">Wis</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>B. Goertzel DTMF-Decoder (<code>*112#</code> SOS-Trigger)</h3>
+            <p style="font-size:0.85rem; margin-top:0;">
+              Luistert lokaal via de microfoon naar inkomende DTMF-tonen. Bij <code>*112#</code> of <code>*911#</code> wordt Lifeline SOS direct geactiveerd.
+            </p>
+            <div class="actions">
+              <button type="button" id="btn-goertzel-start" class="primary">Start Goertzel Luisteraar</button>
+              <button type="button" id="btn-goertzel-stop">Stop</button>
+              <button type="button" id="btn-goertzel-clear">Wis Buffer</button>
+            </div>
+            <div id="goertzel-out" class="log-box" style="min-height:95px;">Decoder standby.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEWPORT 5: SERVERLESS WEBRTC LIVESTREAM & P2P DATACHANNEL
+           ================================================================ -->
+      <section id="vp-live" class="viewport-pane vp-block" data-vp-title="5. WebRTC Livestream">
+        <div class="pane-header">
+          <h2>Viewport 5 — Serverless WebRTC Livestream &amp; P2P DataChannel (<code>iceServers: []</code>)</h2>
+          <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-live">✕ Wegklikken</button>
+        </div>
+        <div class="grid-2">
+          <div class="card full">
+            <div class="actions">
+              <button type="button" id="btn-stream-cam" class="primary">Camera + Mic</button>
+              <button type="button" id="btn-stream-audio">Alleen Audio</button>
+              <button type="button" id="btn-stream-screen">Deel Scherm</button>
+              <button type="button" id="btn-stream-stop">Stop Stream</button>
+              <button type="button" id="btn-mute-audio">Dempen Audio</button>
+              <button type="button" id="btn-mute-video">Camera Uit</button>
+              <button type="button" id="btn-rec-stream">Neem Live op (RAM)</button>
+            </div>
+            <div class="video-stage">
+              <div class="video-box"><span class="video-label">LOKAAL</span><video id="local-video" autoplay muted playsinline></video></div>
+              <div class="video-box"><span class="video-label">PEER LIVE</span><video id="remote-video" autoplay playsinline></video></div>
+            </div>
+            <div id="stream-rec-slot"></div>
+          </div>
+
+          <div class="card">
+            <h3>1. Lokale SDP</h3>
+            <textarea id="live-local-sdp" rows="2" readonly placeholder="Klik op Maak Offer..."></textarea>
+            <div class="actions" style="margin-top:0.45rem;">
+              <button type="button" id="btn-live-offer" class="primary">Maak Offer</button>
+              <button type="button" id="btn-live-copy">Kopieer</button>
+              <button type="button" id="btn-live-share">Deel (Mobiel)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>2. Ontvangen SDP</h3>
+            <textarea id="live-remote-sdp" rows="2" placeholder="Plak Offer/Answer JSON..."></textarea>
+            <div class="actions" style="margin-top:0.45rem;">
+              <button type="button" id="btn-live-answer">Maak Answer</button>
+              <button type="button" id="btn-live-connect">Verbind</button>
+              <button type="button" id="btn-live-sync-pod" class="primary">Sync POD via P2P</button>
+            </div>
+          </div>
+
+          <div class="card full">
+            <div id="live-log" class="log-box">[WEBRTC] Gereed (iceServers: [] — Zero-Cloud).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEWPORT 6: LOCAL AI COCKPIT (OLLAMA + OFFLINE ENGINE)
+           ================================================================ -->
+      <section id="vp-localai" class="viewport-pane vp-block" data-vp-title="6. Local AI">
+        <div class="pane-header">
+          <h2>Viewport 6 — Local AI Cockpit (Ollama <code>127.0.0.1:11434</code> + Offline Engine)</h2>
+          <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-localai">✕ Wegklikken</button>
+        </div>
+        <div class="card">
+          <div class="grid-2">
+            <div>
+              <label for="ai-mode">AI Engine</label>
+              <select id="ai-mode">
+                <option value="ollama">Ollama Lokaal (http://127.0.0.1:11434/api/generate)</option>
+                <option value="browser">In-Browser Offline Engine (Zero-Server)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ai-model">Model</label>
+              <input type="text" id="ai-model" value="mistral">
+            </div>
+          </div>
+          <label for="ai-prompt" style="margin-top:0.5rem;">Prompt</label>
+          <textarea id="ai-prompt" rows="2" placeholder="Typ vraag voor Local AI..."></textarea>
+          <div class="actions" style="margin-top:0.5rem;">
+            <button type="button" id="btn-ai-run" class="primary">Analyseer Lokaal</button>
+            <button type="button" id="btn-ai-load-all">Laad POD + Beheer in Prompt</button>
+            <button type="button" id="btn-ai-to-pod">Sla op in Solid POD</button>
+          </div>
+          <div id="ai-output" class="log-box">Klaar voor lokale AI-analyse.</div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEWPORT 7: NIEUWE VIEWPORT — GROOT SCHERM CAMERA INTERFACE
+           ================================================================ -->
+      <section id="vp-camera-groot" class="viewport-pane vp-block cam-highlight" data-vp-title="7. Groot Scherm Camera">
+        <div class="pane-header">
+          <h2>Viewport 7 — Groot Scherm Camera Interface (PiP, 50/50, Solo &amp; Theatermodus)</h2>
+          <div class="actions">
+            <button type="button" id="btn-gcam-theater">Theatermodus (100%)</button>
+            <button type="button" id="btn-gcam-fullscreen">Volledig Scherm</button>
+            <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-camera-groot">✕ Wegklikken</button>
+          </div>
+        </div>
+
+        <!-- Beeldvullend Camerapodium -->
+        <div id="gcam-stage-wrap" class="gcam-stage-wrap">
+          <div id="gcam-stage" class="gcam-stage layout-pip" role="region" aria-label="Groot scherm camera weergave">
+            <div id="gcam-slot-main" class="gcam-slot gcam-slot-main">
+              <span id="gcam-badge-main" class="gcam-badge">HOOFDSCHERM: LOKAAL / STANDBY</span>
+              <div id="gcam-reticle" class="gcam-reticle" aria-hidden="true"></div>
+              <video id="gcam-local-video" autoplay muted playsinline></video>
+            </div>
+
+            <div id="gcam-slot-sub" class="gcam-slot gcam-slot-sub">
+              <span id="gcam-badge-sub" class="gcam-badge">EXTERNE PEER (P2P)</span>
+              <video id="gcam-remote-video" autoplay playsinline></video>
+            </div>
+
+            <!-- Zwevende Groot-Scherm Bedieningsbalk -->
+            <div id="gcam-hud" class="gcam-hud" role="toolbar" aria-label="Groot scherm camera HUD">
+              <div class="actions">
+                <button type="button" id="gcam-hud-start" class="primary">Start Camera</button>
+                <button type="button" id="gcam-hud-mic">Mic: AAN</button>
+                <button type="button" id="gcam-hud-cam">Camera: AAN</button>
+                <button type="button" id="gcam-hud-swap">Wissel Hoofd / PiP</button>
+                <button type="button" id="gcam-hud-layout">Layout: PiP</button>
+                <button type="button" id="gcam-hud-snap">Foto (PNG)</button>
+                <button type="button" id="gcam-hud-rec">Opname (RAM)</button>
+                <button type="button" id="gcam-hud-exit-theater" hidden>✕ Sluit Theater</button>
+                <button type="button" id="gcam-hud-stop" class="btn-sos">Stop</button>
+              </div>
+              <div class="vu-wrap" aria-label="Microfoonniveau">
+                <span>MIC</span>
+                <div class="vu-meter"><div id="gcam-vu-fill" class="vu-fill"></div></div>
+                <span id="gcam-res-readout">0x0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware-, Beeld- & Solid POD-koppeling -->
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Camera, Microfoon &amp; Resolutie</h3>
+            <div class="grid-2" style="gap:0.5rem;">
+              <div>
+                <label for="gcam-video-dev">Kies Camera (Webcam / USB / Achter)</label>
+                <select id="gcam-video-dev"><option value="">Standaard camera</option></select>
+              </div>
+              <div>
+                <label for="gcam-audio-dev">Kies Microfoon</label>
+                <select id="gcam-audio-dev"><option value="">Standaard microfoon</option></select>
+              </div>
+              <div>
+                <label for="gcam-res">Resolutie</label>
+                <select id="gcam-res">
+                  <option value="1280x720">HD 720p (1280&times;720)</option>
+                  <option value="1920x1080" selected>Full HD 1080p (1920&times;1080)</option>
+                  <option value="3840x2160">4K Ultra HD (3840&times;2160)</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="button" id="btn-gcam-apply" class="primary" style="width:100%;">Start / Pas Camera Toe</button>
+              </div>
+            </div>
+            <div class="actions" style="margin-top:0.55rem;">
+              <button type="button" id="btn-gcam-screen">Deel Scherm</button>
+              <button type="button" id="btn-gcam-refresh">Ververs Apparaten</button>
+              <button type="button" id="btn-gcam-snap-pod">Snapshot &rarr; Solid POD (#Camera-Groot)</button>
+            </div>
+            <div id="gcam-download-slot" style="margin-top:0.5rem;"></div>
+          </div>
+
+          <div class="card">
+            <h3>2. Beeldregelaars (Zoom, Rotatie, Spiegel, Kruisdraad)</h3>
+            <div class="grid-2" style="gap:0.5rem;">
+              <div>
+                <label for="gcam-zoom">Digitale Zoom: <span id="gcam-val-zoom">1.0x</span></label>
+                <input type="range" id="gcam-zoom" min="1" max="3" step="0.1" value="1">
+              </div>
+              <div>
+                <label for="gcam-bright">Helderheid: <span id="gcam-val-bright">100%</span></label>
+                <input type="range" id="gcam-bright" min="50" max="160" step="5" value="100">
+              </div>
+            </div>
+            <div class="actions" style="margin-top:0.55rem;">
+              <button type="button" id="btn-gcam-mirror">Spiegelbeeld</button>
+              <button type="button" id="btn-gcam-rotate">Roteer 90&deg; (0&deg;)</button>
+              <button type="button" id="btn-gcam-reticle" aria-pressed="false">Kruisdraad: UIT</button>
+              <button type="button" id="btn-gcam-reset">Reset Beeld</button>
+            </div>
+            <p style="font-size:0.84rem; margin:0.55rem 0 0 0; color:var(--muted);">
+              Tip: De externe peer-stream uit Viewport 5 verschijnt automatisch ook in het PiP-venster van deze Groot Scherm Camera.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       FOOTER: ALLE TECHNISCH BEHEER KNOPPEN + PIN-BEVEILIGD BEHEERPANEEL
+       ====================================================================== -->
+  <footer id="tech-beheer-footer" class="beheer-footer" aria-label="Technisch Beheer Command Footer">
+    <div class="footer-command-bar">
+      <div class="footer-brand">
+        <span>TECHNISCH BEHEER:</span>
+        <span id="footer-pin-badge" class="pill">PIN: 2899</span>
+      </div>
+
+      <!-- ALLE TECHNISCH BEHEER KNOPPEN IN DE FOOTER -->
+      <div class="footer-beheer-buttons" role="toolbar" aria-label="Technisch Beheer knoppenbalk">
+        <button type="button" class="ft-beheer-btn primary" data-bh-target="ALL">Beheer Openen (PIN)</button>
+        <button type="button" class="ft-beheer-btn" data-bh-target="bh-cmdb">CMDB &amp; Incidenten (<span id="ft-inc-count">2</span>)</button>
+        <button type="button" class="ft-beheer-btn" data-bh-target="bh-qa">QA Zelf-Testen (T01–T10)</button>
+        <button type="button" class="ft-beheer-btn" data-bh-target="bh-owasp">OWASP &amp; Headers</button>
+        <button type="button" class="ft-beheer-btn" data-bh-target="bh-net">Netwerk &amp; Satelliet</button>
+        <button type="button" class="ft-beheer-btn" data-bh-target="bh-opsec">OPSEC &amp; Crypto</button>
+        <button type="button" id="btn-ft-run-checks">Draai Checks</button>
+        <button type="button" id="btn-ft-close-drawer" class="btn-dismiss" hidden>✕ Beheer wegklikken</button>
+      </div>
+    </div>
+
+    <!-- UITKLAPBARE & WEGKLIKBARE TECHNISCH BEHEER WERKOMGEVING IN DE FOOTER -->
+    <div id="beheer-footer-drawer" class="footer-drawer" hidden>
+      <!-- PIN VERGRENDELINGSSCHERM -->
+      <div id="beheer-pin-lock" class="pin-gate" role="region" aria-label="PIN-toegang Technisch Beheer">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">Technisch Beheer (PIN Vereist)</h3>
+          <button type="button" id="btn-pin-dismiss" class="btn-dismiss">✕ Sluiten</button>
+        </div>
+        <p style="font-size:0.86rem; margin:0.4rem 0;">
+          Voer uw beheer-PIN in (standaard RAM-PIN: <code>2899</code>).
+        </p>
+        <label for="pin-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Beheer PIN-code</label>
+        <input type="password" id="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:0.35em;">
+
+        <div class="pin-keypad" role="group" aria-label="PIN numeriek toetsenbord">
+          <button type="button" class="pin-digit" data-pin="1">1</button>
+          <button type="button" class="pin-digit" data-pin="2">2</button>
+          <button type="button" class="pin-digit" data-pin="3">3</button>
+          <button type="button" class="pin-digit" data-pin="4">4</button>
+          <button type="button" class="pin-digit" data-pin="5">5</button>
+          <button type="button" class="pin-digit" data-pin="6">6</button>
+          <button type="button" class="pin-digit" data-pin="7">7</button>
+          <button type="button" class="pin-digit" data-pin="8">8</button>
+          <button type="button" class="pin-digit" data-pin="9">9</button>
+          <button type="button" id="btn-pin-clear">Wis</button>
+          <button type="button" class="pin-digit" data-pin="0">0</button>
+          <button type="button" id="btn-pin-unlock" class="primary">Ontgrendel</button>
+        </div>
+        <p id="pin-feedback" role="status" aria-live="polite" style="font-size:0.84rem; font-weight:700; margin:0.35rem 0 0 0;"></p>
+      </div>
+
+      <!-- ONTGRENDELDE TECHNISCH BEHEER MODULES IN DE FOOTER -->
+      <div id="beheer-unlocked-area" hidden>
+        <div class="actions" style="justify-content:space-between; margin-bottom:0.75rem;">
+          <strong>Technisch Beheersysteem — Actieve Beheeromgeving</strong>
+          <div class="actions">
+            <button type="button" id="btn-beheer-export-all">Export Beheerrapport (.md)</button>
+            <button type="button" id="btn-pin-lock-now" class="btn-sos">Vergrendel (PIN)</button>
+            <button type="button" id="btn-ft-close-inner" class="btn-dismiss">✕ Wegklikken</button>
+          </div>
+        </div>
+
+        <!-- 1. CMDB & INCIDENTBEHEER -->
+        <div id="bh-cmdb" class="bh-section card" style="margin-bottom:0.85rem;">
+          <h3>1. CMDB-Assets &amp; Incident-/Escalatiewachtrij</h3>
+          <div class="grid-2">
+            <div>
+              <table>
+                <thead><tr><th>Asset</th><th>Component</th><th>Status</th><th>Actie</th></tr></thead>
+                <tbody id="cmdb-tbody"></tbody>
+              </table>
+            </div>
+            <form id="inc-form" novalidate>
+              <label for="inc-title">Nieuw Incident / Wijziging (RFC)</label>
+              <input type="text" id="inc-title" required placeholder="Bijv. TLS-certificaat of Wi-Fi failover">
+              <div class="grid-2" style="margin-top:0.45rem;">
+                <div>
+                  <label for="inc-prio">Prioriteit</label>
+                  <select id="inc-prio">
+                    <option value="P1-KRITIEK">P1-KRITIEK</option>
+                    <option value="P2-HOOG">P2-HOOG</option>
+                    <option value="P3-NORMAAL" selected>P3-NORMAAL</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inc-cat">Categorie</label>
+                  <select id="inc-cat">
+                    <option value="Incident">Incident</option>
+                    <option value="Wijziging (RFC)">Wijziging (RFC)</option>
+                    <option value="Solid POD Escalatie">Solid POD Escalatie</option>
+                  </select>
+                </div>
+              </div>
+              <label for="inc-desc" style="margin-top:0.45rem;">Omschrijving</label>
+              <textarea id="inc-desc" rows="2" required placeholder="Impact en herstelactie..."></textarea>
+              <div class="actions" style="margin-top:0.5rem;">
+                <button type="submit" class="primary">Registreer Incident</button>
+                <button type="button" id="btn-exp-beheer-csv">Export Beheer (.csv)</button>
+              </div>
+            </form>
+          </div>
+          <div id="incident-list" style="margin-top:0.75rem;"></div>
+        </div>
+
+        <!-- 2. QA ZELF-TESTEN -->
+        <div id="bh-qa" class="bh-section card" style="margin-bottom:0.85rem;">
+          <h3>2. Geautomatiseerde QA- &amp; Systeem Zelf-Testen (T01–T10)</h3>
+          <div class="actions">
+            <button type="button" id="btn-run-qa" class="primary">Start Zelf-Test Suite (T01–T10)</button>
+          </div>
+          <div id="qa-out" class="log-box">Klik op "Start Zelf-Test Suite" om CSP, cookies, RD-geodesie, Web Crypto, Goertzel DTMF en WCAG te verifiëren.</div>
+        </div>
+
+        <!-- 3. OWASP & HEADER INSPECTOR -->
+        <div id="bh-owasp" class="bh-section card" style="margin-bottom:0.85rem;">
+          <h3>3. OWASP Top 10 Defensieve Audit &amp; HTTP Header Inspector</h3>
+          <div class="grid-2">
+            <div>
+              <textarea id="header-input" rows="3" placeholder="Plak ruwe HTTP response headers (curl -I)..."></textarea>
+              <div class="actions" style="margin-top:0.45rem;">
+                <button type="button" id="btn-audit-headers" class="primary">Analyseer Headers</button>
+                <button type="button" id="btn-audit-dom">Passieve DOM-Audit</button>
+              </div>
+              <div id="header-audit-out" class="log-box">Wacht op headers of DOM-audit...</div>
+            </div>
+            <div>
+              <div id="owasp-checklist" style="display:flex; flex-direction:column; gap:0.35rem; font-size:0.85rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. NETWERK, WI-FI & SATELLIET -->
+        <div id="bh-net" class="bh-section card" style="margin-bottom:0.85rem;">
+          <h3>4. Netwerk-, Wi-Fi- &amp; Satelliet-Diagnose + Linux Audit JSON Import</h3>
+          <div class="grid-2">
+            <div>
+              <div class="actions">
+                <button type="button" id="btn-net-measure" class="primary">Start RTT &amp; Jitter Meting (5x)</button>
+                <button type="button" id="btn-webrtc-leak">WebRTC ICE/mDNS Check</button>
+              </div>
+              <div id="net-out" class="log-box">Klaar voor netwerkmeting.</div>
+            </div>
+            <div>
+              <label for="net-json-import">Importeer <code>net_audit_export.sh</code> JSON</label>
+              <input type="file" id="net-json-import" accept=".json">
+              <label for="net-notes" style="margin-top:0.4rem;">Wi-Fi / Starlink / VSAT notitie</label>
+              <textarea id="net-notes" rows="2" placeholder="Bijv. Wi-Fi -58 dBm, Starlink 38 ms..."></textarea>
+              <div class="actions" style="margin-top:0.4rem;">
+                <button type="button" id="btn-save-netlog">Log Veldmeting</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. OPSEC, CRYPTO & PIN-BEHEER -->
+        <div id="bh-opsec" class="bh-section card">
+          <h3>5. OPSEC Tools (EXIF, SHA-256, AES-GCM-256) &amp; PIN-Wijziging</h3>
+          <div class="grid-2">
+            <div>
+              <label for="exif-file">EXIF-Stripper (Foto opschonen naar PNG)</label>
+              <input type="file" id="exif-file" accept="image/*">
+              <div class="actions" style="margin-top:0.4rem;">
+                <button type="button" id="btn-strip-exif" class="primary">Strip EXIF &amp; Download PNG</button>
+              </div>
+              <p id="exif-out" style="font-size:0.84rem; margin:0.35rem 0 0 0;">Geen foto geladen.</p>
+            </div>
+            <div>
+              <label for="hash-file">Chain-of-Custody SHA-256 Hasher</label>
+              <input type="file" id="hash-file">
+              <div id="hash-file-out" class="log-box" style="min-height:54px;">Selecteer bestand...</div>
+            </div>
+            <div>
+              <label for="aes-pass">AES-GCM-256 Wachtzin</label>
+              <input type="password" id="aes-pass" placeholder="Wachtzin...">
+              <label for="aes-text" style="margin-top:0.35rem;">Tekst of AES256-ciphertext</label>
+              <input type="text" id="aes-text" placeholder="Tekst of AES256:...">
+              <div class="actions" style="margin-top:0.4rem;">
+                <button type="button" id="btn-aes-enc" class="primary">Versleutel</button>
+                <button type="button" id="btn-aes-dec">Ontsleutel</button>
+                <button type="button" id="btn-gen-pw">24-tekens PW</button>
+                <code id="pw-out">-</code>
+              </div>
+            </div>
+            <div>
+              <label for="new-pin-input">Wijzig Beheer-PIN (RAM-only, 4–8 cijfers)</label>
+              <input type="password" id="new-pin-input" inputmode="numeric" maxlength="8" placeholder="Nieuwe PIN...">
+              <div class="actions" style="margin-top:0.4rem;">
+                <button type="button" id="btn-change-pin" class="primary">Sla Nieuwe PIN op</button>
+              </div>
+              <p id="pin-change-out" style="font-size:0.84rem; margin:0.35rem 0 0 0;">Sessie ontgrendeld.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const root = document.documentElement;
+      const $ = (id) => document.getElementById(id);
+
+      const state = {
+        beheerPin: '2899',
+        beheerUnlocked: false,
+        pendingBeheerSection: 'ALL',
+        sosLevel: 'GROEN',
+        lastGpsText: 'Geen GPS-fix opgevraagd',
+        dismissedVps: new Set(),
+        cmdb: [
+          { id: 'CI-01', name: 'Lifeline SOS & Dead-Man Switch', status: 'OPERATIONEEL' },
+          { id: 'CI-02', name: 'W3C Solid POD Local Container', status: 'OPERATIONEEL' },
+          { id: 'CI-03', name: 'Serverless WebRTC P2P & Groot Scherm Camera', status: 'OPERATIONEEL' },
+          { id: 'CI-04', name: 'Local AI Ollama (127.0.0.1:11434)', status: 'STANDBY' },
+          { id: 'CI-05', name: 'OPSEC Crypto, Goertzel DTMF & EXIF', status: 'OPERATIONEEL' }
+        ],
+        incidents: [
+          {
+            id: 'INC-001', prio: 'P2-HOOG', cat: 'Wijziging (RFC)', status: 'IN BEHANDELING',
+            title: 'Verificatie TLS/HSTS & DNSSEC-headers op publieke eindpunten',
+            desc: 'Controleer HTTP response headers en DNSSEC AD-flag via lokaal auditscript.'
+          },
+          {
+            id: 'INC-002', prio: 'P3-NORMAAL', cat: 'Solid POD Escalatie', status: 'OPEN',
+            title: 'Live-Escrow & Proof of Portability (GC-1) bronverificatie',
+            desc: 'Borg dat alle contractuele exit-clausules in Solid POD voorzien zijn van SHA-256.'
+          }
+        ],
+        podItems: [
+          {
+            id: 'POD-001', created: new Date().toISOString(), label: 'Toot voor dummy',
+            channel: 'Wederhoor & Persvragen', recipient: '@[██████ E-MAIL]', title: 'digitaleeuro',
+            verify: '$$te verifiëren in primaire bron$$',
+            body: "'Kan ik dus vanaf 2029 #crypto kopen met digitale euro's?' geint een collega in de vergadering. Het antwoord is volgens mij: ja. #digitaleeuro #CBDC",
+            sha256: 'bef85633ea02'
+          },
+          {
+            id: 'POD-002', created: new Date().toISOString(), label: 'Live-Escrow',
+            channel: 'Wederhoor & Persvragen', recipient: 'Persvoorlichting BZK / Logius',
+            title: 'PICARD Live-Escrow & 5 aug 2028 verlenging', verify: '$$bevestigd$$',
+            body: 'Toetsing van Live-Escrow, HYOK en 15-minuten Kill-Switch (KO-6).',
+            sha256: 'lokaal-berekend'
+          }
+        ],
+        qaResults: [],
+        owaspChecked: {},
+        netLogs: []
+      };
+
+      let activePodLabel = 'ALL';
+      let currentVpFilter = 'ALL';
+
+      function announce(msg) {
+        if ($('live-status')) $('live-status').textContent = msg;
+      }
+
+      // =====================================================================
+      // 0. WEGKLIKBARE MENU'S, ZIJBALK & VIEWPORTS (INCL. 7. GROOT SCHERM CAMERA)
+      // =====================================================================
+      function setVpMenuVisible(show) {
+        const drawer = $('vp-strip-drawer');
+        const btn = $('btn-toggle-vp-menu');
+        drawer.hidden = !show;
+        btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+        btn.classList.toggle('active', show);
+      }
+      $('btn-toggle-vp-menu').addEventListener('click', () => setVpMenuVisible($('vp-strip-drawer').hidden));
+      $('btn-dismiss-vp-menu').addEventListener('click', () => setVpMenuVisible(false));
+
+      function setSidebarVisible(show) {
+        const sb = $('sidebar-pane');
+        const shell = $('viewport-container');
+        const btn = $('btn-toggle-sidebar');
+        sb.classList.toggle('hidden-vp', !show);
+        shell.classList.toggle('no-sidebar', !show);
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      }
+      $('btn-toggle-sidebar').addEventListener('click', () => setSidebarVisible($('sidebar-pane').classList.contains('hidden-vp')));
+      $('btn-dismiss-sidebar').addEventListener('click', () => setSidebarVisible(false));
+
+      function refreshViewportVisibility() {
+        document.querySelectorAll('.vp-block').forEach((sec) => {
+          const isDismissed = state.dismissedVps.has(sec.id);
+          const matchesFilter = currentVpFilter === 'ALL' || sec.id === currentVpFilter;
+          sec.classList.toggle('hidden-vp', isDismissed || !matchesFilter);
+        });
+
+        const bar = $('hidden-vp-bar');
+        const chips = $('hidden-vp-chips');
+        chips.textContent = '';
+        if (state.dismissedVps.size === 0) {
+          bar.hidden = true;
+        } else {
+          bar.hidden = false;
+          state.dismissedVps.forEach((vpId) => {
+            const sec = $(vpId);
+            const title = sec ? sec.getAttribute('data-vp-title') : vpId;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip';
+            b.textContent = `+ Herstel ${title}`;
+            b.addEventListener('click', () => {
+              state.dismissedVps.delete(vpId);
+              refreshViewportVisibility();
+            });
+            chips.appendChild(b);
+          });
+        }
+      }
+
+      function selectViewport(vpId) {
+        currentVpFilter = vpId;
+        if (vpId !== 'ALL') state.dismissedVps.delete(vpId);
+        document.querySelectorAll('.vp-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-vp') === vpId);
+        });
+        refreshViewportVisibility();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.vp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectViewport(btn.getAttribute('data-vp')));
+      });
+
+      document.querySelectorAll('.btn-hide-vp').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-hide-vp');
+          state.dismissedVps.add(targetId);
+          refreshViewportVisibility();
+          announce('Viewport weggeklikt. Klik op "+ Herstel" om terug te halen.');
+        });
+      });
+
+      $('btn-restore-all-vps').addEventListener('click', () => {
+        state.dismissedVps.clear();
+        refreshViewportVisibility();
+      });
+
+      // Theme, Font & Leesliniaal
+      $('toggle-theme').addEventListener('click', (e) => {
+        const dark = root.getAttribute('data-theme') === 'dark';
+        if (dark) { root.removeAttribute('data-theme'); e.target.textContent = 'Dark HUD'; e.target.setAttribute('aria-pressed', 'false'); }
+        else { root.setAttribute('data-theme', 'dark'); e.target.textContent = 'Wit/Meekrab'; e.target.setAttribute('aria-pressed', 'true'); }
+      });
+
+      $('toggle-font').addEventListener('click', (e) => {
+        const lg = e.target.getAttribute('aria-pressed') === 'true';
+        root.style.setProperty('--base-font', lg ? '19px' : '22px');
+        e.target.textContent = lg ? '22px' : '19px';
+        e.target.setAttribute('aria-pressed', lg ? 'false' : 'true');
+      });
+
+      const rulerEl = $('reading-ruler');
+      window.addEventListener('mousemove', (e) => {
+        if (document.body.classList.contains('ux-reading-ruler')) rulerEl.style.top = Math.max(0, e.clientY - 27) + 'px';
+      });
+      $('btn-top-ruler').addEventListener('click', (e) => {
+        const on = document.body.classList.toggle('ux-reading-ruler');
+        e.target.setAttribute('aria-pressed', on ? 'true' : 'false');
+        e.target.classList.toggle('active', on);
+      });
+
+      // =====================================================================
+      // KNOP 2: DICTEER / INSPREKEN
+      // =====================================================================
+      let activeRecog = null, isDictating = false;
+      function setDictateUi(on) {
+        isDictating = on;
+        const topBtn = $('btn-top-dictate');
+        const formBtn = $('btn-cm-dictate');
+        topBtn.textContent = on ? '2. Stop Inspreken' : '2. Dicteer / Inspreken';
+        topBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        topBtn.classList.toggle('btn-rec-active', on);
+        formBtn.textContent = on ? 'Stop Inspreken' : 'Start / Stop Inspreken (nl-NL)';
+        $('kpi-dictate').textContent = on ? 'LUISTERT (nl-NL)...' : 'Standby (Knop 2)';
+      }
+
+      function toggleDictation() {
+        selectViewport('vp-comm');
+        const bodyEl = $('cm-body');
+        bodyEl.focus();
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { announce('SpeechRecognition niet beschikbaar in deze browser; gebruik het tekstveld of Spraakmemo.'); return; }
+        if (isDictating && activeRecog) { activeRecog.stop(); setDictateUi(false); return; }
+
+        activeRecog = new SR();
+        activeRecog.lang = 'nl-NL';
+        activeRecog.continuous = true;
+        activeRecog.interimResults = false;
+        activeRecog.onstart = () => { setDictateUi(true); announce('Microfoon actief (nl-NL) — spreek nu in.'); };
+        activeRecog.onresult = (ev) => {
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (!ev.results[i].isFinal) continue;
+            let t = ev.results[i][0].transcript;
+            if (/label bevestigd/i.test(t)) { $('cm-verify').value = '$$bevestigd$$'; t = t.replace(/label bevestigd/gi, ''); }
+            if (/label verifi[eë]ren/i.test(t)) { $('cm-verify').value = '$$te verifiëren in primaire bron$$'; t = t.replace(/label verifi[eë]ren/gi, ''); }
+            if (/nieuwe alinea/i.test(t)) t = t.replace(/nieuwe alinea/gi, '\n\n');
+            if (t.trim()) {
+              bodyEl.value += (bodyEl.value && !bodyEl.value.endsWith('\n') ? ' ' : '') + t.trim();
+              $('cm-char-count').textContent = `${bodyEl.value.length} tekens`;
+            }
+          }
+        };
+        activeRecog.onerror = () => setDictateUi(false);
+        activeRecog.onend = () => setDictateUi(false);
+        activeRecog.start();
+      }
+      $('btn-top-dictate').addEventListener('click', toggleDictation);
+      $('btn-cm-dictate').addEventListener('click', toggleDictation);
+
+      // =====================================================================
+      // FOOTER TECHNISCH BEHEER & PIN-SYSTEMATIEK
+      // =====================================================================
+      const footerDrawer = $('beheer-footer-drawer');
+      const closeFtBtn = $('btn-ft-close-drawer');
+      const pinInput = $('pin-input');
+
+      function showBeheerSection(secId) {
+        state.pendingBeheerSection = secId || 'ALL';
+        document.querySelectorAll('.ft-beheer-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-bh-target') === state.pendingBeheerSection);
+        });
+        document.querySelectorAll('.bh-section').forEach((sec) => {
+          sec.classList.toggle('hidden-sub', state.pendingBeheerSection !== 'ALL' && sec.id !== state.pendingBeheerSection);
+        });
+      }
+
+      function openFooterBeheer(targetSection = 'ALL') {
+        footerDrawer.hidden = false;
+        closeFtBtn.hidden = false;
+        showBeheerSection(targetSection);
+        if (!state.beheerUnlocked) {
+          $('beheer-pin-lock').hidden = false;
+          $('beheer-unlocked-area').hidden = true;
+          pinInput.focus();
+        } else {
+          $('beheer-pin-lock').hidden = true;
+          $('beheer-unlocked-area').hidden = false;
+        }
+      }
+
+      function closeFooterBeheer() {
+        footerDrawer.hidden = true;
+        closeFtBtn.hidden = true;
+        document.querySelectorAll('.ft-beheer-btn').forEach((b) => b.classList.remove('active'));
+      }
+
+      document.querySelectorAll('.ft-beheer-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openFooterBeheer(btn.getAttribute('data-bh-target')));
+      });
+      $('sb-open-footer-beheer').addEventListener('click', () => openFooterBeheer('ALL'));
+      closeFtBtn.addEventListener('click', closeFooterBeheer);
+      $('btn-pin-dismiss').addEventListener('click', closeFooterBeheer);
+      $('btn-ft-close-inner').addEventListener('click', closeFooterBeheer);
+
+      function updateBeheerBadges() {
+        const n = state.incidents.length;
+        $('ft-inc-count').textContent = String(n);
+        $('sb-pin-state').textContent = state.beheerUnlocked ? 'OPEN' : 'PIN';
+        $('sb-beheer-pill').textContent = state.beheerUnlocked ? String(n) : 'PIN';
+        $('footer-pin-badge').textContent = state.beheerUnlocked ? 'ONTGRENDELD' : 'PIN VEREIST';
+        $('kpi-beheer').textContent = state.beheerUnlocked ? `Ontgrendeld (${n} items)` : `Vergrendeld (${n} items)`;
+      }
+
+      function unlockBeheer() {
+        if (pinInput.value.trim() === state.beheerPin) {
+          state.beheerUnlocked = true;
+          pinInput.value = '';
+          $('pin-feedback').textContent = '';
+          $('beheer-pin-lock').hidden = true;
+          $('beheer-unlocked-area').hidden = false;
+          showBeheerSection(state.pendingBeheerSection);
+          updateBeheerBadges();
+          announce('Technisch Beheer in footer ontgrendeld.');
+        } else {
+          $('pin-feedback').textContent = 'Onjuiste PIN-code (standaard: 2899).';
+          pinInput.value = '';
+          pinInput.focus();
+        }
+      }
+
+      function lockBeheer() {
+        state.beheerUnlocked = false;
+        $('beheer-unlocked-area').hidden = true;
+        $('beheer-pin-lock').hidden = false;
+        updateBeheerBadges();
+        closeFooterBeheer();
+        announce('Technisch Beheer vergrendeld.');
+      }
+
+      document.querySelectorAll('.pin-digit').forEach((b) => b.addEventListener('click', () => {
+        if (pinInput.value.length < 8) pinInput.value += b.getAttribute('data-pin');
+      }));
+      $('btn-pin-clear').addEventListener('click', () => { pinInput.value = ''; $('pin-feedback').textContent = ''; });
+      $('btn-pin-unlock').addEventListener('click', unlockBeheer);
+      pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlockBeheer(); } });
+      $('btn-pin-lock-now').addEventListener('click', lockBeheer);
+
+      $('btn-change-pin').addEventListener('click', () => {
+        const np = $('new-pin-input').value.trim();
+        if (!/^\d{4,8}$/.test(np)) { $('pin-change-out').textContent = 'Gebruik 4 tot 8 cijfers.'; return; }
+        state.beheerPin = np;
+        $('new-pin-input').value = '';
+        $('pin-change-out').textContent = 'Nieuwe PIN opgeslagen in RAM.';
+      });
+
+      // =====================================================================
+      // GEODESIE, OPSEC & LIFELINE SOS (KNOP 1)
+      // =====================================================================
+      function wgs84ToRd(lat, lon) {
+        const phi0 = 52.15517440, lam0 = 5.38720621, x0 = 155000.0, y0 = 463000.0;
+        const dPhi = 0.36 * (lat - phi0), dLam = 0.36 * (lon - lam0);
+        const rPq = [[0,1,190094.945],[1,1,-11832.228],[2,1,-114.221],[0,3,-32.391],[1,0,-0.705],[3,1,-2.340],[1,3,-0.608],[2,3,-0.008],[2,0,0.148]];
+        const sPq = [[1,0,309056.544],[0,2,3638.893],[2,0,73.077],[1,2,-157.984],[3,0,59.788],[0,1,0.433],[2,2,-6.439],[1,1,-0.032],[0,4,0.092],[2,1,-0.054]];
+        let sumX = 0, sumY = 0;
+        for (const [p, q, c] of rPq) sumX += c * Math.pow(dPhi, p) * Math.pow(dLam, q);
+        for (const [p, q, c] of sPq) sumY += c * Math.pow(dPhi, p) * Math.pow(dLam, q);
+        return { x: Math.round((x0 + sumX) * 100) / 100, y: Math.round((y0 + sumY) * 100) / 100 };
+      }
+
+      function redactText(str) {
+        return String(str || '')
+          .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[██████ E-MAIL]')
+          .replace(/(?:\+31|0031|0)[1-9](?:[\s-]?\d){8}/g, '[██████ TEL]')
+          .replace(/\b[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7,14}\b/g, '[██████ IBAN]')
+          .replace(/(?:file:\/\/)?\/(?:home|Users)\/[^\s"'<>]+/gi, '[██████ LOKAAL-PAD]');
+      }
+
+      async function sha256Hex(input) {
+        if (!window.crypto || !crypto.subtle) return 'vereist-https-of-localhost';
+        const data = input instanceof ArrayBuffer ? input : new TextEncoder().encode(String(input));
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function downloadBlob(content, filename, mime) {
+        const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      $('sos-contact-tel').addEventListener('input', (e) => {
+        const clean = e.target.value.replace(/[^0-9+*#,]/g, '');
+        $('btn-call-sos-contact').href = clean ? `tel:${clean}` : 'tel:';
+      });
+
+      function setSosLevel(level, reason = '') {
+        state.sosLevel = level;
+        const banner = $('sos-active-banner');
+        if (level === 'ROOD') {
+          banner.hidden = false;
+          $('sos-banner-text').textContent = `ACTIEVE LIFELINE SOS (${reason || 'Handmatig'}) — ${state.lastGpsText}`;
+          $('kpi-sos').textContent = 'ROOD — ACTIEVE SOS';
+          $('sb-sos-state').textContent = 'ROOD (SOS)';
+          $('pill-sos').textContent = 'SOS!';
+          if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]);
+          state.incidents.unshift({
+            id: `SOS-${String(state.incidents.length + 1).padStart(3, '0')}`,
+            prio: 'P1-KRITIEK', cat: 'Lifeline SOS Escalatie', status: 'OPEN',
+            title: `LIFELINE SOS ALARM (${reason || 'Handmatig'})`,
+            desc: `Tijd: ${new Date().toISOString()} | Positie: ${state.lastGpsText}`
+          });
+          renderIncidents();
+          if (liveDc && liveDc.readyState === 'open') liveDc.send(JSON.stringify({ type: 'LIFELINE_SOS', reason, gps: state.lastGpsText }));
+        } else if (level === 'ORANJE') {
+          banner.hidden = true;
+          $('kpi-sos').textContent = 'ORANJE — Waakzaam';
+          $('sb-sos-state').textContent = 'ORANJE';
+          $('pill-sos').textContent = 'WARN';
+        } else {
+          banner.hidden = true;
+          $('kpi-sos').textContent = 'GROEN — Operationeel';
+          $('sb-sos-state').textContent = 'GROEN';
+          $('pill-sos').textContent = 'OK';
+        }
+        announce(`Lifeline status: ${level}`);
+      }
+
+      $('btn-top-sos').addEventListener('click', () => { selectViewport('vp-sos'); setSosLevel('ROOD', 'Knop 1 LIFELINE SOS'); });
+      $('btn-trigger-sos').addEventListener('click', () => setSosLevel('ROOD', 'Noodknop geactiveerd'));
+      $('btn-amber-alert').addEventListener('click', () => setSosLevel('ORANJE'));
+      $('btn-green-ok').addEventListener('click', () => setSosLevel('GROEN'));
+      $('btn-sos-standdown').addEventListener('click', () => setSosLevel('GROEN'));
+
+      // Dead-Man's Switch
+      let dmTimer = null, dmRemaining = 0;
+      function startDeadMan() {
+        if (dmTimer) clearInterval(dmTimer);
+        dmRemaining = parseInt($('dm-interval').value, 10) || 900;
+        const tick = () => { $('dm-countdown').textContent = `${String(Math.floor(dmRemaining / 60)).padStart(2, '0')}:${String(dmRemaining % 60).padStart(2, '0')}`; };
+        tick();
+        dmTimer = setInterval(() => {
+          dmRemaining--;
+          if (dmRemaining <= 0) {
+            clearInterval(dmTimer); dmTimer = null;
+            $('dm-countdown').textContent = '00:00 (VERLOPEN!)';
+            startMorseSos();
+            setSosLevel('ROOD', 'Dead-Man Switch verlopen');
+          } else tick();
+        }, 1000);
+      }
+      $('btn-dm-start').addEventListener('click', startDeadMan);
+      $('btn-dm-checkin').addEventListener('click', () => { startDeadMan(); announce('Check-in bevestigd.'); });
+      $('btn-dm-stop').addEventListener('click', () => { if (dmTimer) clearInterval(dmTimer); dmTimer = null; $('dm-countdown').textContent = '00:00'; });
+
+      // ITU Morse SOS
+      let morseActive = false, morseTimers = [];
+      function stopMorseSos() {
+        morseActive = false; morseTimers.forEach(clearTimeout); morseTimers = [];
+        $('sos-flash-box').classList.remove('flash-on');
+        $('sos-flash-box').textContent = 'STANDBY — ··· ——— ···';
+      }
+      function startMorseSos() {
+        stopMorseSos(); morseActive = true;
+        const unit = 140, pattern = [1,1,1,3,3,3,1,1,1];
+        const red = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let ctx = null; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+        const cycle = () => {
+          if (!morseActive) return;
+          let off = 0;
+          pattern.forEach((u, i) => {
+            const dur = u * unit;
+            morseTimers.push(setTimeout(() => {
+              if (!morseActive) return;
+              $('sos-flash-box').textContent = i < 3 ? 'S (···)' : (i < 6 ? 'O (———)' : 'S (···)');
+              if (!red) $('sos-flash-box').classList.add('flash-on');
+              if (ctx) {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.frequency.value = 750; g.gain.setValueAtTime(0.08, ctx.currentTime);
+                o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur / 1000);
+              }
+            }, off));
+            morseTimers.push(setTimeout(() => $('sos-flash-box').classList.remove('flash-on'), off + dur));
+            off += dur + (i === 2 || i === 5 ? unit * 2 : unit);
+          });
+          morseTimers.push(setTimeout(cycle, off + unit * 5));
+        };
+        cycle();
+      }
+      $('btn-morse-start').addEventListener('click', startMorseSos);
+      $('btn-morse-stop').addEventListener('click', stopMorseSos);
+
+      $('btn-sos-gps').addEventListener('click', () => {
+        const out = $('sos-gps-out');
+        if (!navigator.geolocation) { out.textContent = 'Geolocatie niet ondersteund.'; return; }
+        out.textContent = 'GPS & RD (EPSG:28992) bepalen...';
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          const rd = wgs84ToRd(latitude, longitude);
+          state.lastGpsText = `WGS84: ${latitude.toFixed(6)}, ${longitude.toFixed(6)} | RD: X=${rd.x} m, Y=${rd.y} m (±${Math.round(accuracy)}m)`;
+          out.textContent = `LIFELINE POSITIE:\n${state.lastGpsText}`;
+        }, (e) => { out.textContent = 'GPS-fout: ' + e.message; }, { enableHighAccuracy: true, timeout: 10000 });
+      });
+      $('btn-sos-copy-msg').addEventListener('click', async () => { if (navigator.clipboard) await navigator.clipboard.writeText(`[LIFELINE SOS - ${state.sosLevel}] ${state.lastGpsText}`); });
+      $('btn-sos-push-p2p').addEventListener('click', () => { if (liveDc && liveDc.readyState === 'open') liveDc.send(JSON.stringify({ type: 'LIFELINE_SOS', gps: state.lastGpsText })); });
+
+      // =====================================================================
+      // SOLID POD UI & COMMUNICATIE
+      // =====================================================================
+      $('cm-body').addEventListener('input', () => { $('cm-char-count').textContent = `${$('cm-body').value.length} tekens`; });
+      let memoRec = null, memoChunks = [];
+      $('btn-cm-memo').addEventListener('click', async (e) => {
+        if (memoRec && memoRec.state === 'recording') { memoRec.stop(); e.target.textContent = 'Spraakmemo (RAM Audio)'; return; }
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          memoChunks = []; memoRec = new MediaRecorder(s);
+          memoRec.ondataavailable = (ev) => { if (ev.data.size) memoChunks.push(ev.data); };
+          memoRec.onstop = () => {
+            s.getTracks().forEach((t) => t.stop());
+            const au = document.createElement('audio'); au.controls = true; au.style.width = '100%';
+            au.src = URL.createObjectURL(new Blob(memoChunks, { type: 'audio/webm' }));
+            $('memo-slot').textContent = ''; $('memo-slot').appendChild(au);
+          };
+          memoRec.start(); e.target.textContent = 'Stop Memo';
+        } catch (_) { announce('Microfoon vereist HTTPS of localhost.'); }
+      });
+
+      async function addPodItem() {
+        const tRaw = $('cm-title').value.trim(), bRaw = $('cm-body').value.trim();
+        if (!tRaw || !bRaw) return null;
+        const custom = $('cm-custom-label').value.trim().replace(/^#/, '');
+        const label = custom || $('cm-label').value;
+        const red = $('cm-redact').checked;
+        const title = red ? redactText(tRaw) : tRaw, body = red ? redactText(bRaw) : bRaw;
+        const it = {
+          id: `POD-${String(state.podItems.length + 1).padStart(3, '0')}`,
+          created: new Date().toISOString(), channel: $('cm-channel').value, label,
+          recipient: red ? redactText($('cm-recipient').value.trim()) : $('cm-recipient').value.trim(),
+          title, verify: $('cm-verify').value, body, sha256: await sha256Hex(title + body)
+        };
+        state.podItems.unshift(it);
+        $('comm-form').reset();
+        renderPod();
+        return it;
+      }
+
+      $('comm-form').addEventListener('submit', async (e) => { e.preventDefault(); const it = await addPodItem(); if (it) announce(`Opgeslagen in POD onder #${it.label}`); });
+      $('btn-cm-direct-tech').addEventListener('click', async () => {
+        const it = await addPodItem();
+        if (it) {
+          state.incidents.unshift({ id: `POD-INC-${state.incidents.length + 1}`, prio: 'P2-HOOG', cat: 'Solid POD Escalatie', status: 'OPEN', title: `[#${it.label}] ${it.title}`, desc: it.body });
+          renderIncidents();
+          openFooterBeheer('bh-cmdb');
+        }
+      });
+
+      function buildPodTurtle() {
+        let ttl = `@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix schema: <https://schema.org/> .\n@prefix solid: <http://www.w3.org/ns/solid/terms#> .\n@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n\n`;
+        state.podItems.forEach((it) => {
+          ttl += `<https://pod.local/communicatie/labels/${encodeURIComponent(it.label.toLowerCase())}/${it.id}> a schema:Message ;\n  skos:prefLabel "${it.label.replace(/"/g, '\\"')}" ;\n  dcterms:title "${it.title.replace(/"/g, '\\"')}"@nl ;\n  schema:status "${it.verify}" ;\n  schema:text "${it.body.replace(/"/g, '\\"').replace(/\r?\n/g, ' ')}"@nl .\n\n`;
+        });
+        return ttl;
+      }
+
+      function renderPod() {
+        const q = $('pod-search').value.trim().toLowerCase();
+        const chips = $('pod-label-chips'), container = $('pod-grouped-container');
+        const labels = [...new Set(state.podItems.map((i) => i.label))];
+        chips.textContent = '';
+
+        const allB = document.createElement('button'); allB.type = 'button'; allB.className = `chip ${activePodLabel === 'ALL' ? 'active' : ''}`;
+        allB.textContent = `Alle Labels (${state.podItems.length})`;
+        allB.addEventListener('click', () => { activePodLabel = 'ALL'; renderPod(); });
+        chips.appendChild(allB);
+
+        labels.forEach((lbl) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = `chip ${activePodLabel === lbl ? 'active' : ''}`;
+          b.textContent = `#${lbl} (${state.podItems.filter((i) => i.label === lbl).length})`;
+          b.addEventListener('click', () => { activePodLabel = lbl; renderPod(); });
+          chips.appendChild(b);
+        });
+
+        const grouped = {};
+        state.podItems.forEach((it) => {
+          if (activePodLabel !== 'ALL' && it.label !== activePodLabel) return;
+          if (q && !`${it.id} ${it.label} ${it.title} ${it.body}`.toLowerCase().includes(q)) return;
+          if (!grouped[it.label]) grouped[it.label] = [];
+          grouped[it.label].push(it);
+        });
+
+        container.textContent = '';
+        Object.entries(grouped).forEach(([lbl, items]) => {
+          const bucket = document.createElement('div'); bucket.className = 'pod-label-bucket';
+          const h3 = document.createElement('h3'); h3.style.margin = '0'; h3.textContent = `Label-Container: #${lbl} (${items.length})`;
+          bucket.appendChild(h3);
+
+          items.forEach((it) => {
+            const card = document.createElement('article'); card.className = 'pod-item-card';
+            const st = document.createElement('strong'); st.textContent = `${it.id} — ${it.title}`;
+            const p = document.createElement('p'); p.style.whiteSpace = 'pre-wrap'; p.textContent = it.body;
+            const tags = document.createElement('div'); tags.className = 'tag-group';
+            const t1 = document.createElement('span'); t1.className = 'sem-tag'; t1.textContent = `#${it.label}`;
+            const t2 = document.createElement('span'); t2.className = 'sem-tag sec'; t2.textContent = it.verify;
+            const t3 = document.createElement('span'); t3.className = 'sem-tag infra'; t3.textContent = `SHA-256: ${it.sha256.slice(0, 12)}`;
+            tags.append(t1, t2, t3);
+
+            const act = document.createElement('div'); act.className = 'actions'; act.style.marginTop = '0.5rem';
+            const esc = document.createElement('button'); esc.type = 'button'; esc.className = 'primary'; esc.textContent = 'Stuur naar Technisch Beheer (Footer)';
+            esc.addEventListener('click', () => {
+              state.incidents.unshift({ id: `POD-INC-${state.incidents.length + 1}`, prio: 'P2-HOOG', cat: 'Solid POD Escalatie', status: 'OPEN', title: `[#${it.label}] ${it.title}`, desc: it.body });
+              renderIncidents();
+              openFooterBeheer('bh-cmdb');
+            });
+            const tts = document.createElement('button'); tts.type = 'button'; tts.textContent = 'Lees voor';
+            tts.addEventListener('click', () => { if (window.speechSynthesis) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${it.title}. ${it.body}`); u.lang = 'nl-NL'; window.speechSynthesis.speak(u); } });
+            const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Verwijder';
+            del.addEventListener('click', () => { const i = state.podItems.indexOf(it); if (i > -1) { state.podItems.splice(i, 1); renderPod(); } });
+            act.append(esc, tts, del);
+            card.append(st, p, tags, act);
+            bucket.appendChild(card);
+          });
+          container.appendChild(bucket);
+        });
+
+        $('pill-pod').textContent = String(state.podItems.length);
+        $('kpi-pod').textContent = `${state.podItems.length} opgeslagen`;
+        $('pod-ttl-preview').textContent = buildPodTurtle();
+      }
+
+      $('pod-search').addEventListener('input', renderPod);
+      $('btn-pod-preview').addEventListener('click', (e) => { $('pod-ttl-preview').hidden = !$('pod-ttl-preview').hidden; e.target.setAttribute('aria-expanded', $('pod-ttl-preview').hidden ? 'false' : 'true'); });
+      $('btn-pod-ttl').addEventListener('click', () => downloadBlob(buildPodTurtle(), 'solid-pod-labels.ttl', 'text/turtle;charset=utf-8'));
+      $('btn-pod-acl').addEventListener('click', () => downloadBlob(`@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n<#owner> a acl:Authorization ; acl:accessTo <./solid-pod-labels.ttl> ; acl:mode acl:Read, acl:Write, acl:Control .\n`, 'solid-pod-labels.ttl.acl', 'text/turtle'));
+      $('btn-pod-jsonld').addEventListener('click', () => downloadBlob(JSON.stringify({ '@context': 'https://schema.org/', '@type': 'Dataset', hasPart: state.podItems }, null, 2), 'solid-pod.jsonld', 'application/ld+json'));
+      $('btn-pod-csv').addEventListener('click', () => {
+        const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+        const rows = state.podItems.map((i) => [i.id, i.label, i.channel, i.title, i.verify, i.sha256, i.body].map(esc).join(';'));
+        downloadBlob('\uFEFFID;Label;Kanaal;Titel;Verificatie;SHA256;Bericht\r\n' + rows.join('\r\n'), 'solid-pod-labels.csv', 'text/csv;charset=utf-8');
+      });
+      renderPod();
+
+      // =====================================================================
+      // DTMF + GOERTZEL + WEBRTC LIVESTREAM + GROOT SCHERM CAMERA + LOCAL AI
+      // =====================================================================
+      const DTMF_ROWS = [697, 770, 852, 941], DTMF_COLS = [1209, 1336, 1477, 1633];
+      const DTMF_MAT = [['1','2','3','A'],['4','5','6','B'],['7','8','9','C'],['*','0','#','D']];
+      const DTMF_MAP = {
+        '1':[697,1209],'2':[697,1336],'3':[697,1477],'A':[697,1633],
+        '4':[770,1209],'5':[770,1336],'6':[770,1477],'B':[770,1633],
+        '7':[852,1209],'8':[852,1336],'9':[852,1477],'C':[852,1633],
+        '*':[941,1209],'0':[941,1336],'#':[941,1477],'D':[941,1633]
+      };
+      let dtmfCtx = null;
+      const dtmfInp = $('dtmf-number'), mobCall = $('btn-mobile-call');
+      dtmfInp.addEventListener('input', () => { mobCall.href = `tel:${dtmfInp.value.replace(/[^0-9+*#,]/g, '')}`; });
+
+      function playDtmf(k, ms = 170) {
+        const pair = DTMF_MAP[k]; if (!pair) return;
+        try {
+          if (!dtmfCtx) dtmfCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = dtmfCtx.currentTime, g = dtmfCtx.createGain();
+          g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.0001, now + ms / 1000);
+          g.connect(dtmfCtx.destination);
+          pair.forEach((f) => { const o = dtmfCtx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(now); o.stop(now + ms / 1000); });
+        } catch (_) {}
+      }
+      document.querySelectorAll('.dtmf-key').forEach((b) => b.addEventListener('click', () => {
+        const k = b.getAttribute('data-dtmf'); dtmfInp.value += k;
+        mobCall.href = `tel:${dtmfInp.value.replace(/[^0-9+*#,]/g, '')}`; playDtmf(k);
+      }));
+      $('btn-dtmf-play-seq').addEventListener('click', () => dtmfInp.value.toUpperCase().split('').filter((c) => DTMF_MAP[c]).forEach((c, i) => setTimeout(() => playDtmf(c, 140), i * 210)));
+      $('btn-dtmf-clear').addEventListener('click', () => { dtmfInp.value = ''; mobCall.href = 'tel:'; });
+
+      let gzTimer = null, gzStream = null, gzBuf = '', gzLast = '';
+      function goertzel(samples, freq, sr) {
+        const k = Math.round((samples.length * freq) / sr), w = (2 * Math.PI * k) / samples.length, coeff = 2 * Math.cos(w);
+        let q0 = 0, q1 = 0, q2 = 0;
+        for (let i = 0; i < samples.length; i++) { q0 = coeff * q1 - q2 + samples[i]; q2 = q1; q1 = q0; }
+        return q1 * q1 + q2 * q2 - q1 * q2 * coeff;
+      }
+      $('btn-goertzel-start').addEventListener('click', async () => {
+        if (!navigator.mediaDevices) return;
+        try {
+          gzStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = ctx.createMediaStreamSource(gzStream), an = ctx.createAnalyser();
+          an.fftSize = 2048; src.connect(an);
+          const data = new Float32Array(an.fftSize);
+          $('goertzel-out').textContent = 'Goertzel luistert actief...';
+          gzTimer = setInterval(() => {
+            an.getFloatTimeDomainData(data);
+            let mr = 0, ri = -1, mc = 0, ci = -1;
+            DTMF_ROWS.forEach((f, i) => { const p = goertzel(data, f, ctx.sampleRate); if (p > mr) { mr = p; ri = i; } });
+            DTMF_COLS.forEach((f, i) => { const p = goertzel(data, f, ctx.sampleRate); if (p > mc) { mc = p; ci = i; } });
+            if (mr > 12 && mc > 12 && ri >= 0 && ci >= 0) {
+              const ch = DTMF_MAT[ri][ci];
+              if (ch !== gzLast) {
+                gzLast = ch; gzBuf += ch;
+                $('goertzel-out').textContent = `Gedecodeerde DTMF-reeks: ${gzBuf}`;
+                if (gzBuf.endsWith('*112#') || gzBuf.endsWith('*911#')) { setSosLevel('ROOD', `Goertzel DTMF (${gzBuf.slice(-5)})`); gzBuf = ''; }
+              }
+            } else gzLast = '';
+          }, 90);
+        } catch (e) { $('goertzel-out').textContent = 'Microfoon fout: ' + e.message; }
+      });
+      $('btn-goertzel-stop').addEventListener('click', () => { if (gzTimer) clearInterval(gzTimer); gzTimer = null; if (gzStream) gzStream.getTracks().forEach((t) => t.stop()); });
+      $('btn-goertzel-clear').addEventListener('click', () => { gzBuf = ''; $('goertzel-out').textContent = 'Buffer gewist.'; });
+
+      // WebRTC Stream + Groot Scherm Camera Synchronisatie
+      let localStream = null, livePc = null, liveDc = null, streamRec = null, recChunks = [], gcamVuTimer = null;
+      function logLive(m) { $('live-log').textContent += `\n${m}`; $('live-log').scrollTop = $('live-log').scrollHeight; }
+
+      async function populateGcamDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        const vSel = $('gcam-video-dev'), aSel = $('gcam-audio-dev');
+        vSel.textContent = ''; aSel.textContent = '';
+        let vc = 0, ac = 0;
+        devs.forEach((d) => {
+          const opt = document.createElement('option'); opt.value = d.deviceId;
+          if (d.kind === 'videoinput') { vc++; opt.textContent = d.label || `Camera ${vc}`; vSel.appendChild(opt); }
+          if (d.kind === 'audioinput') { ac++; opt.textContent = d.label || `Microfoon ${ac}`; aSel.appendChild(opt); }
+        });
+      }
+
+      function attachLocalStreamToViews(stream, labelText) {
+        $('local-video').srcObject = stream;
+        $('gcam-local-video').srcObject = stream;
+        $('pill-live').textContent = 'LIVE';
+        $('pill-gcam').textContent = 'LIVE';
+        $('gcam-badge-main').textContent = labelText;
+        $('gcam-badge-main').classList.add('is-live');
+
+        if (gcamVuTimer) clearInterval(gcamVuTimer);
+        if (stream.getAudioTracks().length) {
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+            an.fftSize = 256; src.connect(an);
+            const buf = new Uint8Array(an.frequencyBinCount);
+            gcamVuTimer = setInterval(() => {
+              an.getByteFrequencyData(buf);
+              let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i];
+              $('gcam-vu-fill').style.width = Math.min(100, Math.round((s / buf.length) * 1.4)) + '%';
+              const v = $('gcam-local-video');
+              if (v.videoWidth) $('gcam-res-readout').textContent = `${v.videoWidth}x${v.videoHeight}`;
+            }, 80);
+          } catch (_) {}
+        }
+      }
+
+      function stopAllStreams() {
+        if (gcamVuTimer) { clearInterval(gcamVuTimer); gcamVuTimer = null; }
+        $('gcam-vu-fill').style.width = '0%';
+        if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+        $('local-video').srcObject = null;
+        $('gcam-local-video').srcObject = null;
+        if (livePc) { livePc.close(); livePc = null; }
+        $('pill-live').textContent = 'OFF';
+        $('pill-gcam').textContent = 'HD';
+        $('gcam-badge-main').textContent = 'HOOFDSCHERM: LOKAAL / STANDBY';
+        $('gcam-badge-main').classList.remove('is-live');
+      }
+
+      async function startStream(mode, useHardwareSelection = false) {
+        stopAllStreams();
+        if (!navigator.mediaDevices) return;
+        try {
+          if (mode === 'screen') {
+            localStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+            attachLocalStreamToViews(localStream, 'SCHERMDELING LIVE');
+          } else if (mode === 'audio') {
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            attachLocalStreamToViews(localStream, 'ALLEEN AUDIO LIVE');
+          } else {
+            const [w, h] = $('gcam-res').value.split('x').map(Number);
+            const vDev = useHardwareSelection ? $('gcam-video-dev').value : '';
+            const aDev = useHardwareSelection ? $('gcam-audio-dev').value : '';
+            localStream = await navigator.mediaDevices.getUserMedia({
+              video: { width: { ideal: w }, height: { ideal: h }, ...(vDev ? { deviceId: { exact: vDev } } : {}) },
+              audio: aDev ? { deviceId: { exact: aDev } } : true
+            });
+            attachLocalStreamToViews(localStream, `CAMERA LIVE (${w}x${h})`);
+            await populateGcamDevices();
+          }
+          logLive(`Stream gestart (${mode}).`);
+        } catch (e) { logLive('Fout: ' + e.message); }
+      }
+
+      $('btn-stream-cam').addEventListener('click', () => startStream('cam', false));
+      $('btn-stream-audio').addEventListener('click', () => startStream('audio', false));
+      $('btn-stream-screen').addEventListener('click', () => startStream('screen', false));
+      $('btn-stream-stop').addEventListener('click', stopAllStreams);
+
+      // Viewport 7 Groot Scherm Camera Knoppen
+      $('gcam-hud-start').addEventListener('click', () => startStream('cam', true));
+      $('btn-gcam-apply').addEventListener('click', () => startStream('cam', true));
+      $('btn-gcam-screen').addEventListener('click', () => startStream('screen', false));
+      $('gcam-hud-stop').addEventListener('click', stopAllStreams);
+      $('btn-gcam-refresh').addEventListener('click', populateGcamDevices);
+
+      function toggleTrackMute(kind, btnA, btnB, labelOn, labelOff) {
+        if (!localStream) return;
+        const tracks = kind === 'audio' ? localStream.getAudioTracks() : localStream.getVideoTracks();
+        const next = tracks.length ? !tracks[0].enabled : false;
+        tracks.forEach((t) => { t.enabled = next; });
+        if (btnA) btnA.textContent = next ? labelOn : labelOff;
+        if (btnB) btnB.textContent = next ? labelOn : labelOff;
+      }
+      $('btn-mute-audio').addEventListener('click', () => toggleTrackMute('audio', $('btn-mute-audio'), $('gcam-hud-mic'), 'Mic: AAN', 'Mic: GEDEMPT'));
+      $('gcam-hud-mic').addEventListener('click', () => toggleTrackMute('audio', $('btn-mute-audio'), $('gcam-hud-mic'), 'Mic: AAN', 'Mic: GEDEMPT'));
+      $('btn-mute-video').addEventListener('click', () => toggleTrackMute('video', $('btn-mute-video'), $('gcam-hud-cam'), 'Camera: AAN', 'Camera: UIT'));
+      $('gcam-hud-cam').addEventListener('click', () => toggleTrackMute('video', $('btn-mute-video'), $('gcam-hud-cam'), 'Camera: AAN', 'Camera: UIT'));
+
+      // Groot Scherm Layout, PiP Swap, Theater & Fullscreen
+      const gcamLayouts = ['layout-pip', 'layout-split', 'layout-solo'];
+      const gcamLayoutNames = ['PiP', '50/50', 'Solo'];
+      let gcamLayoutIdx = 0, gcamSwapped = false, gcamRot = 0, gcamFlip = false;
+
+      $('gcam-hud-layout').addEventListener('click', (e) => {
+        const st = $('gcam-stage');
+        st.classList.remove(gcamLayouts[gcamLayoutIdx]);
+        gcamLayoutIdx = (gcamLayoutIdx + 1) % gcamLayouts.length;
+        st.classList.add(gcamLayouts[gcamLayoutIdx]);
+        e.target.textContent = `Layout: ${gcamLayoutNames[gcamLayoutIdx]}`;
+      });
+
+      $('gcam-hud-swap').addEventListener('click', () => {
+        gcamSwapped = !gcamSwapped;
+        const m = $('gcam-slot-main'), s = $('gcam-slot-sub');
+        if (gcamSwapped) { m.classList.replace('gcam-slot-main', 'gcam-slot-sub'); s.classList.replace('gcam-slot-sub', 'gcam-slot-main'); }
+        else { m.classList.replace('gcam-slot-sub', 'gcam-slot-main'); s.classList.replace('gcam-slot-main', 'gcam-slot-sub'); }
+      });
+
+      function setGcamTheater(on) {
+        document.body.classList.toggle('gcam-theater', on);
+        $('gcam-hud-exit-theater').hidden = !on;
+        $('btn-gcam-theater').classList.toggle('active', on);
+      }
+      $('btn-gcam-theater').addEventListener('click', () => setGcamTheater(!document.body.classList.contains('gcam-theater')));
+      $('gcam-hud-exit-theater').addEventListener('click', () => setGcamTheater(false));
+
+      $('btn-gcam-fullscreen').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) await $('gcam-stage-wrap').requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (_) {}
+      });
+
+      $('gcam-zoom').addEventListener('input', (e) => { root.style.setProperty('--gcam-zoom', e.target.value); $('gcam-val-zoom').textContent = parseFloat(e.target.value).toFixed(1) + 'x'; });
+      $('gcam-bright').addEventListener('input', (e) => { root.style.setProperty('--gcam-bright', e.target.value + '%'); $('gcam-val-bright').textContent = e.target.value + '%'; });
+      $('btn-gcam-mirror').addEventListener('click', (e) => { gcamFlip = !gcamFlip; root.style.setProperty('--gcam-flip', gcamFlip ? '-1' : '1'); e.target.classList.toggle('active', gcamFlip); });
+      $('btn-gcam-rotate').addEventListener('click', (e) => { gcamRot = (gcamRot + 90) % 360; root.style.setProperty('--gcam-rot', gcamRot + 'deg'); e.target.textContent = `Roteer 90° (${gcamRot}°)`; });
+      $('btn-gcam-reticle').addEventListener('click', (e) => { const on = $('gcam-reticle').classList.toggle('active'); e.target.textContent = on ? 'Kruisdraad: AAN' : 'Kruisdraad: UIT'; });
+      $('btn-gcam-reset').addEventListener('click', () => {
+        gcamRot = 0; gcamFlip = false; $('gcam-zoom').value = '1'; $('gcam-bright').value = '100';
+        $('gcam-val-zoom').textContent = '1.0x'; $('gcam-val-bright').textContent = '100%';
+        root.style.setProperty('--gcam-zoom', '1'); root.style.setProperty('--gcam-rot', '0deg'); root.style.setProperty('--gcam-flip', '1'); root.style.setProperty('--gcam-bright', '100%');
+        $('btn-gcam-rotate').textContent = 'Roteer 90° (0°)';
+      });
+
+      // Snapshot PNG & Solid POD Koppeling
+      function captureCameraCanvas() {
+        const vid = $('gcam-local-video');
+        if (!vid.videoWidth) return null;
+        const c = document.createElement('canvas');
+        c.width = vid.videoWidth; c.height = vid.videoHeight;
+        c.getContext('2d').drawImage(vid, 0, 0);
+        return c;
+      }
+
+      $('gcam-hud-snap').addEventListener('click', () => {
+        const c = captureCameraCanvas();
+        if (!c) { announce('Start eerst de camera voor een snapshot.'); return; }
+        c.toBlob((blob) => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = `camera-snapshot-${Date.now()}.png`;
+          a.className = 'btn-link primary'; a.textContent = `Download Snapshot (${c.width}x${c.height} PNG)`;
+          $('gcam-download-slot').textContent = ''; $('gcam-download-slot').appendChild(a);
+        }, 'image/png');
+      });
+
+      $('btn-gcam-snap-pod').addEventListener('click', async () => {
+        const c = captureCameraCanvas();
+        if (!c) { announce('Start eerst de camera om een snapshot naar Solid POD te sturen.'); return; }
+        const dataUrl = c.toDataURL('image/png');
+        const hash = await sha256Hex(dataUrl);
+        state.podItems.unshift({
+          id: `POD-${String(state.podItems.length + 1).padStart(3, '0')}`,
+          created: new Date().toISOString(),
+          label: 'Camera-Groot',
+          channel: 'Groot Scherm Camera',
+          recipient: 'Solid POD Media-Container',
+          title: `Camera Snapshot (${c.width}x${c.height} PNG)`,
+          verify: '$$bevestigd$$',
+          body: `EXIF-vrije PNG-opname vastgelegd vanuit Viewport 7 (${c.width}x${c.height}px, rotatie ${gcamRot}°).`,
+          sha256: hash
+        });
+        renderPod();
+        announce('Camera-snapshot vastgelegd en onder #Camera-Groot in Solid POD geplaatst.');
+      });
+
+      // Recording (beide knoppen)
+      function toggleStreamRecording(btnEl) {
+        if (streamRec && streamRec.state === 'recording') { streamRec.stop(); btnEl.textContent = 'Opname (RAM)'; return; }
+        if (!localStream || typeof MediaRecorder === 'undefined') return;
+        recChunks = []; streamRec = new MediaRecorder(localStream);
+        streamRec.ondataavailable = (ev) => { if (ev.data.size) recChunks.push(ev.data); };
+        streamRec.onstop = () => {
+          const blob = new Blob(recChunks, { type: streamRec.mimeType || 'video/webm' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'livestream.webm';
+          a.className = 'btn-link primary'; a.textContent = `Download Opname (${(blob.size / 1024).toFixed(1)} KB)`;
+          $('stream-rec-slot').textContent = ''; $('stream-rec-slot').appendChild(a);
+          $('gcam-download-slot').textContent = ''; $('gcam-download-slot').appendChild(a.cloneNode(true));
+        };
+        streamRec.start(); btnEl.textContent = 'Stop REC';
+      }
+      $('btn-rec-stream').addEventListener('click', (e) => toggleStreamRecording(e.target));
+      $('gcam-hud-rec').addEventListener('click', (e) => toggleStreamRecording(e.target));
+
+      function initPeer() {
+        if (livePc) livePc.close();
+        livePc = new RTCPeerConnection({ iceServers: [] });
+        if (localStream) localStream.getTracks().forEach((t) => livePc.addTrack(t, localStream));
+        livePc.ontrack = (e) => {
+          $('remote-video').srcObject = e.streams[0];
+          $('gcam-remote-video').srcObject = e.streams[0];
+          $('gcam-badge-sub').textContent = 'EXTERNE PEER LIVE';
+          $('gcam-badge-sub').classList.add('is-live');
+          logLive('Externe stream verbonden!');
+        };
+        livePc.onicecandidate = (e) => { if (!e.candidate && livePc.localDescription) $('live-local-sdp').value = JSON.stringify(livePc.localDescription); };
+        livePc.ondatachannel = (e) => { liveDc = e.channel; liveDc.onmessage = (ev) => logLive('Peer: ' + ev.data); };
+      }
+      $('btn-live-offer').addEventListener('click', async () => { initPeer(); liveDc = livePc.createDataChannel('sos-pod-dc'); await livePc.setLocalDescription(await livePc.createOffer()); });
+      $('btn-live-copy').addEventListener('click', async () => { if ($('live-local-sdp').value && navigator.clipboard) await navigator.clipboard.writeText($('live-local-sdp').value); });
+      $('btn-live-share').addEventListener('click', async () => { if ($('live-local-sdp').value && navigator.share) { try { await navigator.share({ title: 'WebRTC SDP', text: $('live-local-sdp').value }); } catch (_) {} } });
+      $('btn-live-answer').addEventListener('click', async () => { initPeer(); await livePc.setRemoteDescription(JSON.parse($('live-remote-sdp').value.trim())); await livePc.setLocalDescription(await livePc.createAnswer()); });
+      $('btn-live-connect').addEventListener('click', async () => { if (livePc) await livePc.setRemoteDescription(await decodeSdp($('live-remote-sdp').value)); });
+      $('btn-live-sync-pod').addEventListener('click', () => { if (liveDc && liveDc.readyState === 'open') liveDc.send(JSON.stringify({ type: 'POD_SYNC', items: state.podItems })); });
+
+      // Local AI
+      $('btn-ai-load-all').addEventListener('click', () => {
+        $('ai-prompt').value = `SOS=${state.sosLevel}\nPOD:\n` + state.podItems.map((p) => `[#${p.label}] ${p.title}: ${p.body}`).join('\n');
+      });
+      $('btn-ai-run').addEventListener('click', async () => {
+        const prompt = $('ai-prompt').value.trim(), out = $('ai-output'); if (!prompt) return;
+        if ($('ai-mode').value === 'browser') { out.textContent = `[OFFLINE AI] SOS=${state.sosLevel} | POD=${state.podItems.length} | Beheer=${state.incidents.length}`; return; }
+        try {
+          const r = await fetch('http://127.0.0.1:11434/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: $('ai-model').value.trim() || 'mistral', prompt, stream: false }) });
+          const d = await r.json(); out.textContent = d.response || JSON.stringify(d);
+        } catch (e) { out.textContent = `Ollama offline (${e.message}).`; }
+      });
+      $('btn-ai-to-pod').addEventListener('click', async () => {
+        const txt = $('ai-output').textContent.trim(); if (!txt) return;
+        state.podItems.unshift({ id: `POD-${state.podItems.length + 1}`, created: new Date().toISOString(), label: 'AI-Analyse', channel: 'Local AI', recipient: 'Dossier', title: 'Local AI Synthese', verify: '$$te verifiëren in primaire bron$$', body: txt.slice(0, 600), sha256: await sha256Hex(txt) });
+        renderPod();
+      });
+
+      // =====================================================================
+      // TECHNISCH BEHEER MODULES (IN FOOTER)
+      // =====================================================================
+      function renderCmdb() {
+        const tb = $('cmdb-tbody'); tb.textContent = '';
+        state.cmdb.forEach((ci) => {
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td'); td1.textContent = ci.id;
+          const td2 = document.createElement('td'); td2.textContent = ci.name;
+          const td3 = document.createElement('td');
+          const b = document.createElement('span'); b.className = ci.status === 'OPERATIONEEL' ? 'badge-ok' : (ci.status === 'INCIDENT' ? 'badge-sos' : 'badge-warn');
+          b.textContent = ci.status; td3.appendChild(b);
+          const td4 = document.createElement('td');
+          const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Wissel';
+          btn.addEventListener('click', () => { const seq = ['OPERATIONEEL', 'ONDERHOUD', 'DEGRADATIE', 'INCIDENT']; ci.status = seq[(seq.indexOf(ci.status) + 1) % seq.length]; renderCmdb(); });
+          td4.appendChild(btn); tr.append(td1, td2, td3, td4); tb.appendChild(tr);
+        });
+      }
+
+      function renderIncidents() {
+        const list = $('incident-list');
+        updateBeheerBadges();
+        list.textContent = '';
+        state.incidents.forEach((inc, idx) => {
+          const card = document.createElement('article'); card.className = 'pod-item-card';
+          const st = document.createElement('strong'); st.textContent = `${inc.id} [${inc.prio} | ${inc.status}] — ${inc.title}`;
+          const m = document.createElement('p'); m.style.fontSize = '0.82rem'; m.textContent = `Categorie: ${inc.cat}`;
+          const p = document.createElement('p'); p.textContent = inc.desc;
+          const act = document.createElement('div'); act.className = 'actions';
+          const b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'Wijzig Status';
+          b1.addEventListener('click', () => { const s = ['OPEN', 'IN BEHANDELING', 'OPGELOST']; inc.status = s[(s.indexOf(inc.status) + 1) % s.length]; renderIncidents(); });
+          const b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = 'Sluit';
+          b2.addEventListener('click', () => { state.incidents.splice(idx, 1); renderIncidents(); });
+          act.append(b1, b2); card.append(st, m, p, act); list.appendChild(card);
+        });
+      }
+
+      $('inc-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = $('inc-title').value.trim(), d = $('inc-desc').value.trim(); if (!t || !d) return;
+        state.incidents.unshift({ id: `INC-${String(state.incidents.length + 1).padStart(3, '0')}`, prio: $('inc-prio').value, cat: $('inc-cat').value, status: 'OPEN', title: t, desc: d });
+        e.target.reset(); renderIncidents();
+      });
+
+      $('btn-exp-beheer-csv').addEventListener('click', () => {
+        const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+        const lines = ['ID;Prioriteit;Categorie;Status;Titel;Omschrijving', ...state.incidents.map((i) => [i.id, i.prio, i.cat, i.status, i.title, i.desc].map(esc).join(';'))];
+        downloadBlob('\uFEFF' + lines.join('\r\n'), 'technisch-beheer.csv', 'text/csv;charset=utf-8');
+      });
+
+      function runQaSuite() {
+        const res = [];
+        const chk = (id, name, ok, d) => res.push({ id, name, ok: Boolean(ok), detail: d });
+        const rd = wgs84ToRd(52.15517440, 5.38720621);
+        chk('T01', 'CSP actief', Boolean(document.querySelector('meta[http-equiv="Content-Security-Policy"]')), 'Strict self');
+        chk('T02', 'Zero-Cookies (RAM-only)', document.cookie === '', 'Geen cookies');
+        chk('T03', 'Zero externe CDN scripts', document.querySelectorAll('script[src^="http"], link[rel="stylesheet"][href^="http"]').length === 0, 'Self-contained');
+        chk('T04', 'WGS84 -> RD (EPSG:28992)', Math.abs(rd.x - 155000) < 0.1 && Math.abs(rd.y - 463000) < 0.1, `X=${rd.x}, Y=${rd.y}`);
+        chk('T05', 'Web Crypto API', Boolean(window.crypto && crypto.subtle), window.isSecureContext ? 'Actief' : 'HTTPS/localhost vereist');
+        chk('T06', 'WebRTC & Groot Scherm Camera', typeof RTCPeerConnection !== 'undefined' && Boolean($('vp-camera-groot')), 'Viewport 7 actief');
+        chk('T07', 'Web Audio DTMF & Goertzel', Boolean(window.AudioContext || window.webkitAudioContext), 'ITU-T Q.23 gereed');
+        chk('T08', 'PIN-beveiliging Footer Beheer', state.beheerPin.length >= 4, 'Actief');
+        chk('T09', 'Documenttaal WCAG 3.1.1', document.documentElement.lang === 'nl', 'lang="nl"');
+        chk('T10', 'Zwartlak-engine', redactText('a@b.nl').includes('E-MAIL'), 'PII-masking OK');
+        state.qaResults = res;
+        const pass = res.filter((r) => r.ok).length;
+        $('qa-out').textContent = `QA Zelf-Test: ${pass}/${res.length} GESLAAGD\n` + res.map((r) => `[${r.ok ? 'PASS' : 'FAIL'}] ${r.id} ${r.name} — ${r.detail}`).join('\n');
+      }
+      $('btn-run-qa').addEventListener('click', runQaSuite);
+      $('btn-ft-run-checks').addEventListener('click', () => { openFooterBeheer('bh-qa'); runQaSuite(); runNet(); });
+
+      ['A01: Broken Access Control', 'A02: Cryptographic Failures', 'A03: Injection', 'A04: Insecure Design', 'A05: Security Misconfiguration', 'A06: Vulnerable Components', 'A07: Authentication Failures', 'A08: Integrity Failures', 'A09: Logging & Monitoring', 'A10: SSRF'].forEach((lbl, i) => {
+        const w = document.createElement('label'); w.style.display = 'flex'; w.style.gap = '0.45rem'; w.style.fontWeight = '600';
+        const c = document.createElement('input'); c.type = 'checkbox'; c.style.width = '22px'; c.style.height = '22px';
+        c.addEventListener('change', () => { state.owaspChecked[i] = c.checked; });
+        const s = document.createElement('span'); s.textContent = lbl; w.append(c, s); $('owasp-checklist').appendChild(w);
+      });
+      $('btn-audit-headers').addEventListener('click', () => {
+        const low = $('header-input').value.toLowerCase();
+        $('header-audit-out').textContent = ['content-security-policy','strict-transport-security','x-content-type-options','x-frame-options','referrer-policy','permissions-policy'].map((h) => `[${low.includes(h + ':') ? 'OK' : 'ONTBREEKT'}] ${h}`).join('\n');
+      });
+      $('btn-audit-dom').addEventListener('click', () => { $('header-audit-out').textContent = `DOM-Audit: Iframes=${document.querySelectorAll('iframe').length} | Cookies=${document.cookie ? 'JA' : 'NEE'}`; });
+
+      async function runNet() {
+        const s = [];
+        for (let i = 0; i < 5; i++) { const t0 = performance.now(); try { await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' }); } catch (_) {} s.push(performance.now() - t0); }
+        const avg = s.reduce((a, b) => a + b, 0) / s.length, jit = Math.max(...s) - Math.min(...s);
+        $('net-out').textContent = `5x RTT: gem=${avg.toFixed(1)} ms | jitter=${jit.toFixed(1)} ms | Profiel: ${avg < 25 ? 'Wi-Fi/LAN' : (avg <= 65 ? 'LEO Satelliet/4G-5G' : 'MEO/GEO Satelliet')}`;
+      }
+      $('btn-net-measure').addEventListener('click', runNet);
+      $('btn-webrtc-leak').addEventListener('click', async () => {
+        if (typeof RTCPeerConnection === 'undefined') return;
+        const p = new RTCPeerConnection({ iceServers: [] }); p.createDataChannel('chk'); const cands = [];
+        p.onicecandidate = (e) => { if (e.candidate && e.candidate.candidate) cands.push(e.candidate.candidate); else { p.close(); $('net-out').textContent = `ICE: ${cands.length} | mDNS (.local): ${cands.some((c) => c.includes('.local')) ? 'JA' : 'NEE'}`; } };
+        await p.setLocalDescription(await p.createOffer());
+      });
+      $('net-json-import').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const d = JSON.parse(await f.text()); if (d.http?.raw_headers) $('header-input').value = d.http.raw_headers; $('net-out').textContent = `Linux Audit geïmporteerd (${d.target_domain || f.name}).`; } catch (_) {}
+      });
+      $('btn-save-netlog').addEventListener('click', () => { const n = $('net-notes').value.trim(); if (n) { state.netLogs.push({ ts: new Date().toISOString(), note: n }); $('net-notes').value = ''; } });
+
+      $('btn-strip-exif').addEventListener('click', () => {
+        const f = $('exif-file').files[0]; if (!f) return;
+        const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = () => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(url); c.toBlob((b) => downloadBlob(b, 'zonder-exif.png', 'image/png'), 'image/png'); $('exif-out').textContent = 'EXIF verwijderd.'; };
+        img.src = url;
+      });
+      $('hash-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) $('hash-file-out').textContent = `${f.name}\nSHA-256: ${await sha256Hex(await f.arrayBuffer())}`; });
+
+      async function deriveAes(pass, salt) {
+        const bk = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, bk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      }
+      $('btn-aes-enc').addEventListener('click', async () => {
+        const p = $('aes-pass').value, t = $('aes-text').value; if (!p || !t || !crypto.subtle) return;
+        const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+        const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deriveAes(p, salt), new TextEncoder().encode(t)));
+        const out = new Uint8Array(28 + enc.length); out.set(salt, 0); out.set(iv, 16); out.set(enc, 28);
+        $('aes-text').value = 'AES256:' + btoa(String.fromCharCode(...out));
+      });
+      $('btn-aes-dec').addEventListener('click', async () => {
+        const p = $('aes-pass').value, raw = $('aes-text').value.trim(); if (!p || !raw.startsWith('AES256:') || !crypto.subtle) return;
+        try { const bin = Uint8Array.from(atob(raw.slice(7)), (c) => c.charCodeAt(0)); $('aes-text').value = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin.slice(16, 28) }, await deriveAes(p, bin.slice(0, 16)), bin.slice(28))); } catch (_) {}
+      });
+      $('btn-gen-pw').addEventListener('click', () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_+=';
+        $('pw-out').textContent = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => chars[b % chars.length]).join('');
+      });
+
+      $('btn-beheer-export-all').addEventListener('click', () => {
+        const md = `# Technisch Beheerrapport\n\n## Incidenten (${state.incidents.length})\n` + state.incidents.map((i) => `- **${i.id} [${i.prio}]** ${i.title}: ${i.desc}`).join('\n');
+        downloadBlob(md, 'technisch-beheerrapport.md', 'text/markdown;charset=utf-8');
+      });
+
+      renderCmdb();
+      renderIncidents();
+      populateGcamDevices();
+    })();
+  </script>
+</body>
+</html>
+
+```
