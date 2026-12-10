@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mobiele Interface — Lifeline SOS, Dicteren, Camera, Solid POD, WebRTC P2P &amp; Beheer (PIN)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:11434 http://localhost:11434;">
+  <meta name="description" content="Mobiel-geoptimaliseerde zero-cloud interface met LIFELINE SOS als knop 1, Dicteer/Inspreken als knop 2, voor/achter-camera, Solid POD UI onder labels, WebRTC DataChannel (iceServers: []) voor SOS, POD en foto's, en PIN-beveiligd Technisch Beheer in de footer.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f5f7;
+      --text: #000000;
+      --muted: #1f2937;
+      --accent: #8b0000;
+      --accent-hover: #5c0000;
+      --border: #374151;
+      --code-bg: #0f172a;
+      --code-text: #ffffff;
+      --focus: #005fcc;
+      --ok-bg: #064e3b;
+      --ok-text: #ffffff;
+      --warn-bg: #92400e;
+      --warn-text: #ffffff;
+      --sos-bg: #991b1b;
+      --sos-text: #ffffff;
+      --tag-bg: #fee2e2;
+      --tag-text: #7f1d1d;
+      --tag-sec-bg: #dbeafe;
+      --tag-sec-text: #1e3a8a;
+      --tag-infra-bg: #d1fae5;
+      --tag-infra-text: #064e3b;
+      --base-font: 19px;
+      --line-height: 1.62;
+      --target: 52px;
+      --focus-width: 4px;
+      --cam-zoom: 1;
+      --cam-rot: 0deg;
+      --cam-flip: 1;
+      --cam-bright: 100%;
+    }
+
+    [data-theme="dark"] {
+      --bg: #020617;
+      --surface: #0f172a;
+      --text: #ffffff;
+      --muted: #e2e8f0;
+      --accent: #ff9999;
+      --accent-hover: #fecaca;
+      --border: #94a3b8;
+      --code-bg: #000000;
+      --code-text: #ffffff;
+      --focus: #38bdf8;
+      --tag-bg: #450a0a;
+      --tag-text: #fecaca;
+      --tag-sec-bg: #172554;
+      --tag-sec-text: #bfdbfe;
+      --tag-infra-bg: #022c22;
+      --tag-infra-text: #a7f3d0;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--base-font);
+      line-height: var(--line-height);
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding-bottom: calc(8.2rem + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      overflow-wrap: break-word;
+    }
+
+    .skip-link {
+      position: absolute; top: -160px; left: 0.5rem;
+      background: var(--accent); color: var(--bg);
+      padding: 0.85rem 1.2rem; font-weight: 800; text-decoration: none;
+      border: 3px solid var(--text); border-radius: 10px; z-index: 1200;
+    }
+    .skip-link:focus { top: 0.5rem; outline: var(--focus-width) solid var(--focus); }
+
+    .sos-banner {
+      background: var(--sos-bg); color: var(--sos-text);
+      padding: 0.65rem 0.85rem; font-weight: 800; font-size: 0.9rem;
+      border-bottom: 3px solid #ffffff;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 0.5rem;
+    }
+    .sos-banner[hidden] { display: none; }
+
+    header.mobile-top {
+      background: var(--surface);
+      border-bottom: 4px solid var(--accent);
+      padding: 0.6rem 0.75rem;
+      position: sticky; top: 0; z-index: 860;
+    }
+
+    .top-brand-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--accent); display: block;
+    }
+
+    h1 { font-size: 1.12rem; margin: 0; line-height: 1.2; }
+    h2 { font-size: 1.16rem; margin: 0; color: var(--accent); line-height: 1.25; }
+    h3 { font-size: 1rem; margin: 0.7rem 0 0.35rem 0; color: var(--accent); }
+
+    .primary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .utility-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+    }
+    .utility-row button {
+      min-height: 44px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.78rem;
+      flex: 1 1 auto;
+    }
+
+    .vp-strip-wrap {
+      margin-top: 0.45rem;
+      padding-top: 0.45rem;
+      border-top: 2px solid var(--border);
+    }
+    .vp-strip-wrap[hidden] { display: none; }
+
+    .vp-scroll {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    .vp-scroll button {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      border-color: var(--border);
+    }
+
+    .actions, .row, .tag-group { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+
+    button, a.btn-link {
+      min-height: var(--target); min-width: var(--target);
+      padding: 0.5rem 0.8rem; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; border: 2px solid var(--accent);
+      background: var(--bg); color: var(--text);
+      border-radius: 10px; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.3rem; touch-action: manipulation;
+    }
+
+    button:hover, button.active, button.primary, a.btn-link.primary, a.btn-link:hover {
+      background: var(--accent); color: var(--bg);
+    }
+    [data-theme="dark"] button:hover,
+    [data-theme="dark"] button.active,
+    [data-theme="dark"] button.primary,
+    [data-theme="dark"] a.btn-link.primary,
+    [data-theme="dark"] a.btn-link:hover { color: #020617; }
+
+    button.btn-sos, a.btn-sos {
+      background: var(--sos-bg); color: #ffffff; border-color: var(--sos-bg);
+    }
+    button.btn-rec-active {
+      background: #b91c1c; color: #ffffff; border-color: #ffffff;
+    }
+    button.btn-dismiss {
+      min-height: 44px; padding: 0.3rem 0.6rem; font-size: 0.78rem;
+      border-color: var(--border); background: var(--surface); color: var(--text);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: var(--focus-width) solid var(--focus); outline-offset: 2px;
+    }
+
+    input[type="text"], input[type="tel"], input[type="password"], input[type="url"], input[type="date"], input[type="search"], select, textarea {
+      min-height: var(--target); padding: 0.55rem 0.75rem;
+      font-size: 1rem; font-family: inherit;
+      border: 2px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); width: 100%;
+    }
+    label { display: block; font-weight: 700; margin-bottom: 0.25rem; font-size: 0.86rem; }
+
+    main.mobile-main {
+      padding: 0.75rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .restore-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+      background: var(--surface); border: 2px dashed var(--accent);
+      border-radius: 10px; padding: 0.55rem 0.75rem; margin-bottom: 0.75rem;
+    }
+    .restore-bar[hidden] { display: none; }
+
+    .kpi-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.85rem;
+    }
+    .kpi-box {
+      background: var(--surface); border: 2px solid var(--border);
+      border-left: 5px solid var(--accent); border-radius: 8px; padding: 0.45rem 0.65rem;
+    }
+    .kpi-box span { display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .kpi-box strong { font-size: 0.92rem; color: var(--accent); }
+
+    section.vp-card {
+      background: var(--bg); border: 2px solid var(--border);
+      border-radius: 12px; padding: 0.9rem; margin-bottom: 1rem;
+    }
+    section.vp-card.sos-box { border-top: 6px solid var(--sos-bg); }
+
+    .vp-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      border-bottom: 2px solid var(--border); padding-bottom: 0.4rem; margin-bottom: 0.75rem;
+    }
+
+    .inner-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-top: 4px solid var(--accent); border-radius: 10px;
+      padding: 0.8rem; margin-bottom: 0.75rem;
+    }
+
+    .mob-cam-frame {
+      position: relative; width: 100%; height: 44vh; min-height: 210px; max-height: 400px;
+      background: #000000; border: 2px solid var(--border); border-radius: 10px; overflow: hidden;
+      margin-bottom: 0.55rem;
+    }
+    .mob-cam-frame video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transform: scaleX(var(--cam-flip)) scale(var(--cam-zoom)) rotate(var(--cam-rot));
+      filter: brightness(var(--cam-bright));
+    }
+    .cam-pip-mini {
+      position: absolute; right: 8px; bottom: 8px; width: 110px; height: 76px;
+      border: 2px solid #ffffff; border-radius: 8px; overflow: hidden; background: #000000;
+    }
+    .cam-pip-mini video { width: 100%; height: 100%; object-fit: cover; transform: none; filter: none; }
+
+    .dtmf-pad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin: 0.55rem 0;
+    }
+    .dtmf-btn { min-height: 54px; font-size: 1.15rem; font-weight: 800; }
+
+    .sos-flash {
+      border: 2px solid var(--border); border-radius: 8px; padding: 0.65rem;
+      text-align: center; font-weight: 800; background: var(--bg); margin-top: 0.5rem;
+    }
+    .sos-flash.on { background: #facc15; color: #000000; }
+
+    .countdown {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.35rem; font-weight: 800; padding: 0.35rem 0.65rem;
+      background: var(--bg); border: 2px solid var(--border); border-radius: 8px; display: inline-block;
+    }
+
+    .pod-group {
+      background: var(--surface); border: 2px solid var(--border);
+      border-left: 5px solid var(--accent); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.75rem;
+    }
+    .pod-entry {
+      background: var(--bg); border: 2px solid var(--border);
+      border-radius: 8px; padding: 0.7rem; margin-top: 0.5rem;
+    }
+
+    .sdp-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    .log-box {
+      min-height: 70px; max-height: 180px; overflow-y: auto;
+      padding: 0.55rem; background: var(--bg); border: 2px solid var(--border);
+      border-radius: 8px; font-family: monospace; font-size: 0.78rem;
+      white-space: pre-wrap; margin-top: 0.45rem;
+    }
+
+    footer.mobile-footer {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 920;
+      background: var(--surface); border-top: 4px solid var(--accent);
+      padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .mob-dock-row {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem;
+    }
+    .mob-dock-row button {
+      min-height: 48px; min-width: 0; padding: 0.25rem 0.15rem;
+      font-size: 0.74rem; border-color: var(--border);
+    }
+
+    .footer-beheer-panel {
+      margin-top: 0.5rem; padding-top: 0.6rem;
+      border-top: 2px solid var(--border);
+      max-height: 70vh; overflow-y: auto;
+    }
+    .footer-beheer-panel[hidden] { display: none; }
+
+    .pin-box {
+      background: var(--bg); border: 2px solid var(--accent);
+      border-radius: 10px; padding: 0.9rem; text-align: center;
+    }
+    .pin-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.6rem 0;
+    }
+    .pin-grid button { min-height: 50px; font-size: 1.1rem; }
+
+    .hidden-vp { display: none !important; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <!-- ACTIEVE SOS NOODBALK -->
+  <div id="sos-banner" class="sos-banner" role="alert" aria-live="assertive" hidden>
+    <span id="sos-banner-msg">LIFELINE SOS ACTIEF — Incident in Technisch Beheer!</span>
+    <div class="actions">
+      <a href="tel:112" class="btn-link" style="background:#ffffff;color:#000000;border-color:#000000;">Bel 112</a>
+      <button type="button" id="btn-sos-off" style="background:#000000;color:#ffffff;border-color:#ffffff;">Stop SOS</button>
+    </div>
+  </div>
+
+  <!-- MOBIELE BOVENBALK: KNOP 1 = LIFELINE SOS | KNOP 2 = DICTEER / INSPREKEN -->
+  <header class="mobile-top">
+    <div class="top-brand-line">
+      <div>
+        <span class="eyebrow">Mobiel &bull; WebRTC P2P (iceServers: []) &bull; WCAG 2.2 AAA</span>
+        <h1>Lifeline, Dicteren &amp; POD</h1>
+      </div>
+      <span id="live-status" role="status" aria-live="polite" style="font-size:0.74rem; font-weight:700; color:var(--muted);">P2P: Offline</span>
+    </div>
+
+    <div class="primary-actions">
+      <button type="button" id="btn-knop1-sos" class="btn-sos">1. LIFELINE SOS</button>
+      <button type="button" id="btn-knop2-dictate" class="primary" aria-pressed="false">2. Dicteer / Inspreken</button>
+    </div>
+
+    <div class="utility-row">
+      <button type="button" id="btn-toggle-vp-bar" aria-expanded="true">Viewports</button>
+      <button type="button" id="btn-p2p-jump">WebRTC P2P</button>
+      <button type="button" id="btn-toggle-theme" aria-pressed="false">Dark HUD</button>
+      <button type="button" id="btn-toggle-font" aria-pressed="false">22px</button>
+    </div>
+
+    <div id="vp-bar-wrap" class="vp-strip-wrap">
+      <div class="vp-scroll" role="navigation" aria-label="Mobiele viewports">
+        <button type="button" class="vp-btn active" data-vp="ALL">Alles</button>
+        <button type="button" class="vp-btn" data-vp="vp-sos">1. SOS</button>
+        <button type="button" class="vp-btn" data-vp="vp-comm">2. Dicteren</button>
+        <button type="button" class="vp-btn" data-vp="vp-pod">3. Solid POD</button>
+        <button type="button" class="vp-btn" data-vp="vp-cam">4. Camera</button>
+        <button type="button" class="vp-btn" data-vp="vp-dtmf">5. DTMF</button>
+        <button type="button" class="vp-btn" data-vp="vp-p2p">6. WebRTC P2P</button>
+      </div>
+      <button type="button" id="btn-dismiss-vp-bar" class="btn-dismiss">✕ Wegklikken</button>
+    </div>
+  </header>
+
+  <main id="main-content" class="mobile-main">
+
+    <!-- Herstelbalk weggeklikte viewports -->
+    <div id="restore-bar" class="restore-bar" hidden>
+      <strong style="font-size:0.78rem;">Weggeklikt:</strong>
+      <div id="restore-chips" class="actions"></div>
+      <button type="button" id="btn-restore-all" class="btn-dismiss">Herstel alles</button>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-box"><span>1. Lifeline</span><strong id="kpi-sos">GROEN</strong></div>
+      <div class="kpi-box"><span>2. Inspreken</span><strong id="kpi-mic">Standby</strong></div>
+      <div class="kpi-box"><span>Solid POD</span><strong id="kpi-pod">2 items</strong></div>
+      <div class="kpi-box"><span>WebRTC P2P</span><strong id="kpi-p2p">Offline</strong></div>
+    </div>
+
+    <!-- 1. LIFELINE SOS -->
+    <section id="vp-sos" class="vp-card vp-block sos-box" data-vp-title="1. SOS">
+      <div class="vp-head">
+        <h2>1. Lifeline SOS Noodomgeving</h2>
+        <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-sos">✕ Wegklikken</button>
+      </div>
+
+      <div class="inner-card">
+        <h3>Noodoproep &amp; Status</h3>
+        <label for="sos-tel">Noodcontact telefoonnummer</label>
+        <input type="tel" id="sos-tel" placeholder="+316...">
+        <div class="actions" style="margin-top:0.5rem;">
+          <a href="tel:112" class="btn-link btn-sos" style="flex:1;">Bel 112</a>
+          <a href="tel:" id="sos-contact-link" class="btn-link primary" style="flex:1;">Bel Contact</a>
+          <button type="button" id="btn-sos-red" class="btn-sos" style="width:100%;">ROOD SOS ALARM</button>
+          <button type="button" id="btn-sos-green" style="flex:1;">GROEN Veilig</button>
+          <button type="button" id="btn-sos-send-p2p" style="flex:1;">SOS &rarr; Desktop</button>
+        </div>
+      </div>
+
+      <div class="inner-card">
+        <h3>Dead-Man's Switch &amp; Morse SOS</h3>
+        <div class="row">
+          <select id="dm-sec" style="width:auto; flex:1;" aria-label="Timer duur">
+            <option value="10">10 sec (test)</option>
+            <option value="300">5 min</option>
+            <option value="900" selected>15 min</option>
+          </select>
+          <button type="button" id="btn-dm-start" class="primary">Start</button>
+          <button type="button" id="btn-dm-ok">Veilig</button>
+        </div>
+        <div style="margin-top:0.45rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+          <span id="dm-time" class="countdown">00:00</span>
+          <button type="button" id="btn-morse" class="btn-sos">Morse SOS</button>
+        </div>
+        <div id="morse-box" class="sos-flash">STANDBY — ··· ——— ···</div>
+      </div>
+
+      <div class="inner-card">
+        <h3>GPS + Rijksdriehoek (EPSG:28992)</h3>
+        <div class="actions">
+          <button type="button" id="btn-gps" class="primary" style="flex:1;">Haal Positie op</button>
+          <button type="button" id="btn-gps-copy" style="flex:1;">Kopieer</button>
+        </div>
+        <div id="gps-out" class="log-box">Geen positie opgevraagd.</div>
+      </div>
+    </section>
+
+    <!-- 2. DICTEREN / INSPREKEN & COMMUNICATIE -->
+    <section id="vp-comm" class="vp-card vp-block" data-vp-title="2. Dicteren">
+      <div class="vp-head">
+        <h2>2. Dicteren (Inspreken) &amp; Bericht</h2>
+        <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-comm">✕ Wegklikken</button>
+      </div>
+      <form id="comm-form" class="inner-card" novalidate>
+        <label for="cm-label">Label in Solid POD</label>
+        <input type="text" id="cm-label" value="Toot voor dummy" placeholder="Bijv. WOZT, Live-Escrow, Veldnotitie">
+
+        <label for="cm-title" style="margin-top:0.45rem;">Onderwerp</label>
+        <input type="text" id="cm-title" required placeholder="Onderwerp...">
+
+        <label for="cm-body" style="margin-top:0.45rem;">Inspreek- / Berichttekst</label>
+        <textarea id="cm-body" rows="4" required placeholder="Tik op '2. Dicteer / Inspreken' of gebruik de microfoon op je toetsenbord..."></textarea>
+
+        <div class="actions" style="margin-top:0.6rem;">
+          <button type="submit" class="primary" style="flex:1;">Plaats onder Label in POD</button>
+          <button type="button" id="btn-memo">Memo (RAM)</button>
+        </div>
+        <div id="memo-box" style="margin-top:0.45rem;"></div>
+      </form>
+    </section>
+
+    <!-- 3. SOLID POD UI ONDER LABELS -->
+    <section id="vp-pod" class="vp-card vp-block" data-vp-title="3. Solid POD">
+      <div class="vp-head">
+        <h2>3. Solid POD UI (Onder Labels)</h2>
+        <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-pod">✕ Wegklikken</button>
+      </div>
+      <div class="actions" style="margin-bottom:0.55rem;">
+        <button type="button" id="btn-pod-ttl" class="primary">Download .ttl</button>
+        <button type="button" id="btn-pod-csv">Excel .csv</button>
+        <button type="button" id="btn-pod-send-p2p">POD &rarr; Desktop</button>
+      </div>
+      <div id="pod-chips" class="tag-group" style="margin-bottom:0.65rem;"></div>
+      <div id="pod-list"></div>
+    </section>
+
+    <!-- 4. MOBIELE CAMERA (VOOR / ACHTER / ZOOM / ROTATIE / SNAPSHOT -> POD & DESKTOP) -->
+    <section id="vp-cam" class="vp-card vp-block" data-vp-title="4. Camera">
+      <div class="vp-head">
+        <h2>4. Mobiele Camera (Voor / Achter)</h2>
+        <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-cam">✕ Wegklikken</button>
+      </div>
+
+      <div class="mob-cam-frame">
+        <video id="mob-video-main" autoplay muted playsinline></video>
+        <div class="cam-pip-mini">
+          <video id="mob-video-peer" autoplay playsinline></video>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-cam-start" class="primary" style="flex:1;">Start Camera</button>
+        <button type="button" id="btn-cam-facing" style="flex:1;">Achterlens</button>
+        <button type="button" id="btn-cam-stop">Stop</button>
+      </div>
+
+      <div class="actions" style="margin-top:0.45rem;">
+        <button type="button" id="btn-cam-snap" style="flex:1;">Foto (PNG)</button>
+        <button type="button" id="btn-cam-pod" style="flex:1;">Foto &rarr; POD</button>
+        <button type="button" id="btn-cam-send-p2p" class="primary" style="flex:1;">Foto &rarr; Desktop</button>
+        <button type="button" id="btn-cam-rot">90&deg;</button>
+        <button type="button" id="btn-cam-zoom">Zoom</button>
+      </div>
+      <div id="cam-snap-slot" style="margin-top:0.45rem;"></div>
+    </section>
+
+    <!-- 5. DTMF & GOERTZEL DECODER -->
+    <section id="vp-dtmf" class="vp-card vp-block" data-vp-title="5. DTMF">
+      <div class="vp-head">
+        <h2>5. DTMF Bellen &amp; Goertzel</h2>
+        <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-dtmf">✕ Wegklikken</button>
+      </div>
+      <label for="dtmf-tel">Nummer / DTMF-reeks</label>
+      <input type="tel" id="dtmf-tel" placeholder="Tik op toetsen...">
+      <div class="dtmf-pad">
+        <button type="button" class="dtmf-btn" data-d="1">1</button>
+        <button type="button" class="dtmf-btn" data-d="2">2</button>
+        <button type="button" class="dtmf-btn" data-d="3">3</button>
+        <button type="button" class="dtmf-btn" data-d="4">4</button>
+        <button type="button" class="dtmf-btn" data-d="5">5</button>
+        <button type="button" class="dtmf-btn" data-d="6">6</button>
+        <button type="button" class="dtmf-btn" data-d="7">7</button>
+        <button type="button" class="dtmf-btn" data-d="8">8</button>
+        <button type="button" class="dtmf-btn" data-d="9">9</button>
+        <button type="button" class="dtmf-btn" data-d="*">*</button>
+        <button type="button" class="dtmf-btn" data-d="0">0</button>
+        <button type="button" class="dtmf-btn" data-d="#">#</button>
+      </div>
+      <div class="actions">
+        <a href="tel:" id="btn-dtmf-call" class="btn-link primary" style="flex:1;">Bel (tel:)</a>
+        <button type="button" id="btn-gz-listen" style="flex:1;">Luister *112#</button>
+        <button type="button" id="btn-dtmf-clr">Wis</button>
+      </div>
+      <div id="gz-out" class="log-box">DTMF &amp; Goertzel gereed.</div>
+    </section>
+
+    <!-- 6. NIEUW: COMPACTE MOBIELE WEBRTC DATACHANNEL (iceServers: []) -> DESKTOP -->
+    <section id="vp-p2p" class="vp-card vp-block" data-vp-title="6. WebRTC P2P">
+      <div class="vp-head">
+        <h2>6. WebRTC DataChannel (<code>iceServers: []</code>) &rarr; Desktop</h2>
+        <button type="button" class="btn-dismiss btn-hide-vp" data-hide-vp="vp-p2p">✕ Wegklikken</button>
+      </div>
+
+      <div class="inner-card">
+        <h3>Koppelen (Zero-Cloud Offer / Answer)</h3>
+        <label for="p2p-local">Lokale SDP (Offer / Answer)</label>
+        <textarea id="p2p-local" class="sdp-area" rows="2" readonly placeholder="Tik op 'Maak Offer'..."></textarea>
+        <div class="actions" style="margin-top:0.4rem;">
+          <button type="button" id="btn-p2p-offer" class="primary" style="flex:1;">Maak Offer</button>
+          <button type="button" id="btn-p2p-copy" style="flex:1;">Kopieer</button>
+          <button type="button" id="btn-p2p-share" style="flex:1;">Deel</button>
+        </div>
+
+        <label for="p2p-remote" style="margin-top:0.55rem;">Externe SDP van Desktop</label>
+        <textarea id="p2p-remote" class="sdp-area" rows="2" placeholder="Plak Offer of Answer JSON..."></textarea>
+        <div class="actions" style="margin-top:0.4rem;">
+          <button type="button" id="btn-p2p-ans" style="flex:1;">Maak Answer</button>
+          <button type="button" id="btn-p2p-conn" style="flex:1;">Verbind</button>
+        </div>
+      </div>
+
+      <div class="inner-card">
+        <h3>Direct Verzenden naar Desktop over DataChannel</h3>
+        <div class="actions">
+          <button type="button" id="btn-dc-send-sos" class="btn-sos" style="flex:1;">Stuur SOS</button>
+          <button type="button" id="btn-dc-send-pod" class="primary" style="flex:1;">Stuur POD</button>
+          <button type="button" id="btn-dc-send-photo" style="flex:1;">Stuur Foto</button>
+        </div>
+        <div id="p2p-log" class="log-box">WebRTC DataChannel (iceServers: []) gereed.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VASTE MOBIELE DOCK + WEGKLIKBARE TECHNISCH BEHEER FOOTER (PIN) -->
+  <footer class="mobile-footer" aria-label="Mobiele dock en Technisch Beheer (PIN)">
+    <div class="mob-dock-row">
+      <button type="button" id="dock-sos" class="btn-sos">1. SOS</button>
+      <button type="button" id="dock-mic" class="primary">2. Dicteer</button>
+      <button type="button" class="vp-btn" data-vp="vp-cam">Camera</button>
+      <button type="button" class="vp-btn" data-vp="vp-p2p">P2P</button>
+      <button type="button" id="dock-beheer">Beheer (PIN)</button>
+    </div>
+
+    <div id="footer-beheer-panel" class="footer-beheer-panel" hidden>
+      <div id="pin-gate" class="pin-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--accent);">Technisch Beheer (PIN: 2899)</strong>
+          <button type="button" id="btn-pin-close" class="btn-dismiss">✕ Sluiten</button>
+        </div>
+        <label for="pin-code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">PIN</label>
+        <input type="password" id="pin-code" inputmode="numeric" maxlength="8" placeholder="••••" style="text-align:center; font-size:1.25rem; letter-spacing:0.3em; margin-top:0.45rem;">
+        <div class="pin-grid">
+          <button type="button" class="pk" data-k="1">1</button>
+          <button type="button" class="pk" data-k="2">2</button>
+          <button type="button" class="pk" data-k="3">3</button>
+          <button type="button" class="pk" data-k="4">4</button>
+          <button type="button" class="pk" data-k="5">5</button>
+          <button type="button" class="pk" data-k="6">6</button>
+          <button type="button" class="pk" data-k="7">7</button>
+          <button type="button" class="pk" data-k="8">8</button>
+          <button type="button" class="pk" data-k="9">9</button>
+          <button type="button" id="pk-clr">Wis</button>
+          <button type="button" class="pk" data-k="0">0</button>
+          <button type="button" id="pk-ok" class="primary">Open</button>
+        </div>
+        <div id="pin-err" style="font-size:0.82rem; font-weight:700; color:var(--accent);"></div>
+      </div>
+
+      <div id="beheer-open-box" hidden>
+        <div class="actions" style="justify-content:space-between; margin-bottom:0.5rem;">
+          <strong>Technisch Beheer</strong>
+          <div class="actions">
+            <button type="button" id="btn-bh-qa" class="primary">QA Tests</button>
+            <button type="button" id="btn-bh-net">Netwerk RTT</button>
+            <button type="button" id="btn-bh-lock" class="btn-sos">Vergrendel</button>
+            <button type="button" id="btn-bh-hide" class="btn-dismiss">✕ Wegklikken</button>
+          </div>
+        </div>
+        <div id="bh-incident-list"></div>
+        <div id="bh-log" class="log-box">Beheer ontgrendeld.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const root = document.documentElement;
+      const $ = (id) => document.getElementById(id);
+
+      const state = {
+        pin: '2899',
+        unlocked: false,
+        sos: 'GROEN',
+        gpsText: 'Geen positie',
+        dismissed: new Set(),
+        podItems: [
+          { id: 'POD-001', label: 'Toot voor dummy', title: 'digitaleeuro', verify: '$$te verifiëren in primaire bron$$', body: "'Kan ik dus vanaf 2029 #crypto kopen met digitale euro's?' #digitaleeuro" },
+          { id: 'POD-002', label: 'Live-Escrow', title: 'PICARD Live-Escrow', verify: '$$bevestigd$$', body: 'GitOps-spiegeling, HYOK & 15-min Kill-Switch (KO-6).' }
+        ],
+        incidents: [
+          { id: 'INC-001', prio: 'P2', title: 'TLS/DNSSEC-controle', desc: 'Verifieer headers en DNSSEC AD-flag.' }
+        ]
+      };
+
+      let activeLabel = 'ALL';
+      let currentVp = 'ALL';
+      let lastSnapDataUrl = null;
+
+      function announce(msg) { if ($('live-status')) $('live-status').textContent = msg; }
+
+      function redact(s) {
+        return String(s || '')
+          .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[██████ E-MAIL]')
+          .replace(/(?:\+31|0031|0)[1-9](?:[\s-]?\d){8}/g, '[██████ TEL]')
+          .replace(/(?:file:\/\/)?\/(?:home|Users)\/[^\s"'<>]+/gi, '[██████ PAD]');
+      }
+
+      function downloadFile(content, name, mime) {
+        const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Theme & Font
+      $('btn-toggle-theme').addEventListener('click', (e) => {
+        const d = root.getAttribute('data-theme') === 'dark';
+        if (d) { root.removeAttribute('data-theme'); e.target.textContent = 'Dark HUD'; e.target.setAttribute('aria-pressed', 'false'); }
+        else { root.setAttribute('data-theme', 'dark'); e.target.textContent = 'Wit/Meekrab'; e.target.setAttribute('aria-pressed', 'true'); }
+      });
+      $('btn-toggle-font').addEventListener('click', (e) => {
+        const lg = e.target.getAttribute('aria-pressed') === 'true';
+        root.style.setProperty('--base-font', lg ? '19px' : '22px');
+        e.target.textContent = lg ? '22px' : '19px'; e.target.setAttribute('aria-pressed', lg ? 'false' : 'true');
+      });
+
+      // Wegklikbare Viewport Strip & Panes
+      $('btn-toggle-vp-bar').addEventListener('click', () => { $('vp-bar-wrap').hidden = !$('vp-bar-wrap').hidden; });
+      $('btn-dismiss-vp-bar').addEventListener('click', () => { $('vp-bar-wrap').hidden = true; });
+      $('btn-p2p-jump').addEventListener('click', () => { currentVp = 'vp-p2p'; refreshVps(); });
+
+      function refreshVps() {
+        document.querySelectorAll('.vp-block').forEach((s) => {
+          s.classList.toggle('hidden-vp', state.dismissed.has(s.id) || (currentVp !== 'ALL' && s.id !== currentVp));
+        });
+        const bar = $('restore-bar'), chips = $('restore-chips');
+        chips.textContent = '';
+        if (!state.dismissed.size) { bar.hidden = true; return; }
+        bar.hidden = false;
+        state.dismissed.forEach((id) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-dismiss';
+          b.textContent = `+ ${$(id)?.getAttribute('data-vp-title') || id}`;
+          b.addEventListener('click', () => { state.dismissed.delete(id); refreshVps(); });
+          chips.appendChild(b);
+        });
+      }
+      document.querySelectorAll('.vp-btn').forEach((b) => b.addEventListener('click', () => {
+        currentVp = b.getAttribute('data-vp');
+        if (currentVp !== 'ALL') state.dismissed.delete(currentVp);
+        document.querySelectorAll('.vp-btn').forEach((x) => x.classList.toggle('active', x.getAttribute('data-vp') === currentVp));
+        refreshVps();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+      document.querySelectorAll('.btn-hide-vp').forEach((b) => b.addEventListener('click', () => {
+        state.dismissed.add(b.getAttribute('data-hide-vp')); refreshVps();
+      }));
+      $('btn-restore-all').addEventListener('click', () => { state.dismissed.clear(); refreshVps(); });
+
+      // =====================================================================
+      // WEBRTC DATACHANNEL (iceServers: []) VOOR SOS, POD & FOTO'S -> DESKTOP
+      // =====================================================================
+      let rtcPc = null, rtcDc = null;
+      const incomingChunks = {};
+
+      function logP2p(msg) {
+        const box = $('p2p-log');
+        box.textContent += `\n[${new Date().toLocaleTimeString('nl-NL')}] ${msg}`;
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendDcJson(payload) {
+        if (!rtcDc || rtcDc.readyState !== 'open') {
+          logP2p('DataChannel niet open — koppel eerst via Offer/Answer.');
+          return false;
+        }
+        rtcDc.send(JSON.stringify(payload));
+        return true;
+      }
+
+      function sendSosOverP2p(reason = '') {
+        const msg = {
+          type: 'LIFELINE_SOS',
+          level: state.sos,
+          reason: reason || 'Mobiele SOS-melding',
+          gps: state.gpsText,
+          ts: new Date().toISOString()
+        };
+        if (sendDcJson(msg)) logP2p(`SOS-melding verzonden naar desktop (${state.gpsText}).`);
+      }
+
+      function sendPodOverP2p() {
+        if (sendDcJson({ type: 'POD_SYNC', items: state.podItems })) {
+          logP2p(`${state.podItems.length} POD-items verzonden naar desktop.`);
+        }
+      }
+
+      function sendPhotoOverP2p() {
+        const dataUrl = lastSnapDataUrl || (snapCanvas() ? snapCanvas().toDataURL('image/png') : null);
+        if (!dataUrl) {
+          logP2p('Geen foto beschikbaar — start eerst de camera en maak een foto.');
+          return;
+        }
+        if (!rtcDc || rtcDc.readyState !== 'open') {
+          logP2p('DataChannel niet open — koppel eerst via Offer/Answer.');
+          return;
+        }
+        const b64 = dataUrl.split(',')[1] || '';
+        const chunkSize = 12000;
+        const total = Math.ceil(b64.length / chunkSize);
+        const fileName = `mobiel-foto-${Date.now()}.png`;
+        for (let i = 0; i < total; i++) {
+          rtcDc.send(JSON.stringify({
+            type: 'PHOTO_CHUNK',
+            name: fileName,
+            index: i,
+            total,
+            data: b64.slice(i * chunkSize, (i + 1) * chunkSize)
+          }));
+        }
+        logP2p(`Foto ${fileName} verzonden in ${total} chunks naar desktop.`);
+      }
+
+      function bindDc(ch) {
+        rtcDc = ch;
+        rtcDc.onopen = () => {
+          $('kpi-p2p').textContent = 'Live';
+          $('live-status').textContent = 'P2P: Live';
+          logP2p('WebRTC DataChannel GEOPEND met desktop!');
+        };
+        rtcDc.onclose = () => {
+          $('kpi-p2p').textContent = 'Gesloten';
+          $('live-status').textContent = 'P2P: Gesloten';
+          logP2p('DataChannel gesloten.');
+        };
+        rtcDc.onmessage = (ev) => {
+          try {
+            const m = JSON.parse(ev.data);
+            if (m.type === 'LIFELINE_SOS') {
+              setSos('ROOD', `Van peer: ${m.reason || 'SOS'}`);
+              logP2p(`SOS ontvangen van peer: ${m.gps || ''}`);
+            } else if (m.type === 'POD_SYNC' && Array.isArray(m.items)) {
+              const seen = new Set(state.podItems.map((x) => x.id + x.title));
+              let n = 0;
+              m.items.forEach((x) => { if (!seen.has(x.id + x.title)) { state.podItems.unshift(x); n++; } });
+              renderPod();
+              logP2p(`${n} POD-item(s) ontvangen van peer.`);
+            } else if (m.type === 'PHOTO_CHUNK') {
+              if (!incomingChunks[m.name]) incomingChunks[m.name] = [];
+              incomingChunks[m.name][m.index] = m.data;
+              if (incomingChunks[m.name].filter(Boolean).length === m.total) {
+                const bin = Uint8Array.from(atob(incomingChunks[m.name].join('')), (c) => c.charCodeAt(0));
+                downloadFile(new Blob([bin], { type: 'image/png' }), m.name, 'image/png');
+                delete incomingChunks[m.name];
+                logP2p(`Foto ontvangen en gedownload: ${m.name}`);
+              }
+            }
+          } catch (_) {
+            logP2p('Peer: ' + ev.data);
+          }
+        };
+      }
+
+      function initRtc() {
+        if (rtcPc) rtcPc.close();
+        rtcPc = new RTCPeerConnection({ iceServers: [] });
+        rtcPc.onicecandidate = (e) => {
+          if (!e.candidate && rtcPc.localDescription) {
+            $('p2p-local').value = JSON.stringify(rtcPc.localDescription);
+          }
+        };
+        rtcPc.ondatachannel = (e) => bindDc(e.channel);
+      }
+
+      $('btn-p2p-offer').addEventListener('click', async () => {
+        initRtc();
+        bindDc(rtcPc.createDataChannel('mobile-desktop-bridge', { ordered: true }));
+        await rtcPc.setLocalDescription(await rtcPc.createOffer());
+        logP2p('Offer aangemaakt.');
+      });
+      $('btn-p2p-copy').addEventListener('click', async () => {
+        if ($('p2p-local').value && navigator.clipboard) { await navigator.clipboard.writeText($('p2p-local').value); logP2p('SDP gekopieerd.'); }
+      });
+      $('btn-p2p-share').addEventListener('click', async () => {
+        if ($('p2p-local').value && navigator.share) { try { await navigator.share({ title: 'WebRTC SDP', text: $('p2p-local').value }); } catch (_) {} }
+      });
+      $('btn-p2p-ans').addEventListener('click', async () => {
+        try {
+          initRtc();
+          await rtcPc.setRemoteDescription(JSON.parse($('p2p-remote').value.trim()));
+          await rtcPc.setLocalDescription(await rtcPc.createAnswer());
+          logP2p('Answer aangemaakt.');
+        } catch (err) { logP2p('Fout SDP: ' + err.message); }
+      });
+      $('btn-p2p-conn').addEventListener('click', async () => {
+        try { if (rtcPc) { await rtcPc.setRemoteDescription(JSON.parse($('p2p-remote').value.trim())); logP2p('Answer verwerkt; verbindt...'); } }
+        catch (err) { logP2p('Fout SDP: ' + err.message); }
+      });
+
+      $('btn-dc-send-sos').addEventListener('click', () => sendSosOverP2p('Handmatige P2P SOS'));
+      $('btn-sos-send-p2p').addEventListener('click', () => sendSosOverP2p('SOS vanuit Viewport 1'));
+      $('btn-dc-send-pod').addEventListener('click', sendPodOverP2p);
+      $('btn-pod-send-p2p').addEventListener('click', sendPodOverP2p);
+      $('btn-dc-send-photo').addEventListener('click', sendPhotoOverP2p);
+      $('btn-cam-send-p2p').addEventListener('click', sendPhotoOverP2p);
+
+      // =====================================================================
+      // KNOP 1: LIFELINE SOS
+      // =====================================================================
+      function setSos(level, reason = '') {
+        state.sos = level;
+        const red = level === 'ROOD';
+        $('sos-banner').hidden = !red;
+        $('sos-banner-msg').textContent = `LIFELINE SOS (${reason || 'Nood'}) — ${state.gpsText}`;
+        $('kpi-sos').textContent = level;
+        if (navigator.vibrate && red) navigator.vibrate([250, 100, 250]);
+        if (red) {
+          state.incidents.unshift({ id: `SOS-${state.incidents.length + 1}`, prio: 'P1', title: `LIFELINE SOS: ${reason || 'Nood'}`, desc: state.gpsText });
+          renderIncidents();
+          sendSosOverP2p(reason || 'Rood SOS Alarm');
+        }
+      }
+      $('btn-knop1-sos').addEventListener('click', () => { currentVp = 'vp-sos'; refreshVps(); setSos('ROOD', 'Knop 1'); });
+      $('dock-sos').addEventListener('click', () => { currentVp = 'vp-sos'; refreshVps(); setSos('ROOD', 'Dock SOS'); });
+      $('btn-sos-red').addEventListener('click', () => setSos('ROOD', 'Noodknop'));
+      $('btn-sos-green').addEventListener('click', () => setSos('GROEN'));
+      $('btn-sos-off').addEventListener('click', () => setSos('GROEN'));
+      $('sos-tel').addEventListener('input', (e) => { $('sos-contact-link').href = `tel:${e.target.value.replace(/[^0-9+*#]/g, '')}`; });
+
+      let dmInt = null, dmSec = 0;
+      $('btn-dm-start').addEventListener('click', () => {
+        if (dmInt) clearInterval(dmInt);
+        dmSec = parseInt($('dm-sec').value, 10) || 900;
+        const show = () => { $('dm-time').textContent = `${String(Math.floor(dmSec / 60)).padStart(2, '0')}:${String(dmSec % 60).padStart(2, '0')}`; };
+        show();
+        dmInt = setInterval(() => {
+          dmSec--;
+          if (dmSec <= 0) { clearInterval(dmInt); $('dm-time').textContent = '00:00!'; setSos('ROOD', 'Timer verlopen'); }
+          else show();
+        }, 1000);
+      });
+      $('btn-dm-ok').addEventListener('click', () => { dmSec = parseInt($('dm-sec').value, 10) || 900; announce('Veilig gemeld'); });
+
+      let morseOn = false, morseT = [];
+      $('btn-morse').addEventListener('click', () => {
+        if (morseOn) { morseOn = false; morseT.forEach(clearTimeout); $('morse-box').classList.remove('on'); $('morse-box').textContent = 'STANDBY — ··· ——— ···'; return; }
+        morseOn = true;
+        const pat = [1,1,1,3,3,3,1,1,1], u = 140;
+        let ctx = null; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+        let off = 0;
+        pat.forEach((len, i) => {
+          const d = len * u;
+          morseT.push(setTimeout(() => {
+            if (!morseOn) return;
+            $('morse-box').textContent = i < 3 ? 'S (···)' : (i < 6 ? 'O (———)' : 'S (···)');
+            $('morse-box').classList.add('on');
+            if (ctx) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 750; g.gain.setValueAtTime(0.08, ctx.currentTime); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d / 1000); }
+          }, off));
+          morseT.push(setTimeout(() => $('morse-box').classList.remove('on'), off + d));
+          off += d + (i === 2 || i === 5 ? u * 2 : u);
+        });
+      });
+
+      $('btn-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition((p) => {
+          state.gpsText = `Lat ${p.coords.latitude.toFixed(5)}, Lon ${p.coords.longitude.toFixed(5)} (±${Math.round(p.coords.accuracy)}m)`;
+          $('gps-out').textContent = state.gpsText;
+        }, (e) => { $('gps-out').textContent = e.message; }, { enableHighAccuracy: true });
+      });
+      $('btn-gps-copy').addEventListener('click', async () => { if (navigator.clipboard) await navigator.clipboard.writeText(state.gpsText); });
+
+      // KNOP 2: DICTEER / INSPREKEN + SOLID POD
+      let recObj = null, listening = false;
+      function toggleMic() {
+        currentVp = 'vp-comm'; refreshVps();
+        $('cm-body').focus();
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { announce('Gebruik toetsenbord-mic'); return; }
+        if (listening && recObj) { recObj.stop(); listening = false; $('kpi-mic').textContent = 'Standby'; $('btn-knop2-dictate').classList.remove('btn-rec-active'); return; }
+        recObj = new SR(); recObj.lang = 'nl-NL'; recObj.continuous = true;
+        recObj.onstart = () => { listening = true; $('kpi-mic').textContent = 'LUISTERT...'; $('btn-knop2-dictate').classList.add('btn-rec-active'); };
+        recObj.onresult = (ev) => {
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) $('cm-body').value += ($('cm-body').value ? ' ' : '') + ev.results[i][0].transcript.trim();
+          }
+        };
+        recObj.onend = () => { listening = false; $('kpi-mic').textContent = 'Standby'; $('btn-knop2-dictate').classList.remove('btn-rec-active'); };
+        recObj.start();
+      }
+      $('btn-knop2-dictate').addEventListener('click', toggleMic);
+      $('dock-mic').addEventListener('click', toggleMic);
+
+      let aRec = null, aChunks = [];
+      $('btn-memo').addEventListener('click', async (e) => {
+        if (aRec && aRec.state === 'recording') { aRec.stop(); e.target.textContent = 'Memo (RAM)'; return; }
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          aChunks = []; aRec = new MediaRecorder(s);
+          aRec.ondataavailable = (ev) => { if (ev.data.size) aChunks.push(ev.data); };
+          aRec.onstop = () => { s.getTracks().forEach((t) => t.stop()); const au = document.createElement('audio'); au.controls = true; au.style.width = '100%'; au.src = URL.createObjectURL(new Blob(aChunks, { type: 'audio/webm' })); $('memo-box').textContent = ''; $('memo-box').appendChild(au); };
+          aRec.start(); e.target.textContent = 'Stop';
+        } catch (_) {}
+      });
+
+      function renderPod() {
+        const chips = $('pod-chips'), list = $('pod-list');
+        const labels = [...new Set(state.podItems.map((i) => i.label))];
+        chips.textContent = '';
+        const allB = document.createElement('button'); allB.type = 'button'; allB.className = `chip ${activeLabel === 'ALL' ? 'active' : ''}`; allB.textContent = `Alle (${state.podItems.length})`;
+        allB.addEventListener('click', () => { activeLabel = 'ALL'; renderPod(); }); chips.appendChild(allB);
+        labels.forEach((l) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = `chip ${activeLabel === l ? 'active' : ''}`; b.textContent = `#${l}`;
+          b.addEventListener('click', () => { activeLabel = l; renderPod(); }); chips.appendChild(b);
+        });
+
+        const grp = {};
+        state.podItems.filter((i) => activeLabel === 'ALL' || i.label === activeLabel).forEach((i) => { (grp[i.label] = grp[i.label] || []).push(i); });
+        list.textContent = '';
+        Object.entries(grp).forEach(([lbl, items]) => {
+          const g = document.createElement('div'); g.className = 'pod-group';
+          const h3 = document.createElement('h3'); h3.style.margin = '0'; h3.textContent = `#${lbl} (${items.length})`; g.appendChild(h3);
+          items.forEach((it) => {
+            const c = document.createElement('div'); c.className = 'pod-entry';
+            const st = document.createElement('strong'); st.textContent = `${it.id} — ${it.title}`;
+            const p = document.createElement('p'); p.style.margin = '0.3rem 0'; p.textContent = it.body;
+            const act = document.createElement('div'); act.className = 'actions';
+            const esc = document.createElement('button'); esc.type = 'button'; esc.className = 'primary'; esc.textContent = 'Naar Beheer';
+            esc.addEventListener('click', () => { state.incidents.unshift({ id: `POD-${state.incidents.length + 1}`, prio: 'P2', title: `[#${it.label}] ${it.title}`, desc: it.body }); renderIncidents(); openBeheerPanel(); });
+            const tts = document.createElement('button'); tts.type = 'button'; tts.textContent = 'Lees voor';
+            tts.addEventListener('click', () => { if (window.speechSynthesis) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${it.title}. ${it.body}`); u.lang = 'nl-NL'; window.speechSynthesis.speak(u); } });
+            act.append(esc, tts); c.append(st, p, act); g.appendChild(c);
+          });
+          list.appendChild(g);
+        });
+        $('kpi-pod').textContent = `${state.podItems.length} items`;
+      }
+
+      $('comm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = redact($('cm-title').value.trim()), b = redact($('cm-body').value.trim()), l = redact($('cm-label').value.trim().replace(/^#/, '')) || 'Algemeen';
+        if (!t || !b) return;
+        state.podItems.unshift({ id: `POD-${String(state.podItems.length + 1).padStart(3, '0')}`, label: l, title: t, verify: '$$bevestigd$$', body: b });
+        e.target.reset(); renderPod();
+      });
+
+      $('btn-pod-ttl').addEventListener('click', () => {
+        let ttl = '@prefix schema: <https://schema.org/> .\n@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n\n';
+        state.podItems.forEach((i) => { ttl += `<https://pod.local/labels/${encodeURIComponent(i.label)}/${i.id}> a schema:Message ; skos:prefLabel "${i.label.replace(/"/g, '\\"')}" ; schema:name "${i.title.replace(/"/g, '\\"')}" ; schema:text "${i.body.replace(/"/g, '\\"')}" .\n`; });
+        downloadFile(ttl, 'pod-mobiel.ttl', 'text/turtle;charset=utf-8');
+      });
+      $('btn-pod-csv').addEventListener('click', () => {
+        const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+        downloadFile('\uFEFFID;Label;Titel;Tekst\r\n' + state.podItems.map((i) => [i.id, i.label, i.title, i.body].map(esc).join(';')).join('\r\n'), 'pod-mobiel.csv', 'text/csv;charset=utf-8');
+      });
+      renderPod();
+
+      // CAMERA
+      let camStream = null, facingMode = 'environment', camRot = 0, camZoom = 1;
+      async function startMobCam() {
+        if (camStream) camStream.getTracks().forEach((t) => t.stop());
+        if (!navigator.mediaDevices) return;
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
+          $('mob-video-main').srcObject = camStream;
+        } catch (e) { announce('Camera-fout: ' + e.message); }
+      }
+      $('btn-cam-start').addEventListener('click', startMobCam);
+      $('btn-cam-facing').addEventListener('click', (e) => {
+        facingMode = facingMode === 'environment' ? 'user' : 'environment';
+        e.target.textContent = facingMode === 'environment' ? 'Achterlens' : 'Frontlens';
+        if (camStream) startMobCam();
+      });
+      $('btn-cam-stop').addEventListener('click', () => { if (camStream) camStream.getTracks().forEach((t) => t.stop()); $('mob-video-main').srcObject = null; });
+      $('btn-cam-rot').addEventListener('click', () => { camRot = (camRot + 90) % 360; root.style.setProperty('--cam-rot', camRot + 'deg'); });
+      $('btn-cam-zoom').addEventListener('click', () => { camZoom = camZoom >= 2.5 ? 1 : +(camZoom + 0.5).toFixed(1); root.style.setProperty('--cam-zoom', String(camZoom)); });
+
+      function snapCanvas() {
+        const v = $('mob-video-main'); if (!v.videoWidth) return null;
+        const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        lastSnapDataUrl = c.toDataURL('image/png');
+        return c;
+      }
+      $('btn-cam-snap').addEventListener('click', () => {
+        const c = snapCanvas(); if (!c) return;
+        c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `foto-${Date.now()}.png`; a.className = 'btn-link primary'; a.textContent = 'Download Foto (.png)'; $('cam-snap-slot').textContent = ''; $('cam-snap-slot').appendChild(a); }, 'image/png');
+      });
+      $('btn-cam-pod').addEventListener('click', () => {
+        const c = snapCanvas(); if (!c) return;
+        state.podItems.unshift({ id: `POD-${String(state.podItems.length + 1).padStart(3, '0')}`, label: 'Camera', title: `Mobiele Foto (${c.width}x${c.height})`, verify: '$$bevestigd$$', body: `Vastgelegd via ${facingMode}.` });
+        renderPod();
+      });
+
+      // DTMF + GOERTZEL
+      const DTMF = { '1':[697,1209],'2':[697,1336],'3':[697,1477],'4':[770,1209],'5':[770,1336],'6':[770,1477],'7':[852,1209],'8':[852,1336],'9':[852,1477],'*':[941,1209],'0':[941,1336],'#':[941,1477] };
+      let dCtx = null;
+      $('dtmf-tel').addEventListener('input', (e) => { $('btn-dtmf-call').href = `tel:${e.target.value.replace(/[^0-9+*#]/g, '')}`; });
+      document.querySelectorAll('.dtmf-btn').forEach((b) => b.addEventListener('click', () => {
+        const k = b.getAttribute('data-d'); $('dtmf-tel').value += k;
+        $('btn-dtmf-call').href = `tel:${$('dtmf-tel').value.replace(/[^0-9+*#]/g, '')}`;
+        const p = DTMF[k]; if (!p) return;
+        try {
+          if (!dCtx) dCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const n = dCtx.currentTime, g = dCtx.createGain(); g.gain.setValueAtTime(0.08, n); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.16); g.connect(dCtx.destination);
+          p.forEach((f) => { const o = dCtx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(n); o.stop(n + 0.16); });
+        } catch (_) {}
+      }));
+      $('btn-dtmf-clr').addEventListener('click', () => { $('dtmf-tel').value = ''; $('btn-dtmf-call').href = 'tel:'; });
+
+      let gzInt = null, gzStr = null, gzBuf = '', gzLast = '';
+      const G_ROWS = [697,770,852,941], G_COLS = [1209,1336,1477], G_MAT = [['1','2','3'],['4','5','6'],['7','8','9'],['*','0','#']];
+      function gPower(buf, f, sr) { const k = Math.round((buf.length * f) / sr), w = (2*Math.PI*k)/buf.length, c = 2*Math.cos(w); let q0=0,q1=0,q2=0; for (let i=0;i<buf.length;i++){q0=c*q1-q2+buf[i];q2=q1;q1=q0;} return q1*q1+q2*q2-q1*q2*c; }
+      $('btn-gz-listen').addEventListener('click', async (e) => {
+        if (gzInt) { clearInterval(gzInt); gzInt = null; if (gzStr) gzStr.getTracks().forEach((t) => t.stop()); e.target.textContent = 'Luister *112#'; return; }
+        try {
+          gzStr = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 2048;
+          ctx.createMediaStreamSource(gzStr).connect(an); const data = new Float32Array(an.fftSize);
+          e.target.textContent = 'Stop Luisteren';
+          gzInt = setInterval(() => {
+            an.getFloatTimeDomainData(data);
+            let mr=0,ri=-1,mc=0,ci=-1;
+            G_ROWS.forEach((f,i)=>{const p=gPower(data,f,ctx.sampleRate);if(p>mr){mr=p;ri=i;}});
+            G_COLS.forEach((f,i)=>{const p=gPower(data,f,ctx.sampleRate);if(p>mc){mc=p;ci=i;}});
+            if (mr>12 && mc>12 && ri>=0 && ci>=0) {
+              const ch = G_MAT[ri][ci];
+              if (ch !== gzLast) { gzLast = ch; gzBuf += ch; $('gz-out').textContent = `DTMF: ${gzBuf}`; if (gzBuf.endsWith('*112#')) { setSos('ROOD', 'DTMF *112#'); gzBuf = ''; } }
+            } else gzLast = '';
+          }, 90);
+        } catch (err) { $('gz-out').textContent = err.message; }
+      });
+
+      // WEGKLIKBARE TECHNISCH BEHEER FOOTER (PIN 2899)
+      const bhPanel = $('footer-beheer-panel'), pinCode = $('pin-code');
+      function openBeheerPanel() {
+        bhPanel.hidden = false;
+        if (!state.unlocked) { $('pin-gate').hidden = false; $('beheer-open-box').hidden = true; pinCode.focus(); }
+        else { $('pin-gate').hidden = true; $('beheer-open-box').hidden = false; renderIncidents(); }
+      }
+      $('dock-beheer').addEventListener('click', openBeheerPanel);
+      $('btn-pin-close').addEventListener('click', () => { bhPanel.hidden = true; });
+      $('btn-bh-hide').addEventListener('click', () => { bhPanel.hidden = true; });
+      $('btn-bh-lock').addEventListener('click', () => { state.unlocked = false; $('kpi-bh').textContent = 'Vergrendeld'; bhPanel.hidden = true; });
+
+      document.querySelectorAll('.pk').forEach((b) => b.addEventListener('click', () => { if (pinCode.value.length < 8) pinCode.value += b.getAttribute('data-k'); }));
+      $('pk-clr').addEventListener('click', () => { pinCode.value = ''; $('pin-err').textContent = ''; });
+      function tryPin() {
+        if (pinCode.value.trim() === state.pin) {
+          state.unlocked = true; pinCode.value = ''; $('pin-err').textContent = '';
+          $('pin-gate').hidden = true; $('beheer-open-box').hidden = false;
+          $('kpi-bh').textContent = 'Open'; renderIncidents();
+        } else { $('pin-err').textContent = 'Onjuiste PIN (standaard: 2899)'; pinCode.value = ''; }
+      }
+      $('pk-ok').addEventListener('click', tryPin);
+      pinCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryPin(); } });
+
+      function renderIncidents() {
+        const box = $('bh-incident-list'); box.textContent = '';
+        state.incidents.forEach((inc) => {
+          const d = document.createElement('div'); d.className = 'pod-entry';
+          d.innerHTML = `<strong>${inc.id} [${inc.prio}] — ${inc.title}</strong><p style="margin:0.25rem 0 0 0;font-size:0.84rem;">${inc.desc}</p>`;
+          box.appendChild(d);
+        });
+      }
+      $('btn-bh-qa').addEventListener('click', () => {
+        $('bh-log').textContent = `QA OK: CSP=${Boolean(document.querySelector('meta[http-equiv="Content-Security-Policy"]'))} | Cookies=${document.cookie === ''} | Taal=${document.documentElement.lang}`;
+      });
+      $('btn-bh-net').addEventListener('click', async () => {
+        const t0 = performance.now();
+        try { await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' }); } catch (_) {}
+        $('bh-log').textContent = `Netwerk RTT: ${(performance.now() - t0).toFixed(1)} ms | Online=${navigator.onLine}`;
+      });
+    })();
+  </script>
+</body>
+</html>
