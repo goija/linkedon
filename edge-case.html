@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>WebRTC Edge-Case Browser-API Unit Test Suite</title>
   <style>
     /* WCAG 2.2 AAA Hoog-Contrast Kleurenpalet:
@@ -731,27 +732,59 @@
               log("Unordered kanaal ontvangst: [" + receivedUnordered.join(", ") + "] (maxRetransmits=" + unorderedCh.maxRetransmits + ")");
               assert(receivedOrdered.join(",") === "ord-1,ord-2,ord-3,ord-4,ord-5", "Ordered kanaal behield de volgorde niet.");
 
-              const observedStates = [];
-              const closedPromise = new Promise(function (resolve) {
+              const orderedClosedPromise = new Promise(function (resolve) {
+                if (orderedCh.readyState === "closed") {
+                  resolve();
+                  return;
+                }
                 orderedCh.addEventListener("close", function () {
-                  observedStates.push(orderedCh.readyState);
+                  assert(
+                    orderedCh.readyState === "closed",
+                    "Binnen onclose moet orderedCh.readyState 'closed' zijn, maar was: " + orderedCh.readyState
+                  );
+                  resolve();
+                }, { once: true });
+              });
+
+              const unorderedClosedPromise = new Promise(function (resolve) {
+                if (unorderedCh.readyState === "closed") {
+                  resolve();
+                  return;
+                }
+                unorderedCh.addEventListener("close", function () {
+                  assert(
+                    unorderedCh.readyState === "closed",
+                    "Binnen onclose moet unorderedCh.readyState 'closed' zijn, maar was: " + unorderedCh.readyState
+                  );
                   resolve();
                 }, { once: true });
               });
 
               orderedCh.close();
-              const immediateState = orderedCh.readyState;
-              log("Direct na orderedCh.close(): readyState = '" + immediateState + "'");
+              const immediateOrderedState = orderedCh.readyState;
+              log("Direct na orderedCh.close(): readyState = '" + immediateOrderedState + "'");
               assert(
-                immediateState === "closing" || immediateState === "closed",
-                "Verwachtte 'closing' of 'closed' direct na close(), kreeg: " + immediateState
+                immediateOrderedState === "closing" || immediateOrderedState === "closed",
+                "Verwachtte 'closing' of 'closed' direct na orderedCh.close(), kreeg: " + immediateOrderedState
               );
 
-              await withTimeout(closedPromise, 3000, "close event op orderedCh");
               unorderedCh.close();
+              const immediateUnorderedState = unorderedCh.readyState;
+              log("Direct na unorderedCh.close(): readyState = '" + immediateUnorderedState + "'");
+              assert(
+                immediateUnorderedState === "closing" || immediateUnorderedState === "closed",
+                "Verwachtte 'closing' of 'closed' direct na unorderedCh.close(), kreeg: " + immediateUnorderedState
+              );
+
+              await withTimeout(
+                Promise.all([orderedClosedPromise, unorderedClosedPromise]),
+                1500,
+                "close events op orderedCh en unorderedCh"
+              );
+
               assert(orderedCh.readyState === "closed", "orderedCh.readyState moet uiteindelijk 'closed' zijn.");
               assert(unorderedCh.readyState === "closed", "unorderedCh.readyState moet uiteindelijk 'closed' zijn.");
-              log("Beide kanalen definitief afgesloten (readyState === 'closed').");
+              log("Beide kanalen deterministisch afgesloten via close-event (readyState === 'closed').");
             } finally {
               pcA.close();
               pcB.close();
