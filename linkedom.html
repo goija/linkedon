@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>LinkedOn P2P — Decentraal Visitekaartje &amp; Verifieerbare Referenties</title>
+  <style>
+    /* WCAG 2.2 AAA Hoog-Contrast Kleurenpalet:
+       Meekrab Rood (#A31C1C) op Krijtwit (#FFFFFF) -> Contrast ratio ~7.7:1 (AAA)
+       Diep Antraciet (#111111) op Krijtwit (#FFFFFF) -> Contrast ratio ~18.9:1 (AAA)
+       Diep Groen (#0D5C2B) op Krijtwit (#FFFFFF) -> Contrast ratio ~7.9:1 (AAA)
+       Focus-ring: Helder Blauw (#005FCC) voor maximale zichtbaarheid */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7F4F4;
+      --text-primary: #111111;
+      --text-secondary: #2B2B2B;
+      --accent-madder: #A31C1C;
+      --accent-madder-dark: #7A1212;
+      --accent-madder-tint: #FDF2F2;
+      --status-pass: #0D5C2B;
+      --status-pass-bg: #EEF8F1;
+      --status-fail: #A31C1C;
+      --status-fail-bg: #FDF2F2;
+      --border-strong: #111111;
+      --border-madder: #A31C1C;
+      --focus-ring: #005FCC;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 19px; /* WCAG 2.2 AAA basistekst 19px */
+      line-height: 1.6;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--accent-madder);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      z-index: 1000;
+      border: 3px solid var(--text-primary);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    :focus-visible {
+      outline: 4px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 64px 20px;
+    }
+
+    header {
+      border: 3px solid var(--border-madder);
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 0 var(--accent-madder);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 2px solid var(--accent-madder);
+      color: var(--accent-madder);
+      background-color: var(--accent-madder-tint);
+      letter-spacing: 0.02em;
+    }
+
+    .badge-solid {
+      background-color: var(--accent-madder);
+      color: #FFFFFF;
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      color: var(--accent-madder);
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-primary);
+      font-size: 1rem;
+      max-width: 78ch;
+    }
+
+    .section-card {
+      border: 3px solid var(--border-madder);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      background-color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--accent-madder);
+    }
+
+    .section-card-dark {
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      background-color: #FFFFFF;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+    }
+
+    .sub-heading {
+      margin: 0 0 10px 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sub-box {
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-madder);
+      color: #FFFFFF;
+      border: 3px solid var(--accent-madder);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-madder-dark);
+      border-color: var(--accent-madder-dark);
+    }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--accent-madder);
+      border: 3px solid var(--accent-madder);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--accent-madder-tint);
+    }
+
+    .btn-neutral {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border: 3px solid var(--border-strong);
+    }
+
+    .btn-neutral:hover:not(:disabled) {
+      background-color: #EAEAEA;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 12px;
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      min-height: 52px;
+    }
+
+    textarea.mono,
+    input.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.85rem;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .crypto-box {
+      border: 2px solid var(--accent-madder);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      padding: 12px 14px;
+    }
+
+    .crypto-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .crypto-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      word-break: break-all;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 112px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .status-pill[data-state="pass"] {
+      border-color: var(--status-pass);
+      background-color: var(--status-pass-bg);
+      color: var(--status-pass);
+    }
+
+    .status-pill[data-state="fail"] {
+      border-color: var(--status-fail);
+      background-color: var(--status-fail-bg);
+      color: var(--status-fail);
+    }
+
+    .status-pill[data-state="running"] {
+      border-color: var(--accent-madder);
+      background-color: var(--accent-madder-tint);
+      color: var(--accent-madder);
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background-color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .banner[data-tone="ok"] {
+      border-color: var(--status-pass);
+      background-color: var(--status-pass-bg);
+      color: var(--status-pass);
+    }
+
+    .banner[data-tone="error"] {
+      border-color: var(--status-fail);
+      background-color: var(--status-fail-bg);
+      color: var(--status-fail);
+    }
+
+    /* Web Speech & ARIA-live Voorleesbalk */
+    .speech-panel {
+      border: 3px solid var(--accent-madder);
+      border-radius: var(--radius-lg);
+      background-color: var(--accent-madder-tint);
+      padding: 18px;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .speech-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (min-width: 860px) {
+      .speech-controls-grid {
+        grid-template-columns: auto 1.4fr 0.8fr;
+      }
+    }
+
+    .transcript-box {
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .log-pre {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .endorsement-list,
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .item-card {
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-card[data-verified="ok"] {
+      border-color: var(--status-pass);
+    }
+
+    .item-card[data-verified="error"] {
+      border-color: var(--status-fail);
+    }
+
+    .item-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+    }
+
+    .item-meta {
+      margin: 2px 0 0 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+    }
+
+    .chat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chat-row input[type="text"] {
+      flex: 1 1 220px;
+    }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 3px solid var(--accent-madder);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Direct naar jouw decentrale visitekaartje</a>
+
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge badge-solid">WCAG 2.2 AAA</span>
+        <span class="badge">100% Offline &amp; Zero-Dependency</span>
+        <span class="badge">Web Crypto ECDSA P-256 + SHA-256</span>
+        <span class="badge">Serverless WebRTC P2P</span>
+        <span class="badge">JSON-LD / RDF-Turtle / #card</span>
+        <span class="badge">Web Speech &amp; ARIA-live</span>
+      </div>
+      <h1>LinkedOn P2P — Decentraal Visitekaartje &amp; Verifieerbare Referenties</h1>
+      <p class="subtitle">
+        Jouw professionele identiteit, vaardigheden en ondertekende aanbevelingen in eigen beheer — zonder centraal platform,
+        zonder tracking en rechtstreeks uitwisselbaar via ECDSA P-256 handtekeningen en serverless WebRTC.
+      </p>
+    </header>
+
+    <main id="main-content">
+      <!-- SECTIE 1: EIGEN IDENTITEIT, PROFIELKAART & WEB SPEECH VOORLEZEN -->
+      <section class="section-card" aria-labelledby="profile-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="profile-heading" class="section-title">1. Mijn Decentrale Profielkaart &amp; Sleutelpaar (ECDSA P-256)</h2>
+            <p class="subtitle">
+              Onderteken je profielkaart lokaal met Web Crypto. Geen account of centrale database vereist.
+            </p>
+          </div>
+          <div class="button-group">
+            <button type="button" id="btn-regen-keys" class="btn-neutral">
+              Nieuw ECDSA P-256 sleutelpaar
+            </button>
+            <button type="button" id="btn-sign-profile" class="btn-primary">
+              Onderteken mijn profielkaart
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Profiel velden -->
+          <div class="sub-box">
+            <h3 class="sub-heading">Profielgegevens</h3>
+            <div>
+              <label for="prof-name" class="field-label">Naam of alias:</label>
+              <input type="text" id="prof-name" value="Sander de Vries">
+            </div>
+            <div>
+              <label for="prof-headline" class="field-label">Rol / Kopregel:</label>
+              <input type="text" id="prof-headline" value="Decentrale Web-architect &amp; Privacy-engineer">
+            </div>
+            <div>
+              <label for="prof-summary" class="field-label">Samenvatting / Bio:</label>
+              <textarea id="prof-summary">Bouwt 100% lokale, cryptografisch verifieerbare webapplicaties zonder centrale tussenpartijen.</textarea>
+            </div>
+            <div>
+              <label for="prof-links" class="field-label">Eigen domein / Fediverse / Handles (komma-gescheiden):</label>
+              <input type="text" id="prof-links" value="https://voorbeeld.nl, @sander@mastodon.nl">
+            </div>
+            <div>
+              <label for="prof-skills" class="field-label">Vaardigheden &amp; tags (komma-gescheiden):</label>
+              <input type="text" id="prof-skills" value="WebRTC, Web Crypto API, WCAG 2.2 AAA, Linked Data">
+            </div>
+          </div>
+
+          <!-- Cryptografische staat & handtekening -->
+          <div class="sub-box">
+            <h3 class="sub-heading">Cryptografische Identiteit &amp; Handtekening</h3>
+            <div class="crypto-box">
+              <span class="crypto-label">SPKI Public Key Vingerafdruk (SHA-256)</span>
+              <p id="key-fingerprint" class="crypto-value" aria-live="polite">Sleutelpaar wordt geïnitialiseerd...</p>
+            </div>
+            <div class="crypto-box">
+              <span class="crypto-label">Kanonieke Kaart Digest (SHA-256)</span>
+              <p id="profile-digest" class="crypto-value" aria-live="polite">Nog niet ondertekend.</p>
+            </div>
+            <div class="crypto-box">
+              <span class="crypto-label">ECDSA P-256 Handtekening (Base64url)</span>
+              <p id="profile-signature" class="crypto-value" aria-live="polite">Nog niet ondertekend.</p>
+            </div>
+            <div id="profile-status-banner" class="banner" role="status" aria-live="polite">
+              Vul je profielgegevens in en klik op 'Onderteken mijn profielkaart'.
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated Web Speech & ARIA-live Voorleesbalk -->
+        <div class="speech-panel" aria-labelledby="speech-heading">
+          <div class="section-header" style="margin-bottom: 0;">
+            <div>
+              <h3 id="speech-heading" class="sub-heading" style="margin-bottom: 4px;">
+                Voorlezen (Web Speech &amp; ARIA-live)
+              </h3>
+              <p class="subtitle" style="font-size: 0.92rem;">
+                Laat je eigen ondertekende profielkaart (inclusief aanbevelingen) of een contactkaart uit de lijst hardop voorlezen én toon het actieve transcript.
+              </p>
+            </div>
+            <span id="speech-engine-pill" class="status-pill" data-state="idle" role="status">GEREED</span>
+          </div>
+
+          <div class="speech-controls-grid">
+            <div class="button-group">
+              <button type="button" id="btn-read-own-card" class="btn-primary">
+                Lees mijn kaart voor
+              </button>
+              <button type="button" id="btn-stop-speech" class="btn-neutral">
+                Stop voorlezen
+              </button>
+            </div>
+
+            <div>
+              <label for="speech-voice-select" class="field-label">Stemkeuze (voorkeur nl-NL):</label>
+              <select id="speech-voice-select" aria-label="Kies voorleesstem"></select>
+            </div>
+
+            <div>
+              <label for="speech-rate-select" class="field-label">Spreeksnelheid:</label>
+              <select id="speech-rate-select" aria-label="Kies spreeksnelheid">
+                <option value="0.85">0.85x (Rustig)</option>
+                <option value="1" selected>1.0x (Normaal)</option>
+                <option value="1.2">1.2x (Vlot)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="speech-status-banner" class="banner" role="status" aria-live="polite">
+            Spraaksynthese gereed. Klik op 'Lees mijn kaart voor' of 'Lees voor' bij een contactkaart.
+          </div>
+
+          <div>
+            <span class="field-label" id="speech-transcript-label">Actief voorleestranscript (ARIA-live):</span>
+            <div id="speech-transcript" class="transcript-box" role="region" aria-labelledby="speech-transcript-label" aria-live="polite">
+              Nog geen kaart voorgelezen. De tekst van de geselecteerde kaart verschijnt hier tijdens het voorlezen.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTIE 2: VERIFIEERBARE AANBEVELINGEN / ENDORSEMENTS -->
+      <section class="section-card-dark" aria-labelledby="endorsements-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="endorsements-heading" class="section-title">2. Ondertekende Aanbevelingen &amp; Referenties (Endorsements)</h2>
+            <p class="subtitle">
+              Voeg cryptografisch ondertekende referenties of projectbewijzen toe aan jouw kaart. Elke aanbeveling krijgt een eigen SHA-256 digest en ECDSA P-256 handtekening.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="sub-box">
+            <h3 class="sub-heading">Nieuwe aanbeveling / referentie ondertekenen</h3>
+            <div>
+              <label for="end-subject" class="field-label">Onderwerp / Vaardigheid / Project:</label>
+              <input type="text" id="end-subject" placeholder="Bijv. Zero-Trust WebRTC Architectuur">
+            </div>
+            <div>
+              <label for="end-context" class="field-label">Rol / Samenwerkingscontext:</label>
+              <input type="text" id="end-context" placeholder="Bijv. Peer-review &amp; architectuuraudit 2026">
+            </div>
+            <div>
+              <label for="end-note" class="field-label">Toelichting:</label>
+              <textarea id="end-note" placeholder="Beschrijf de aantoonbare bijdrage of referentie..."></textarea>
+            </div>
+            <div class="button-group">
+              <button type="button" id="btn-add-endorsement" class="btn-primary">
+                Onderteken &amp; voeg referentie toe
+              </button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <h3 class="sub-heading">Ondertekende referenties op mijn kaart (<span id="endorsement-count">0</span>)</h3>
+            <div id="my-endorsements-list" class="endorsement-list" aria-live="polite">
+              <p class="subtitle">Nog geen ondertekende aanbevelingen toegevoegd.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTIE 3: EXPORT, JSON-LD, RDF-TURTLE & URL-HASH (#card=...) -->
+      <section class="section-card-dark" aria-labelledby="export-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="export-heading" class="section-title">3. Draagbare Export &amp; Delen (Base64, JSON-LD, RDF-Turtle &amp; #card=...)</h2>
+            <p class="subtitle">
+              Exporteer je ondertekende visitekaartje als compacte Base64-bundel, RAM-only bestand (<code>.json</code>, <code>.jsonld</code>, <code>.ttl</code>) of URL-hash-fragment zonder serververkeer.
+            </p>
+          </div>
+        </div>
+
+        <div class="button-group" style="margin-bottom: 16px;">
+          <button type="button" id="btn-copy-card-b64" class="btn-primary">
+            Kopieer Base64-kaartbundel
+          </button>
+          <button type="button" id="btn-download-json" class="btn-secondary">
+            Download .json (RAM)
+          </button>
+          <button type="button" id="btn-download-jsonld" class="btn-secondary">
+            Download JSON-LD (.jsonld)
+          </button>
+          <button type="button" id="btn-download-turtle" class="btn-secondary">
+            Download RDF-Turtle (.ttl)
+          </button>
+          <button type="button" id="btn-write-url-hash" class="btn-neutral">
+            Zet in URL-hash (#card=...)
+          </button>
+          <button type="button" id="btn-load-url-hash" class="btn-neutral">
+            Laad uit URL-hash
+          </button>
+        </div>
+
+        <div id="export-status-banner" class="banner" role="status" aria-live="polite" style="margin-bottom: 16px;">
+          Onderteken eerst je profielkaart om actuele exports te genereren.
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="export-b64-out" class="field-label">Compacte URL-veilige Base64-kaartbundel:</label>
+            <textarea id="export-b64-out" class="mono" readonly placeholder="Onderteken je kaart om de Base64-bundel te zien..."></textarea>
+          </div>
+          <div>
+            <label for="export-turtle-out" class="field-label">JSON-LD &amp; RDF-Turtle (text/turtle) voorvertoning:</label>
+            <textarea id="export-turtle-out" class="mono" readonly placeholder="Onderteken je kaart om de RDF-Turtle &amp; JSON-LD voorvertoning te zien..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTIE 4: SERVERLESS WEBRTC P2P KAARTUITWISSELING (iceServers: []) -->
+      <section class="section-card" aria-labelledby="webrtc-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="webrtc-heading" class="section-title">4. Serverless WebRTC P2P Kaartuitwisseling (iceServers: [])</h2>
+            <p class="subtitle">
+              Wissel je ondertekende visitekaartje rechtstreeks peer-to-peer uit via een <code>RTCDataChannel</code> met Vanilla-ICE bundeling en SHA-256 verificatie vóór <code>setRemoteDescription()</code>.
+            </p>
+          </div>
+          <div class="button-group">
+            <button type="button" id="btn-webrtc-reset" class="btn-neutral">
+              Sluit &amp; reset peers
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Peer A -->
+          <div class="sub-box">
+            <div class="section-header" style="margin-bottom: 0;">
+              <h3 class="sub-heading" style="margin: 0;">Peer A (Initiator)</h3>
+              <span id="peer-a-state" class="status-pill" data-state="idle" role="status">IDLE</span>
+            </div>
+            <div class="button-group">
+              <button type="button" id="btn-a-offer" class="btn-primary">1. Genereer Offer-bundel</button>
+              <button type="button" id="btn-a-copy-offer" class="btn-secondary" disabled>Kopieer Offer</button>
+            </div>
+            <div>
+              <label for="peer-a-offer-out" class="field-label">Offer-bundel (Base64 + SHA-256):</label>
+              <textarea id="peer-a-offer-out" class="mono" readonly placeholder="Klik op '1. Genereer Offer-bundel'..."></textarea>
+            </div>
+            <div>
+              <label for="peer-a-answer-in" class="field-label">Plak ontvangen Answer-bundel:</label>
+              <textarea id="peer-a-answer-in" class="mono" placeholder="Plak Answer-bundel van Peer B..."></textarea>
+            </div>
+            <div class="button-group">
+              <button type="button" id="btn-a-accept-answer" class="btn-primary">3. Verifieer &amp; verwerk Answer</button>
+              <button type="button" id="btn-a-send-card" class="btn-secondary" disabled>Stuur mijn kaart via P2P</button>
+            </div>
+            <div id="peer-a-verify" class="banner" role="status" aria-live="polite">Wacht op Answer-bundel.</div>
+          </div>
+
+          <!-- Peer B -->
+          <div class="sub-box">
+            <div class="section-header" style="margin-bottom: 0;">
+              <h3 class="sub-heading" style="margin: 0;">Peer B (Responder)</h3>
+              <span id="peer-b-state" class="status-pill" data-state="idle" role="status">IDLE</span>
+            </div>
+            <div>
+              <label for="peer-b-offer-in" class="field-label">Plak ontvangen Offer-bundel:</label>
+              <textarea id="peer-b-offer-in" class="mono" placeholder="Plak Offer-bundel van Peer A..."></textarea>
+            </div>
+            <div class="button-group">
+              <button type="button" id="btn-b-answer" class="btn-primary">2. Verifieer Offer &amp; maak Answer</button>
+              <button type="button" id="btn-b-copy-answer" class="btn-secondary" disabled>Kopieer Answer</button>
+            </div>
+            <div id="peer-b-verify" class="banner" role="status" aria-live="polite">Wacht op Offer-bundel.</div>
+            <div>
+              <label for="peer-b-answer-out" class="field-label">Answer-bundel (Base64 + SHA-256):</label>
+              <textarea id="peer-b-answer-out" class="mono" readonly placeholder="Hier verschijnt de Answer-bundel..."></textarea>
+            </div>
+            <div class="button-group">
+              <button type="button" id="btn-b-send-card" class="btn-secondary" disabled>Stuur mijn kaart via P2P</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 18px;">
+          <div>
+            <h3 class="sub-heading">Ruwe a=candidate-inspectie</h3>
+            <pre id="ice-inspector-log" class="log-pre" aria-live="polite">Nog geen ICE-kandidaten verzameld.</pre>
+          </div>
+          <div>
+            <h3 class="sub-heading">WebRTC Signaling &amp; P2P Kaartoverdracht Log</h3>
+            <pre id="webrtc-event-log" class="log-pre" aria-live="polite">Klaar voor serverless kaartuitwisseling.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTIE 5: LOKALE CONTACTENLIJST & HANDMATIGE IMPORT / VERIFICATIE -->
+      <section class="section-card-dark" aria-labelledby="contacts-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="contacts-heading" class="section-title">5. Mijn Decentrasle Contactenlijst (<span id="contact-count">0</span>)</h2>
+            <p class="subtitle">
+              Importeer een ontvangen Base64- of JSON-visitekaartje (of ontvang hem via WebRTC / <code>#card=...</code>), verifieer de ECDSA P-256 handtekening en laat elke kaart voorlezen.
+            </p>
+          </div>
+        </div>
+
+        <div class="sub-box" style="margin-bottom: 18px;">
+          <label for="contact-import-in" class="field-label">Importeer ontvangen visitekaartje (Base64-bundel of JSON):</label>
+          <textarea id="contact-import-in" class="mono" placeholder="Plak hier een ontvangen Base64- of JSON-kaart..."></textarea>
+          <div class="button-group">
+            <button type="button" id="btn-import-contact" class="btn-primary">
+              Verifieer &amp; voeg toe aan contacten
+            </button>
+          </div>
+          <div id="contact-import-status" class="banner" role="status" aria-live="polite">
+            Klaar om een visitekaartje te verifiëren.
+          </div>
+        </div>
+
+        <div id="contact-list" class="contact-list" aria-live="polite">
+          <p class="subtitle">Nog geen contactkaarten opgeslagen. Onderteken je eigen kaart en importeer of wissel er één uit.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        LinkedOn P2P — Gebouwd met directe DOM-manipulatie (<code>document.createElement</code>, <code>textContent</code>),
+        WCAG 2.2 AAA-contrast (#A31C1C meekrab rood op #FFFFFF krijtwit), Web Crypto ECDSA P-256 + SHA-256,
+        Web Speech API (<code>speechSynthesis</code>) en serverless WebRTC.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         HULPFUNCTIES VOOR ENCODING, CRYPTO EN KLEMBOARD (ZERO DEPENDENCY)
+         ========================================================================= */
+      function encodeBytesToBase64Url(uint8Array) {
+        let binary = "";
+        for (let i = 0; i < uint8Array.length; i++) {
+          binary += String.fromCharCode(uint8Array[i]);
+        }
+        return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function decodeBase64UrlToBytes(base64UrlStr) {
+        const normalized = base64UrlStr.replace(/-/g, "+").replace(/_/g, "/");
+        const paddingNeeded = (4 - (normalized.length % 4)) % 4;
+        const padded = normalized + "=".repeat(paddingNeeded);
+        const binary = window.atob(padded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function encodeUtf8ToBase64Url(text) {
+        return encodeBytesToBase64Url(new TextEncoder().encode(text));
+      }
+
+      function decodeBase64UrlToUtf8(base64UrlStr) {
+        return new TextDecoder("utf-8", { fatal: true }).decode(decodeBase64UrlToBytes(base64UrlStr));
+      }
+
+      async function computeSha256Hex(text) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error("Web Crypto API (crypto.subtle) is niet beschikbaar in deze context.");
+        }
+        const data = new TextEncoder().encode(text);
+        const digestBuffer = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(digestBuffer))
+          .map(function (b) {
+            return b.toString(16).padStart(2, "0");
+          })
+          .join("");
+      }
+
+      function copyTextWithFallback(text) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      function triggerRamDownload(contentText, mimeType, filename) {
+        const blob = new Blob([contentText], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function withTimeout(promise, ms, label) {
+        let timerId = null;
+        const timeoutPromise = new Promise(function (_, reject) {
+          timerId = window.setTimeout(function () {
+            reject(new Error("Timeout (" + ms + " ms) bij: " + label));
+          }, ms);
+        });
+        return Promise.race([promise, timeoutPromise]).finally(function () {
+          if (timerId !== null) {
+            window.clearTimeout(timerId);
+          }
+        });
+      }
+
+      /* =========================================================================
+         APPLICATIESTATUS
+         ========================================================================= */
+      const appState = {
+        keyPair: null,
+        publicKeyJwk: null,
+        fingerprint: "",
+        endorsements: [],
+        signedCard: null,
+        contacts: [],
+        voices: [],
+        isSpeaking: false
+      };
+
+      const refs = {
+        btnRegenKeys: document.getElementById("btn-regen-keys"),
+        btnSignProfile: document.getElementById("btn-sign-profile"),
+        profName: document.getElementById("prof-name"),
+        profHeadline: document.getElementById("prof-headline"),
+        profSummary: document.getElementById("prof-summary"),
+        profLinks: document.getElementById("prof-links"),
+        profSkills: document.getElementById("prof-skills"),
+        keyFingerprint: document.getElementById("key-fingerprint"),
+        profileDigest: document.getElementById("profile-digest"),
+        profileSignature: document.getElementById("profile-signature"),
+        profileStatusBanner: document.getElementById("profile-status-banner"),
+
+        // Web Speech & ARIA-live refs
+        speechEnginePill: document.getElementById("speech-engine-pill"),
+        btnReadOwnCard: document.getElementById("btn-read-own-card"),
+        btnStopSpeech: document.getElementById("btn-stop-speech"),
+        speechVoiceSelect: document.getElementById("speech-voice-select"),
+        speechRateSelect: document.getElementById("speech-rate-select"),
+        speechStatusBanner: document.getElementById("speech-status-banner"),
+        speechTranscript: document.getElementById("speech-transcript"),
+
+        // Endorsements refs
+        endSubject: document.getElementById("end-subject"),
+        endContext: document.getElementById("end-context"),
+        endNote: document.getElementById("end-note"),
+        btnAddEndorsement: document.getElementById("btn-add-endorsement"),
+        endorsementCount: document.getElementById("endorsement-count"),
+        myEndorsementsList: document.getElementById("my-endorsements-list"),
+
+        // Export refs
+        btnCopyCardB64: document.getElementById("btn-copy-card-b64"),
+        btnDownloadJson: document.getElementById("btn-download-json"),
+        btnDownloadJsonld: document.getElementById("btn-download-jsonld"),
+        btnDownloadTurtle: document.getElementById("btn-download-turtle"),
+        btnWriteUrlHash: document.getElementById("btn-write-url-hash"),
+        btnLoadUrlHash: document.getElementById("btn-load-url-hash"),
+        exportStatusBanner: document.getElementById("export-status-banner"),
+        exportB64Out: document.getElementById("export-b64-out"),
+        exportTurtleOut: document.getElementById("export-turtle-out"),
+
+        // Contacts refs
+        contactCount: document.getElementById("contact-count"),
+        contactImportIn: document.getElementById("contact-import-in"),
+        btnImportContact: document.getElementById("btn-import-contact"),
+        contactImportStatus: document.getElementById("contact-import-status"),
+        contactList: document.getElementById("contact-list")
+      };
+
+      /* =========================================================================
+         1. WEB CRYPTO ECDSA P-256 SLEUTELBEHEER, ONDERTEKENING & VERIFICATIE
+         ========================================================================= */
+      async function generateNewIdentityKeyPair() {
+        refs.keyFingerprint.textContent = "Sleutelpaar genereren...";
+        const kp = await window.crypto.subtle.generateKey(
+          { name: "ECDSA", namedCurve: "P-256" },
+          true,
+          ["sign", "verify"]
+        );
+        const spkiBuffer = await window.crypto.subtle.exportKey("spki", kp.publicKey);
+        const spkiB64 = encodeBytesToBase64Url(new Uint8Array(spkiBuffer));
+        const fingerprint = await computeSha256Hex(spkiB64);
+        const publicKeyJwk = await window.crypto.subtle.exportKey("jwk", kp.publicKey);
+
+        appState.keyPair = kp;
+        appState.publicKeyJwk = publicKeyJwk;
+        appState.fingerprint = fingerprint;
+        appState.endorsements = [];
+        appState.signedCard = null;
+
+        refs.keyFingerprint.textContent = fingerprint;
+        refs.profileDigest.textContent = "Sleutelpaar vernieuwd — onderteken je kaart opnieuw.";
+        refs.profileSignature.textContent = "Nog niet ondertekend.";
+        refs.profileStatusBanner.removeAttribute("data-tone");
+        refs.profileStatusBanner.textContent = "Nieuw ECDSA P-256 sleutelpaar actief. Onderteken nu je profielkaart.";
+        renderMyEndorsements();
+      }
+
+      async function signCanonicalObject(canonicalObj) {
+        if (!appState.keyPair) {
+          throw new Error("Geen actief ECDSA P-256 sleutelpaar beschikbaar.");
+        }
+        const canonicalJson = JSON.stringify(canonicalObj);
+        const sha256Hex = await computeSha256Hex(canonicalJson);
+        const sigBuffer = await window.crypto.subtle.sign(
+          { name: "ECDSA", hash: { name: "SHA-256" } },
+          appState.keyPair.privateKey,
+          new TextEncoder().encode(canonicalJson)
+        );
+        return {
+          sha256: sha256Hex,
+          signature: encodeBytesToBase64Url(new Uint8Array(sigBuffer))
+        };
+      }
+
+      async function verifySignedRecord(canonicalObj, expectedSha256, signatureB64, publicKeyJwk) {
+        if (!publicKeyJwk || typeof publicKeyJwk !== "object") {
+          return { valid: false, reason: "Publieke JWK-sleutel ontbreekt." };
+        }
+        if (typeof expectedSha256 !== "string" || typeof signatureB64 !== "string") {
+          return { valid: false, reason: "SHA-256 digest of handtekening ontbreekt." };
+        }
+        const canonicalJson = JSON.stringify(canonicalObj);
+        const recomputedSha = await computeSha256Hex(canonicalJson);
+        if (recomputedSha !== expectedSha256.toLowerCase()) {
+          return { valid: false, reason: "SHA-256 digest komt niet overeen (data gewijzigd)." };
+        }
+        try {
+          const importedKey = await window.crypto.subtle.importKey(
+            "jwk",
+            publicKeyJwk,
+            { name: "ECDSA", namedCurve: "P-256" },
+            false,
+            ["verify"]
+          );
+          const sigBytes = decodeBase64UrlToBytes(signatureB64);
+          const isSigValid = await window.crypto.subtle.verify(
+            { name: "ECDSA", hash: { name: "SHA-256" } },
+            importedKey,
+            sigBytes,
+            new TextEncoder().encode(canonicalJson)
+          );
+          return isSigValid
+            ? { valid: true, reason: "ECDSA P-256 + SHA-256 geverifieerd." }
+            : { valid: false, reason: "ECDSA P-256 handtekening is ongeldig." };
+        } catch (err) {
+          return { valid: false, reason: "Cryptografische verificatiefout: " + err.message };
+        }
+      }
+
+      function parseCommaList(raw) {
+        return (raw || "")
+          .split(",")
+          .map(function (item) {
+            return item.trim();
+          })
+          .filter(function (item) {
+            return item.length > 0;
+          });
+      }
+
+      function buildCurrentProfileDraft() {
+        return {
+          name: refs.profName.value.trim() || "Naamloze Peer",
+          headline: refs.profHeadline.value.trim(),
+          summary: refs.profSummary.value.trim(),
+          links: parseCommaList(refs.profLinks.value),
+          skills: parseCommaList(refs.profSkills.value)
+        };
+      }
+
+      async function signOwnProfileCard() {
+        try {
+          if (!appState.keyPair) {
+            await generateNewIdentityKeyPair();
+          }
+          const draft = buildCurrentProfileDraft();
+          const canonicalProfile = {
+            schema: "linkedon-p2p-card-v1",
+            fingerprint: appState.fingerprint,
+            publicKeyJwk: appState.publicKeyJwk,
+            name: draft.name,
+            headline: draft.headline,
+            summary: draft.summary,
+            links: draft.links,
+            skills: draft.skills,
+            endorsements: appState.endorsements.slice(),
+            issuedAt: new Date().toISOString()
+          };
+
+          const proof = await signCanonicalObject(canonicalProfile);
+          const fullCard = Object.assign({}, canonicalProfile, {
+            sha256: proof.sha256,
+            signature: proof.signature
+          });
+
+          appState.signedCard = fullCard;
+          refs.profileDigest.textContent = proof.sha256;
+          refs.profileSignature.textContent = proof.signature;
+          refs.profileStatusBanner.setAttribute("data-tone", "ok");
+          refs.profileStatusBanner.textContent =
+            "Profielkaart ondertekend op " + new Date().toLocaleTimeString("nl-NL", { hour12: false }) +
+            " (" + appState.endorsements.length + " ondertekende referenties inbegrepen).";
+
+          updateExportPreviews();
+          return fullCard;
+        } catch (err) {
+          refs.profileStatusBanner.setAttribute("data-tone", "error");
+          refs.profileStatusBanner.textContent = "Ondertekenen mislukt: " + err.message;
+          return null;
+        }
+      }
+
+      /* =========================================================================
+         2. ONDERTEKENDE AANBEVELINGEN / ENDORSEMENTS
+         ========================================================================= */
+      function renderMyEndorsements() {
+        refs.endorsementCount.textContent = String(appState.endorsements.length);
+        while (refs.myEndorsementsList.firstChild) {
+          refs.myEndorsementsList.removeChild(refs.myEndorsementsList.firstChild);
+        }
+
+        if (appState.endorsements.length === 0) {
+          const emptyP = document.createElement("p");
+          emptyP.className = "subtitle";
+          emptyP.textContent = "Nog geen ondertekende aanbevelingen toegevoegd.";
+          refs.myEndorsementsList.appendChild(emptyP);
+          return;
+        }
+
+        appState.endorsements.forEach(function (end, idx) {
+          const card = document.createElement("article");
+          card.className = "item-card";
+          card.setAttribute("data-verified", "ok");
+
+          const header = document.createElement("div");
+          header.className = "item-card-header";
+
+          const titleWrap = document.createElement("div");
+          const h4 = document.createElement("h4");
+          h4.className = "item-title";
+          h4.textContent = end.subject;
+
+          const meta = document.createElement("p");
+          meta.className = "item-meta";
+          meta.textContent = end.context + " • " + end.issuedAt;
+
+          titleWrap.appendChild(h4);
+          titleWrap.appendChild(meta);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn-neutral";
+          removeBtn.textContent = "Verwijder";
+          removeBtn.setAttribute("aria-label", "Verwijder aanbeveling " + end.subject);
+          removeBtn.addEventListener("click", async function () {
+            appState.endorsements.splice(idx, 1);
+            renderMyEndorsements();
+            await signOwnProfileCard();
+          });
+
+          header.appendChild(titleWrap);
+          header.appendChild(removeBtn);
+
+          const noteP = document.createElement("p");
+          noteP.style.margin = "0";
+          noteP.textContent = end.note;
+
+          const sigP = document.createElement("p");
+          sigP.className = "crypto-value";
+          sigP.textContent = "SHA-256: " + end.sha256.slice(0, 24) + "... | ECDSA: " + end.signature.slice(0, 24) + "...";
+
+          card.appendChild(header);
+          card.appendChild(noteP);
+          card.appendChild(sigP);
+          refs.myEndorsementsList.appendChild(card);
+        });
+      }
+
+      async function handleAddEndorsement() {
+        const subject = refs.endSubject.value.trim();
+        const context = refs.endContext.value.trim() || "Zelf-ondertekende projectreferentie";
+        const note = refs.endNote.value.trim();
+
+        if (!subject || !note) {
+          refs.profileStatusBanner.setAttribute("data-tone", "error");
+          refs.profileStatusBanner.textContent = "Vul zowel een onderwerp als een toelichting in voor de aanbeveling.";
+          return;
+        }
+
+        if (!appState.keyPair) {
+          await generateNewIdentityKeyPair();
+        }
+
+        const canonicalEndorsement = {
+          schema: "linkedon-p2p-endorsement-v1",
+          issuerFingerprint: appState.fingerprint,
+          issuerPublicKeyJwk: appState.publicKeyJwk,
+          subject: subject,
+          context: context,
+          note: note,
+          issuedAt: new Date().toISOString()
+        };
+
+        const proof = await signCanonicalObject(canonicalEndorsement);
+        const signedEndorsement = Object.assign({}, canonicalEndorsement, {
+          sha256: proof.sha256,
+          signature: proof.signature
+        });
+
+        appState.endorsements.push(signedEndorsement);
+        refs.endSubject.value = "";
+        refs.endContext.value = "";
+        refs.endNote.value = "";
+
+        renderMyEndorsements();
+        await signOwnProfileCard();
+      }
+
+      /* =========================================================================
+         3. WEB SPEECH API (speechSynthesis) + ARIA-LIVE VOORLEESFUNCTIE
+         ========================================================================= */
+      function populateSpeechVoices() {
+        while (refs.speechVoiceSelect.firstChild) {
+          refs.speechVoiceSelect.removeChild(refs.speechVoiceSelect.firstChild);
+        }
+
+        if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Geen Web Speech API ondersteuning in deze browser";
+          refs.speechVoiceSelect.appendChild(opt);
+          refs.speechVoiceSelect.disabled = true;
+          appState.voices = [];
+          return;
+        }
+
+        let rawVoices = [];
+        try {
+          rawVoices = window.speechSynthesis.getVoices() || [];
+        } catch (err) {
+          rawVoices = [];
+        }
+
+        // Sorteer met voorkeur voor nl-NL / nl stemmen bovenaan
+        const sorted = rawVoices.slice().sort(function (a, b) {
+          const aLang = (a.lang || "").toLowerCase();
+          const bLang = (b.lang || "").toLowerCase();
+          const aNl = aLang === "nl-nl" ? 0 : aLang.indexOf("nl") === 0 ? 1 : 2;
+          const bNl = bLang === "nl-nl" ? 0 : bLang.indexOf("nl") === 0 ? 1 : 2;
+          if (aNl !== bNl) {
+            return aNl - bNl;
+          }
+          return (a.name || "").localeCompare(b.name || "");
+        });
+
+        appState.voices = sorted;
+
+        if (sorted.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Standaard systeemstem (geen stemlijst gerapporteerd)";
+          refs.speechVoiceSelect.appendChild(opt);
+          return;
+        }
+
+        sorted.forEach(function (voice, index) {
+          const opt = document.createElement("option");
+          opt.value = String(index);
+          opt.textContent = voice.name + " (" + voice.lang + ")";
+          refs.speechVoiceSelect.appendChild(opt);
+        });
+      }
+
+      function formatCardForSpeech(cardData, verificationLabel) {
+        const parts = [];
+        parts.push("Visitekaartje van " + (cardData.name || "Onbekend") + ".");
+        if (cardData.headline) {
+          parts.push("Rol: " + cardData.headline + ".");
+        }
+        if (verificationLabel) {
+          parts.push("Cryptografische status: " + verificationLabel + ".");
+        }
+        if (cardData.fingerprint) {
+          parts.push("Sleutelvingerafdruk begint met " + cardData.fingerprint.slice(0, 12) + ".");
+        }
+        if (cardData.summary) {
+          parts.push("Samenvatting: " + cardData.summary);
+        }
+        if (Array.isArray(cardData.skills) && cardData.skills.length > 0) {
+          parts.push("Vaardigheden: " + cardData.skills.join(", ") + ".");
+        }
+        if (Array.isArray(cardData.links) && cardData.links.length > 0) {
+          parts.push("Links en handles: " + cardData.links.join(", ") + ".");
+        }
+        const endorsements = Array.isArray(cardData.endorsements) ? cardData.endorsements : [];
+        if (endorsements.length > 0) {
+          parts.push("Ondertekende aanbevelingen (" + endorsements.length + "):");
+          endorsements.forEach(function (end, idx) {
+            parts.push(
+              "Aanbeveling " + (idx + 1) + ": " + end.subject +
+              " (" + end.context + "). Toelichting: " + end.note
+            );
+          });
+        } else {
+          parts.push("Geen ondertekende aanbevelingen bijgevoegd.");
+        }
+        return parts.join("\n");
+      }
+
+      function stopSpeechPlayback(customMessage) {
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (err) {
+            // Negeer platformspecifieke cancel-fouten
+          }
+        }
+        appState.isSpeaking = false;
+        refs.speechEnginePill.setAttribute("data-state", "idle");
+        refs.speechEnginePill.textContent = "GESTOPT";
+        refs.speechStatusBanner.removeAttribute("data-tone");
+        refs.speechStatusBanner.textContent =
+          customMessage || "Voorlezen gestopt. Het transcript blijft zichtbaar voor schermlezers.";
+      }
+
+      function speakCardTranscript(cardData, verificationLabel) {
+        const transcriptText = formatCardForSpeech(cardData, verificationLabel);
+        refs.speechTranscript.textContent = transcriptText;
+
+        if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") {
+          refs.speechEnginePill.setAttribute("data-state", "fail");
+          refs.speechEnginePill.textContent = "ALLEEN TRANSCRIPT";
+          refs.speechStatusBanner.setAttribute("data-tone", "error");
+          refs.speechStatusBanner.textContent =
+            "Web Speech API (speechSynthesis) is niet beschikbaar in deze browser. De volledige kaarttekst staat nu in het ARIA-live transcript.";
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new window.SpeechSynthesisUtterance(transcriptText);
+          const selectedIdx = parseInt(refs.speechVoiceSelect.value, 10);
+          if (!Number.isNaN(selectedIdx) && appState.voices[selectedIdx]) {
+            utterance.voice = appState.voices[selectedIdx];
+            utterance.lang = appState.voices[selectedIdx].lang || "nl-NL";
+          } else {
+            utterance.lang = "nl-NL";
+          }
+
+          const chosenRate = parseFloat(refs.speechRateSelect.value);
+          utterance.rate = Number.isFinite(chosenRate) ? chosenRate : 1.0;
+
+          utterance.onstart = function () {
+            appState.isSpeaking = true;
+            refs.speechEnginePill.setAttribute("data-state", "running");
+            refs.speechEnginePill.textContent = "LEEST VOOR...";
+            refs.speechStatusBanner.setAttribute("data-tone", "ok");
+            refs.speechStatusBanner.textContent =
+              "Bezig met voorlezen van " + (cardData.name || "visitekaartje") + " (" + utterance.rate + "x snelheid).";
+          };
+
+          utterance.onend = function () {
+            appState.isSpeaking = false;
+            refs.speechEnginePill.setAttribute("data-state", "pass");
+            refs.speechEnginePill.textContent = "VOLTOOID";
+            refs.speechStatusBanner.setAttribute("data-tone", "ok");
+            refs.speechStatusBanner.textContent =
+              "Voorlezen van " + (cardData.name || "visitekaartje") + " voltooid.";
+          };
+
+          utterance.onerror = function (ev) {
+            appState.isSpeaking = false;
+            refs.speechEnginePill.setAttribute("data-state", "fail");
+            refs.speechEnginePill.textContent = "STEM-FALLBACK";
+            refs.speechStatusBanner.setAttribute("data-tone", "error");
+            refs.speechStatusBanner.textContent =
+              "Spraaksynthese gaf melding ('" + (ev && ev.error ? ev.error : "onbekend") +
+              "'). Gebruik het ARIA-live transcript hieronder.";
+          };
+
+          window.speechSynthesis.speak(utterance);
+
+          // Als een headless browser onstart niet direct afvuurt, toon toch heldere status
+          if (appState.voices.length === 0) {
+            refs.speechStatusBanner.textContent =
+              "Spraakopdracht verstuurd naar systeemstem (geen stemlijst gemeld). Volledige tekst staat in het ARIA-live transcript.";
+          }
+        } catch (err) {
+          appState.isSpeaking = false;
+          refs.speechEnginePill.setAttribute("data-state", "fail");
+          refs.speechEnginePill.textContent = "ALLEEN TRANSCRIPT";
+          refs.speechStatusBanner.setAttribute("data-tone", "error");
+          refs.speechStatusBanner.textContent =
+            "Kon spraaksynthese niet starten (" + err.message + "). De kaarttekst is bijgewerkt in het ARIA-live transcript.";
+        }
+      }
+
+      async function handleReadOwnCard() {
+        let card = appState.signedCard;
+        if (!card) {
+          card = await signOwnProfileCard();
+        }
+        if (!card) {
+          return;
+        }
+        speakCardTranscript(card, "Eigen ondertekende kaart (ECDSA P-256 + SHA-256)");
+      }
+
+      /* =========================================================================
+         4. JSON-LD, RDF-TURTLE (text/turtle) & URL-HASH (#card=...) EXPORT
+         ========================================================================= */
+      function escapeTurtleLiteral(str) {
+        return String(str || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"')
+          .replace(/\r/g, "\\r")
+          .replace(/\n/g, "\\n");
+      }
+
+      function buildJsonLdDocument(card) {
+        return {
+          "@context": {
+            "@vocab": "https://schema.org/",
+            "sec": "https://w3id.org/security#",
+            "fingerprint": "sec:publicKeyFingerprint",
+            "sha256": "sec:digestValue",
+            "signature": "sec:proofValue"
+          },
+          "@type": "Person",
+          "@id": "urn:linkedon-p2p:fingerprint:" + card.fingerprint,
+          "name": card.name,
+          "jobTitle": card.headline,
+          "description": card.summary,
+          "sameAs": card.links,
+          "knowsAbout": card.skills,
+          "fingerprint": card.fingerprint,
+          "sha256": card.sha256,
+          "signature": card.signature,
+          "dateModified": card.issuedAt,
+          "endorsements": (card.endorsements || []).map(function (end) {
+            return {
+              "@type": "EndorseAction",
+              "object": end.subject,
+              "description": end.note,
+              "instrument": end.context,
+              "sha256": end.sha256,
+              "signature": end.signature,
+              "endTime": end.issuedAt
+            };
+          })
+        };
+      }
+
+      function buildRdfTurtleDocument(card) {
+        const lines = [];
+        lines.push("@prefix schema: <https://schema.org/> .");
+        lines.push("@prefix sec: <https://w3id.org/security#> .");
+        lines.push("@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .");
+        lines.push("");
+        lines.push("<urn:linkedon-p2p:fingerprint:" + card.fingerprint + ">");
+        lines.push("  a schema:Person ;");
+        lines.push('  schema:name "' + escapeTurtleLiteral(card.name) + '" ;');
+        lines.push('  schema:jobTitle "' + escapeTurtleLiteral(card.headline) + '" ;');
+        lines.push('  schema:description "' + escapeTurtleLiteral(card.summary) + '" ;');
+        if (card.links && card.links.length > 0) {
+          lines.push(
+            "  schema:sameAs " +
+              card.links.map(function (l) { return '"' + escapeTurtleLiteral(l) + '"'; }).join(", ") +
+              " ;"
+          );
+        }
+        if (card.skills && card.skills.length > 0) {
+          lines.push(
+            "  schema:knowsAbout " +
+              card.skills.map(function (s) { return '"' + escapeTurtleLiteral(s) + '"'; }).join(", ") +
+              " ;"
+          );
+        }
+        lines.push('  sec:publicKeyFingerprint "' + escapeTurtleLiteral(card.fingerprint) + '" ;');
+        lines.push('  sec:digestValue "' + escapeTurtleLiteral(card.sha256) + '" ;');
+        lines.push('  sec:proofValue "' + escapeTurtleLiteral(card.signature) + '" ;');
+        lines.push('  schema:dateModified "' + escapeTurtleLiteral(card.issuedAt) + '"^^xsd:dateTime .');
+
+        if (card.endorsements && card.endorsements.length > 0) {
+          card.endorsements.forEach(function (end, i) {
+            lines.push("");
+            lines.push("<urn:linkedon-p2p:endorsement:" + end.sha256.slice(0, 16) + "-" + (i + 1) + ">");
+            lines.push("  a schema:EndorseAction ;");
+            lines.push("  schema:endorsee <urn:linkedon-p2p:fingerprint:" + card.fingerprint + "> ;");
+            lines.push('  schema:object "' + escapeTurtleLiteral(end.subject) + '" ;');
+            lines.push('  schema:instrument "' + escapeTurtleLiteral(end.context) + '" ;');
+            lines.push('  schema:description "' + escapeTurtleLiteral(end.note) + '" ;');
+            lines.push('  sec:digestValue "' + escapeTurtleLiteral(end.sha256) + '" ;');
+            lines.push('  sec:proofValue "' + escapeTurtleLiteral(end.signature) + '" .');
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function updateExportPreviews() {
+        if (!appState.signedCard) {
+          return;
+        }
+        const b64 = encodeUtf8ToBase64Url(JSON.stringify(appState.signedCard));
+        const ttl = buildRdfTurtleDocument(appState.signedCard);
+        refs.exportB64Out.value = b64;
+        refs.exportTurtleOut.value = ttl;
+      }
+
+      async function ensureSignedCard() {
+        if (!appState.signedCard) {
+          return await signOwnProfileCard();
+        }
+        return appState.signedCard;
+      }
+
+      /* =========================================================================
+         5. CONTACTENLIJST: IMPORT, VERIFICATIE & PER-KAART VOORLEZEN
+         ========================================================================= */
+      async function verifyCardAndEndorsements(rawCard) {
+        if (!rawCard || typeof rawCard !== "object" || rawCard.schema !== "linkedon-p2p-card-v1") {
+          return {
+            valid: false,
+            summary: "Ongeldig kaartformaat (verwachtte schema 'linkedon-p2p-card-v1').",
+            endorsementResults: []
+          };
+        }
+
+        const canonicalProfile = {
+          schema: rawCard.schema,
+          fingerprint: rawCard.fingerprint,
+          publicKeyJwk: rawCard.publicKeyJwk,
+          name: rawCard.name,
+          headline: rawCard.headline,
+          summary: rawCard.summary,
+          links: Array.isArray(rawCard.links) ? rawCard.links : [],
+          skills: Array.isArray(rawCard.skills) ? rawCard.skills : [],
+          endorsements: Array.isArray(rawCard.endorsements) ? rawCard.endorsements : [],
+          issuedAt: rawCard.issuedAt
+        };
+
+        const cardCheck = await verifySignedRecord(
+          canonicalProfile,
+          rawCard.sha256,
+          rawCard.signature,
+          rawCard.publicKeyJwk
+        );
+
+        const endorsementResults = [];
+        for (let i = 0; i < canonicalProfile.endorsements.length; i++) {
+          const end = canonicalProfile.endorsements[i];
+          const canonicalEnd = {
+            schema: end.schema,
+            issuerFingerprint: end.issuerFingerprint,
+            issuerPublicKeyJwk: end.issuerPublicKeyJwk,
+            subject: end.subject,
+            context: end.context,
+            note: end.note,
+            issuedAt: end.issuedAt
+          };
+          const res = await verifySignedRecord(
+            canonicalEnd,
+            end.sha256,
+            end.signature,
+            end.issuerPublicKeyJwk
+          );
+          endorsementResults.push(res);
+        }
+
+        const allEndorsementsOk = endorsementResults.every(function (r) {
+          return r.valid;
+        });
+
+        const fullyValid = cardCheck.valid && allEndorsementsOk;
+        const summary = fullyValid
+          ? "ECDSA P-256 + SHA-256 geverifieerd (" + endorsementResults.length + " referenties geldig)."
+          : !cardCheck.valid
+          ? "Kaart ongeldig: " + cardCheck.reason
+          : "Profielhandtekening geldig, maar één of meer referenties zijn ongeldig.";
+
+        return {
+          valid: fullyValid,
+          summary: summary,
+          endorsementResults: endorsementResults
+        };
+      }
+
+      async function importAndVerifyCardInput(rawText, sourceLabel) {
+        const trimmed = (rawText || "").trim();
+        if (!trimmed) {
+          throw new Error("Geen kaartgegevens ontvangen om te importeren.");
+        }
+
+        let jsonStr = trimmed;
+        if (trimmed.charAt(0) !== "{") {
+          jsonStr = decodeBase64UrlToUtf8(trimmed);
+        }
+
+        const parsed = JSON.parse(jsonStr);
+        const verification = await verifyCardAndEndorsements(parsed);
+
+        appState.contacts.unshift({
+          card: parsed,
+          verification: verification,
+          importedFrom: sourceLabel,
+          importedAt: new Date().toLocaleTimeString("nl-NL", { hour12: false })
+        });
+
+        renderContactList();
+        return verification;
+      }
+
+      function renderContactList() {
+        refs.contactCount.textContent = String(appState.contacts.length);
+        while (refs.contactList.firstChild) {
+          refs.contactList.removeChild(refs.contactList.firstChild);
+        }
+
+        if (appState.contacts.length === 0) {
+          const emptyP = document.createElement("p");
+          emptyP.className = "subtitle";
+          emptyP.textContent = "Nog geen contactkaarten opgeslagen. Onderteken je eigen kaart en importeer of wissel er één uit.";
+          refs.contactList.appendChild(emptyP);
+          return;
+        }
+
+        appState.contacts.forEach(function (entry, index) {
+          const c = entry.card;
+          const v = entry.verification;
+
+          const article = document.createElement("article");
+          article.className = "item-card";
+          article.setAttribute("data-verified", v.valid ? "ok" : "error");
+
+          const header = document.createElement("div");
+          header.className = "item-card-header";
+
+          const titleWrap = document.createElement("div");
+          const h3 = document.createElement("h3");
+          h3.className = "item-title";
+          h3.textContent = c.name || "Naamloze Contactkaart";
+
+          const meta = document.createElement("p");
+          meta.className = "item-meta";
+          meta.textContent =
+            (c.headline || "Geen kopregel") +
+            " • Bron: " + entry.importedFrom +
+            " (" + entry.importedAt + ")";
+
+          titleWrap.appendChild(h3);
+          titleWrap.appendChild(meta);
+
+          const actionsWrap = document.createElement("div");
+          actionsWrap.className = "button-group";
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className = "status-pill";
+          statusBadge.setAttribute("data-state", v.valid ? "pass" : "fail");
+          statusBadge.textContent = v.valid ? "GEVERIFIEERD" : "ONGELDIG";
+
+          // Knop: Lees voor (Web Speech + ARIA-live transcript)
+          const readBtn = document.createElement("button");
+          readBtn.type = "button";
+          readBtn.className = "btn-secondary";
+          readBtn.textContent = "Lees voor";
+          readBtn.setAttribute("aria-label", "Lees visitekaartje van " + (c.name || "contact") + " voor");
+          readBtn.addEventListener("click", function () {
+            speakCardTranscript(c, entry.verification.summary);
+          });
+
+          // Knop: Her-verifieer handtekening
+          const verifyBtn = document.createElement("button");
+          verifyBtn.type = "button";
+          verifyBtn.className = "btn-neutral";
+          verifyBtn.textContent = "Verifieer handtekening";
+          verifyBtn.setAttribute("aria-label", "Verifieer cryptografische handtekening van " + (c.name || "contact"));
+          verifyBtn.addEventListener("click", async function () {
+            const freshCheck = await verifyCardAndEndorsements(c);
+            appState.contacts[index].verification = freshCheck;
+            renderContactList();
+          });
+
+          actionsWrap.appendChild(statusBadge);
+          actionsWrap.appendChild(readBtn);
+          actionsWrap.appendChild(verifyBtn);
+
+          header.appendChild(titleWrap);
+          header.appendChild(actionsWrap);
+
+          const summaryP = document.createElement("p");
+          summaryP.style.margin = "0";
+          summaryP.textContent = c.summary || "";
+
+          const skillsRow = document.createElement("div");
+          skillsRow.className = "tag-row";
+          (c.skills || []).forEach(function (skill) {
+            const chip = document.createElement("span");
+            chip.className = "tag-chip";
+            chip.textContent = skill;
+            skillsRow.appendChild(chip);
+          });
+
+          const verifyBanner = document.createElement("div");
+          verifyBanner.className = "banner";
+          verifyBanner.setAttribute("data-tone", v.valid ? "ok" : "error");
+          verifyBanner.textContent =
+            v.summary + " | Vingerafdruk: " + String(c.fingerprint || "").slice(0, 24) + "...";
+
+          article.appendChild(header);
+          article.appendChild(summaryP);
+          if (skillsRow.childNodes.length > 0) {
+            article.appendChild(skillsRow);
+          }
+          article.appendChild(verifyBanner);
+
+          if (Array.isArray(c.endorsements) && c.endorsements.length > 0) {
+            const endHeader = document.createElement("p");
+            endHeader.className = "field-label";
+            endHeader.style.margin = "4px 0 0 0";
+            endHeader.textContent = "Bijgevoegde referenties (" + c.endorsements.length + "):";
+            article.appendChild(endHeader);
+
+            c.endorsements.forEach(function (end, endIdx) {
+              const endRes = v.endorsementResults[endIdx];
+              const endBox = document.createElement("div");
+              endBox.className = "crypto-box";
+              const endTitle = document.createElement("span");
+              endTitle.className = "crypto-label";
+              endTitle.textContent =
+                end.subject + " (" + end.context + ") — " +
+                (endRes && endRes.valid ? "HANDTEKENING OK" : "HANDTEKENING ONGELDIG");
+
+              const endBody = document.createElement("p");
+              endBody.style.margin = "4px 0 0 0";
+              endBody.style.fontSize = "0.9rem";
+              endBody.textContent = end.note;
+
+              endBox.appendChild(endTitle);
+              endBox.appendChild(endBody);
+              article.appendChild(endBox);
+            });
+          }
+
+          refs.contactList.appendChild(article);
+        });
+      }
+
+      /* =========================================================================
+         6. SERVERLESS WEBRTC P2P KAARTUITWISSELING (iceServers: [])
+         ========================================================================= */
+      const rtcState = {
+        pcA: null,
+        chA: null,
+        pcB: null,
+        chB: null,
+        candidatesA: [],
+        candidatesB: [],
+        logs: []
+      };
+
+      const rtcRefs = {
+        btnReset: document.getElementById("btn-webrtc-reset"),
+        peerAState: document.getElementById("peer-a-state"),
+        btnAOffer: document.getElementById("btn-a-offer"),
+        btnACopyOffer: document.getElementById("btn-a-copy-offer"),
+        peerAOfferOut: document.getElementById("peer-a-offer-out"),
+        peerAAnswerIn: document.getElementById("peer-a-answer-in"),
+        btnAAcceptAnswer: document.getElementById("btn-a-accept-answer"),
+        btnASendCard: document.getElementById("btn-a-send-card"),
+        peerAVerify: document.getElementById("peer-a-verify"),
+
+        peerBState: document.getElementById("peer-b-state"),
+        peerBOfferIn: document.getElementById("peer-b-offer-in"),
+        btnBAnswer: document.getElementById("btn-b-answer"),
+        btnBCopyAnswer: document.getElementById("btn-b-copy-answer"),
+        peerBVerify: document.getElementById("peer-b-verify"),
+        peerBAnswerOut: document.getElementById("peer-b-answer-out"),
+        btnBSendCard: document.getElementById("btn-b-send-card"),
+
+        iceInspectorLog: document.getElementById("ice-inspector-log"),
+        webrtcEventLog: document.getElementById("webrtc-event-log")
+      };
+
+      function logRtc(msg) {
+        const stamp = new Date().toLocaleTimeString("nl-NL", { hour12: false });
+        rtcState.logs.push("[" + stamp + "] " + msg);
+        rtcRefs.webrtcEventLog.textContent = rtcState.logs.join("\n");
+      }
+
+      function renderIceInspector() {
+        const lines = [];
+        lines.push("=== Peer A a=candidate (" + rtcState.candidatesA.length + ") ===");
+        rtcState.candidatesA.forEach(function (c, i) {
+          lines.push("  [" + (i + 1) + "] " + c);
+        });
+        lines.push("\n=== Peer B a=candidate (" + rtcState.candidatesB.length + ") ===");
+        rtcState.candidatesB.forEach(function (c, i) {
+          lines.push("  [" + (i + 1) + "] " + c);
+        });
+        rtcRefs.iceInspectorLog.textContent = lines.join("\n");
+      }
+
+      function waitIceComplete(pc) {
+        return new Promise(function (resolve) {
+          if (pc.iceGatheringState === "complete") {
+            resolve();
+            return;
+          }
+          function check() {
+            if (pc.iceGatheringState === "complete") {
+              pc.removeEventListener("icegatheringstatechange", check);
+              resolve();
+            }
+          }
+          pc.addEventListener("icegatheringstatechange", check);
+        });
+      }
+
+      async function createSignedRtcBundle(desc) {
+        const payload = {
+          v: 1,
+          type: desc.type,
+          sdp: desc.sdp,
+          createdAt: new Date().toISOString()
+        };
+        const sha256 = await computeSha256Hex(JSON.stringify(payload));
+        return encodeUtf8ToBase64Url(JSON.stringify(Object.assign({}, payload, { sha256: sha256 })));
+      }
+
+      async function parseSignedRtcBundle(rawInput, expectedType) {
+        const trimmed = (rawInput || "").trim();
+        if (!trimmed) {
+          throw new Error("Plak eerst een signaling-bundel.");
+        }
+        const jsonStr = trimmed.charAt(0) === "{" ? trimmed : decodeBase64UrlToUtf8(trimmed);
+        const parsed = JSON.parse(jsonStr);
+        if (parsed.type !== expectedType) {
+          throw new Error("Verwachtte type '" + expectedType + "', ontving '" + String(parsed.type) + "'.");
+        }
+        const checkObj = {
+          v: parsed.v,
+          type: parsed.type,
+          sdp: parsed.sdp,
+          createdAt: parsed.createdAt
+        };
+        const hash = await computeSha256Hex(JSON.stringify(checkObj));
+        if (hash !== String(parsed.sha256 || "").toLowerCase()) {
+          throw new Error("SHA-256 integriteitscontrole mislukt; bundel geweigerd vóór setRemoteDescription().");
+        }
+        return parsed;
+      }
+
+      function wireRtcChannel(peerLabel, channel) {
+        channel.addEventListener("open", function () {
+          logRtc(peerLabel + ": RTCDataChannel geopend.");
+          if (peerLabel === "Peer A") {
+            rtcRefs.peerAState.setAttribute("data-state", "pass");
+            rtcRefs.peerAState.textContent = "VERBONDEN";
+            rtcRefs.btnASendCard.disabled = false;
+          } else {
+            rtcRefs.peerBState.setAttribute("data-state", "pass");
+            rtcRefs.peerBState.textContent = "VERBONDEN";
+            rtcRefs.btnBSendCard.disabled = false;
+          }
+        });
+
+        channel.addEventListener("message", async function (ev) {
+          try {
+            const verification = await importAndVerifyCardInput(String(ev.data), "WebRTC P2P (" + peerLabel + ")");
+            logRtc(peerLabel + " ontving visitekaartje -> " + verification.summary);
+          } catch (err) {
+            logRtc(peerLabel + " weigerde ongeldig P2P-bericht: " + err.message);
+          }
+        });
+      }
+
+      async function handleRtcCreateOffer() {
+        try {
+          if (rtcState.pcA) {
+            rtcState.pcA.close();
+          }
+          rtcState.candidatesA = [];
+          rtcRefs.peerAState.setAttribute("data-state", "running");
+          rtcRefs.peerAState.textContent = "ICE GATHERING...";
+
+          const pcA = new RTCPeerConnection({ iceServers: [] });
+          rtcState.pcA = pcA;
+
+          pcA.addEventListener("icecandidate", function (ev) {
+            if (ev.candidate && ev.candidate.candidate) {
+              rtcState.candidatesA.push(ev.candidate.candidate);
+              renderIceInspector();
+            }
+          });
+
+          const chA = pcA.createDataChannel("linkedon-card-exchange", { ordered: true });
+          rtcState.chA = chA;
+          wireRtcChannel("Peer A", chA);
+
+          const offer = await pcA.createOffer();
+          await pcA.setLocalDescription(offer);
+          await withTimeout(waitIceComplete(pcA), 5000, "Peer A ICE gathering");
+
+          const bundle = await createSignedRtcBundle(pcA.localDescription);
+          rtcRefs.peerAOfferOut.value = bundle;
+          rtcRefs.btnACopyOffer.disabled = false;
+          rtcRefs.peerAState.textContent = "WACHT OP ANSWER";
+          logRtc("Peer A: Offer-bundel met ingebakken ICE-kandidaten gereed.");
+        } catch (err) {
+          rtcRefs.peerAState.setAttribute("data-state", "fail");
+          rtcRefs.peerAState.textContent = "FOUT";
+          logRtc("Peer A fout: " + err.message);
+        }
+      }
+
+      async function handleRtcCreateAnswer() {
+        try {
+          const parsedOffer = await parseSignedRtcBundle(rtcRefs.peerBOfferIn.value, "offer");
+          rtcRefs.peerBVerify.setAttribute("data-tone", "ok");
+          rtcRefs.peerBVerify.textContent = "Offer SHA-256 geverifieerd (" + parsedOffer.sha256.slice(0, 16) + "...).";
+
+          if (rtcState.pcB) {
+            rtcState.pcB.close();
+          }
+          rtcState.candidatesB = [];
+          rtcRefs.peerBState.setAttribute("data-state", "running");
+          rtcRefs.peerBState.textContent = "ICE GATHERING...";
+
+          const pcB = new RTCPeerConnection({ iceServers: [] });
+          rtcState.pcB = pcB;
+
+          pcB.addEventListener("icecandidate", function (ev) {
+            if (ev.candidate && ev.candidate.candidate) {
+              rtcState.candidatesB.push(ev.candidate.candidate);
+              renderIceInspector();
+            }
+          });
+
+          pcB.addEventListener("datachannel", function (ev) {
+            rtcState.chB = ev.channel;
+            wireRtcChannel("Peer B", ev.channel);
+          });
+
+          await pcB.setRemoteDescription({ type: "offer", sdp: parsedOffer.sdp });
+          const answer = await pcB.createAnswer();
+          await pcB.setLocalDescription(answer);
+          await withTimeout(waitIceComplete(pcB), 5000, "Peer B ICE gathering");
+
+          const bundle = await createSignedRtcBundle(pcB.localDescription);
+          rtcRefs.peerBAnswerOut.value = bundle;
+          rtcRefs.btnBCopyAnswer.disabled = false;
+          rtcRefs.peerBState.textContent = "ANSWER GEREED";
+          logRtc("Peer B: Offer geverifieerd en Answer-bundel gegenereerd.");
+        } catch (err) {
+          rtcRefs.peerBVerify.setAttribute("data-tone", "error");
+          rtcRefs.peerBVerify.textContent = "Geweigerd: " + err.message;
+          rtcRefs.peerBState.setAttribute("data-state", "fail");
+          rtcRefs.peerBState.textContent = "FOUT";
+          logRtc("Peer B fout: " + err.message);
+        }
+      }
+
+      async function handleRtcAcceptAnswer() {
+        try {
+          if (!rtcState.pcA) {
+            throw new Error("Genereer eerst een Offer bij Peer A.");
+          }
+          const parsedAnswer = await parseSignedRtcBundle(rtcRefs.peerAAnswerIn.value, "answer");
+          rtcRefs.peerAVerify.setAttribute("data-tone", "ok");
+          rtcRefs.peerAVerify.textContent = "Answer SHA-256 geverifieerd (" + parsedAnswer.sha256.slice(0, 16) + "...).";
+          await rtcState.pcA.setRemoteDescription({ type: "answer", sdp: parsedAnswer.sdp });
+          logRtc("Peer A: Answer toegepast via setRemoteDescription().");
+        } catch (err) {
+          rtcRefs.peerAVerify.setAttribute("data-tone", "error");
+          rtcRefs.peerAVerify.textContent = "Geweigerd: " + err.message;
+          logRtc("Peer A fout: " + err.message);
+        }
+      }
+
+      function resetRtcPeers() {
+        [rtcState.chA, rtcState.pcA, rtcState.chB, rtcState.pcB].forEach(function (obj) {
+          if (obj) {
+            try { obj.close(); } catch (e) {}
+          }
+        });
+        rtcState.pcA = null;
+        rtcState.chA = null;
+        rtcState.pcB = null;
+        rtcState.chB = null;
+        rtcState.candidatesA = [];
+        rtcState.candidatesB = [];
+        rtcState.logs = [];
+
+        rtcRefs.peerAState.setAttribute("data-state", "idle");
+        rtcRefs.peerAState.textContent = "IDLE";
+        rtcRefs.peerAOfferOut.value = "";
+        rtcRefs.peerAAnswerIn.value = "";
+        rtcRefs.btnACopyOffer.disabled = true;
+        rtcRefs.btnASendCard.disabled = true;
+        rtcRefs.peerAVerify.removeAttribute("data-tone");
+        rtcRefs.peerAVerify.textContent = "Wacht op Answer-bundel.";
+
+        rtcRefs.peerBState.setAttribute("data-state", "idle");
+        rtcRefs.peerBState.textContent = "IDLE";
+        rtcRefs.peerBOfferIn.value = "";
+        rtcRefs.peerBAnswerOut.value = "";
+        rtcRefs.btnBCopyAnswer.disabled = true;
+        rtcRefs.btnBSendCard.disabled = true;
+        rtcRefs.peerBVerify.removeAttribute("data-tone");
+        rtcRefs.peerBVerify.textContent = "Wacht op Offer-bundel.";
+
+        rtcRefs.iceInspectorLog.textContent = "Nog geen ICE-kandidaten verzameld.";
+        rtcRefs.webrtcEventLog.textContent = "Peers afgesloten en gereset.";
+      }
+
+      /* =========================================================================
+         EVENT LISTENERS & INITIALISATIE
+         ========================================================================= */
+      refs.btnRegenKeys.addEventListener("click", generateNewIdentityKeyPair);
+      refs.btnSignProfile.addEventListener("click", signOwnProfileCard);
+      refs.btnAddEndorsement.addEventListener("click", handleAddEndorsement);
+
+      refs.btnReadOwnCard.addEventListener("click", handleReadOwnCard);
+      refs.btnStopSpeech.addEventListener("click", function () {
+        stopSpeechPlayback();
+      });
+
+      if ("speechSynthesis" in window) {
+        populateSpeechVoices();
+        window.speechSynthesis.onvoiceschanged = populateSpeechVoices;
+      } else {
+        populateSpeechVoices();
+      }
+
+      refs.btnCopyCardB64.addEventListener("click", async function () {
+        const card = await ensureSignedCard();
+        if (!card) {
+          return;
+        }
+        const b64 = encodeUtf8ToBase64Url(JSON.stringify(card));
+        const ok = copyTextWithFallback(b64);
+        refs.exportStatusBanner.setAttribute("data-tone", ok ? "ok" : "error");
+        refs.exportStatusBanner.textContent = ok
+          ? "Compacte Base64-kaartbundel gekopieerd naar klembord!"
+          : "Kopiëren geweigerd door browsercontext.";
+      });
+
+      refs.btnDownloadJson.addEventListener("click", async function () {
+        const card = await ensureSignedCard();
+        if (!card) {
+          return;
+        }
+        triggerRamDownload(
+          JSON.stringify(card, null, 2),
+          "application/json;charset=utf-8",
+          "linkedon-p2p-card-" + card.fingerprint.slice(0, 12) + ".json"
+        );
+        refs.exportStatusBanner.setAttribute("data-tone", "ok");
+        refs.exportStatusBanner.textContent = "Ondertekend .json visitekaartje gedownload (RAM-only).";
+      });
+
+      refs.btnDownloadJsonld.addEventListener("click", async function () {
+        const card = await ensureSignedCard();
+        if (!card) {
+          return;
+        }
+        const jsonLd = buildJsonLdDocument(card);
+        triggerRamDownload(
+          JSON.stringify(jsonLd, null, 2),
+          "application/ld+json;charset=utf-8",
+          "linkedon-p2p-card-" + card.fingerprint.slice(0, 12) + ".jsonld"
+        );
+        refs.exportStatusBanner.setAttribute("data-tone", "ok");
+        refs.exportStatusBanner.textContent = "JSON-LD (.jsonld) visitekaartje gedownload (RAM-only).";
+      });
+
+      refs.btnDownloadTurtle.addEventListener("click", async function () {
+        const card = await ensureSignedCard();
+        if (!card) {
+          return;
+        }
+        const ttl = buildRdfTurtleDocument(card);
+        triggerRamDownload(
+          ttl,
+          "text/turtle;charset=utf-8",
+          "linkedon-p2p-card-" + card.fingerprint.slice(0, 12) + ".ttl"
+        );
+        refs.exportStatusBanner.setAttribute("data-tone", "ok");
+        refs.exportStatusBanner.textContent = "RDF-Turtle (.ttl) visitekaartje gedownload (RAM-only).";
+      });
+
+      refs.btnWriteUrlHash.addEventListener("click", async function () {
+        const card = await ensureSignedCard();
+        if (!card) {
+          return;
+        }
+        const b64 = encodeUtf8ToBase64Url(JSON.stringify(card));
+        window.location.hash = "card=" + b64;
+        refs.exportStatusBanner.setAttribute("data-tone", "ok");
+        refs.exportStatusBanner.textContent =
+          "Ondertekende kaart in URL-hash (#card=...) geplaatst (0 serververkeer).";
+      });
+
+      async function loadCardFromCurrentUrlHash() {
+        const hash = window.location.hash || "";
+        if (hash.indexOf("#card=") !== 0) {
+          refs.exportStatusBanner.setAttribute("data-tone", "error");
+          refs.exportStatusBanner.textContent = "Geen '#card=...' fragment gevonden in de huidige URL.";
+          return;
+        }
+        const payload = hash.slice(6);
+        try {
+          const verification = await importAndVerifyCardInput(payload, "URL-hash (#card=...)");
+          refs.exportStatusBanner.setAttribute("data-tone", verification.valid ? "ok" : "error");
+          refs.exportStatusBanner.textContent = "Kaart geladen uit URL-hash: " + verification.summary;
+        } catch (err) {
+          refs.exportStatusBanner.setAttribute("data-tone", "error");
+          refs.exportStatusBanner.textContent = "Fout bij laden uit URL-hash: " + err.message;
+        }
+      }
+
+      refs.btnLoadUrlHash.addEventListener("click", loadCardFromCurrentUrlHash);
+
+      refs.btnImportContact.addEventListener("click", async function () {
+        try {
+          const verification = await importAndVerifyCardInput(refs.contactImportIn.value, "Handmatige import");
+          refs.contactImportIn.value = "";
+          refs.contactImportStatus.setAttribute("data-tone", verification.valid ? "ok" : "error");
+          refs.contactImportStatus.textContent = verification.summary;
+        } catch (err) {
+          refs.contactImportStatus.setAttribute("data-tone", "error");
+          refs.contactImportStatus.textContent = "Import mislukt: " + err.message;
+        }
+      });
+
+      rtcRefs.btnAOffer.addEventListener("click", handleRtcCreateOffer);
+      rtcRefs.btnACopyOffer.addEventListener("click", function () {
+        copyTextWithFallback(rtcRefs.peerAOfferOut.value);
+        logRtc("Peer A: Offer-bundel gekopieerd.");
+      });
+      rtcRefs.btnAAcceptAnswer.addEventListener("click", handleRtcAcceptAnswer);
+      rtcRefs.btnASendCard.addEventListener("click", async function () {
+        const card = await ensureSignedCard();
+        if (!card || !rtcState.chA || rtcState.chA.readyState !== "open") {
+          return;
+        }
+        rtcState.chA.send(JSON.stringify(card));
+        logRtc("Peer A verzond ondertekend visitekaartje via RTCDataChannel.");
+      });
+
+      rtcRefs.btnBAnswer.addEventListener("click", handleRtcCreateAnswer);
+      rtcRefs.btnBCopyAnswer.addEventListener("click", function () {
+        copyTextWithFallback(rtcRefs.peerBAnswerOut.value);
+        logRtc("Peer B: Answer-bundel gekopieerd.");
+      });
+      rtcRefs.btnBSendCard.addEventListener("click", async function () {
+        const card = await ensureSignedCard();
+        if (!card || !rtcState.chB || rtcState.chB.readyState !== "open") {
+          return;
+        }
+        rtcState.chB.send(JSON.stringify(card));
+        logRtc("Peer B verzond ondertekend visitekaartje via RTCDataChannel.");
+      });
+      rtcRefs.btnReset.addEventListener("click", resetRtcPeers);
+
+      // Start automatisch met een nieuw sleutelpaar en laad eventueel #card=... uit de URL
+      (async function init() {
+        await generateNewIdentityKeyPair();
+        await signOwnProfileCard();
+        if ((window.location.hash || "").indexOf("#card=") === 0) {
+          await loadCardFromCurrentUrlHash();
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
