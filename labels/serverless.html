@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>WebRTC Edge-Case Browser-API Unit Test Suite</title>
+  <style>
+    /* WCAG 2.2 AAA Hoog-Contrast Kleurenpalet:
+       Meekrab Rood (#A31C1C) op Krijtwit (#FFFFFF) -> Contrast ratio ~7.7:1 (AAA)
+       Diep Antraciet (#111111) op Krijtwit (#FFFFFF) -> Contrast ratio ~18.9:1 (AAA)
+       Diep Groen (#0D5C2B) op Krijtwit (#FFFFFF) -> Contrast ratio ~7.9:1 (AAA)
+       Focus-ring: Helder Blauw (#005FCC) voor maximale zichtbaarheid */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7F4F4;
+      --text-primary: #111111;
+      --text-secondary: #2B2B2B;
+      --accent-madder: #A31C1C;
+      --accent-madder-dark: #7A1212;
+      --accent-madder-tint: #FDF2F2;
+      --status-pass: #0D5C2B;
+      --status-pass-bg: #EEF8F1;
+      --status-fail: #A31C1C;
+      --status-fail-bg: #FDF2F2;
+      --border-strong: #111111;
+      --border-madder: #A31C1C;
+      --focus-ring: #005FCC;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 19px; /* WCAG 2.2 AAA basistekst 19px */
+      line-height: 1.6;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    /* Skip link voor toetsenbordgebruikers */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--accent-madder);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      z-index: 1000;
+      border: 3px solid var(--text-primary);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* Duidelijke toetsenbordfocus voor alle interactieve elementen */
+    :focus-visible {
+      outline: 4px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px 20px;
+    }
+
+    /* Header & Banner */
+    header {
+      border: 3px solid var(--border-madder);
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 0 var(--accent-madder);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 2px solid var(--accent-madder);
+      color: var(--accent-madder);
+      background-color: var(--accent-madder-tint);
+      letter-spacing: 0.02em;
+    }
+
+    .badge-solid {
+      background-color: var(--accent-madder);
+      color: #FFFFFF;
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      color: var(--accent-madder);
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-primary);
+      font-size: 1rem;
+      max-width: 75ch;
+    }
+
+    /* Control Panel */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-subtle);
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-height: 52px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-madder);
+      color: #FFFFFF;
+      border: 3px solid var(--accent-madder);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-madder-dark);
+      border-color: var(--accent-madder-dark);
+    }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--accent-madder);
+      border: 3px solid var(--accent-madder);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--accent-madder-tint);
+    }
+
+    .btn-neutral {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border: 3px solid var(--border-strong);
+    }
+
+    .btn-neutral:hover:not(:disabled) {
+      background-color: #EAEAEA;
+    }
+
+    /* Serverless Signaling & ICE Bundelgenerator */
+    .bundle-section {
+      border: 3px solid var(--border-madder);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      background-color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--accent-madder);
+    }
+
+    .bundle-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bundle-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+    }
+
+    .bundle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .bundle-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .peer-card {
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .peer-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .peer-heading {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.85rem;
+      padding: 12px;
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .sig-hash-box {
+      border: 2px solid var(--accent-madder);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      padding: 10px 12px;
+    }
+
+    .sig-hash-title {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .sig-hash-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      word-break: break-all;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .verify-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background-color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .verify-banner[data-verify="ok"] {
+      border-color: var(--status-pass);
+      background-color: var(--status-pass-bg);
+      color: var(--status-pass);
+    }
+
+    .verify-banner[data-verify="error"] {
+      border-color: var(--status-fail);
+      background-color: var(--status-fail-bg);
+      color: var(--status-fail);
+    }
+
+    .chat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chat-row input[type="text"] {
+      flex: 1 1 200px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .inspector-grid {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    .inspector-box {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      padding: 16px;
+    }
+
+    .inspector-title {
+      margin: 0 0 8px 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+      text-transform: uppercase;
+    }
+
+    /* Samenvatting & SHA-256 Integriteitspaneel */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 820px) {
+      .telemetry-grid {
+        grid-template-columns: 1fr 1.35fr;
+      }
+    }
+
+    .panel {
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      background-color: #FFFFFF;
+    }
+
+    .panel-title {
+      margin: 0 0 12px 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      background-color: var(--bg-subtle);
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .stat-pass .stat-value {
+      color: var(--status-pass);
+    }
+
+    .stat-fail .stat-value {
+      color: var(--status-fail);
+    }
+
+    .hash-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hash-output {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border: 2px solid var(--accent-madder);
+      border-radius: var(--radius-md);
+      background-color: var(--accent-madder-tint);
+      color: var(--text-primary);
+      word-break: break-all;
+      margin: 0;
+    }
+
+    .hash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .copy-feedback {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--status-pass);
+    }
+
+    /* Test Kaarten Lijst */
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .test-card {
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      background-color: #FFFFFF;
+    }
+
+    .test-card[data-status="pass"] {
+      border-color: var(--status-pass);
+    }
+
+    .test-card[data-status="fail"] {
+      border-color: var(--status-fail);
+    }
+
+    .test-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .test-title-group {
+      flex: 1 1 320px;
+    }
+
+    .test-number {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-madder);
+      margin-bottom: 4px;
+    }
+
+    .test-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .test-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 112px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .status-pill[data-state="pass"] {
+      border-color: var(--status-pass);
+      background-color: var(--status-pass-bg);
+      color: var(--status-pass);
+    }
+
+    .status-pill[data-state="fail"] {
+      border-color: var(--status-fail);
+      background-color: var(--status-fail-bg);
+      color: var(--status-fail);
+    }
+
+    .status-pill[data-state="running"] {
+      border-color: var(--accent-madder);
+      background-color: var(--accent-madder-tint);
+      color: var(--accent-madder);
+    }
+
+    .timing-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+    }
+
+    .test-description {
+      margin: 0 0 14px 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .assertion-log {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 3px solid var(--accent-madder);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Direct naar de WebRTC unit tests</a>
+
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge badge-solid">WCAG 2.2 AAA</span>
+        <span class="badge">100% Offline &amp; Zero-Dependency</span>
+        <span class="badge">Directe DOM API (Geen innerHTML / eval)</span>
+        <span class="badge">Web Crypto SHA-256</span>
+      </div>
+      <h1>WebRTC Browser-API Edge-Case Unit Test Suite</h1>
+      <p class="subtitle">
+        Deterministische in-browser testomgeving voor <code>RTCPeerConnection</code> en <code>RTCDataChannel</code>.
+        Alle tests en de serverless Offer/Answer + ICE-bundelgenerator draaien lokaal zonder externe servers of afhankelijkheden.
+      </p>
+    </header>
+
+    <main id="main-content">
+      <!-- Serverless Offer/Answer + ICE-bundelgenerator (iceServers: []) -->
+      <section class="bundle-section" aria-labelledby="bundle-heading">
+        <div class="bundle-header">
+          <div>
+            <h2 id="bundle-heading" class="bundle-title">Serverless Offer/Answer + ICE-bundelgenerator (iceServers: [])</h2>
+            <p class="subtitle">
+              Vanilla-ICE bundeling met URL-veilige Base64-compactie, JSON-inspectiewissel en cryptografische SHA-256 verificatie vóór <code>setRemoteDescription()</code>.
+            </p>
+          </div>
+          <div class="button-group">
+            <button type="button" id="btn-bundle-reset" class="btn-neutral">
+              Sluit &amp; reset peers
+            </button>
+          </div>
+        </div>
+
+        <div class="bundle-grid">
+          <!-- Peer A (Initiator) -->
+          <div class="peer-card" aria-label="Peer A Initiator">
+            <div class="peer-card-top">
+              <h3 class="peer-heading">Peer A (Initiator)</h3>
+              <span id="peer-a-state" class="status-pill" data-state="idle" role="status">IDLE</span>
+            </div>
+
+            <div class="button-group">
+              <button type="button" id="btn-a-create-offer" class="btn-primary">
+                1. Genereer Offer-bundel
+              </button>
+              <button type="button" id="btn-a-toggle-format" class="btn-neutral" disabled>
+                Toon als JSON
+              </button>
+              <button type="button" id="btn-a-copy-offer" class="btn-secondary" disabled>
+                Kopieer Offer-bundel
+              </button>
+            </div>
+
+            <div class="sig-hash-box">
+              <span class="sig-hash-title">Peer A Offer SHA-256 Integriteitshash</span>
+              <p id="peer-a-offer-hash" class="sig-hash-value" aria-live="polite">
+                Nog geen Offer-bundel gegenereerd.
+              </p>
+            </div>
+
+            <div>
+              <label for="peer-a-offer-out" class="field-label" id="peer-a-offer-label">
+                Gegenereerde Offer-bundel (URL-veilige Base64):
+              </label>
+              <textarea id="peer-a-offer-out" readonly placeholder="Klik op '1. Genereer Offer-bundel'..."></textarea>
+            </div>
+
+            <div>
+              <label for="peer-a-answer-in" class="field-label">
+                Plak ontvangen Answer-bundel (Base64 of rauwe JSON):
+              </label>
+              <textarea id="peer-a-answer-in" placeholder="Plak hier het Answer-pakket van Peer B..."></textarea>
+            </div>
+
+            <div class="button-group">
+              <button type="button" id="btn-a-accept-answer" class="btn-primary">
+                3. Verifieer &amp; verwerk Answer
+              </button>
+            </div>
+
+            <div id="peer-a-verify-status" class="verify-banner" role="status" aria-live="polite">
+              Wacht op Answer-bundel voor SHA-256 integriteitsverificatie.
+            </div>
+
+            <div class="chat-row">
+              <input type="text" id="peer-a-chat-input" aria-label="Bericht van Peer A naar Peer B" placeholder="Typ bericht van Peer A..." disabled>
+              <button type="button" id="btn-a-send-chat" class="btn-secondary" disabled>
+                Verstuur via DataChannel
+              </button>
+            </div>
+          </div>
+
+          <!-- Peer B (Responder) -->
+          <div class="peer-card" aria-label="Peer B Responder">
+            <div class="peer-card-top">
+              <h3 class="peer-heading">Peer B (Responder)</h3>
+              <span id="peer-b-state" class="status-pill" data-state="idle" role="status">IDLE</span>
+            </div>
+
+            <div>
+              <label for="peer-b-offer-in" class="field-label">
+                Plak ontvangen Offer-bundel (Base64 of rauwe JSON):
+              </label>
+              <textarea id="peer-b-offer-in" placeholder="Plak hier het Offer-pakket van Peer A..."></textarea>
+            </div>
+
+            <div class="button-group">
+              <button type="button" id="btn-b-create-answer" class="btn-primary">
+                2. Verifieer Offer &amp; maak Answer
+              </button>
+              <button type="button" id="btn-b-toggle-format" class="btn-neutral" disabled>
+                Toon als JSON
+              </button>
+              <button type="button" id="btn-b-copy-answer" class="btn-secondary" disabled>
+                Kopieer Answer-bundel
+              </button>
+            </div>
+
+            <div id="peer-b-verify-status" class="verify-banner" role="status" aria-live="polite">
+              Wacht op Offer-bundel voor SHA-256 integriteitsverificatie.
+            </div>
+
+            <div class="sig-hash-box">
+              <span class="sig-hash-title">Peer B Answer SHA-256 Integriteitshash</span>
+              <p id="peer-b-answer-hash" class="sig-hash-value" aria-live="polite">
+                Nog geen Answer-bundel gegenereerd.
+              </p>
+            </div>
+
+            <div>
+              <label for="peer-b-answer-out" class="field-label" id="peer-b-answer-label">
+                Gegenereerde Answer-bundel (URL-veilige Base64):
+              </label>
+              <textarea id="peer-b-answer-out" readonly placeholder="Hier verschijnt de Answer-bundel..."></textarea>
+            </div>
+
+            <div class="chat-row">
+              <input type="text" id="peer-b-chat-input" aria-label="Bericht van Peer B naar Peer A" placeholder="Typ bericht van Peer B..." disabled>
+              <button type="button" id="btn-b-send-chat" class="btn-secondary" disabled>
+                Verstuur via DataChannel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ruwe ICE-kandidaten, selectedCandidatePair en DataChannel logboek -->
+        <div class="inspector-grid">
+          <div class="inspector-box">
+            <h3 class="inspector-title">Ruwe a=candidate-inspectie &amp; selectedCandidatePair</h3>
+            <pre id="bundle-ice-inspector" class="assertion-log" aria-live="polite">Nog geen ICE-kandidaten verzameld.</pre>
+          </div>
+          <div class="inspector-box">
+            <h3 class="inspector-title">Signaling &amp; RTCDataChannel berichtenlog</h3>
+            <pre id="bundle-chat-log" class="assertion-log" aria-live="polite">Klaar voor serverless Offer/Answer-uitwisseling.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hoofdbesturing Unit Tests -->
+      <section class="control-bar" aria-label="Testsuite bediening">
+        <div class="button-group">
+          <button type="button" id="btn-run-all" class="btn-primary">
+            Alle 7 tests uitvoeren
+          </button>
+          <button type="button" id="btn-reset" class="btn-neutral">
+            Resultaten wissen
+          </button>
+        </div>
+        <div id="global-status" role="status" aria-live="polite" style="font-weight: 700;">
+          Gereed om te testen (0 / 7 voltooid).
+        </div>
+      </section>
+
+      <!-- Telemetrie & SHA-256 Integriteit -->
+      <section class="telemetry-grid" aria-label="Teststatistieken en cryptografische integriteit">
+        <div class="panel">
+          <h2 class="panel-title">Testoverzicht</h2>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-value" id="stat-total">7</span>
+              <span class="stat-label">Totaal</span>
+            </div>
+            <div class="stat-box stat-pass">
+              <span class="stat-value" id="stat-pass">0</span>
+              <span class="stat-label">PASS</span>
+            </div>
+            <div class="stat-box stat-fail">
+              <span class="stat-value" id="stat-fail">0</span>
+              <span class="stat-label">FAIL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Live SHA-256 Integriteitshash (Web Crypto API)</h2>
+          <div class="hash-container">
+            <p class="hash-output" id="sha256-output" aria-live="polite">
+              Nog geen testrun berekend. Voer één of meer tests uit.
+            </p>
+            <div class="hash-actions">
+              <button type="button" id="btn-copy-hash" class="btn-secondary">
+                Kopieer SHA-256 hash &amp; rapport
+              </button>
+              <button type="button" id="btn-export-json" class="btn-secondary">
+                Exporteer JSON-audit
+              </button>
+              <span id="copy-status" class="copy-feedback" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testkaarten worden uitsluitend met veilige DOM-methoden opgebouwd -->
+      <section aria-label="Individuele WebRTC edge-case unit tests">
+        <div id="test-list" class="test-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Gebouwd met directe DOM-manipulatie (<code>document.createElement</code>, <code>textContent</code>),
+        hoog-contrast kleurstelling (#A31C1C meekrab rood op #FFFFFF krijtwit) en standaard W3C WebRTC &amp; Web Crypto browser-API's.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Helper voor strikte assertions zonder externe libraries.
+       */
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error("Assertie mislukt: " + message);
+        }
+      }
+
+      /**
+       * Helper voor een gecontroleerde timeout op asynchrone WebRTC events.
+       */
+      function withTimeout(promise, ms, label) {
+        let timerId = null;
+        const timeoutPromise = new Promise(function (_, reject) {
+          timerId = window.setTimeout(function () {
+            reject(new Error("Timeout (" + ms + " ms) bij: " + label));
+          }, ms);
+        });
+        return Promise.race([promise, timeoutPromise]).finally(function () {
+          if (timerId !== null) {
+            window.clearTimeout(timerId);
+          }
+        });
+      }
+
+      /**
+       * Berekent een SHA-256 hex digest met de native Web Crypto API.
+       */
+      async function computeSha256Hex(inputText) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error("Web Crypto API (crypto.subtle) niet beschikbaar in deze browsercontext.");
+        }
+        const encoder = new TextEncoder();
+        const data = encoder.encode(inputText);
+        const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray
+          .map(function (b) {
+            return b.toString(16).padStart(2, "0");
+          })
+          .join("");
+      }
+
+      /**
+       * URL-veilige UTF-8 naar Base64url codering en decodering zonder externe libraries.
+       */
+      function encodeUtf8ToBase64Url(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function decodeBase64UrlToUtf8(base64UrlStr) {
+        const normalized = base64UrlStr.replace(/-/g, "+").replace(/_/g, "/");
+        const paddingNeeded = (4 - (normalized.length % 4)) % 4;
+        const padded = normalized + "=".repeat(paddingNeeded);
+        const binary = window.atob(padded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      }
+
+      /**
+       * Kopieert een string naar het klembord via een tijdelijk textarea + execCommand('copy').
+       */
+      function copyTextWithFallback(text) {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(tempArea);
+        return copied;
+      }
+
+      /* =========================================================================
+         SERVERLESS OFFER/ANSWER + ICE-BUNDELGENERATOR (iceServers: [])
+         ========================================================================= */
+      const bundleState = {
+        pcA: null,
+        chA: null,
+        pcB: null,
+        chB: null,
+        offerBundle: null,
+        offerFormat: "base64", // "base64" | "json"
+        answerBundle: null,
+        answerFormat: "base64", // "base64" | "json"
+        gatheredA: [],
+        gatheredB: [],
+        chatLines: []
+      };
+
+      const bundleRefs = {
+        btnReset: document.getElementById("btn-bundle-reset"),
+        peerAState: document.getElementById("peer-a-state"),
+        btnACreateOffer: document.getElementById("btn-a-create-offer"),
+        btnAToggleFormat: document.getElementById("btn-a-toggle-format"),
+        btnACopyOffer: document.getElementById("btn-a-copy-offer"),
+        peerAOfferHash: document.getElementById("peer-a-offer-hash"),
+        peerAOfferLabel: document.getElementById("peer-a-offer-label"),
+        peerAOfferOut: document.getElementById("peer-a-offer-out"),
+        peerAAnswerIn: document.getElementById("peer-a-answer-in"),
+        btnAAcceptAnswer: document.getElementById("btn-a-accept-answer"),
+        peerAVerifyStatus: document.getElementById("peer-a-verify-status"),
+        peerAChatInput: document.getElementById("peer-a-chat-input"),
+        btnASendChat: document.getElementById("btn-a-send-chat"),
+
+        peerBState: document.getElementById("peer-b-state"),
+        peerBOfferIn: document.getElementById("peer-b-offer-in"),
+        btnBCreateAnswer: document.getElementById("btn-b-create-answer"),
+        btnBToggleFormat: document.getElementById("btn-b-toggle-format"),
+        btnBCopyAnswer: document.getElementById("btn-b-copy-answer"),
+        peerBVerifyStatus: document.getElementById("peer-b-verify-status"),
+        peerBAnswerHash: document.getElementById("peer-b-answer-hash"),
+        peerBAnswerLabel: document.getElementById("peer-b-answer-label"),
+        peerBAnswerOut: document.getElementById("peer-b-answer-out"),
+        peerBChatInput: document.getElementById("peer-b-chat-input"),
+        btnBSendChat: document.getElementById("btn-b-send-chat"),
+
+        iceInspector: document.getElementById("bundle-ice-inspector"),
+        chatLog: document.getElementById("bundle-chat-log")
+      };
+
+      function appendBundleLog(line) {
+        const stamp = new Date().toLocaleTimeString("nl-NL", { hour12: false });
+        bundleState.chatLines.push("[" + stamp + "] " + line);
+        bundleRefs.chatLog.textContent = bundleState.chatLines.join("\n");
+      }
+
+      function parseRawCandidateLine(rawCandidate) {
+        const cleaned = rawCandidate.replace(/^a=/, "").trim();
+        const parts = cleaned.split(/\s+/);
+        // candidate:<foundation> <component> <protocol> <priority> <address> <port> typ <type> ...
+        const protocol = parts.length >= 3 ? parts[2] : "?";
+        const address = parts.length >= 5 ? parts[4] : "?";
+        const port = parts.length >= 6 ? parts[5] : "?";
+        const typIdx = parts.indexOf("typ");
+        const typ = typIdx !== -1 && parts.length > typIdx + 1 ? parts[typIdx + 1] : "unknown";
+        const isMdns = /\.local$/i.test(address);
+        return {
+          raw: cleaned,
+          protocol: protocol,
+          address: address,
+          port: port,
+          type: typ,
+          isMdns: isMdns
+        };
+      }
+
+      function extractCandidatesFromSdp(sdpText) {
+        if (!sdpText) {
+          return [];
+        }
+        return sdpText
+          .split(/\r?\n/)
+          .filter(function (line) {
+            return line.indexOf("a=candidate:") === 0;
+          })
+          .map(parseRawCandidateLine);
+      }
+
+      /**
+       * Bouwt een canoniek signaling-bundelobject met cryptografische SHA-256 hash.
+       */
+      async function buildSignedSignalingBundle(localDescription) {
+        const sdp = localDescription.sdp;
+        const candidates = extractCandidatesFromSdp(sdp);
+        const canonicalPayload = {
+          v: 1,
+          type: localDescription.type,
+          sdp: sdp,
+          candidates: candidates,
+          createdAt: new Date().toISOString()
+        };
+        const sha256 = await computeSha256Hex(JSON.stringify(canonicalPayload));
+        return {
+          v: canonicalPayload.v,
+          type: canonicalPayload.type,
+          sdp: canonicalPayload.sdp,
+          candidates: canonicalPayload.candidates,
+          createdAt: canonicalPayload.createdAt,
+          sha256: sha256
+        };
+      }
+
+      /**
+       * Parseert Base64url of rauwe JSON en verifieert de SHA-256 integriteitshash vóór setRemoteDescription.
+       */
+      async function parseAndVerifySignalingBundle(rawInput, expectedType) {
+        const trimmed = (rawInput || "").trim();
+        if (!trimmed) {
+          throw new Error("Invoerveld is leeg. Plak eerst een Base64- of JSON-bundel.");
+        }
+
+        let jsonStr = trimmed;
+        if (trimmed.charAt(0) !== "{") {
+          try {
+            jsonStr = decodeBase64UrlToUtf8(trimmed);
+          } catch (err) {
+            throw new Error("Ongeldige Base64url-codering: bundel is gecorrumpeerd of onvolledig.");
+          }
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(jsonStr);
+        } catch (err) {
+          throw new Error("Ongeldige JSON-structuur in signaling-bundel.");
+        }
+
+        if (!parsed || typeof parsed !== "object") {
+          throw new Error("Signaling-bundel bevat geen geldig object.");
+        }
+        if (parsed.type !== expectedType) {
+          throw new Error("Verwachtte bundeltype '" + expectedType + "', maar ontving '" + String(parsed.type) + "'.");
+        }
+        if (typeof parsed.sdp !== "string" || !parsed.sdp.trim()) {
+          throw new Error("Bundel mist een geldige SDP-beschrijving.");
+        }
+        if (typeof parsed.sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(parsed.sha256)) {
+          throw new Error("Bundel mist een geldige 64-karakter SHA-256 integriteitshash.");
+        }
+
+        const canonicalCheck = {
+          v: parsed.v,
+          type: parsed.type,
+          sdp: parsed.sdp,
+          candidates: Array.isArray(parsed.candidates) ? parsed.candidates : [],
+          createdAt: parsed.createdAt
+        };
+        const recomputedHash = await computeSha256Hex(JSON.stringify(canonicalCheck));
+
+        if (recomputedHash !== parsed.sha256.toLowerCase()) {
+          throw new Error(
+            "SHA-256 INTEGRITEITSFOUT! Verwachtte " +
+              parsed.sha256.toLowerCase() +
+              ", maar berekende " +
+              recomputedHash +
+              ". Bundel geweigerd vóór setRemoteDescription()."
+          );
+        }
+
+        return {
+          bundle: parsed,
+          verifiedHash: recomputedHash
+        };
+      }
+
+      function formatBundleForDisplay(bundle, format) {
+        const jsonPretty = JSON.stringify(bundle, null, 2);
+        if (format === "json") {
+          return jsonPretty;
+        }
+        return encodeUtf8ToBase64Url(JSON.stringify(bundle));
+      }
+
+      function renderPeerAOutput() {
+        if (!bundleState.offerBundle) {
+          bundleRefs.peerAOfferOut.value = "";
+          bundleRefs.btnAToggleFormat.disabled = true;
+          bundleRefs.btnACopyOffer.disabled = true;
+          return;
+        }
+        const isJson = bundleState.offerFormat === "json";
+        bundleRefs.peerAOfferLabel.textContent = isJson
+          ? "Gegenereerde Offer-bundel (Rauwe JSON):"
+          : "Gegenereerde Offer-bundel (URL-veilige Base64):";
+        bundleRefs.btnAToggleFormat.textContent = isJson ? "Toon als compacte Base64" : "Toon als JSON";
+        bundleRefs.peerAOfferOut.value = formatBundleForDisplay(bundleState.offerBundle, bundleState.offerFormat);
+        bundleRefs.btnAToggleFormat.disabled = false;
+        bundleRefs.btnACopyOffer.disabled = false;
+      }
+
+      function renderPeerBOutput() {
+        if (!bundleState.answerBundle) {
+          bundleRefs.peerBAnswerOut.value = "";
+          bundleRefs.btnBToggleFormat.disabled = true;
+          bundleRefs.btnBCopyAnswer.disabled = true;
+          return;
+        }
+        const isJson = bundleState.answerFormat === "json";
+        bundleRefs.peerBAnswerLabel.textContent = isJson
+          ? "Gegenereerde Answer-bundel (Rauwe JSON):"
+          : "Gegenereerde Answer-bundel (URL-veilige Base64):";
+        bundleRefs.btnBToggleFormat.textContent = isJson ? "Toon als compacte Base64" : "Toon als JSON";
+        bundleRefs.peerBAnswerOut.value = formatBundleForDisplay(bundleState.answerBundle, bundleState.answerFormat);
+        bundleRefs.btnBToggleFormat.disabled = false;
+        bundleRefs.btnBCopyAnswer.disabled = false;
+      }
+
+      async function updateIceAndPairInspector() {
+        const lines = [];
+        lines.push("=== Peer A verzamelde ICE-kandidaten (" + bundleState.gatheredA.length + ") ===");
+        if (bundleState.gatheredA.length === 0) {
+          lines.push("  (geen)");
+        } else {
+          bundleState.gatheredA.forEach(function (c, idx) {
+            lines.push(
+              "  [" +
+                (idx + 1) +
+                "] typ=" +
+                c.type +
+                (c.isMdns ? " (mDNS .local)" : "") +
+                " | " +
+                c.protocol +
+                " " +
+                c.address +
+                ":" +
+                c.port +
+                "\n      " +
+                c.raw
+            );
+          });
+        }
+
+        lines.push("\n=== Peer B verzamelde ICE-kandidaten (" + bundleState.gatheredB.length + ") ===");
+        if (bundleState.gatheredB.length === 0) {
+          lines.push("  (geen)");
+        } else {
+          bundleState.gatheredB.forEach(function (c, idx) {
+            lines.push(
+              "  [" +
+                (idx + 1) +
+                "] typ=" +
+                c.type +
+                (c.isMdns ? " (mDNS .local)" : "") +
+                " | " +
+                c.protocol +
+                " " +
+                c.address +
+                ":" +
+                c.port +
+                "\n      " +
+                c.raw
+            );
+          });
+        }
+
+        async function inspectSelectedPair(label, pc) {
+          if (!pc || pc.signalingState === "closed") {
+            return "\n=== " + label + " selectedCandidatePair ===\n  Niet actief.";
+          }
+          try {
+            const stats = await pc.getStats();
+            let selectedPair = null;
+            const candidatesById = {};
+
+            stats.forEach(function (report) {
+              if (report.type === "local-candidate" || report.type === "remote-candidate") {
+                candidatesById[report.id] = report;
+              }
+              if (report.type === "transport" && report.selectedCandidatePairId) {
+                const pair = stats.get(report.selectedCandidatePairId);
+                if (pair) {
+                  selectedPair = pair;
+                }
+              }
+              if (!selectedPair && report.type === "candidate-pair" && report.selected === true) {
+                selectedPair = report;
+              }
+            });
+
+            if (!selectedPair) {
+              return "\n=== " + label + " selectedCandidatePair ===\n  Nog geen actief paar geselecteerd.";
+            }
+
+            const localCand = candidatesById[selectedPair.localCandidateId];
+            const remoteCand = candidatesById[selectedPair.remoteCandidateId];
+            const localDesc = localCand
+              ? (localCand.candidateType || "?") + " | " + (localCand.protocol || "?") + " " + (localCand.address || localCand.ip || "?") + ":" + (localCand.port || "?")
+              : selectedPair.localCandidateId;
+            const remoteDesc = remoteCand
+              ? (remoteCand.candidateType || "?") + " | " + (remoteCand.protocol || "?") + " " + (remoteCand.address || remoteCand.ip || "?") + ":" + (remoteCand.port || "?")
+              : selectedPair.remoteCandidateId;
+
+            return (
+              "\n=== " +
+              label +
+              " selectedCandidatePair ===\n  State: " +
+              (selectedPair.state || "succeeded") +
+              "\n  Lokaal : " +
+              localDesc +
+              "\n  Remote : " +
+              remoteDesc
+            );
+          } catch (err) {
+            return "\n=== " + label + " selectedCandidatePair ===\n  Fout bij uitlezen getStats(): " + err.message;
+          }
+        }
+
+        lines.push(await inspectSelectedPair("Peer A", bundleState.pcA));
+        lines.push(await inspectSelectedPair("Peer B", bundleState.pcB));
+        bundleRefs.iceInspector.textContent = lines.join("\n");
+      }
+
+      function waitForIceGatheringComplete(pc) {
+        return new Promise(function (resolve) {
+          if (pc.iceGatheringState === "complete") {
+            resolve();
+            return;
+          }
+          function onStateChange() {
+            if (pc.iceGatheringState === "complete") {
+              pc.removeEventListener("icegatheringstatechange", onStateChange);
+              resolve();
+            }
+          }
+          pc.addEventListener("icegatheringstatechange", onStateChange);
+        });
+      }
+
+      function wireDataChannelHandlers(peerLabel, channel) {
+        channel.addEventListener("open", function () {
+          appendBundleLog(peerLabel + ": RTCDataChannel '" + channel.label + "' is OPEN.");
+          if (peerLabel === "Peer A") {
+            bundleRefs.peerAState.setAttribute("data-state", "pass");
+            bundleRefs.peerAState.textContent = "VERBONDEN";
+            bundleRefs.peerAChatInput.disabled = false;
+            bundleRefs.btnASendChat.disabled = false;
+          } else {
+            bundleRefs.peerBState.setAttribute("data-state", "pass");
+            bundleRefs.peerBState.textContent = "VERBONDEN";
+            bundleRefs.peerBChatInput.disabled = false;
+            bundleRefs.btnBSendChat.disabled = false;
+          }
+          updateIceAndPairInspector();
+        });
+
+        channel.addEventListener("message", function (ev) {
+          appendBundleLog(peerLabel + " ontving: " + String(ev.data));
+        });
+
+        channel.addEventListener("close", function () {
+          appendBundleLog(peerLabel + ": RTCDataChannel gesloten.");
+          if (peerLabel === "Peer A") {
+            bundleRefs.peerAState.setAttribute("data-state", "idle");
+            bundleRefs.peerAState.textContent = "GESLOTEN";
+            bundleRefs.peerAChatInput.disabled = true;
+            bundleRefs.btnASendChat.disabled = true;
+          } else {
+            bundleRefs.peerBState.setAttribute("data-state", "idle");
+            bundleRefs.peerBState.textContent = "GESLOTEN";
+            bundleRefs.peerBChatInput.disabled = true;
+            bundleRefs.btnBSendChat.disabled = true;
+          }
+        });
+      }
+
+      async function handleCreateOfferBundle() {
+        try {
+          if (bundleState.pcA) {
+            bundleState.pcA.close();
+          }
+          bundleState.gatheredA = [];
+          bundleRefs.peerAState.setAttribute("data-state", "running");
+          bundleRefs.peerAState.textContent = "ICE GATHERING...";
+          bundleRefs.peerAOfferHash.textContent = "Bezig met ICE gathering en SHA-256 berekening...";
+
+          const pcA = new RTCPeerConnection({ iceServers: [] });
+          bundleState.pcA = pcA;
+
+          pcA.addEventListener("icecandidate", function (ev) {
+            if (ev.candidate && ev.candidate.candidate) {
+              bundleState.gatheredA.push(parseRawCandidateLine(ev.candidate.candidate));
+              updateIceAndPairInspector();
+            }
+          });
+
+          const chA = pcA.createDataChannel("serverless-p2p-link", { ordered: true });
+          bundleState.chA = chA;
+          wireDataChannelHandlers("Peer A", chA);
+
+          const offer = await pcA.createOffer();
+          await pcA.setLocalDescription(offer);
+          await withTimeout(waitForIceGatheringComplete(pcA), 5000, "Peer A ICE gathering");
+
+          // Zorg dat alle SDP-kandidaten ook in de lijst staan als icecandidate-events al klaar waren
+          if (bundleState.gatheredA.length === 0) {
+            bundleState.gatheredA = extractCandidatesFromSdp(pcA.localDescription.sdp);
+          }
+
+          const signedOffer = await buildSignedSignalingBundle(pcA.localDescription);
+          bundleState.offerBundle = signedOffer;
+          bundleRefs.peerAOfferHash.textContent = signedOffer.sha256;
+          renderPeerAOutput();
+          await updateIceAndPairInspector();
+
+          bundleRefs.peerAState.setAttribute("data-state", "running");
+          bundleRefs.peerAState.textContent = "WACHT OP ANSWER";
+          appendBundleLog(
+            "Peer A: Offer-bundel gegenereerd (" +
+              signedOffer.candidates.length +
+              " ICE-kandidaten, SHA-256=" +
+              signedOffer.sha256.slice(0, 16) +
+              "...)."
+          );
+        } catch (err) {
+          bundleRefs.peerAState.setAttribute("data-state", "fail");
+          bundleRefs.peerAState.textContent = "FOUT";
+          bundleRefs.peerAOfferHash.textContent = "Fout bij Offer-generatie: " + err.message;
+          appendBundleLog("Peer A FOUT: " + err.message);
+        }
+      }
+
+      async function handleCreateAnswerBundle() {
+        try {
+          bundleRefs.peerBVerifyStatus.removeAttribute("data-verify");
+          bundleRefs.peerBVerifyStatus.textContent = "Bezig met SHA-256 verificatie van ontvangen Offer-bundel...";
+
+          const verifiedOffer = await parseAndVerifySignalingBundle(bundleRefs.peerBOfferIn.value, "offer");
+          bundleRefs.peerBVerifyStatus.setAttribute("data-verify", "ok");
+          bundleRefs.peerBVerifyStatus.textContent =
+            "SHA-256 VERIFICATIE GESLAAGD (" + verifiedOffer.verifiedHash.slice(0, 20) + "...) — Offer geaccepteerd.";
+
+          if (bundleState.pcB) {
+            bundleState.pcB.close();
+          }
+          bundleState.gatheredB = [];
+          bundleRefs.peerBState.setAttribute("data-state", "running");
+          bundleRefs.peerBState.textContent = "ICE GATHERING...";
+
+          const pcB = new RTCPeerConnection({ iceServers: [] });
+          bundleState.pcB = pcB;
+
+          pcB.addEventListener("icecandidate", function (ev) {
+            if (ev.candidate && ev.candidate.candidate) {
+              bundleState.gatheredB.push(parseRawCandidateLine(ev.candidate.candidate));
+              updateIceAndPairInspector();
+            }
+          });
+
+          pcB.addEventListener("datachannel", function (ev) {
+            bundleState.chB = ev.channel;
+            wireDataChannelHandlers("Peer B", ev.channel);
+          });
+
+          await pcB.setRemoteDescription({
+            type: verifiedOffer.bundle.type,
+            sdp: verifiedOffer.bundle.sdp
+          });
+
+          const answer = await pcB.createAnswer();
+          await pcB.setLocalDescription(answer);
+          await withTimeout(waitForIceGatheringComplete(pcB), 5000, "Peer B ICE gathering");
+
+          if (bundleState.gatheredB.length === 0) {
+            bundleState.gatheredB = extractCandidatesFromSdp(pcB.localDescription.sdp);
+          }
+
+          const signedAnswer = await buildSignedSignalingBundle(pcB.localDescription);
+          bundleState.answerBundle = signedAnswer;
+          bundleRefs.peerBAnswerHash.textContent = signedAnswer.sha256;
+          renderPeerBOutput();
+          await updateIceAndPairInspector();
+
+          bundleRefs.peerBState.setAttribute("data-state", "running");
+          bundleRefs.peerBState.textContent = "ANSWER GEREED";
+          appendBundleLog(
+            "Peer B: Offer geverifieerd en Answer-bundel gegenereerd (" +
+              signedAnswer.candidates.length +
+              " ICE-kandidaten, SHA-256=" +
+              signedAnswer.sha256.slice(0, 16) +
+              "...)."
+          );
+        } catch (err) {
+          bundleRefs.peerBVerifyStatus.setAttribute("data-verify", "error");
+          bundleRefs.peerBVerifyStatus.textContent = "GEWEIGERD: " + err.message;
+          bundleRefs.peerBState.setAttribute("data-state", "fail");
+          bundleRefs.peerBState.textContent = "GEWEIGERD";
+          appendBundleLog("Peer B VERIFICATIE/FOUT: " + err.message);
+        }
+      }
+
+      async function handleAcceptAnswerBundle() {
+        try {
+          if (!bundleState.pcA) {
+            throw new Error("Genereer eerst een Offer-bundel bij Peer A voordat je een Answer verwerkt.");
+          }
+
+          bundleRefs.peerAVerifyStatus.removeAttribute("data-verify");
+          bundleRefs.peerAVerifyStatus.textContent = "Bezig met SHA-256 verificatie van ontvangen Answer-bundel...";
+
+          const verifiedAnswer = await parseAndVerifySignalingBundle(bundleRefs.peerAAnswerIn.value, "answer");
+          bundleRefs.peerAVerifyStatus.setAttribute("data-verify", "ok");
+          bundleRefs.peerAVerifyStatus.textContent =
+            "SHA-256 VERIFICATIE GESLAAGD (" + verifiedAnswer.verifiedHash.slice(0, 20) + "...) — Answer geaccepteerd.";
+
+          await bundleState.pcA.setRemoteDescription({
+            type: verifiedAnswer.bundle.type,
+            sdp: verifiedAnswer.bundle.sdp
+          });
+
+          appendBundleLog("Peer A: Answer SHA-256 geverifieerd en toegepast via setRemoteDescription().");
+          await updateIceAndPairInspector();
+        } catch (err) {
+          bundleRefs.peerAVerifyStatus.setAttribute("data-verify", "error");
+          bundleRefs.peerAVerifyStatus.textContent = "GEWEIGERD: " + err.message;
+          appendBundleLog("Peer A VERIFICATIE/FOUT: " + err.message);
+        }
+      }
+
+      function resetBundlePeers() {
+        if (bundleState.chA) {
+          try { bundleState.chA.close(); } catch (e) {}
+        }
+        if (bundleState.pcA) {
+          try { bundleState.pcA.close(); } catch (e) {}
+        }
+        if (bundleState.chB) {
+          try { bundleState.chB.close(); } catch (e) {}
+        }
+        if (bundleState.pcB) {
+          try { bundleState.pcB.close(); } catch (e) {}
+        }
+
+        bundleState.pcA = null;
+        bundleState.chA = null;
+        bundleState.pcB = null;
+        bundleState.chB = null;
+        bundleState.offerBundle = null;
+        bundleState.offerFormat = "base64";
+        bundleState.answerBundle = null;
+        bundleState.answerFormat = "base64";
+        bundleState.gatheredA = [];
+        bundleState.gatheredB = [];
+        bundleState.chatLines = [];
+
+        bundleRefs.peerAState.setAttribute("data-state", "idle");
+        bundleRefs.peerAState.textContent = "IDLE";
+        bundleRefs.peerAOfferHash.textContent = "Nog geen Offer-bundel gegenereerd.";
+        bundleRefs.peerAOfferOut.value = "";
+        bundleRefs.peerAAnswerIn.value = "";
+        bundleRefs.peerAVerifyStatus.removeAttribute("data-verify");
+        bundleRefs.peerAVerifyStatus.textContent = "Wacht op Answer-bundel voor SHA-256 integriteitsverificatie.";
+        bundleRefs.peerAChatInput.value = "";
+        bundleRefs.peerAChatInput.disabled = true;
+        bundleRefs.btnASendChat.disabled = true;
+        renderPeerAOutput();
+
+        bundleRefs.peerBState.setAttribute("data-state", "idle");
+        bundleRefs.peerBState.textContent = "IDLE";
+        bundleRefs.peerBOfferIn.value = "";
+        bundleRefs.peerBVerifyStatus.removeAttribute("data-verify");
+        bundleRefs.peerBVerifyStatus.textContent = "Wacht op Offer-bundel voor SHA-256 integriteitsverificatie.";
+        bundleRefs.peerBAnswerHash.textContent = "Nog geen Answer-bundel gegenereerd.";
+        bundleRefs.peerBAnswerOut.value = "";
+        bundleRefs.peerBChatInput.value = "";
+        bundleRefs.peerBChatInput.disabled = true;
+        bundleRefs.btnBSendChat.disabled = true;
+        renderPeerBOutput();
+
+        bundleRefs.iceInspector.textContent = "Nog geen ICE-kandidaten verzameld.";
+        bundleRefs.chatLog.textContent = "Peers afgesloten en gereset. Klaar voor een nieuwe sessie.";
+      }
+
+      // Event listeners voor de Serverless Offer/Answer + ICE-bundelgenerator
+      bundleRefs.btnACreateOffer.addEventListener("click", handleCreateOfferBundle);
+      bundleRefs.btnAToggleFormat.addEventListener("click", function () {
+        bundleState.offerFormat = bundleState.offerFormat === "base64" ? "json" : "base64";
+        renderPeerAOutput();
+      });
+      bundleRefs.btnACopyOffer.addEventListener("click", function () {
+        if (!bundleRefs.peerAOfferOut.value) {
+          return;
+        }
+        const ok = copyTextWithFallback(bundleRefs.peerAOfferOut.value);
+        appendBundleLog(ok ? "Peer A: Offer-bundel (" + bundleState.offerFormat + ") gekopieerd." : "Peer A: Kopiëren geweigerd.");
+      });
+      bundleRefs.btnAAcceptAnswer.addEventListener("click", handleAcceptAnswerBundle);
+      bundleRefs.btnASendChat.addEventListener("click", function () {
+        const msg = bundleRefs.peerAChatInput.value.trim();
+        if (!msg || !bundleState.chA || bundleState.chA.readyState !== "open") {
+          return;
+        }
+        bundleState.chA.send(msg);
+        appendBundleLog("Peer A verzond: " + msg);
+        bundleRefs.peerAChatInput.value = "";
+      });
+
+      bundleRefs.btnBCreateAnswer.addEventListener("click", handleCreateAnswerBundle);
+      bundleRefs.btnBToggleFormat.addEventListener("click", function () {
+        bundleState.answerFormat = bundleState.answerFormat === "base64" ? "json" : "base64";
+        renderPeerBOutput();
+      });
+      bundleRefs.btnBCopyAnswer.addEventListener("click", function () {
+        if (!bundleRefs.peerBAnswerOut.value) {
+          return;
+        }
+        const ok = copyTextWithFallback(bundleRefs.peerBAnswerOut.value);
+        appendBundleLog(ok ? "Peer B: Answer-bundel (" + bundleState.answerFormat + ") gekopieerd." : "Peer B: Kopiëren geweigerd.");
+      });
+      bundleRefs.btnBSendChat.addEventListener("click", function () {
+        const msg = bundleRefs.peerBChatInput.value.trim();
+        if (!msg || !bundleState.chB || bundleState.chB.readyState !== "open") {
+          return;
+        }
+        bundleState.chB.send(msg);
+        appendBundleLog("Peer B verzond: " + msg);
+        bundleRefs.peerBChatInput.value = "";
+      });
+
+      bundleRefs.btnReset.addEventListener("click", resetBundlePeers);
+
+      /* =========================================================================
+         7 WEBRTC BROWSER-API EDGE-CASE UNIT TESTS
+         ========================================================================= */
+
+      /**
+       * Verbindt twee lokale RTCPeerConnection-instanties via in-memory signaling & ICE exchange.
+       */
+      async function connectLoopbackPeers(pcA, pcB, filterCandidate) {
+        pcA.addEventListener("icecandidate", function (ev) {
+          if (ev.candidate) {
+            if (!filterCandidate || filterCandidate("A", ev.candidate)) {
+              pcB.addIceCandidate(ev.candidate).catch(function () {});
+            }
+          }
+        });
+
+        pcB.addEventListener("icecandidate", function (ev) {
+          if (ev.candidate) {
+            if (!filterCandidate || filterCandidate("B", ev.candidate)) {
+              pcA.addIceCandidate(ev.candidate).catch(function () {});
+            }
+          }
+        });
+
+        const offer = await pcA.createOffer();
+        await pcA.setLocalDescription(offer);
+        await pcB.setRemoteDescription(pcA.localDescription);
+
+        const answer = await pcB.createAnswer();
+        await pcB.setLocalDescription(answer);
+        await pcA.setRemoteDescription(pcB.localDescription);
+      }
+
+      /**
+       * Definitie van de 7 WebRTC edge-case unit tests.
+       */
+      const TEST_SUITES = [
+        {
+          id: "test-1-backpressure",
+          number: "TEST 01",
+          title: "DataChannel backpressure & bufferedAmountLow",
+          description:
+            "Opent een RTCDataChannel, configureert bufferedAmountLowThreshold en stuurt grotere payloads om te verifiëren dat bufferedAmount oploopt en het bufferedAmountLow-event correct afvuurt.",
+          run: async function (log) {
+            assert(typeof RTCPeerConnection === "function", "RTCPeerConnection wordt niet ondersteund door deze browser.");
+            const pcA = new RTCPeerConnection({ iceServers: [] });
+            const pcB = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              const threshold = 65536; // 64 KiB
+              const chunkSize = 16384; // 16 KiB per bericht
+              const totalChunks = 24;  // 384 KiB totaal
+              const payload = new Uint8Array(chunkSize);
+              for (let i = 0; i < chunkSize; i++) {
+                payload[i] = i % 251;
+              }
+
+              const senderChannel = pcA.createDataChannel("backpressure-channel", { ordered: true });
+              senderChannel.binaryType = "arraybuffer";
+              senderChannel.bufferedAmountLowThreshold = threshold;
+
+              let receivedBytes = 0;
+              let lowEventCount = 0;
+
+              const receiverReady = new Promise(function (resolve) {
+                pcB.addEventListener("datachannel", function (ev) {
+                  const rx = ev.channel;
+                  rx.binaryType = "arraybuffer";
+                  rx.addEventListener("message", function (msgEv) {
+                    const byteLen = msgEv.data instanceof ArrayBuffer ? msgEv.data.byteLength : msgEv.data.length;
+                    receivedBytes += byteLen;
+                    if (receivedBytes >= chunkSize * totalChunks) {
+                      resolve();
+                    }
+                  });
+                });
+              });
+
+              const senderOpen = new Promise(function (resolve) {
+                senderChannel.addEventListener("open", resolve, { once: true });
+              });
+
+              const lowEventFired = new Promise(function (resolve) {
+                senderChannel.addEventListener("bufferedamountlow", function () {
+                  lowEventCount += 1;
+                  resolve();
+                }, { once: true });
+              });
+
+              await connectLoopbackPeers(pcA, pcB);
+              await withTimeout(senderOpen, 4000, "DataChannel open");
+              log("Kanaal geopend; bufferedAmountLowThreshold = " + senderChannel.bufferedAmountLowThreshold + " bytes.");
+
+              let peakBuffered = 0;
+              for (let i = 0; i < totalChunks; i++) {
+                senderChannel.send(payload);
+                if (senderChannel.bufferedAmount > peakBuffered) {
+                  peakBuffered = senderChannel.bufferedAmount;
+                }
+              }
+
+              log("Piek bufferedAmount tijdens verzenden: " + peakBuffered + " bytes.");
+              assert(peakBuffered > threshold, "Verwachtte dat bufferedAmount boven de threshold (" + threshold + ") zou stijgen, maar was " + peakBuffered + ".");
+
+              await withTimeout(lowEventFired, 4000, "bufferedamountlow event");
+              await withTimeout(receiverReady, 4000, "ontvangst van alle payload chunks");
+
+              log("bufferedamountlow event geactiveerd (" + lowEventCount + "x); huidige bufferedAmount = " + senderChannel.bufferedAmount + " bytes.");
+              log("Ontvangen bytes aan peer-zijde: " + receivedBytes + " / " + (chunkSize * totalChunks) + " bytes.");
+              assert(receivedBytes === chunkSize * totalChunks, "Niet alle bytes zijn ontvangen.");
+            } finally {
+              pcA.close();
+              pcB.close();
+            }
+          }
+        },
+        {
+          id: "test-2-ordered-unordered-lifecycle",
+          number: "TEST 02",
+          title: "Ordered vs Unordered DataChannel & readyState lifecycle",
+          description:
+            "Test zowel een geordend kanaal (ordered: true) als een onbetrouwbaar kanaal (ordered: false, maxRetransmits: 0) en controleert dat readyState deterministisch naar 'closing'/'closed' overgaat na close().",
+          run: async function (log) {
+            const pcA = new RTCPeerConnection({ iceServers: [] });
+            const pcB = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              const orderedCh = pcA.createDataChannel("ordered-ch", {
+                ordered: true
+              });
+              const unorderedCh = pcA.createDataChannel("unordered-ch", {
+                ordered: false,
+                maxRetransmits: 0
+              });
+
+              assert(orderedCh.ordered === true, "orderedCh.ordered moet true zijn.");
+              assert(unorderedCh.ordered === false, "unorderedCh.ordered moet false zijn.");
+              assert(unorderedCh.maxRetransmits === 0, "unorderedCh.maxRetransmits moet 0 zijn.");
+              assert(orderedCh.readyState === "connecting", "Initiële readyState moet 'connecting' zijn.");
+
+              const receivedOrdered = [];
+              const receivedUnordered = [];
+
+              const bothRemoteReceived = new Promise(function (resolve) {
+                let doneCount = 0;
+                pcB.addEventListener("datachannel", function (ev) {
+                  const ch = ev.channel;
+                  ch.addEventListener("message", function (m) {
+                    if (ch.label === "ordered-ch") {
+                      receivedOrdered.push(m.data);
+                      if (receivedOrdered.length === 5) {
+                        doneCount += 1;
+                      }
+                    } else if (ch.label === "unordered-ch") {
+                      receivedUnordered.push(m.data);
+                      if (receivedUnordered.length === 5) {
+                        doneCount += 1;
+                      }
+                    }
+                    if (doneCount === 2) {
+                      resolve();
+                    }
+                  });
+                });
+              });
+
+              const bothOpen = Promise.all([
+                new Promise(function (r) { orderedCh.addEventListener("open", r, { once: true }); }),
+                new Promise(function (r) { unorderedCh.addEventListener("open", r, { once: true }); })
+              ]);
+
+              await connectLoopbackPeers(pcA, pcB);
+              await withTimeout(bothOpen, 4000, "openen van ordered & unordered kanalen");
+
+              assert(orderedCh.readyState === "open", "orderedCh moet 'open' zijn.");
+              assert(unorderedCh.readyState === "open", "unorderedCh moet 'open' zijn.");
+
+              for (let i = 1; i <= 5; i++) {
+                orderedCh.send("ord-" + i);
+                unorderedCh.send("unord-" + i);
+              }
+
+              await withTimeout(bothRemoteReceived, 4000, "ontvangen van berichten op beide kanalen");
+              log("Ordered kanaal volgorde: [" + receivedOrdered.join(", ") + "]");
+              log("Unordered kanaal ontvangst: [" + receivedUnordered.join(", ") + "] (maxRetransmits=" + unorderedCh.maxRetransmits + ")");
+              assert(receivedOrdered.join(",") === "ord-1,ord-2,ord-3,ord-4,ord-5", "Ordered kanaal behield de volgorde niet.");
+
+              const orderedClosedPromise = new Promise(function (resolve) {
+                if (orderedCh.readyState === "closed") {
+                  resolve();
+                  return;
+                }
+                orderedCh.addEventListener("close", function () {
+                  assert(
+                    orderedCh.readyState === "closed",
+                    "Binnen onclose moet orderedCh.readyState 'closed' zijn, maar was: " + orderedCh.readyState
+                  );
+                  resolve();
+                }, { once: true });
+              });
+
+              const unorderedClosedPromise = new Promise(function (resolve) {
+                if (unorderedCh.readyState === "closed") {
+                  resolve();
+                  return;
+                }
+                unorderedCh.addEventListener("close", function () {
+                  assert(
+                    unorderedCh.readyState === "closed",
+                    "Binnen onclose moet unorderedCh.readyState 'closed' zijn, maar was: " + unorderedCh.readyState
+                  );
+                  resolve();
+                }, { once: true });
+              });
+
+              orderedCh.close();
+              const immediateOrderedState = orderedCh.readyState;
+              log("Direct na orderedCh.close(): readyState = '" + immediateOrderedState + "'");
+              assert(
+                immediateOrderedState === "closing" || immediateOrderedState === "closed",
+                "Verwachtte 'closing' of 'closed' direct na orderedCh.close(), kreeg: " + immediateOrderedState
+              );
+
+              unorderedCh.close();
+              const immediateUnorderedState = unorderedCh.readyState;
+              log("Direct na unorderedCh.close(): readyState = '" + immediateUnorderedState + "'");
+              assert(
+                immediateUnorderedState === "closing" || immediateUnorderedState === "closed",
+                "Verwachtte 'closing' of 'closed' direct na unorderedCh.close(), kreeg: " + immediateUnorderedState
+              );
+
+              await withTimeout(
+                Promise.all([orderedClosedPromise, unorderedClosedPromise]),
+                1500,
+                "close events op orderedCh en unorderedCh"
+              );
+
+              assert(orderedCh.readyState === "closed", "orderedCh.readyState moet uiteindelijk 'closed' zijn.");
+              assert(unorderedCh.readyState === "closed", "unorderedCh.readyState moet uiteindelijk 'closed' zijn.");
+              log("Beide kanalen deterministisch afgesloten via close-event (readyState === 'closed').");
+            } finally {
+              pcA.close();
+              pcB.close();
+            }
+          }
+        },
+        {
+          id: "test-3-ice-privacy-empty-servers",
+          number: "TEST 03",
+          title: "Lege iceServers privacy & candidate-check",
+          description:
+            "Configureert RTCPeerConnection met iceServers: [] en controleert dat iceGatheringState naar 'complete' gaat zonder externe STUN (srflx) of TURN (relay) kandidaten te lekken.",
+          run: async function (log) {
+            const pc = new RTCPeerConnection({ iceServers: [] });
+            try {
+              const cfg = pc.getConfiguration();
+              assert(Array.isArray(cfg.iceServers) && cfg.iceServers.length === 0, "iceServers configuratie is niet leeg.");
+
+              pc.createDataChannel("ice-probe");
+              const gatheredCandidates = [];
+              const externalCandidates = [];
+
+              pc.addEventListener("icecandidate", function (ev) {
+                if (ev.candidate) {
+                  const candStr = ev.candidate.candidate || "";
+                  const candType = ev.candidate.type || "";
+                  gatheredCandidates.push(candStr);
+                  if (
+                    candType === "srflx" ||
+                    candType === "relay" ||
+                    candType === "prflx" ||
+                    /\btyp\s+(srflx|relay|prflx)\b/i.test(candStr)
+                  ) {
+                    externalCandidates.push(candStr);
+                  }
+                }
+              });
+
+              const gatheringComplete = new Promise(function (resolve) {
+                if (pc.iceGatheringState === "complete") {
+                  resolve();
+                  return;
+                }
+                pc.addEventListener("icegatheringstatechange", function () {
+                  if (pc.iceGatheringState === "complete") {
+                    resolve();
+                  }
+                });
+              });
+
+              const offer = await pc.createOffer();
+              await pc.setLocalDescription(offer);
+              await withTimeout(gatheringComplete, 5000, "iceGatheringState === 'complete'");
+
+              log("iceGatheringState bereikt: '" + pc.iceGatheringState + "'.");
+              log("Aantal verzamelde ICE-kandidaten: " + gatheredCandidates.length + " (alleen host/mDNS toegestaan).");
+              assert(pc.iceGatheringState === "complete", "iceGatheringState werd niet 'complete'.");
+              assert(
+                externalCandidates.length === 0,
+                "Privacy-lek gedetecteerd: externe srflx/relay kandidaten gevonden: " + externalCandidates.join(" | ")
+              );
+            } finally {
+              pc.close();
+            }
+          }
+        },
+        {
+          id: "test-4-signaling-glare-rollback",
+          number: "TEST 04",
+          title: "Signaling glare & rollback afhandeling",
+          description:
+            "Simuleert gelijktijdige offers (glare) waarbij de lokale peer in 'have-local-offer' staat, voert een deterministische tie-breaker + setLocalDescription({ type: 'rollback' }) uit en accepteert het binnenkomende offer zonder InvalidStateError.",
+          run: async function (log) {
+            const politePeer = new RTCPeerConnection({ iceServers: [] });
+            const impolitePeer = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              politePeer.createDataChannel("polite-ch");
+              impolitePeer.createDataChannel("impolite-ch");
+
+              const politeOffer = await politePeer.createOffer();
+              await politePeer.setLocalDescription(politeOffer);
+
+              const impoliteOffer = await impolitePeer.createOffer();
+              await impolitePeer.setLocalDescription(impoliteOffer);
+
+              assert(
+                politePeer.signalingState === "have-local-offer",
+                "politePeer moet in 'have-local-offer' staan."
+              );
+              assert(
+                impolitePeer.signalingState === "have-local-offer",
+                "impolitePeer moet in 'have-local-offer' staan."
+              );
+              log("Glare gedetecteerd: beide peers staan gelijktijdig in 'have-local-offer'.");
+
+              const collision = politePeer.signalingState !== "stable";
+              assert(collision === true, "Signaling collision niet herkend.");
+
+              await politePeer.setLocalDescription({ type: "rollback" });
+              log("Rollback uitgevoerd op politePeer -> signalingState is nu: '" + politePeer.signalingState + "'.");
+              assert(
+                politePeer.signalingState === "stable",
+                "Na rollback moet signalingState 'stable' zijn, maar was: " + politePeer.signalingState
+              );
+
+              await politePeer.setRemoteDescription(impolitePeer.localDescription);
+              assert(
+                politePeer.signalingState === "have-remote-offer",
+                "Na setRemoteDescription moet state 'have-remote-offer' zijn."
+              );
+
+              const answer = await politePeer.createAnswer();
+              await politePeer.setLocalDescription(answer);
+              await impolitePeer.setRemoteDescription(politePeer.localDescription);
+
+              assert(politePeer.signalingState === "stable", "politePeer niet terug in 'stable'.");
+              assert(impolitePeer.signalingState === "stable", "impolitePeer niet terug in 'stable'.");
+              log("Signaling succesvol hersteld naar 'stable' zonder InvalidStateError crash.");
+            } finally {
+              politePeer.close();
+              impolitePeer.close();
+            }
+          }
+        },
+        {
+          id: "test-5-cleanup-close-lifecycle",
+          number: "TEST 05",
+          title: "Cleanup & close lifecycle + verlate acties",
+          description:
+            "Sluit een actieve RTCPeerConnection met pc.close(), verifieert dat connectionState === 'closed' en signalingState === 'closed' zijn, en controleert dat verlate API-aanroepen gecontroleerd worden afgevangen.",
+          run: async function (log) {
+            const pcA = new RTCPeerConnection({ iceServers: [] });
+            const pcB = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              const ch = pcA.createDataChannel("cleanup-ch");
+              await connectLoopbackPeers(pcA, pcB);
+
+              pcA.close();
+              pcB.close();
+
+              log("pcA.close() aangeroepen -> connectionState='" + pcA.connectionState + "', signalingState='" + pcA.signalingState + "'.");
+              assert(
+                pcA.connectionState === "closed",
+                "Verwachtte pcA.connectionState === 'closed', kreeg: " + pcA.connectionState
+              );
+              assert(
+                pcA.signalingState === "closed",
+                "Verwachtte pcA.signalingState === 'closed', kreeg: " + pcA.signalingState
+              );
+
+              let lateOfferError = null;
+              try {
+                await pcA.createOffer();
+              } catch (err) {
+                lateOfferError = err;
+              }
+              assert(lateOfferError !== null, "Verwachtte een fout bij createOffer() op een gesloten RTCPeerConnection.");
+              log("Verlate createOffer() na close() gecontroleerd afgevangen: " + lateOfferError.name + ".");
+
+              let lateChannelError = null;
+              try {
+                pcA.createDataChannel("late-channel");
+              } catch (err) {
+                lateChannelError = err;
+              }
+              assert(lateChannelError !== null, "Verwachtte een fout bij createDataChannel() na pc.close().");
+              log("Verlate createDataChannel() na close() gecontroleerd afgevangen: " + lateChannelError.name + ".");
+
+              let lateSendError = null;
+              try {
+                ch.send("bericht-na-sluiten");
+              } catch (err) {
+                lateSendError = err;
+              }
+              assert(lateSendError !== null, "Verwachtte een fout bij ch.send() na sluiten.");
+              log("Verlate DataChannel.send() gecontroleerd afgevangen: " + lateSendError.name + ".");
+            } finally {
+              if (pcA.signalingState !== "closed") {
+                pcA.close();
+              }
+              if (pcB.signalingState !== "closed") {
+                pcB.close();
+              }
+            }
+          }
+        },
+        {
+          id: "test-6-binary-arraybuffer-getstats",
+          number: "TEST 06",
+          title: "Binary ArrayBuffer chunks & getStats() telemetry",
+          description:
+            "Verzendt binaire ArrayBuffer-chunks met header-bytes over een DataChannel (binaryType = 'arraybuffer') en inspecteert RTCPeerConnection.getStats() om SCTP- en transportbytes te verifiëren.",
+          run: async function (log) {
+            const pcA = new RTCPeerConnection({ iceServers: [] });
+            const pcB = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              const chunkCount = 8;
+              const chunkSize = 8192; // 8 KiB per chunk -> 64 KiB totaal
+              const txCh = pcA.createDataChannel("binary-stats-ch", { ordered: true });
+              txCh.binaryType = "arraybuffer";
+
+              let receivedChunks = 0;
+              let receivedTotalBytes = 0;
+              let allArrayBuffers = true;
+
+              const rxDone = new Promise(function (resolve) {
+                pcB.addEventListener("datachannel", function (ev) {
+                  const rxCh = ev.channel;
+                  rxCh.binaryType = "arraybuffer";
+                  rxCh.addEventListener("message", function (msgEv) {
+                    if (!(msgEv.data instanceof ArrayBuffer)) {
+                      allArrayBuffers = false;
+                    } else {
+                      const view = new Uint8Array(msgEv.data);
+                      if (view[0] === receivedChunks) {
+                        receivedTotalBytes += view.byteLength;
+                      }
+                    }
+                    receivedChunks += 1;
+                    if (receivedChunks >= chunkCount) {
+                      resolve();
+                    }
+                  });
+                });
+              });
+
+              const txOpen = new Promise(function (resolve) {
+                txCh.addEventListener("open", resolve, { once: true });
+              });
+
+              await connectLoopbackPeers(pcA, pcB);
+              await withTimeout(txOpen, 4000, "openen van binary-stats-ch");
+
+              for (let i = 0; i < chunkCount; i++) {
+                const buf = new ArrayBuffer(chunkSize);
+                const view = new Uint8Array(buf);
+                view[0] = i;
+                for (let j = 1; j < chunkSize; j++) {
+                  view[j] = (i + j) & 0xff;
+                }
+                txCh.send(buf);
+              }
+
+              await withTimeout(rxDone, 4000, "ontvangst van alle binaire ArrayBuffer chunks");
+              assert(allArrayBuffers === true, "Niet alle ontvangen berichten waren een ArrayBuffer.");
+              assert(
+                receivedTotalBytes === chunkCount * chunkSize,
+                "Verwachtte " + (chunkCount * chunkSize) + " binaire bytes, kreeg: " + receivedTotalBytes
+              );
+              log("Binaire ArrayBuffer-overdracht geslaagd: " + receivedChunks + " chunks (" + receivedTotalBytes + " bytes).");
+
+              const statsA = await pcA.getStats();
+              const statsB = await pcB.getStats();
+              let bytesSentA = 0;
+              let bytesReceivedB = 0;
+
+              statsA.forEach(function (report) {
+                if ((report.type === "data-channel" || report.type === "transport") && typeof report.bytesSent === "number") {
+                  if (report.bytesSent > bytesSentA) {
+                    bytesSentA = report.bytesSent;
+                  }
+                }
+              });
+
+              statsB.forEach(function (report) {
+                if ((report.type === "data-channel" || report.type === "transport") && typeof report.bytesReceived === "number") {
+                  if (report.bytesReceived > bytesReceivedB) {
+                    bytesReceivedB = report.bytesReceived;
+                  }
+                }
+              });
+
+              log("RTCStatsReport telemetrie: pcA bytesSent=" + bytesSentA + ", pcB bytesReceived=" + bytesReceivedB + ".");
+              assert(bytesSentA > 0 || bytesReceivedB > 0, "Geen SCTP/transport bytes gerapporteerd in getStats().");
+            } finally {
+              pcA.close();
+              pcB.close();
+            }
+          }
+        },
+        {
+          id: "test-7-cross-engine-quirk-audit",
+          number: "TEST 07",
+          title: "Cross-engine quirk audit: mDNS .local obfuscation & RTCStatsReport schema",
+          description:
+            "Classificeert verzamelde ICE-kandidaten (host IPv4, host IPv6 en mDNS .local-maskering zonder getUserMedia-toestemming), controleert dat er geen srflx/relay-kandidaten lekken en inventariseert alle beschikbare RTCStatsType-sleutels in deze browser-engine.",
+          run: async function (log) {
+            const pcA = new RTCPeerConnection({ iceServers: [] });
+            const pcB = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              const ch = pcA.createDataChannel("quirk-audit-ch", { ordered: true });
+              const candidateSummary = {
+                total: 0,
+                mdnsLocal: [],
+                hostIpv4: [],
+                hostIpv6: [],
+                externalLeaks: []
+              };
+
+              function classifyCandidate(peerLabel, cand) {
+                const raw = cand.candidate || "";
+                if (!raw) {
+                  return;
+                }
+                candidateSummary.total += 1;
+
+                const candType = cand.type || "";
+                if (
+                  candType === "srflx" ||
+                  candType === "relay" ||
+                  candType === "prflx" ||
+                  /\btyp\s+(srflx|relay|prflx)\b/i.test(raw)
+                ) {
+                  candidateSummary.externalLeaks.push(peerLabel + ": " + raw);
+                  return;
+                }
+
+                const parts = raw.trim().split(/\s+/);
+                const address = cand.address || (parts.length >= 5 ? parts[4] : "");
+
+                if (/\.local$/i.test(address)) {
+                  candidateSummary.mdnsLocal.push(peerLabel + ":" + address);
+                } else if (/^\d{1,3}(\.\d{1,3}){3}$/.test(address)) {
+                  candidateSummary.hostIpv4.push(peerLabel + ":" + address);
+                } else if (address.indexOf(":") !== -1) {
+                  candidateSummary.hostIpv6.push(peerLabel + ":" + address);
+                }
+              }
+
+              const messageReceived = new Promise(function (resolve) {
+                pcB.addEventListener("datachannel", function (ev) {
+                  ev.channel.addEventListener("message", function (msgEv) {
+                    if (msgEv.data === "quirk-audit-ping") {
+                      resolve();
+                    }
+                  });
+                });
+              });
+
+              const chOpen = new Promise(function (resolve) {
+                ch.addEventListener("open", resolve, { once: true });
+              });
+
+              await connectLoopbackPeers(pcA, pcB, function (peerLabel, cand) {
+                classifyCandidate(peerLabel, cand);
+                return true;
+              });
+
+              await withTimeout(chOpen, 4000, "openen van quirk-audit-ch");
+              ch.send("quirk-audit-ping");
+              await withTimeout(messageReceived, 4000, "ontvangst van quirk-audit-ping");
+
+              assert(
+                candidateSummary.externalLeaks.length === 0,
+                "Privacy-lek: onverwachte externe srflx/relay kandidaten gevonden: " + candidateSummary.externalLeaks.join(" | ")
+              );
+
+              const engineNote =
+                candidateSummary.mdnsLocal.length > 0
+                  ? "mDNS .local maskering actief (standaard bij Chromium/Vivaldi/Brave/Firefox zonder getUserMedia-toestemming)."
+                  : "Directe host IP-kandidaten zichtbaar zonder .local maskering (afhankelijk van engine/flags/loopback-interface).";
+
+              log(
+                "ICE-kandidaten classificatie (totaal=" +
+                  candidateSummary.total +
+                  "): mDNS .local=" +
+                  candidateSummary.mdnsLocal.length +
+                  ", host IPv4=" +
+                  candidateSummary.hostIpv4.length +
+                  ", host IPv6=" +
+                  candidateSummary.hostIpv6.length +
+                  ", srflx/relay=0."
+              );
+              log("Engine ICE-gedrag: " + engineNote);
+
+              const statsReport = await pcA.getStats();
+              const statTypeCounts = {};
+              statsReport.forEach(function (stat) {
+                const t = stat.type || "unknown";
+                statTypeCounts[t] = (statTypeCounts[t] || 0) + 1;
+              });
+
+              const statTypes = Object.keys(statTypeCounts).sort();
+              const formattedSchema = statTypes
+                .map(function (t) {
+                  return t + "(" + statTypeCounts[t] + ")";
+                })
+                .join(", ");
+
+              log("RTCStatsReport schema (" + statTypes.length + " unieke types): " + formattedSchema);
+
+              const hasCoreTelemetry =
+                Object.prototype.hasOwnProperty.call(statTypeCounts, "candidate-pair") ||
+                Object.prototype.hasOwnProperty.call(statTypeCounts, "transport") ||
+                Object.prototype.hasOwnProperty.call(statTypeCounts, "data-channel");
+
+              assert(
+                hasCoreTelemetry,
+                "Verwachtte ten minste 'candidate-pair', 'transport' of 'data-channel' in RTCStatsReport, kreeg: " + statTypes.join(", ")
+              );
+            } finally {
+              pcA.close();
+              pcB.close();
+            }
+          }
+        }
+      ];
+
+      /**
+       * Centrale applicatiestatus voor unit tests
+       */
+      const state = {
+        results: {},
+        isRunning: false,
+        lastReportText: "",
+        lastSha256Hex: ""
+      };
+
+      const uiRefs = {
+        testList: document.getElementById("test-list"),
+        btnRunAll: document.getElementById("btn-run-all"),
+        btnReset: document.getElementById("btn-reset"),
+        btnCopyHash: document.getElementById("btn-copy-hash"),
+        btnExportJson: document.getElementById("btn-export-json"),
+        globalStatus: document.getElementById("global-status"),
+        statTotal: document.getElementById("stat-total"),
+        statPass: document.getElementById("stat-pass"),
+        statFail: document.getElementById("stat-fail"),
+        sha256Output: document.getElementById("sha256-output"),
+        copyStatus: document.getElementById("copy-status"),
+        cards: {}
+      };
+
+      /**
+       * Werkt de statistieken en live SHA-256 integriteitshash van de testrun bij.
+       */
+      async function updateSummaryAndHash() {
+        let passCount = 0;
+        let failCount = 0;
+        const lines = [];
+
+        TEST_SUITES.forEach(function (suite) {
+          const res = state.results[suite.id];
+          if (!res) {
+            lines.push(suite.number + " | PENDING | 0.00ms | " + suite.title);
+            return;
+          }
+          if (res.status === "pass") {
+            passCount += 1;
+          } else if (res.status === "fail") {
+            failCount += 1;
+          }
+          lines.push(
+            suite.number +
+              " | " +
+              res.status.toUpperCase() +
+              " | " +
+              res.durationMs.toFixed(2) +
+              "ms | " +
+              suite.title +
+              " | logs=" +
+              res.logs.join(" ; ")
+          );
+        });
+
+        uiRefs.statTotal.textContent = String(TEST_SUITES.length);
+        uiRefs.statPass.textContent = String(passCount);
+        uiRefs.statFail.textContent = String(failCount);
+
+        const canonicalPayload = [
+          "WebRTC-Edge-Case-Unit-Test-Suite",
+          "UserAgent=" + navigator.userAgent,
+          "Pass=" + passCount + ",Fail=" + failCount + ",Total=" + TEST_SUITES.length,
+          lines.join("\n")
+        ].join("\n");
+
+        let digest = "";
+        try {
+          digest = await computeSha256Hex(canonicalPayload);
+        } catch (err) {
+          digest = err.message;
+        }
+        uiRefs.sha256Output.textContent = digest;
+        state.lastSha256Hex = digest;
+        state.lastReportText = "SHA-256: " + digest + "\n\n" + canonicalPayload;
+      }
+
+      /**
+       * Voert één enkele test uit en werkt de bijbehorende DOM-kaart direct bij.
+       */
+      async function executeSingleTest(suite) {
+        const cardRef = uiRefs.cards[suite.id];
+        const logs = [];
+        function log(msg) {
+          logs.push(msg);
+        }
+
+        cardRef.card.setAttribute("data-status", "running");
+        cardRef.pill.setAttribute("data-state", "running");
+        cardRef.pill.textContent = "BEZIG...";
+        cardRef.logEl.textContent = "Test wordt uitgevoerd...";
+
+        const start = performance.now();
+        let status = "pass";
+
+        try {
+          await suite.run(log);
+        } catch (err) {
+          status = "fail";
+          const errorMessage = err && err.message ? err.message : String(err);
+          logs.push("FOUT: " + errorMessage);
+        }
+
+        const durationMs = performance.now() - start;
+        state.results[suite.id] = {
+          status: status,
+          durationMs: durationMs,
+          logs: logs
+        };
+
+        cardRef.card.setAttribute("data-status", status);
+        cardRef.pill.setAttribute("data-state", status);
+        cardRef.pill.textContent = status === "pass" ? "PASS" : "FAIL";
+        cardRef.timingEl.textContent = durationMs.toFixed(2) + " ms";
+        cardRef.logEl.textContent = logs.join("\n");
+
+        await updateSummaryAndHash();
+      }
+
+      /**
+       * Zet alle testbuttons tijdelijk op disabled tijdens uitvoering.
+       */
+      function setControlsDisabled(disabled) {
+        state.isRunning = disabled;
+        uiRefs.btnRunAll.disabled = disabled;
+        uiRefs.btnReset.disabled = disabled;
+        uiRefs.btnExportJson.disabled = disabled;
+        Object.keys(uiRefs.cards).forEach(function (id) {
+          uiRefs.cards[id].runBtn.disabled = disabled;
+        });
+      }
+
+      /**
+       * Draait alle 7 tests na elkaar.
+       */
+      async function runAllTests() {
+        if (state.isRunning) {
+          return;
+        }
+        setControlsDisabled(true);
+        uiRefs.copyStatus.textContent = "";
+        uiRefs.globalStatus.textContent = "Bezig met uitvoeren van alle " + TEST_SUITES.length + " WebRTC tests...";
+
+        for (let i = 0; i < TEST_SUITES.length; i++) {
+          await executeSingleTest(TEST_SUITES[i]);
+        }
+
+        setControlsDisabled(false);
+        const completedCount = Object.keys(state.results).length;
+        uiRefs.globalStatus.textContent =
+          "Testrun voltooid (" + completedCount + " / " + TEST_SUITES.length + " uitgevoerd). Controleer de resultaten en SHA-256 hash.";
+      }
+
+      /**
+       * Reset alle testresultaten naar de beginstand.
+       */
+      function resetAllTests() {
+        if (state.isRunning) {
+          return;
+        }
+        state.results = {};
+        state.lastReportText = "";
+        state.lastSha256Hex = "";
+        uiRefs.copyStatus.textContent = "";
+        uiRefs.globalStatus.textContent = "Resultaten gewist. Gereed voor een nieuwe testrun (0 / " + TEST_SUITES.length + " voltooid).";
+        uiRefs.statPass.textContent = "0";
+        uiRefs.statFail.textContent = "0";
+        uiRefs.sha256Output.textContent = "Nog geen testrun berekend. Voer één of meer tests uit.";
+
+        TEST_SUITES.forEach(function (suite) {
+          const cardRef = uiRefs.cards[suite.id];
+          cardRef.card.removeAttribute("data-status");
+          cardRef.pill.setAttribute("data-state", "idle");
+          cardRef.pill.textContent = "WACHT OP START";
+          cardRef.timingEl.textContent = "0.00 ms";
+          cardRef.logEl.textContent = "Nog niet uitgevoerd. Klik op 'Test uitvoeren' of 'Alle 7 tests uitvoeren'.";
+        });
+      }
+
+      /**
+       * Exporteert het volledige auditrapport als lokaal JSON-bestand in RAM (zonder netwerkverkeer).
+       */
+      async function exportJsonAudit() {
+        if (!state.lastSha256Hex) {
+          await updateSummaryAndHash();
+        }
+
+        let passCount = 0;
+        let failCount = 0;
+        const testsPayload = TEST_SUITES.map(function (suite) {
+          const res = state.results[suite.id];
+          if (!res) {
+            return {
+              id: suite.id,
+              number: suite.number,
+              title: suite.title,
+              status: "PENDING",
+              durationMs: 0,
+              logs: []
+            };
+          }
+          if (res.status === "pass") {
+            passCount += 1;
+          } else if (res.status === "fail") {
+            failCount += 1;
+          }
+          return {
+            id: suite.id,
+            number: suite.number,
+            title: suite.title,
+            status: res.status.toUpperCase(),
+            durationMs: Number(res.durationMs.toFixed(2)),
+            logs: res.logs.slice()
+          };
+        });
+
+        const auditObject = {
+          suite: "WebRTC-Edge-Case-Unit-Test-Suite",
+          generatedAt: new Date().toISOString(),
+          userAgent: navigator.userAgent,
+          summary: {
+            total: TEST_SUITES.length,
+            completed: Object.keys(state.results).length,
+            pass: passCount,
+            fail: failCount
+          },
+          integritySha256: state.lastSha256Hex,
+          tests: testsPayload
+        };
+
+        const jsonString = JSON.stringify(auditObject, null, 2);
+        const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "webrtc-edge-case-audit-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        uiRefs.copyStatus.textContent = "JSON-auditbestand lokaal gedownload!";
+      }
+
+      /**
+       * Kopieert de SHA-256 hash en het testrapport via een tijdelijk textarea + execCommand('copy').
+       */
+      function copyHashReport() {
+        const textToCopy = state.lastReportText || uiRefs.sha256Output.textContent;
+        const copied = copyTextWithFallback(textToCopy);
+        uiRefs.copyStatus.textContent = copied
+          ? "Gekopieerd naar klembord!"
+          : "Kopiëren niet toegestaan door browsercontext.";
+      }
+
+      /**
+       * Bouwt alle 7 testkaarten op met uitsluitend directe DOM-manipulatie (geen innerHTML).
+       */
+      function renderTestCards() {
+        TEST_SUITES.forEach(function (suite) {
+          const article = document.createElement("article");
+          article.className = "test-card";
+          article.id = suite.id;
+
+          const header = document.createElement("div");
+          header.className = "test-card-header";
+
+          const titleGroup = document.createElement("div");
+          titleGroup.className = "test-title-group";
+
+          const numberSpan = document.createElement("span");
+          numberSpan.className = "test-number";
+          numberSpan.textContent = suite.number;
+
+          const titleHeading = document.createElement("h2");
+          titleHeading.className = "test-title";
+          titleHeading.textContent = suite.title;
+
+          titleGroup.appendChild(numberSpan);
+          titleGroup.appendChild(titleHeading);
+
+          const controlsDiv = document.createElement("div");
+          controlsDiv.className = "test-controls";
+
+          const statusPill = document.createElement("span");
+          statusPill.className = "status-pill";
+          statusPill.setAttribute("data-state", "idle");
+          statusPill.setAttribute("role", "status");
+          statusPill.textContent = "WACHT OP START";
+
+          const timingTag = document.createElement("span");
+          timingTag.className = "timing-tag";
+          timingTag.textContent = "0.00 ms";
+
+          const runBtn = document.createElement("button");
+          runBtn.type = "button";
+          runBtn.className = "btn-secondary";
+          runBtn.textContent = "Test uitvoeren";
+          runBtn.setAttribute("aria-label", "Voer " + suite.number + ": " + suite.title + " uit");
+          runBtn.addEventListener("click", async function () {
+            if (state.isRunning) {
+              return;
+            }
+            setControlsDisabled(true);
+            uiRefs.copyStatus.textContent = "";
+            uiRefs.globalStatus.textContent = "Bezig met " + suite.number + "...";
+            await executeSingleTest(suite);
+            setControlsDisabled(false);
+            const completedCount = Object.keys(state.results).length;
+            uiRefs.globalStatus.textContent = suite.number + " afgerond (" + completedCount + " / " + TEST_SUITES.length + " voltooid).";
+          });
+
+          controlsDiv.appendChild(statusPill);
+          controlsDiv.appendChild(timingTag);
+          controlsDiv.appendChild(runBtn);
+
+          header.appendChild(titleGroup);
+          header.appendChild(controlsDiv);
+
+          const descP = document.createElement("p");
+          descP.className = "test-description";
+          descP.textContent = suite.description;
+
+          const logPre = document.createElement("pre");
+          logPre.className = "assertion-log";
+          logPre.textContent = "Nog niet uitgevoerd. Klik op 'Test uitvoeren' of 'Alle 7 tests uitvoeren'.";
+
+          article.appendChild(header);
+          article.appendChild(descP);
+          article.appendChild(logPre);
+
+          uiRefs.testList.appendChild(article);
+
+          uiRefs.cards[suite.id] = {
+            card: article,
+            pill: statusPill,
+            timingEl: timingTag,
+            runBtn: runBtn,
+            logEl: logPre
+          };
+        });
+      }
+
+      // Initialiseer UI en event listeners
+      renderTestCards();
+      uiRefs.btnRunAll.addEventListener("click", runAllTests);
+      uiRefs.btnReset.addEventListener("click", resetAllTests);
+      uiRefs.btnCopyHash.addEventListener("click", copyHashReport);
+      uiRefs.btnExportJson.addEventListener("click", exportJsonAudit);
+    })();
+  </script>
+</body>
+</html>
