@@ -458,14 +458,14 @@
       <section class="control-bar" aria-label="Testsuite bediening">
         <div class="button-group">
           <button type="button" id="btn-run-all" class="btn-primary">
-            Alle 5 tests uitvoeren
+            Alle 7 tests uitvoeren
           </button>
           <button type="button" id="btn-reset" class="btn-neutral">
             Resultaten wissen
           </button>
         </div>
         <div id="global-status" role="status" aria-live="polite" style="font-weight: 700;">
-          Gereed om te testen.
+          Gereed om te testen (0 / 7 voltooid).
         </div>
       </section>
 
@@ -475,7 +475,7 @@
           <h2 class="panel-title">Testoverzicht</h2>
           <div class="stats-row">
             <div class="stat-box">
-              <span class="stat-value" id="stat-total">5</span>
+              <span class="stat-value" id="stat-total">7</span>
               <span class="stat-label">Totaal</span>
             </div>
             <div class="stat-box stat-pass">
@@ -498,6 +498,9 @@
             <div class="hash-actions">
               <button type="button" id="btn-copy-hash" class="btn-secondary">
                 Kopieer SHA-256 hash &amp; rapport
+              </button>
+              <button type="button" id="btn-export-json" class="btn-secondary">
+                Exporteer JSON-audit
               </button>
               <span id="copy-status" class="copy-feedback" role="status" aria-live="polite"></span>
             </div>
@@ -579,7 +582,7 @@
       }
 
       /**
-       * Definitie van de 5 WebRTC edge-case unit tests.
+       * Definitie van de 7 WebRTC edge-case unit tests.
        */
       const TEST_SUITES = [
         {
@@ -977,6 +980,229 @@
               }
             }
           }
+        },
+        {
+          id: "test-6-binary-arraybuffer-getstats",
+          number: "TEST 06",
+          title: "Binary ArrayBuffer chunks & getStats() telemetry",
+          description:
+            "Verzendt binaire ArrayBuffer-chunks met header-bytes over een DataChannel (binaryType = 'arraybuffer') en inspecteert RTCPeerConnection.getStats() om SCTP- en transportbytes te verifiëren.",
+          run: async function (log) {
+            const pcA = new RTCPeerConnection({ iceServers: [] });
+            const pcB = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              const chunkCount = 8;
+              const chunkSize = 8192; // 8 KiB per chunk -> 64 KiB totaal
+              const txCh = pcA.createDataChannel("binary-stats-ch", { ordered: true });
+              txCh.binaryType = "arraybuffer";
+
+              let receivedChunks = 0;
+              let receivedTotalBytes = 0;
+              let allArrayBuffers = true;
+
+              const rxDone = new Promise(function (resolve) {
+                pcB.addEventListener("datachannel", function (ev) {
+                  const rxCh = ev.channel;
+                  rxCh.binaryType = "arraybuffer";
+                  rxCh.addEventListener("message", function (msgEv) {
+                    if (!(msgEv.data instanceof ArrayBuffer)) {
+                      allArrayBuffers = false;
+                    } else {
+                      const view = new Uint8Array(msgEv.data);
+                      if (view[0] === receivedChunks) {
+                        receivedTotalBytes += view.byteLength;
+                      }
+                    }
+                    receivedChunks += 1;
+                    if (receivedChunks >= chunkCount) {
+                      resolve();
+                    }
+                  });
+                });
+              });
+
+              const txOpen = new Promise(function (resolve) {
+                txCh.addEventListener("open", resolve, { once: true });
+              });
+
+              await connectLoopbackPeers(pcA, pcB);
+              await withTimeout(txOpen, 4000, "openen van binary-stats-ch");
+
+              for (let i = 0; i < chunkCount; i++) {
+                const buf = new ArrayBuffer(chunkSize);
+                const view = new Uint8Array(buf);
+                view[0] = i;
+                for (let j = 1; j < chunkSize; j++) {
+                  view[j] = (i + j) & 0xff;
+                }
+                txCh.send(buf);
+              }
+
+              await withTimeout(rxDone, 4000, "ontvangst van alle binaire ArrayBuffer chunks");
+              assert(allArrayBuffers === true, "Niet alle ontvangen berichten waren een ArrayBuffer.");
+              assert(
+                receivedTotalBytes === chunkCount * chunkSize,
+                "Verwachtte " + (chunkCount * chunkSize) + " binaire bytes, kreeg: " + receivedTotalBytes
+              );
+              log("Binaire ArrayBuffer-overdracht geslaagd: " + receivedChunks + " chunks (" + receivedTotalBytes + " bytes).");
+
+              const statsA = await pcA.getStats();
+              const statsB = await pcB.getStats();
+              let bytesSentA = 0;
+              let bytesReceivedB = 0;
+
+              statsA.forEach(function (report) {
+                if ((report.type === "data-channel" || report.type === "transport") && typeof report.bytesSent === "number") {
+                  if (report.bytesSent > bytesSentA) {
+                    bytesSentA = report.bytesSent;
+                  }
+                }
+              });
+
+              statsB.forEach(function (report) {
+                if ((report.type === "data-channel" || report.type === "transport") && typeof report.bytesReceived === "number") {
+                  if (report.bytesReceived > bytesReceivedB) {
+                    bytesReceivedB = report.bytesReceived;
+                  }
+                }
+              });
+
+              log("RTCStatsReport telemetrie: pcA bytesSent=" + bytesSentA + ", pcB bytesReceived=" + bytesReceivedB + ".");
+              assert(bytesSentA > 0 || bytesReceivedB > 0, "Geen SCTP/transport bytes gerapporteerd in getStats().");
+            } finally {
+              pcA.close();
+              pcB.close();
+            }
+          }
+        },
+        {
+          id: "test-7-cross-engine-quirk-audit",
+          number: "TEST 07",
+          title: "Cross-engine quirk audit: mDNS .local obfuscation & RTCStatsReport schema",
+          description:
+            "Classificeert verzamelde ICE-kandidaten (host IPv4, host IPv6 en mDNS .local-maskering zonder getUserMedia-toestemming), controleert dat er geen srflx/relay-kandidaten lekken en inventariseert alle beschikbare RTCStatsType-sleutels in deze browser-engine.",
+          run: async function (log) {
+            const pcA = new RTCPeerConnection({ iceServers: [] });
+            const pcB = new RTCPeerConnection({ iceServers: [] });
+
+            try {
+              const ch = pcA.createDataChannel("quirk-audit-ch", { ordered: true });
+              const candidateSummary = {
+                total: 0,
+                mdnsLocal: [],
+                hostIpv4: [],
+                hostIpv6: [],
+                externalLeaks: []
+              };
+
+              function classifyCandidate(peerLabel, cand) {
+                const raw = cand.candidate || "";
+                if (!raw) {
+                  return;
+                }
+                candidateSummary.total += 1;
+
+                const candType = cand.type || "";
+                if (
+                  candType === "srflx" ||
+                  candType === "relay" ||
+                  candType === "prflx" ||
+                  /\btyp\s+(srflx|relay|prflx)\b/i.test(raw)
+                ) {
+                  candidateSummary.externalLeaks.push(peerLabel + ": " + raw);
+                  return;
+                }
+
+                // SDP candidate format: candidate:<foundation> <component> <protocol> <priority> <address> <port> typ <type> ...
+                const parts = raw.trim().split(/\s+/);
+                const address = cand.address || (parts.length >= 5 ? parts[4] : "");
+
+                if (/\.local$/i.test(address)) {
+                  candidateSummary.mdnsLocal.push(peerLabel + ":" + address);
+                } else if (/^\d{1,3}(\.\d{1,3}){3}$/.test(address)) {
+                  candidateSummary.hostIpv4.push(peerLabel + ":" + address);
+                } else if (address.indexOf(":") !== -1) {
+                  candidateSummary.hostIpv6.push(peerLabel + ":" + address);
+                }
+              }
+
+              const messageReceived = new Promise(function (resolve) {
+                pcB.addEventListener("datachannel", function (ev) {
+                  ev.channel.addEventListener("message", function (msgEv) {
+                    if (msgEv.data === "quirk-audit-ping") {
+                      resolve();
+                    }
+                  });
+                });
+              });
+
+              const chOpen = new Promise(function (resolve) {
+                ch.addEventListener("open", resolve, { once: true });
+              });
+
+              await connectLoopbackPeers(pcA, pcB, function (peerLabel, cand) {
+                classifyCandidate(peerLabel, cand);
+                return true;
+              });
+
+              await withTimeout(chOpen, 4000, "openen van quirk-audit-ch");
+              ch.send("quirk-audit-ping");
+              await withTimeout(messageReceived, 4000, "ontvangst van quirk-audit-ping");
+
+              assert(
+                candidateSummary.externalLeaks.length === 0,
+                "Privacy-lek: onverwachte externe srflx/relay kandidaten gevonden: " + candidateSummary.externalLeaks.join(" | ")
+              );
+
+              const engineNote =
+                candidateSummary.mdnsLocal.length > 0
+                  ? "mDNS .local maskering actief (standaard bij Chromium/Vivaldi/Brave/Firefox zonder getUserMedia-toestemming)."
+                  : "Directe host IP-kandidaten zichtbaar zonder .local maskering (afhankelijk van engine/flags/loopback-interface).";
+
+              log(
+                "ICE-kandidaten classificatie (totaal=" +
+                  candidateSummary.total +
+                  "): mDNS .local=" +
+                  candidateSummary.mdnsLocal.length +
+                  ", host IPv4=" +
+                  candidateSummary.hostIpv4.length +
+                  ", host IPv6=" +
+                  candidateSummary.hostIpv6.length +
+                  ", srflx/relay=0."
+              );
+              log("Engine ICE-gedrag: " + engineNote);
+
+              const statsReport = await pcA.getStats();
+              const statTypeCounts = {};
+              statsReport.forEach(function (stat) {
+                const t = stat.type || "unknown";
+                statTypeCounts[t] = (statTypeCounts[t] || 0) + 1;
+              });
+
+              const statTypes = Object.keys(statTypeCounts).sort();
+              const formattedSchema = statTypes
+                .map(function (t) {
+                  return t + "(" + statTypeCounts[t] + ")";
+                })
+                .join(", ");
+
+              log("RTCStatsReport schema (" + statTypes.length + " unieke types): " + formattedSchema);
+
+              const hasCoreTelemetry =
+                Object.prototype.hasOwnProperty.call(statTypeCounts, "candidate-pair") ||
+                Object.prototype.hasOwnProperty.call(statTypeCounts, "transport") ||
+                Object.prototype.hasOwnProperty.call(statTypeCounts, "data-channel");
+
+              assert(
+                hasCoreTelemetry,
+                "Verwachtte ten minste 'candidate-pair', 'transport' of 'data-channel' in RTCStatsReport, kreeg: " + statTypes.join(", ")
+              );
+            } finally {
+              pcA.close();
+              pcB.close();
+            }
+          }
         }
       ];
 
@@ -986,7 +1212,8 @@
       const state = {
         results: {},
         isRunning: false,
-        lastReportText: ""
+        lastReportText: "",
+        lastSha256Hex: ""
       };
 
       const uiRefs = {
@@ -994,6 +1221,7 @@
         btnRunAll: document.getElementById("btn-run-all"),
         btnReset: document.getElementById("btn-reset"),
         btnCopyHash: document.getElementById("btn-copy-hash"),
+        btnExportJson: document.getElementById("btn-export-json"),
         globalStatus: document.getElementById("global-status"),
         statTotal: document.getElementById("stat-total"),
         statPass: document.getElementById("stat-pass"),
@@ -1066,6 +1294,7 @@
 
         const digest = await computeSha256Hex(canonicalPayload);
         uiRefs.sha256Output.textContent = digest;
+        state.lastSha256Hex = digest;
         state.lastReportText = "SHA-256: " + digest + "\n\n" + canonicalPayload;
       }
 
@@ -1118,13 +1347,14 @@
         state.isRunning = disabled;
         uiRefs.btnRunAll.disabled = disabled;
         uiRefs.btnReset.disabled = disabled;
+        uiRefs.btnExportJson.disabled = disabled;
         Object.keys(uiRefs.cards).forEach(function (id) {
           uiRefs.cards[id].runBtn.disabled = disabled;
         });
       }
 
       /**
-       * Draait alle 5 tests na elkaar.
+       * Draait alle 7 tests na elkaar.
        */
       async function runAllTests() {
         if (state.isRunning) {
@@ -1132,14 +1362,16 @@
         }
         setControlsDisabled(true);
         uiRefs.copyStatus.textContent = "";
-        uiRefs.globalStatus.textContent = "Bezig met uitvoeren van alle 5 WebRTC tests...";
+        uiRefs.globalStatus.textContent = "Bezig met uitvoeren van alle " + TEST_SUITES.length + " WebRTC tests...";
 
         for (let i = 0; i < TEST_SUITES.length; i++) {
           await executeSingleTest(TEST_SUITES[i]);
         }
 
         setControlsDisabled(false);
-        uiRefs.globalStatus.textContent = "Testrun voltooid. Controleer de resultaten en SHA-256 hash.";
+        const completedCount = Object.keys(state.results).length;
+        uiRefs.globalStatus.textContent =
+          "Testrun voltooid (" + completedCount + " / " + TEST_SUITES.length + " uitgevoerd). Controleer de resultaten en SHA-256 hash.";
       }
 
       /**
@@ -1151,8 +1383,9 @@
         }
         state.results = {};
         state.lastReportText = "";
+        state.lastSha256Hex = "";
         uiRefs.copyStatus.textContent = "";
-        uiRefs.globalStatus.textContent = "Resultaten gewist. Gereed voor een nieuwe testrun.";
+        uiRefs.globalStatus.textContent = "Resultaten gewist. Gereed voor een nieuwe testrun (0 / " + TEST_SUITES.length + " voltooid).";
         uiRefs.statPass.textContent = "0";
         uiRefs.statFail.textContent = "0";
         uiRefs.sha256Output.textContent = "Nog geen testrun berekend. Voer één of meer tests uit.";
@@ -1163,8 +1396,75 @@
           cardRef.pill.setAttribute("data-state", "idle");
           cardRef.pill.textContent = "WACHT OP START";
           cardRef.timingEl.textContent = "0.00 ms";
-          cardRef.logEl.textContent = "Nog niet uitgevoerd. Klik op 'Test uitvoeren' of 'Alle 5 tests uitvoeren'.";
+          cardRef.logEl.textContent = "Nog niet uitgevoerd. Klik op 'Test uitvoeren' of 'Alle 7 tests uitvoeren'.";
         });
+      }
+
+      /**
+       * Exporteert het volledige auditrapport als lokaal JSON-bestand in RAM (zonder netwerkverkeer).
+       */
+      async function exportJsonAudit() {
+        if (!state.lastSha256Hex) {
+          await updateSummaryAndHash();
+        }
+
+        let passCount = 0;
+        let failCount = 0;
+        const testsPayload = TEST_SUITES.map(function (suite) {
+          const res = state.results[suite.id];
+          if (!res) {
+            return {
+              id: suite.id,
+              number: suite.number,
+              title: suite.title,
+              status: "PENDING",
+              durationMs: 0,
+              logs: []
+            };
+          }
+          if (res.status === "pass") {
+            passCount += 1;
+          } else if (res.status === "fail") {
+            failCount += 1;
+          }
+          return {
+            id: suite.id,
+            number: suite.number,
+            title: suite.title,
+            status: res.status.toUpperCase(),
+            durationMs: Number(res.durationMs.toFixed(2)),
+            logs: res.logs.slice()
+          };
+        });
+
+        const auditObject = {
+          suite: "WebRTC-Edge-Case-Unit-Test-Suite",
+          generatedAt: new Date().toISOString(),
+          userAgent: navigator.userAgent,
+          summary: {
+            total: TEST_SUITES.length,
+            completed: Object.keys(state.results).length,
+            pass: passCount,
+            fail: failCount
+          },
+          integritySha256: state.lastSha256Hex,
+          tests: testsPayload
+        };
+
+        const jsonString = JSON.stringify(auditObject, null, 2);
+        const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "webrtc-edge-case-audit-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        uiRefs.copyStatus.textContent = "JSON-auditbestand lokaal gedownload!";
       }
 
       /**
@@ -1246,7 +1546,8 @@
             uiRefs.globalStatus.textContent = "Bezig met " + suite.number + "...";
             await executeSingleTest(suite);
             setControlsDisabled(false);
-            uiRefs.globalStatus.textContent = suite.number + " afgerond.";
+            const completedCount = Object.keys(state.results).length;
+            uiRefs.globalStatus.textContent = suite.number + " afgerond (" + completedCount + " / " + TEST_SUITES.length + " voltooid).";
           });
 
           controlsDiv.appendChild(statusPill);
@@ -1262,7 +1563,7 @@
 
           const logPre = document.createElement("pre");
           logPre.className = "assertion-log";
-          logPre.textContent = "Nog niet uitgevoerd. Klik op 'Test uitvoeren' of 'Alle 5 tests uitvoeren'.";
+          logPre.textContent = "Nog niet uitgevoerd. Klik op 'Test uitvoeren' of 'Alle 7 tests uitvoeren'.";
 
           article.appendChild(header);
           article.appendChild(descP);
@@ -1285,6 +1586,7 @@
       uiRefs.btnRunAll.addEventListener("click", runAllTests);
       uiRefs.btnReset.addEventListener("click", resetAllTests);
       uiRefs.btnCopyHash.addEventListener("click", copyHashReport);
+      uiRefs.btnExportJson.addEventListener("click", exportJsonAudit);
     })();
   </script>
 </body>
