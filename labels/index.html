@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>W3C Solid POD &amp; LinkedMedia Onderzoeksplatform — Solvinity, Kyndryl, Logius &amp; NAFIN (v14 — Bugvrij & Unit-Tested)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>W3C Solid POD &amp; LinkedMedia Onderzoeksplatform — Solvinity, Kyndryl, Logius &amp; NAFIN (v17 — Fixed Dark HUD, NPO Radio 1 Speler, LinkedMedia & Serverless WebRTC P2P)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' https://icecast.omroep.nl https://*.omroep.nl blob:; connect-src 'self' https://icecast.omroep.nl;">
   <meta name="description" content="Schoon, in- en uitklapbaar W3C Solid POD & LinkedMedia onderzoeksplatform met alle bronnen rond Solvinity, Kyndryl, Logius en NAFIN, WCAG 2.2 AAA, viewports, bugtracker en technische footer.">
   <style>
     :root {
@@ -1105,6 +1105,78 @@
       font-size: 0.85rem;
     }
 
+
+    /* Explicit Dark HUD reinforcement so no surface or card stays white or unreadable */
+    [data-theme="dark"] body,
+    [data-theme="dark"] .viewport-pane,
+    [data-theme="dark"] .footer-card,
+    [data-theme="dark"] .kpi-card,
+    [data-theme="dark"] .tts-bar,
+    [data-theme="dark"] .ux-pod-status,
+    [data-theme="dark"] .bug-card,
+    [data-theme="dark"] input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] header.top-bar,
+    [data-theme="dark"] .viewport-sidebar,
+    [data-theme="dark"] .entity-card,
+    [data-theme="dark"] .ux-card,
+    [data-theme="dark"] .role-card,
+    [data-theme="dark"] th,
+    [data-theme="dark"] .doc-meta,
+    [data-theme="dark"] .mobile-dock {
+      background-color: var(--surface-color);
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] button {
+      background-color: var(--surface-color);
+      color: var(--text-color);
+      border-color: var(--accent-color);
+    }
+
+    [data-theme="dark"] button:hover,
+    [data-theme="dark"] button.active {
+      background-color: var(--accent-color);
+      color: #020617;
+    }
+
+    /* Compacte NPO Radio 1 & Media/WebRTC Balk in Header + Dedicated Studio Viewport */
+    .radio1-mini-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+      padding: 0.5rem 0.75rem;
+      background-color: var(--bg-color);
+      border: 2px solid var(--border-color);
+      border-left: 5px solid var(--accent-color);
+      border-radius: 8px;
+    }
+
+    .webrtc-sdp-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      min-height: 92px;
+    }
+
+    .chat-log {
+      min-height: 110px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 0.65rem;
+      background-color: var(--bg-color);
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 0.5rem;
+    }
+
   </style>
 
   <!-- Volledig gekoppelde W3C Solid POD & LinkedMedia JSON-LD Graph -->
@@ -1122,8 +1194,8 @@
     },
     "@id": "https://pod.local/dossiers/solvinity-kyndryl-logius-nafin#pod-root",
     "@type": ["Dataset", "solid:Container", "ldp:BasicContainer"],
-    "name": "W3C Solid POD & LinkedMedia Onderzoeksplatform — Solvinity, Kyndryl, Logius & NAFIN (v14 — Bugvrij & Unit-Tested)",
-    "version": "14.0-bugfree-unit-tested-wcag-aaa",
+    "name": "W3C Solid POD & LinkedMedia Onderzoeksplatform — Solvinity, Kyndryl, Logius & NAFIN (v17 — Fixed Dark HUD, NPO Radio 1 Speler, LinkedMedia & Serverless WebRTC P2P)",
+    "version": "17.0-dark-hud-fixed-radio1-webrtc-linkedmedia",
     "dateModified": "2026-12-10",
     "inLanguage": "nl",
     "accessibilitySummary": "WCAG 2.2 AAA conform: >=7:1 contrast, >=48x48px touch targets, ARIA live regions, skip-links, inklapbare bovenbalk, viewport-architectuur, nul externe CDNs, nul cookies/localStorage.",
@@ -1202,7 +1274,15 @@
       { "@id": "#conflict-04-logius-onrechtmatigheden", "@type": "ClaimReview", "name": "Conflict 4: EUR 80,5 mln. inkoop-onrechtmatigheden Logius vs. Afgewezen kort geding contractverlenging (ECLI:NL:RBDHA:2026:12862)", "url": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBDHA:2026:12862" },
       { "@id": "#conflict-05-microsoft-vs-kyndryl", "@type": "ClaimReview", "name": "Conflict 5: Asymmetrische toetsing rijksbreed Microsoft/Azure-gebruik vs. WOZT-verbod Kyndryl", "url": "https://zoek.officielebekendmakingen.nl/ah-tk-20252026-65.html" },
       { "@id": "#conflict-06-kyndryl-exit-vitruvian", "@type": "ClaimReview", "name": "Conflict 6: Terugtrekking Kyndryl vs. Voortgezette bezwaarprocedure Host Lux / Vitruvian Partners", "url": "https://zoek.officielebekendmakingen.nl/kst-26643-1572.html" },
-      { "@id": "#conflict-07-openbaarheid-vs-geheim", "@type": "ClaimReview", "name": "Conflict 7: Beleidslijn actieve openbaarmaking (28 362-59) vs. Vertrouwelijke BTI/TFEV/Logius-analyses", "url": "https://zoek.officielebekendmakingen.nl/kst-28362-59.html" }
+      { "@id": "#conflict-07-openbaarheid-vs-geheim", "@type": "ClaimReview", "name": "Conflict 7: Beleidslijn actieve openbaarmaking (28 362-59) vs. Vertrouwelijke BTI/TFEV/Logius-analyses", "url": "https://zoek.officielebekendmakingen.nl/kst-28362-59.html" },
+      { "@id": "#src-rhsa-2022-1158", "@type": "TechArticle", "name": "Red Hat Security Advisory RHSA-2022:1158 & CVE-2022-0567 (OpenShift)", "url": "https://access.redhat.com/errata/RHSA-2022:1158" },
+      { "@id": "#src-tenderned-440935", "@type": "Legislation", "name": "SLM Rijk MARRH-overeenkomst & TenderNed 440935", "url": "https://www.tenderned.nl/aankondigingen/overzicht/440935" },
+      { "@id": "#src-ibm-raamwerk-2026", "@type": "Legislation", "name": "IBM-raamwerkakkoord SLM Rijk (oktober 2026)", "datePublished": "2026-10-01", "url": "https://www.rijksoverheid.nl/onderwerpen/rijksoverheid/strategisch-leveranciersmanagement-rijk" },
+      { "@id": "#src-logius-av-sp", "@type": "TechArticle", "name": "Aansluitvoorwaarden Standaard Platform (AV-stukken Logius)", "url": "https://www.logius.nl/domeinen/infrastructuur/standaard-platform" },
+      { "@id": "#src-forum-standaardisatie", "@type": "TechArticle", "name": "Forum Standaardisatie: Monitor Open Standaarden (SPF, DKIM, DMARC, DNSSEC, DANE, Null MX)", "url": "https://www.forumstandaardisatie.nl/open-standaarden/verplicht" },
+      { "@id": "#src-ncsc-richtlijnen", "@type": "TechArticle", "name": "NCSC ICT-beveiligingsrichtlijnen DNS, E-mail & Kubernetes", "url": "https://www.ncsc.nl/documenten" },
+      { "@id": "#src-ar-schat-aan-gegevens", "@type": "Report", "name": "Algemene Rekenkamer: Rapport Een schat aan gegevens", "datePublished": "2026-12-02", "url": "https://www.rekenkamer.nl/publicaties/rapporten/2026/12/02/een-schat-aan-gegevens" },
+      { "@id": "#src-logius-diginetwerk", "@type": "TechArticle", "name": "Logius Diginetwerk, KPS (Equinix) & RON Koppelvlakken", "url": "https://www.logius.nl/domeinen/infrastructuur/diginetwerk" }
     ]
   }
   </script>
@@ -1237,6 +1317,7 @@
           <h1>Solvinity, Kyndryl, Logius &amp; NAFIN</h1>
         </div>
         <div class="top-bar-actions">
+          <button type="button" id="btn-radio1-quick" aria-pressed="false" aria-label="Start of pauzeer NPO Radio 1 live stream">NPO Radio 1</button>
           <button type="button" id="btn-tts-quick" aria-pressed="false" aria-label="Lees zichtbare inhoud voor">Voorlezen</button>
           <button type="button" class="vp-tab" data-vp="vp-ux-admin" aria-pressed="false">WCAG UX Beheer</button>
           <button type="button" id="toggle-topbar" aria-expanded="false" aria-controls="topbar-drawer">Menu &amp; Zoeken</button>
@@ -1250,6 +1331,19 @@
         <div class="toolbar-row">
           <input type="search" id="filter-input" class="search-box" placeholder="Zoek op Kamerstuk, SEC-filing, ECLI, NAFIN, WOZT, PICARD, datum..." aria-label="Zoek in alle bronnen en labels">
           <button type="button" id="toggle-sidebar" aria-pressed="true">Navigatiekolom: AAN</button>
+        </div>
+
+        <!-- NPO Radio 1 Live Nieuws & Politiek Stream (Publieke Omroep Icecast) -->
+        <div class="radio1-mini-bar" role="region" aria-label="NPO Radio 1 Live Stream">
+          <strong style="font-size:0.86rem;">NPO Radio 1 Live:</strong>
+          <button type="button" id="btn-radio1-play">Luister Live (MP3)</button>
+          <button type="button" id="btn-radio1-stop">Stop Radio 1</button>
+          <label for="radio1-volume" style="margin:0; font-size:0.84rem;">Volume:</label>
+          <input type="range" id="radio1-volume" min="0" max="1" step="0.05" value="0.8" style="width:110px; min-height:44px;" aria-label="NPO Radio 1 volume">
+          <span id="radio1-status" style="font-size:0.82rem; color:var(--muted-color);" role="status" aria-live="polite">Gereed (icecast.omroep.nl/radio1-bb-mp3)</span>
+          <audio id="npo-radio1-audio" preload="none" crossorigin="anonymous">
+            <source src="https://icecast.omroep.nl/radio1-bb-mp3" type="audio/mpeg">
+          </audio>
         </div>
 
         <!-- Spraaksynthese / Voorleesbalk (WCAG 2.2 AAA & Web Speech API) -->
@@ -1270,19 +1364,19 @@
           </select>
         </div>
 
-        <!-- Kerncijfers -->
+        <!-- Kerncijfers (8 Inhoudelijke Dossiers & 110 Bronnen) -->
         <div class="kpi-grid" role="region" aria-label="Geverifieerde kerncijfers dossier">
           <div class="kpi-card">
-            <span class="kpi-label">Kyndryl Omzet FY2026</span>
-            <span class="kpi-value">$ 15,1 mld. ($ 15.092 mln.)</span>
+            <span class="kpi-label">Notebook Omvang</span>
+            <span class="kpi-value">8 Dossiers &bull; 110 Bronnen</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Nettowinst / Vrije Kasstroom</span>
-            <span class="kpi-value">$ 198 mln. / $ 406 mln.</span>
+            <span class="kpi-label">Contractverlenging Solvinity</span>
+            <span class="kpi-value">t/m 5 aug 2028 (ADV-traject)</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Overnamebod Solvinity</span>
-            <span class="kpi-value">~€ 100 mln. (WOZT-verbod)</span>
+            <span class="kpi-label">Kyndryl FY2026 &amp; Berusting</span>
+            <span class="kpi-value">$ 15,1 mld. &bull; Exit 14 okt '26</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Logius Onrechtmatigheden '25</span>
@@ -1297,30 +1391,34 @@
         <!-- Label-Filter -->
         <div class="label-bar" role="region" aria-label="Filter op onderzoekslabels">
           <strong style="font-size:0.84rem; margin-right:0.2rem;">Labels:</strong>
-          <button type="button" class="label-chip active" data-tag="ALL" data-target-vp="ALL" aria-pressed="true">Alle bronnen &amp; conflicten (60)</button>
+          <button type="button" class="label-chip active" data-tag="ALL" data-target-vp="ALL" aria-pressed="true">Alle 8 Dossiers &amp; Conflicten</button>
           <button type="button" class="label-chip" data-tag="KAMER" data-target-vp="vp-kamer" aria-pressed="false">#Kamerstukken</button>
           <button type="button" class="label-chip" data-tag="DIGID" data-target-vp="vp-kamer" aria-pressed="false">#DigiD &amp; PICARD</button>
+          <button type="button" class="label-chip" data-tag="REDHAT" data-target-vp="vp-redhat" aria-pressed="false">#Red Hat / IBM / SLM</button>
+          <button type="button" class="label-chip" data-tag="STANDAARDEN" data-target-vp="vp-standaarden" aria-pressed="false">#E-mail / DNS / K8s</button>
+          <button type="button" class="label-chip" data-tag="NAFIN" data-target-vp="vp-matrix" aria-pressed="false">#NAFIN / KPS / Equinix</button>
+          <button type="button" class="label-chip" data-tag="KETEN" data-target-vp="vp-keten" aria-pressed="false">#Ketenpartners &amp; Rijk</button>
+          <button type="button" class="label-chip" data-tag="LOBBY" data-target-vp="vp-lobby" aria-pressed="false">#Media, PE &amp; Lobby</button>
           <button type="button" class="label-chip" data-tag="WOZT" data-target-vp="vp-recht" aria-pressed="false">#WOZT &amp; Rechtspraak</button>
-          <button type="button" class="label-chip" data-tag="CLOUDACT" data-target-vp="vp-conflicten" aria-pressed="false">#CLOUD Act / FISA</button>
-          <button type="button" class="label-chip" data-tag="NAFIN" data-target-vp="vp-matrix" aria-pressed="false">#NAFIN / Equinix</button>
-          <button type="button" class="label-chip" data-tag="POLITIE" data-target-vp="vp-recht" aria-pressed="false">#Nationale Politie</button>
           <button type="button" class="label-chip" data-tag="SEC" data-target-vp="vp-sec" aria-pressed="false">#Kyndryl SEC</button>
-          <button type="button" class="label-chip" data-tag="REKENKAMER" data-target-vp="vp-kamer" aria-pressed="false">#Rekenkamer</button>
-          <button type="button" class="label-chip" data-tag="MAATSCHAPPIJ" data-target-vp="vp-recht" aria-pressed="false">#Oproepen</button>
-          <button type="button" class="label-chip" data-tag="CONFLICT" data-target-vp="vp-conflicten" aria-pressed="false">#Afwijkingen &amp; Conflicten</button>
+          <button type="button" class="label-chip" data-tag="CONFLICT" data-target-vp="vp-conflicten" aria-pressed="false">#Conflicten (7)</button>
         </div>
 
-        <!-- Viewport-Selector -->
+        <!-- Viewport-Selector (Alle 8 Dossiers + Ketenkoppelingen + Media/Lobby + UX) -->
         <nav class="viewport-tabs" aria-label="Kies werkviewport">
-          <button type="button" class="vp-tab active" data-vp="ALL" aria-pressed="true">Alles (Overzicht)</button>
-          <button type="button" class="vp-tab" data-vp="vp-kamer" aria-pressed="false">1. Kamerstukken</button>
+          <button type="button" class="vp-tab active" data-vp="ALL" aria-pressed="true">Alles (8 Dossiers)</button>
+          <button type="button" class="vp-tab" data-vp="vp-dossiers-index" aria-pressed="false">0. Master-Index (8)</button>
+          <button type="button" class="vp-tab" data-vp="vp-labels-index" aria-pressed="false">0b. Label-Index</button>
+          <button type="button" class="vp-tab" data-vp="vp-kamer" aria-pressed="false">1. Kamer &amp; BZK</button>
           <button type="button" class="vp-tab" data-vp="vp-sec" aria-pressed="false">2. Kyndryl SEC</button>
           <button type="button" class="vp-tab" data-vp="vp-recht" aria-pressed="false">3. Rechtspraak</button>
-          <button type="button" class="vp-tab" data-vp="vp-register" aria-pressed="false">4. Snelregister (27)</button>
-          <button type="button" class="vp-tab" data-vp="vp-matrix" aria-pressed="false">5. Ketenmatrix</button>
-          <button type="button" class="vp-tab" data-vp="vp-conflicten" aria-pressed="false">6. Afwijkingen &amp; Conflicten</button>
-          <button type="button" class="vp-tab" data-vp="vp-afbakening" aria-pressed="false">7. Afbakening</button>
-          <button type="button" class="vp-tab" data-vp="vp-ux-admin" aria-pressed="false">8. W3C WCAG UX Beheer</button>
+          <button type="button" class="vp-tab" data-vp="vp-redhat" aria-pressed="false">4. Red Hat &amp; Standaarden</button>
+          <button type="button" class="vp-tab" data-vp="vp-keten" aria-pressed="false">5. Ketenkoppelingen</button>
+          <button type="button" class="vp-tab" data-vp="vp-lobby" aria-pressed="false">6. Media, PE &amp; Lobby</button>
+          <button type="button" class="vp-tab" data-vp="vp-register" aria-pressed="false">7. Snelregister</button>
+          <button type="button" class="vp-tab" data-vp="vp-conflicten" aria-pressed="false">8. Conflicten (7)</button>
+          <button type="button" class="vp-tab" data-vp="vp-media-webrtc" aria-pressed="false">9. Radio 1, Media &amp; WebRTC</button>
+          <button type="button" class="vp-tab" data-vp="vp-ux-admin" aria-pressed="false">10. WCAG UX Beheer</button>
         </nav>
 
         <p id="live-status" style="font-size:0.88rem; margin:0.5rem 0 0 0; color:var(--muted-color);" role="status" aria-live="polite"></p>
@@ -1332,48 +1430,156 @@
     <!-- Zeer Overzichtelijk Linkermenu met Scroll wanneer nodig -->
     <aside id="sidebar-pane" class="viewport-sidebar" aria-label="Overzichtelijk dossiermenu met scroll">
       <div class="sidebar-header">
-        <h2>Dossier &amp; Viewports</h2>
+        <h2>8 Dossiers &amp; Viewports</h2>
         <p class="sidebar-pod-meta">
           <strong>Solid POD:</strong> <code>pod.local/dossiers/solvinity</code><br>
-          <strong>Index:</strong> 53 bronnen &bull; 7 conflicten &bull; 6 rollen
+          <strong>Notebook:</strong> 8 dossiers &bull; 110 bronnen
         </p>
       </div>
 
       <label for="sidebar-nav-filter" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Filter menu-onderdelen</label>
-      <input type="search" id="sidebar-nav-filter" class="sidebar-quick-filter" placeholder="Filter menu-onderdelen..." aria-label="Filter menu-onderdelen in de zijbalk">
+      <input type="search" id="sidebar-nav-filter" class="sidebar-quick-filter" placeholder="Filter dossiers &amp; menu..." aria-label="Filter menu-onderdelen in de zijbalk">
 
       <div class="sidebar-group">
-        <div class="sidebar-group-title">Primaire Dossier-Viewports</div>
+        <div class="sidebar-group-title">Overzicht &amp; Studio-Index</div>
         <ul class="sidebar-nav-list">
-          <li class="sb-item"><a href="#vp-kamer" data-jump-vp="vp-kamer"><span>1. Kamerstukken &amp; BZK</span><span class="nav-pill">28</span></a></li>
-          <li class="sb-item"><a href="#vp-sec" data-jump-vp="vp-sec"><span>2. Kyndryl SEC EDGAR</span><span class="nav-pill">12</span></a></li>
-          <li class="sb-item"><a href="#vp-recht" data-jump-vp="vp-recht"><span>3. Rechtspraak &amp; Oproepen</span><span class="nav-pill">9</span></a></li>
-          <li class="sb-item"><a href="#vp-register" data-jump-vp="vp-register"><span>4. Chronologisch Register</span><span class="nav-pill">27</span></a></li>
+          <li class="sb-item"><a href="#vp-dossiers-index" data-jump-vp="vp-dossiers-index"><span>0. Alle 8 Inhoudelijke Dossiers</span><span class="nav-pill">110</span></a></li>
+          <li class="sb-item"><a href="#vp-labels-index" data-jump-vp="vp-labels-index"><span>0b. Klikbare Label-Index</span><span class="nav-pill">15</span></a></li>
         </ul>
       </div>
 
       <div class="sidebar-group">
-        <div class="sidebar-group-title">Analyse &amp; Forensiek</div>
+        <div class="sidebar-group-title">Parlementair, Beurs &amp; Recht</div>
         <ul class="sidebar-nav-list">
-          <li class="sb-item"><a href="#vp-matrix" data-jump-vp="vp-matrix"><span>5. Keten- &amp; Entiteitenmatrix</span><span class="nav-pill">4</span></a></li>
-          <li class="sb-item"><a href="#vp-conflicten" data-jump-vp="vp-conflicten"><span>6. Afwijkingen &amp; Conflicten</span><span class="nav-pill">7</span></a></li>
-          <li class="sb-item"><a href="#vp-afbakening" data-jump-vp="vp-afbakening"><span>7. Afbakening &amp; Vertrouwelijk</span><span class="nav-pill">4</span></a></li>
+          <li class="sb-item"><a href="#vp-kamer" data-jump-vp="vp-kamer"><span>1. Logius, PICARD &amp; BZK '25</span><span class="nav-pill">28</span></a></li>
+          <li class="sb-item"><a href="#vp-sec" data-jump-vp="vp-sec"><span>2. Kyndryl SEC &amp; Governance</span><span class="nav-pill">12</span></a></li>
+          <li class="sb-item"><a href="#vp-recht" data-jump-vp="vp-recht"><span>3. WOZT, ECLI &amp; Oproepen</span><span class="nav-pill">9</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-group-title">Platform, Keten &amp; Lobby</div>
+        <ul class="sidebar-nav-list">
+          <li class="sb-item"><a href="#vp-redhat" data-jump-vp="vp-redhat"><span>4. Red Hat/IBM &amp; Standaarden</span><span class="nav-pill">CVE</span></a></li>
+          <li class="sb-item"><a href="#vp-keten" data-jump-vp="vp-keten"><span>5. Ketenkoppelingen &amp; NAFIN</span><span class="nav-pill">KPS</span></a></li>
+          <li class="sb-item"><a href="#vp-lobby" data-jump-vp="vp-lobby"><span>6. Media, PE &amp; Lobbydossier</span><span class="nav-pill">PE</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-group-title">Register &amp; Forensiek</div>
+        <ul class="sidebar-nav-list">
+          <li class="sb-item"><a href="#vp-register" data-jump-vp="vp-register"><span>7. Chronologisch Snelregister</span><span class="nav-pill">27</span></a></li>
+          <li class="sb-item"><a href="#vp-matrix" data-jump-vp="vp-matrix"><span>8. 4-Lagen Ketenmatrix</span><span class="nav-pill">4</span></a></li>
+          <li class="sb-item"><a href="#vp-conflicten" data-jump-vp="vp-conflicten"><span>9. Afwijkingen &amp; Conflicten</span><span class="nav-pill">7</span></a></li>
+          <li class="sb-item"><a href="#vp-afbakening" data-jump-vp="vp-afbakening"><span>10. Afbakening &amp; Vertrouwelijk</span><span class="nav-pill">4</span></a></li>
         </ul>
       </div>
 
       <div class="sidebar-group">
         <div class="sidebar-group-title">UX, Security &amp; Governance</div>
         <ul class="sidebar-nav-list">
-          <li class="sb-item"><a href="#vp-ux-admin" data-jump-vp="vp-ux-admin"><span>8. W3C WCAG UX Beheer</span><span class="nav-pill">AAA</span></a></li>
-          <li class="sb-item"><a href="#footer-roles"><span>9. Security &amp; Privacy Rollen</span><span class="nav-pill">6</span></a></li>
-          <li class="sb-item"><a href="#tech-footer"><span>10. Solid POD &amp; LinkedMedia</span><span class="nav-pill">RDF</span></a></li>
-          <li class="sb-item"><a href="#footer-bugtracker"><span>11. RAM-Bugtracker (EARL)</span><span class="nav-pill">RAM</span></a></li>
+          <li class="sb-item"><a href="#vp-media-webrtc" data-jump-vp="vp-media-webrtc"><span>11. Radio 1, Media &amp; WebRTC</span><span class="nav-pill">P2P</span></a></li>
+          <li class="sb-item"><a href="#vp-ux-admin" data-jump-vp="vp-ux-admin"><span>12. W3C WCAG UX Beheer</span><span class="nav-pill">AAA</span></a></li>
+          <li class="sb-item"><a href="#footer-roles"><span>12. Security &amp; Privacy Rollen</span><span class="nav-pill">6</span></a></li>
+          <li class="sb-item"><a href="#tech-footer"><span>13. Solid POD &amp; LinkedMedia</span><span class="nav-pill">RDF</span></a></li>
+          <li class="sb-item"><a href="#footer-bugtracker"><span>14. RAM-Bugtracker (EARL)</span><span class="nav-pill">RAM</span></a></li>
         </ul>
       </div>
     </aside>
 
     <!-- Hoofd-Viewport Kolom -->
     <main id="main-content" style="min-width: 0;">
+
+      <!-- VIEWPORT 0: MASTER-INDEX ALLE 8 INHOUDELIJKE DOSSIERS & STUDIO-ARTEFACTEN -->
+      <section id="vp-dossiers-index" class="viewport-pane vp-block">
+        <h2>0. Master-Index: De 8 Inhoudelijke Dossiers (110 Bronnen) &amp; Studio-Artefacten</h2>
+        <p>
+          Overzicht van alle acht samenhangende onderzoeksdossiers, inclusief de geconsolideerde versie 4 van <em>Dossier Logius, Solvinity &amp; DigiD (2023–2026)</em> via GitHub en de opgebouwde notities en Studio-artefacten.
+        </p>
+
+        <div class="matrix-grid">
+          <article class="entity-card filterable" data-tags="KAMER DIGID WOZT">
+            <h3>Dossier 1: Logius, PICARD, Solvinity &amp; DigiD (26 643 / 32 761)</h3>
+            <p>
+              Aansturing en architectuur van het PICARD-platform vanaf het AcICT-advies (april 2023) en schriftelijk overleg (nr. 1093) tot het driesporenbeleid (nr. 1463), de melder bij Logius en veiligheidsanalyse (nr. 1505) en openstaande moties (nr. 1572). Inclusief het <strong>BTI-overnameverbod van 26 mei 2026</strong> onder de WOZT (hoofdstuk 14a Telecommunicatiewet), de <strong>berusting door Kyndryl op 14 oktober 2026</strong>, de <strong>contractverlenging met Solvinity tot 5 augustus 2028</strong> en de nieuwe aanbesteding onder de <strong>ADV</strong>.
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Kamerstukken</span><span class="sem-tag infra">#PICARD / DigiD</span><span class="sem-tag law">#WOZT / ADV</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="KAMER REKENKAMER DIGID">
+            <h3>Dossier 2: Begrotings- &amp; Rechtmatigheidsdossier BZK 2025 (36 945-VII)</h3>
+            <p>
+              Jaarverslag BZK 2025 en het Verantwoordingsonderzoek 2025 van de Algemene Rekenkamer, waarin onder meer <strong>€ 80,5 miljoen aan inkooponrechtmatigheden bij Logius</strong> over 2025 wordt verantwoord (Tabel 35; SSC-ICT 43,8%).
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Jaarverslag BZK</span><span class="sem-tag law">#Algemene Rekenkamer</span><span class="sem-tag infra">#Logius € 80,5 mln.</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="NAFIN KETEN">
+            <h3>Dossier 3: Datacenter-, Netwerk- &amp; NAFIN-dossier</h3>
+            <p>
+              Fysieke en netwerklagen: huisvesting van <strong>ODC Amsterdam (ODC-DJI/RWS) in Equinix AM2/AM3</strong>, het beheer van het <strong>Koppelnet Publieke Sector (KPS)</strong> door Equinix, de aansluiting van alle vier de ODC's op de <strong>RON-backbone</strong> en de gelaagde relatie tussen het Defensie-netwerk <strong>NAFIN</strong>, RON en <strong>Diginetwerk</strong>.
+            </p>
+            <div class="tag-group"><span class="sem-tag infra">#Equinix AM2/AM3</span><span class="sem-tag infra">#KPS / RON / NAFIN</span><span class="sem-tag infra">#Diginetwerk</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="REDHAT STANDAARDEN">
+            <h3>Dossier 4: Red Hat / IBM &amp; Standaard Platform-dossier</h3>
+            <p>
+              Commercieel <strong>Red Hat OpenShift</strong> onder het Logius Standaard Platform en ODC-Noord (o.a. <code>CVE-2022-0567</code> en <code>RHSA-2022:1158</code>) en rijksbrede contracten via <strong>SLM Rijk</strong>, waaronder de <strong>MARRH-overeenkomst</strong>, <strong>TenderNed 440935</strong> en het <strong>IBM-raamwerkakkoord van oktober 2026</strong>.
+            </p>
+            <div class="tag-group"><span class="sem-tag sec">#Red Hat OpenShift</span><span class="sem-tag sec">#SLM Rijk / MARRH</span><span class="sem-tag">#TenderNed 440935</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="SEC">
+            <h3>Dossier 5: Kyndryl-Beursdossier (SEC EDGAR CIK 0001867072)</h3>
+            <p>
+              Afsplitsingsstukken van IBM (november 2021) en de volledige governance- en boekhoudcrisis van februari–mei 2026: SEC Enforcement-onderzoek kasbeheer, vertraagde en herziene kwartaal- en jaarverslagen (<code>12b-25</code>, <code>10-K/A</code>, <code>10-Q/A</code>), <em>material weaknesses</em> (&ldquo;tone at the top&rdquo;) en vertrek van CFO, General Counsel en Controller.
+            </p>
+            <div class="tag-group"><span class="sem-tag sec">#SEC EDGAR</span><span class="sem-tag sec">#Governancecrisis</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="STANDAARDEN">
+            <h3>Dossier 6: E-mail-, DNS- &amp; Kubernetes-Standaardendossier</h3>
+            <p>
+              Aansluitvoorwaarden Standaard Platform (<strong>AV-stukken</strong>), de <strong>Monitor Open Standaarden</strong> en de technische richtlijnen van <strong>NCSC</strong> en <strong>Forum Standaardisatie</strong>: <code>SPF</code>, <code>DKIM</code>, <code>DMARC</code>, <code>DNSSEC</code>, <code>STARTTLS/DANE</code> en <code>Null MX</code>.
+            </p>
+            <div class="tag-group"><span class="sem-tag infra">#NCSC / Forum Standaardisatie</span><span class="sem-tag infra">#SPF / DKIM / DMARC / DANE</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="LOBBY">
+            <h3>Dossier 7: Media-, Sponsor-, Eigendoms- &amp; Lobbydossier</h3>
+            <p>
+              Analyse van de branchelobby (<strong>Solvinity/DINL</strong>, <strong>Dutch Cloud Community</strong>, <strong>NLdigital</strong>, <strong>Bits of Freedom</strong>) en de uitgevers, partnermodellen en private-equity-eigenaren achter de geraadpleegde media: <strong>Sijthoff Media</strong>, <strong>Koninklijke Jaarbeurs</strong>, <strong>Dolphin Publications</strong>, <strong>VMN media/Bencis</strong>, <strong>FoundryCo/Regent LP</strong> en <strong>Waterland/Enreach</strong>.
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Branchelobby</span><span class="sem-tag law">#Private Equity / Media</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="KETEN POLITIE REKENKAMER">
+            <h3>Dossier 8: Ketenpartners &amp; Rijkscloud-breed Dossier</h3>
+            <p>
+              Koppeling van infrastructuur aan afnemers en ketenpartijen zoals de <strong>Nationale Politie</strong>, <strong>OM/JenV</strong>, <strong>De Rechtspraak</strong> en <strong>gemeenten</strong>, samen met de Algemene Rekenkamer-rapporten <em>Het Rijk in de cloud</em> en <em>Een schat aan gegevens</em> (2 december 2026).
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Nationale Politie / OM</span><span class="sem-tag infra">#Rechtspraak &amp; Gemeenten</span><span class="sem-tag law">#Een schat aan gegevens</span></div>
+          </article>
+        </div>
+
+        <h3 style="margin-top:1.5rem;">Opgeslagen Notities &amp; Studio-Artefacten in dit Project</h3>
+        <ul class="tree-list">
+          <li><strong>Notities:</strong> Versies t/m v4 van <em>Dossier Logius, Solvinity &amp; DigiD (2023–2026)</em>, <em>Rijks ICT Dossier</em>, <em>Digitale Overheid Dossier</em>, <em>DigiD Dossier</em>, <em>DigiD Animatiedossier</em>, <em>Bronverificatie BZK</em> en <em>Datacheck Compleet</em>.</li>
+          <li><strong>Documenten &amp; Bestanden in Studio:</strong> <code>kamerstukken-en-kyndryl-beursdocumentatie-tree-v2.docx</code> (en v1), <code>Begroting_Logius_PICARD_BZK_2025-v3.xlsx</code> (en eerdere versies) en tijdlijnvisualisatie <code>chronologie-logius-kamerstukken-kyndryl.png</code>.</li>
+          <li><strong>Rapporten &amp; Audiovisuele Overzichten:</strong> Rapporten over BZK 2025, Kubernetes, AcICT, TenderNed en Kyndryl, E-mailarchitectuur op Kubernetes, Strategische Risicoanalyse, educatieve gids, handboek digitale soevereiniteit, video's, audio-overviews, slide decks, infographic, mindmap, flashcards en quiz.</li>
+        </ul>
+      </section>
+
+      <!-- VIEWPORT 0B: GECONSOLIDEERDE KLIKBARE LABEL-INDEX -->
+      <section id="vp-labels-index" class="viewport-pane vp-block">
+        <h2>0b. Klikbare Label-Index &amp; Rubriek-Koppeling (Taxonomie)</h2>
+        <p>
+          Klik op een onderzoekslabel om direct naar de bijbehorende rubriek te springen en alle gekoppelde bronnen, Kamerstukken, SEC-filings, technische standaarden en conflicten te filteren:
+        </p>
+        <div id="dynamic-label-directory" class="matrix-grid"></div>
+      </section>
 
       <!-- VIEWPORT 1: KAMERSTUKKEN -->
       <section id="vp-kamer" class="viewport-pane vp-block">
@@ -1447,7 +1653,7 @@
           </li>
           <li class="filterable" data-tags="KAMER DIGID WOZT">
             <span class="doc-meta">16 okt 2026</span>
-            <strong>Kamerstuk 26 643 / 32 761, nr. 1572</strong> — Brief Staatssecretaris Van der Burg over toekomst DigiD/Solvinity, change-of-control (ARBIT 2022) en openstaande moties (nrs. 1434, 1466, 1469, 1471, 1541, 1571):
+            <strong>Kamerstuk 26 643 / 32 761, nr. 1572</strong> — Brief Staatssecretaris Van der Burg over toekomst DigiD/Solvinity, berusting door Kyndryl (14 okt 2026), verlenging met Solvinity tot 5 augustus 2028, change-of-control (ARBIT 2022), ADV-aanbesteding en openstaande moties (nrs. 1434, 1466, 1469, 1471, 1541, 1571):
             <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1572.html" target="_blank" rel="noopener noreferrer">kst-26643-1572</a> |
             <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1572.pdf" target="_blank" rel="noopener noreferrer">PDF nr. 1572</a>
             <span class="pod-uri">[pod:#src-kst-26643-1572]</span>
@@ -1790,6 +1996,207 @@
         </ul>
       </section>
 
+      <!-- VIEWPORT 4: RED HAT / IBM, SLM RIJK & E-MAIL/DNS/KUBERNETES STANDAARDEN -->
+      <section id="vp-redhat" class="viewport-pane vp-block">
+        <h2>4. Red Hat / IBM, SLM Rijk &amp; Technische Standaarden (E-mail, DNS, Kubernetes)</h2>
+
+        <h3>4.1 Red Hat / IBM &amp; Standaard Platform-dossier</h3>
+        <ul class="tree-list">
+          <li class="filterable" data-tags="REDHAT STANDAARDEN DIGID">
+            <span class="doc-meta">Platformlaag</span>
+            <strong>Red Hat OpenShift onder Logius Standaard Platform &amp; ODC-Noord</strong> — Documentatie van commercieel Red Hat OpenShift-gebruik in de rijksinfrastructuur, inclusief beveiligingsadvisories <code>CVE-2022-0567</code> en <code>RHSA-2022:1158</code>:
+            <a href="https://access.redhat.com/errata/RHSA-2022:1158" target="_blank" rel="noopener noreferrer">Red Hat Advisory RHSA-2022:1158</a> |
+            <a href="https://access.redhat.com/security/cve/cve-2022-0567" target="_blank" rel="noopener noreferrer">CVE-2022-0567</a>
+            <span class="pod-uri">[pod:#src-rhsa-2022-1158]</span>
+            <div class="tag-group"><span class="sem-tag sec">#Red Hat OpenShift</span><span class="sem-tag infra">#Logius Standaard Platform</span><span class="sem-tag infra">#ODC-Noord</span></div>
+          </li>
+          <li class="filterable" data-tags="REDHAT KAMER">
+            <span class="doc-meta">SLM Rijk</span>
+            <strong>MARRH-overeenkomst &amp; TenderNed 440935</strong> — Rijksbrede licentie- en ondersteuningscontracten voor Red Hat-software via Strategisch Leveranciersmanagement Rijk (SLM Rijk):
+            <a href="https://www.tenderned.nl/aankondigingen/overzicht/440935" target="_blank" rel="noopener noreferrer">TenderNed 440935</a>
+            <span class="pod-uri">[pod:#src-tenderned-440935]</span>
+            <div class="tag-group"><span class="sem-tag sec">#SLM Rijk</span><span class="sem-tag sec">#MARRH</span><span class="sem-tag">#TenderNed 440935</span></div>
+          </li>
+          <li class="filterable" data-tags="REDHAT SEC">
+            <span class="doc-meta">Okt 2026</span>
+            <strong>IBM-raamwerkakkoord (oktober 2026)</strong> — Rijksbrede contractuele verankering van IBM/Red Hat-componenten (na overname van Red Hat door IBM in 2019 en afsplitsing van Kyndryl in 2021):
+            <a href="https://www.rijksoverheid.nl/onderwerpen/rijksoverheid/strategisch-leveranciersmanagement-rijk" target="_blank" rel="noopener noreferrer">SLM Rijk / IBM Raamwerk</a>
+            <span class="pod-uri">[pod:#src-ibm-raamwerk-2026]</span>
+            <div class="tag-group"><span class="sem-tag sec">#IBM Raamwerk 2026</span><span class="sem-tag sec">#Red Hat / IBM</span></div>
+          </li>
+        </ul>
+
+        <h3 id="vp-standaarden">4.2 E-mail-, DNS- en Kubernetes-standaardendossier</h3>
+        <ul class="tree-list">
+          <li class="filterable" data-tags="STANDAARDEN DIGID">
+            <span class="doc-meta">AV-stukken</span>
+            <strong>Aansluitvoorwaarden Standaard Platform (Logius)</strong> — Technische en architectuureisen voor aansluiting van overheidsorganisaties op het Logius Standaard Platform en container-orkestratie (Kubernetes):
+            <a href="https://www.logius.nl/domeinen/infrastructuur/standaard-platform" target="_blank" rel="noopener noreferrer">Logius Standaard Platform</a>
+            <span class="pod-uri">[pod:#src-logius-av-sp]</span>
+            <div class="tag-group"><span class="sem-tag infra">#AV-stukken</span><span class="sem-tag infra">#Kubernetes</span></div>
+          </li>
+          <li class="filterable" data-tags="STANDAARDEN">
+            <span class="doc-meta">Verplichte standaarden</span>
+            <strong>Forum Standaardisatie — Monitor Open Standaarden &amp; Pas-toe-of-leg-uit</strong> — Verplichte internet- en beveiligingsstandaarden voor Nederlandse overheidsdomeinen (<code>SPF</code>, <code>DKIM</code>, <code>DMARC</code>, <code>DNSSEC</code>, <code>STARTTLS/DANE</code> en <code>Null MX</code>):
+            <a href="https://www.forumstandaardisatie.nl/open-standaarden/verplicht" target="_blank" rel="noopener noreferrer">Forum Standaardisatie Lijst</a> |
+            <a href="https://basisbeveiliging.nl/" target="_blank" rel="noopener noreferrer">Monitor Open Standaarden</a>
+            <span class="pod-uri">[pod:#src-forum-standaardisatie]</span>
+            <div class="tag-group"><span class="sem-tag infra">#SPF / DKIM / DMARC</span><span class="sem-tag infra">#DNSSEC / DANE / Null MX</span></div>
+          </li>
+          <li class="filterable" data-tags="STANDAARDEN">
+            <span class="doc-meta">NCSC Richtlijnen</span>
+            <strong>Nationaal Cyber Security Centrum (NCSC) — ICT-beveiligingsrichtlijnen DNS, E-mail &amp; Containers</strong> — Technische hardening-richtlijnen voor TLS, e-mailauthenticatie, DNS-integriteit en Kubernetes-clusters:
+            <a href="https://www.ncsc.nl/documenten" target="_blank" rel="noopener noreferrer">NCSC Beveiligingsrichtlijnen</a>
+            <span class="pod-uri">[pod:#src-ncsc-richtlijnen]</span>
+            <div class="tag-group"><span class="sem-tag infra">#NCSC Richtlijnen</span><span class="sem-tag infra">#E-mail &amp; DNS Hardening</span></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- VIEWPORT 5: KETENKOPPELINGEN, DATACENTER/KPS/RON/NAFIN & RIJKSCLOUD-BREED -->
+      <section id="vp-keten" class="viewport-pane vp-block">
+        <h2>5. Ketenkoppelingen: Datacenters, KPS, RON/NAFIN &amp; Rijkscloud-breed</h2>
+        <p>
+          Volledige ketenarchitectuur van fysieke colocatie tot bestuurlijke eindafnemers binnen de vitale Nederlandse overheidsinfrastructuur:
+        </p>
+
+        <div class="matrix-grid">
+          <article class="entity-card filterable" data-tags="NAFIN KETEN">
+            <h3>Laag 1: Fysieke Colocatie &amp; KPS (Equinix)</h3>
+            <p>
+              Huisvesting van <strong>ODC Amsterdam (ODC-DJI/RWS) in Equinix AM2/AM3</strong> en het beheer van het <strong>Koppelnet Publieke Sector (KPS)</strong> door Equinix als fysieke en netwerk-interconnectielaag.
+            </p>
+            <div class="tag-group"><span class="sem-tag infra">#Equinix AM2/AM3</span><span class="sem-tag infra">#ODC-DJI / RWS</span><span class="sem-tag infra">#KPS</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="NAFIN KETEN">
+            <h3>Laag 2: Rijksnetwerken (RON, NAFIN &amp; Diginetwerk)</h3>
+            <p>
+              Aansluiting van alle vier de Overheidsdatacenters (ODC's) op de <strong>RON-backbone</strong> (Rijks Overheids Netwerk) en de gelaagde relatie tussen Defensies <strong>NAFIN</strong> (Netherlands Armed Forces Integrated Network), RON en <strong>Diginetwerk</strong>.
+            </p>
+            <div class="tag-group"><span class="sem-tag infra">#RON-backbone</span><span class="sem-tag infra">#NAFIN</span><span class="sem-tag infra">#Diginetwerk</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="KETEN POLITIE WOZT">
+            <h3>Laag 3: Vitale Ketenpartners &amp; Afnemers</h3>
+            <p>
+              Directe dienstverlening en ketenafhankelijkheid bij <strong>Nationale Politie</strong> (doorslaggevende WOZT-grond), <strong>OM / Ministerie van JenV</strong>, <strong>De Rechtspraak</strong>, <strong>BZK/Logius (DigiD, MijnOverheid, PICARD)</strong>, SZW, VWS, Financiën en <strong>gemeenten</strong>.
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Nationale Politie</span><span class="sem-tag law">#OM / JenV / Rechtspraak</span><span class="sem-tag infra">#Gemeenten</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="KETEN REKENKAMER CLOUDACT">
+            <h3>Laag 4: Rijkscloud-breed &amp; Rekenkamertoezicht</h3>
+            <p>
+              Toetsing van cloudafhankelijkheid en databeheer in de Algemene Rekenkamer-rapporten <em>Het Rijk in de cloud</em> en <strong><em>Een schat aan gegevens</em> (2 december 2026)</strong>, afgezet tegen het rijksbrede gebruik van Azure PaaS en Microsoft 365.
+            </p>
+            <div class="tag-group"><span class="sem-tag law">#Een schat aan gegevens (2 dec 2026)</span><span class="sem-tag law">#Het Rijk in de cloud</span></div>
+          </article>
+        </div>
+
+        <ul class="tree-list" style="margin-top:1.25rem;">
+          <li class="filterable" data-tags="KETEN REKENKAMER">
+            <span class="doc-meta">2 dec 2026</span>
+            <strong>Algemene Rekenkamer: Rapport &ldquo;Een schat aan gegevens&rdquo;</strong> — Rijksbreed onderzoek naar databeheer, cloudafhankelijkheid en publieke waarde van overheidsdata:
+            <a href="https://www.rekenkamer.nl/publicaties/rapporten/2026/12/02/een-schat-aan-gegevens" target="_blank" rel="noopener noreferrer">AR Rapport Een schat aan gegevens (2 dec 2026)</a>
+            <span class="pod-uri">[pod:#src-ar-schat-aan-gegevens]</span>
+            <div class="tag-group"><span class="sem-tag law">#Algemene Rekenkamer</span><span class="sem-tag">#Rijkscloud-breed</span></div>
+          </li>
+          <li class="filterable" data-tags="NAFIN KETEN">
+            <span class="doc-meta">Infrastructuur</span>
+            <strong>Logius Diginetwerk, KPS &amp; RON Koppelvlakken</strong> — Architectuurdocumentatie over de koppeling tussen ODC's, KPS (Equinix), RON en NAFIN:
+            <a href="https://www.logius.nl/domeinen/infrastructuur/diginetwerk" target="_blank" rel="noopener noreferrer">Logius Diginetwerk &amp; KPS</a>
+            <span class="pod-uri">[pod:#src-logius-diginetwerk]</span>
+            <div class="tag-group"><span class="sem-tag infra">#Diginetwerk</span><span class="sem-tag infra">#KPS / RON</span></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- VIEWPORT 6: MEDIA-, SPONSOR-, EIGENDOMS- & LOBBYDOSSIER -->
+      <section id="vp-lobby" class="viewport-pane vp-block">
+        <h2>6. Media-, Sponsor-, Eigendoms- &amp; Lobbydossier</h2>
+        <p>
+          In kaart gebrachte belangenbehartigers, brancheorganisaties, uitgevers, partnermodellen en private-equity-eigenaren achter de vakmedia die het Solvinity/Kyndryl/DigiD-debat verslaan en beïnvloeden:
+        </p>
+
+        <h3>6.1 Branchelobby, Publieke Belangenbehartigers &amp; Coalities</h3>
+        <div class="matrix-grid">
+          <article class="entity-card filterable" data-tags="LOBBY">
+            <h3>Solvinity &amp; DINL (Digitale Infrastructuur Nederland)</h3>
+            <p>
+              <strong>Solvinity</strong> (in handen van private-equity-investeerder <em>Vitruvian Partners / Host Lux</em>) en koepelorganisatie <strong>DINL</strong> behartigen de belangen van Nederlandse hosting-, datacenter- en cloudleveranciers richting EZK, BZK en de Tweede Kamer.
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Solvinity / DINL</span><span class="sem-tag law">#Vitruvian Partners</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="LOBBY">
+            <h3>Dutch Cloud Community &amp; NLdigital</h3>
+            <p>
+              <strong>Dutch Cloud Community</strong> (branchevereniging van Nederlandse cloud- en hostingproviders) en <strong>NLdigital</strong> (koepel van ruim 600 ICT-bedrijven, waaronder zowel Europese aanbieders als Amerikaanse hyperscalers en systeemintegratoren).
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Dutch Cloud Community</span><span class="sem-tag">#NLdigital</span></div>
+          </article>
+
+          <article class="entity-card filterable" data-tags="LOBBY MAATSCHAPPIJ">
+            <h3>Bits of Freedom, Waag Futurelab &amp; Burgerrechtencoalitie</h3>
+            <p>
+              <strong>Bits of Freedom</strong> (Evelyn Austin, inbreng Tweede Kamer-rondetafel 27/28 jan 2026), <strong>Waag Futurelab</strong>, <strong>Privacy First</strong> en <strong>Stichting Firewall</strong> pleiten voor publieke zeggenschap, open standaarden en bescherming tegen extraterritoriale Amerikaanse wetgeving.
+            </p>
+            <div class="tag-group"><span class="sem-tag">#Bits of Freedom</span><span class="sem-tag">#Waag / Privacy First</span></div>
+          </article>
+        </div>
+
+        <h3>6.2 Uitgevers, Partnermodellen &amp; Private-Equity-Eigenaren achter de Vakmedia</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Uitgever / Mediamerk</th>
+              <th>Eigendomsstructuur / Private Equity</th>
+              <th>Verdien- &amp; Partnermodel</th>
+              <th>Relevantie in het Dossier</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="filterable" data-tags="LOBBY">
+              <td data-label="Uitgever"><strong>Sijthoff Media</strong> (o.a. AG Connect, Binnenlands Bestuur, iBestuur)</td>
+              <td data-label="Eigendom"><strong>Waterland Private Equity</strong> (meerderheidsbelang)</td>
+              <td data-label="Model">Commerciële partnercontent, events en kennispartnerschappen met overheids-ICT-leveranciers</td>
+              <td data-label="Relevantie">Belangrijkste podium voor BZK/Logius-beleidsmakers, gemeenten en cloudleveranciers</td>
+            </tr>
+            <tr class="filterable" data-tags="LOBBY">
+              <td data-label="Uitgever"><strong>Koninklijke Jaarbeurs</strong> (o.a. Overheid 360°, Infosecurity.nl)</td>
+              <td data-label="Eigendom">Koninklijke Jaarbeurs B.V. (stichtings-/beursstructuur)</td>
+              <td data-label="Model">Beursexposanten, sponsorpakketten en gesponsorde kennissessies</td>
+              <td data-label="Relevantie">Ontmoetingsplaats van rijksoverheid, CISO's en commerciële cloudaanbieders</td>
+            </tr>
+            <tr class="filterable" data-tags="LOBBY">
+              <td data-label="Uitgever"><strong>Dolphin Publications</strong> (o.a. Dutch IT Channel, Executive People)</td>
+              <td data-label="Eigendom">Onafhankelijke B2B-uitgeverij</td>
+              <td data-label="Model">Vendor-gesponsorde artikelen, video-interviews en channel-partnerprogramma's</td>
+              <td data-label="Relevantie">Publiceert directe interviews met directies van o.a. Solvinity, Kyndryl, Red Hat en IBM</td>
+            </tr>
+            <tr class="filterable" data-tags="LOBBY">
+              <td data-label="Uitgever"><strong>VMN media</strong> (Vakmedianet)</td>
+              <td data-label="Eigendom"><strong>Bencis Capital Partners</strong> (Private Equity)</td>
+              <td data-label="Model">B2B-vakbladen, betaalde abonnementen en gesponsorde whitepapers</td>
+              <td data-label="Relevantie">Verslaggeving over aanbestedingsrecht, publieke bedrijfsvoering en informatiebeveiliging</td>
+            </tr>
+            <tr class="filterable" data-tags="LOBBY">
+              <td data-label="Uitgever"><strong>FoundryCo</strong> (o.a. CIO.com, Computerworld, InfoWorld)</td>
+              <td data-label="Eigendom"><strong>Regent LP</strong> (Private Equity, overname van IDG/Foundry)</td>
+              <td data-label="Model">Internationale enterprise-IT-media en vendor-marketing</td>
+              <td data-label="Relevantie">Bron voor historische IBM GTS- en Kyndryl-omzetanalyses bij de spin-off van 2021</td>
+            </tr>
+            <tr class="filterable" data-tags="LOBBY">
+              <td data-label="Uitgever"><strong>Waterland / Enreach</strong></td>
+              <td data-label="Eigendom"><strong>Waterland Private Equity</strong></td>
+              <td data-label="Model">Buy-and-build telecom- en cloudgroep</td>
+              <td data-label="Relevantie">Illustreert PE-consolidatie in de Europese telecom- en cloudsector (relevant voor WOZT-toetsing)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
       <!-- VIEWPORT 4: CHRONOLOGISCH SNELREGISTER -->
       <section id="vp-register" class="viewport-pane vp-block">
         <h2>4. Snelregister: Belangrijkste 27 Bronlinks op Datum</h2>
@@ -2088,6 +2495,92 @@
           </li>
         </ul>
       </section>
+      <!-- VIEWPORT 9: NPO RADIO 1, LINKEDMEDIA PLUGINS & SERVERLESS WEBRTC P2P COMMUNICATIE -->
+      <section id="vp-media-webrtc" class="viewport-pane vp-block" aria-label="NPO Radio 1, Media Plugins en WebRTC Communicatie">
+        <h2>9. NPO Radio 1, LinkedMedia Plugins &amp; Serverless WebRTC P2P Communicatie</h2>
+        <p>
+          Geïntegreerde publieke nieuwsradio (<strong>NPO Radio 1</strong>), browser-native <strong>LinkedMedia-plugins</strong> (Web Audio synthesizer/spectrum-monitor, lokale audio/PDF/JSON-LD media-koppeling en Web Speech TTS) en <strong>serverless WebRTC P2P DataChannels</strong> (<code>iceServers: []</code>, handmatige SDP-uitwisseling zonder centrale TURN/STUN-cloud).
+        </p>
+
+        <div class="ux-studio-grid">
+          <!-- PLUGIN 1: NPO RADIO 1 LIVE STREAM & AUDIO-MONITOR -->
+          <article class="ux-card">
+            <h3>1. NPO Radio 1 Live Nieuws &amp; Debat Speler</h3>
+            <p style="font-size:0.88rem;">
+              Rechtstreekse publieke audiostream van NPO Radio 1 voor het volgen van Kamerdebatten en nieuws over digitale infrastructuur.
+            </p>
+            <div class="action-row">
+              <button type="button" id="btn-vp-radio1-play">Start NPO Radio 1</button>
+              <button type="button" id="btn-vp-radio1-stop">Stop Stream</button>
+              <a href="https://www.nporadio1.nl/live" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:48px;padding:0 0.75rem;">NPO Radio 1 Portaal &nearr;</a>
+            </div>
+            <div id="vp-radio1-meta" class="ux-pod-status">
+              <strong>Stream-URI:</strong> <code>https://icecast.omroep.nl/radio1-bb-mp3</code><br>
+              <strong>Solid POD Koppeling:</strong> <code>pod.local/media/npo-radio1-live</code>
+            </div>
+          </article>
+
+          <!-- PLUGIN 2: LINKEDMEDIA & WEB AUDIO / MEDIA-INSPECTOR -->
+          <article class="ux-card">
+            <h3>2. LinkedMedia Plugins &amp; Web Audio Signaalgenerator</h3>
+            <p style="font-size:0.88rem;">
+              Koppel lokale media-objecten (audiofragmenten, Kamerstuk-PDF's, JSON-LD nodes) in het werkgeheugen en test browser-native Web Audio API zonder externe plug-ins.
+            </p>
+            <div class="ux-control-row">
+              <label for="lm-media-url">Koppel lokaal of publiek media-bestand (URI / Blob)</label>
+              <input type="file" id="lm-local-file" accept="audio/*,video/*,.pdf,.json,.ttl" aria-label="Laad lokaal mediabestand in RAM">
+            </div>
+            <div class="action-row">
+              <button type="button" id="btn-webaudio-ping">Web Audio Audit-Toon (440 Hz)</button>
+              <button type="button" id="btn-lm-index">Toon LinkedMedia Koppelingen (68)</button>
+            </div>
+            <div id="lm-media-preview" class="ux-pod-status" role="status" aria-live="polite">
+              Geen lokaal bestand geladen (100% RAM-only, nul upload naar server).
+            </div>
+          </article>
+
+          <!-- PLUGIN 3: SERVERLESS WEBRTC P2P DATACHANNEL (ZERO-CLOUD, iceServers: []) -->
+          <article class="ux-card" style="grid-column: 1 / -1;">
+            <h3>3. Serverless WebRTC P2P Communicatie &amp; Dossier-Uitwisseling (<code>iceServers: []</code>)</h3>
+            <p style="font-size:0.88rem;">
+              Rechtstreekse peer-to-peer verbinding tussen twee browsers zonder cloudserver of signaling-broker (handmatige SDP Offer/Answer kopieer-en-plak uitwisseling). Deel versleutelde onderzoeksnotities of JSON-LD bronverwijzingen rechtstreeks via <code>RTCDataChannel</code>.
+            </p>
+
+            <div class="form-grid">
+              <div>
+                <label for="rtc-local-sdp">1. Lokale SDP (Offer / Answer — kopieer naar gesprekspartner)</label>
+                <textarea id="rtc-local-sdp" class="webrtc-sdp-box" readonly placeholder="Klik op 'Maak P2P Offer' om een lokale SDP te genereren..."></textarea>
+                <div class="action-row">
+                  <button type="button" id="btn-rtc-create-offer">Maak P2P Offer</button>
+                  <button type="button" id="btn-rtc-copy-sdp">Kopieer Lokale SDP</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="rtc-remote-sdp">2. Externe SDP van Peer (plak hier Offer of Answer)</label>
+                <textarea id="rtc-remote-sdp" class="webrtc-sdp-box" placeholder="Plak hier de ontvangen SDP JSON van je gesprekspartner..."></textarea>
+                <div class="action-row">
+                  <button type="button" id="btn-rtc-accept-offer">Verwerk Offer &amp; Maak Answer</button>
+                  <button type="button" id="btn-rtc-accept-answer">Verbind met Answer</button>
+                </div>
+              </div>
+
+              <div class="form-full">
+                <label for="rtc-chat-input">3. Direct P2P Bericht / Solid POD URI verzenden via DataChannel</label>
+                <div id="rtc-chat-log" class="chat-log" role="log" aria-live="polite">
+                  <div><strong>[Systeem]</strong> WebRTC P2P gereed (<code>iceServers: []</code> — Zero-Cloud Local-First).</div>
+                </div>
+                <div class="toolbar-row">
+                  <input type="text" id="rtc-chat-input" class="search-box" placeholder="Typ een P2P bericht of plak een POD-URI (#src-kst-26643-1572)..." aria-label="WebRTC P2P bericht">
+                  <button type="button" id="btn-rtc-send">Verzend P2P</button>
+                  <button type="button" id="btn-rtc-send-pod">Deel Actieve POD-Graph P2P</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <!-- VIEWPORT 8: W3C WCAG 2.2 AAA UX DESIGNER BEHEERINTERFACE -->
       <section id="vp-ux-admin" class="viewport-pane vp-block" aria-label="W3C WCAG 2.2 AAA UX Designer Beheerinterface">
         <h2>8. W3C WCAG 2.2 AAA — UX Designer Beheerinterface &amp; Audit Studio</h2>
@@ -2312,7 +2805,7 @@
     <div class="footer-inner">
       <h2>Technische Architectuur: W3C Solid PODs, LinkedMedia, Informatiestromen &amp; Bugtracker</h2>
       <p>
-        Dit platform hanteert een <strong>zero-cloud, local-first architectuur</strong> (<em>design for non-holding</em>). Alle 53 primaire bronnen zijn semantisch verankerd in W3C Solid POD-containers, Linked Data Platform (LDP) resources en LinkedMedia-relaties zonder externe CDN's, tracking of cookies.
+        Dit platform hanteert een <strong>zero-cloud, local-first architectuur</strong> (<em>design for non-holding</em>). Alle 61 primaire bron- & conflict-URI's zijn semantisch verankerd in W3C Solid POD-containers, Linked Data Platform (LDP) resources en LinkedMedia-relaties zonder externe CDN's, tracking of cookies.
       </p>
 
       <div class="footer-grid">
@@ -2320,7 +2813,7 @@
           <h3>1. W3C Solid POD &amp; LDP Structuur</h3>
           <ul>
             <li><strong>POD Root Container:</strong> <code>https://pod.local/dossiers/solvinity-kyndryl-logius-nafin/</code> (<code>ldp:BasicContainer</code>)</li>
-            <li><strong>RDF Graph Resource:</strong> <code>index.ttl</code> (Turtle 1.1) &amp; embedded <code>application/ld+json</code> (53 bron-URI's <code>#src-...</code>)</li>
+            <li><strong>RDF Graph Resource:</strong> <code>index.ttl</code> (Turtle 1.1) &amp; embedded <code>application/ld+json</code> (61 bron- & conflict-URI's)</li>
             <li><strong>WebACL Toegangsbeheer:</strong> <code>index.ttl.acl</code> met strikte scheiding tussen publieke leesrechten (<code>acl:Read</code>) en eigenaarsbeheer (<code>acl:Control</code>)</li>
             <li><strong>Integriteit &amp; Audit:</strong> Deterministische Web Crypto <code>SHA-256</code> hash over de JSON-LD graaf</li>
           </ul>
@@ -2746,7 +3239,7 @@
 
       // Kaart van label-code & trefwoorden naar de bijbehorende rubriek (viewport/sectie)
       const labelRubricMap = {
-        'ALL': { vp: 'ALL', anchor: '#viewport-container', label: 'Alle rubrieken' },
+        'ALL': { vp: 'ALL', anchor: '#viewport-container', label: 'Alle 8 dossiers' },
         'KAMER': { vp: 'vp-kamer', anchor: '#vp-kamer', label: '1. Kamerstukken & BZK' },
         'DIGID': { vp: 'vp-kamer', anchor: '#vp-kamer', label: '1. Kamerstukken (DigiD & PICARD)' },
         'REKENKAMER': { vp: 'vp-kamer', anchor: '#vp-kamer', label: '1.4 Algemene Rekenkamer & Rijksbijlagen' },
@@ -2754,13 +3247,21 @@
         'WOZT': { vp: 'vp-recht', anchor: '#vp-recht', label: '3. Rechtspraak & WOZT-verbod' },
         'POLITIE': { vp: 'vp-recht', anchor: '#vp-recht', label: '3.1 Rechtspraak Nationale Politie' },
         'MAATSCHAPPIJ': { vp: 'vp-recht', anchor: '#vp-recht', label: '3.2 Wetenschap & Maatschappelijke Oproepen' },
-        'NAFIN': { vp: 'vp-matrix', anchor: '#vp-matrix', label: '5. Ketenmatrix (NAFIN / Equinix / RON)' },
-        'CLOUDACT': { vp: 'vp-conflicten', anchor: '#vp-conflicten', label: '6. Afwijkingen & Conflicten (CLOUD Act)' },
-        'CONFLICT': { vp: 'vp-conflicten', anchor: '#vp-conflicten', label: '6. Afwijkingen & Conflicten' }
+        'REDHAT': { vp: 'vp-redhat', anchor: '#vp-redhat', label: '4. Red Hat / IBM & SLM Rijk' },
+        'STANDAARDEN': { vp: 'vp-redhat', anchor: '#vp-standaarden', label: '4.2 E-mail, DNS & Kubernetes Standaarden' },
+        'NAFIN': { vp: 'vp-keten', anchor: '#vp-keten', label: '5. Ketenkoppelingen (Equinix / KPS / RON / NAFIN)' },
+        'KETEN': { vp: 'vp-keten', anchor: '#vp-keten', label: '5. Ketenpartners & Rijkscloud-breed' },
+        'LOBBY': { vp: 'vp-lobby', anchor: '#vp-lobby', label: '6. Media-, PE- & Lobbydossier' },
+        'CLOUDACT': { vp: 'vp-conflicten', anchor: '#vp-conflicten', label: '8. Afwijkingen & Conflicten (CLOUD Act)' },
+        'CONFLICT': { vp: 'vp-conflicten', anchor: '#vp-conflicten', label: '8. Afwijkingen & Conflicten' }
       };
 
       function inferTagFromLabelText(rawText) {
         const t = rawText.toLowerCase();
+        if (t.includes('red hat') || t.includes('openshift') || t.includes('slm rijk') || t.includes('marrh') || t.includes('tenderned') || t.includes('raamwerk')) return 'REDHAT';
+        if (t.includes('spf') || t.includes('dkim') || t.includes('dmarc') || t.includes('dnssec') || t.includes('dane') || t.includes('null mx') || t.includes('ncsc') || t.includes('av-stukken') || t.includes('kubernetes') || t.includes('standaard')) return 'STANDAARDEN';
+        if (t.includes('lobby') || t.includes('private equity') || t.includes('dinl') || t.includes('nldigital') || t.includes('dutch cloud') || t.includes('sijthoff') || t.includes('waterland') || t.includes('bencis')) return 'LOBBY';
+        if (t.includes('schat aan gegevens') || t.includes('rijkscloud') || t.includes('gemeenten') || t.includes('om / jenv') || t.includes('diginetwerk') || t.includes('kps')) return 'KETEN';
         if (t.includes('sec') || t.includes('kyndryl') || t.includes('ibm') || t.includes('pwc') || t.includes('fy202') || t.includes('restatement') || t.includes('proxy') || t.includes('ir archief') || t.includes('note 8') || t.includes('omzet')) return 'SEC';
         if (t.includes('conflict') || t.includes('asymmetrie') || t.includes('vertrouwelijkheid') || t.includes('bti / tfev')) return 'CONFLICT';
         if (t.includes('cloud act') || t.includes('fisa') || t.includes('eo 12333') || t.includes('azure') || t.includes('microsoft')) return 'CLOUDACT';
@@ -2834,17 +3335,42 @@
         applyFilters();
       });
 
-      // Contrast & Lettergrootte (WCAG 2.2 AAA)
+      // Contrast & Lettergrootte (WCAG 2.2 AAA) — Wis inline custom overrides zodat Dark HUD 100% actief wordt
+      function clearInlineThemeVars() {
+        ['--bg-color', '--surface-color', '--text-color', '--muted-color', '--accent-color', '--border-color', '--focus-ring'].forEach((v) => {
+          root.style.removeProperty(v);
+        });
+      }
+
       themeBtn.addEventListener('click', () => {
         const isDark = root.getAttribute('data-theme') === 'dark';
+        clearInlineThemeVars();
         if (isDark) {
           root.removeAttribute('data-theme');
           themeBtn.textContent = 'Dark HUD';
           themeBtn.setAttribute('aria-pressed', 'false');
+          if (bgPicker && textPicker && accentPicker && focusPicker) {
+            bgPicker.value = '#ffffff';
+            textPicker.value = '#000000';
+            accentPicker.value = '#8b0000';
+            focusPicker.value = '#005fcc';
+            if (presetSelect) presetSelect.value = 'meekrab-aaa';
+            refreshContrastReadoutOnly();
+          }
+          announce('Thema gewijzigd naar Wit & Zeeuws Meekrab.');
         } else {
           root.setAttribute('data-theme', 'dark');
           themeBtn.textContent = 'Wit/Meekrab';
           themeBtn.setAttribute('aria-pressed', 'true');
+          if (bgPicker && textPicker && accentPicker && focusPicker) {
+            bgPicker.value = '#020617';
+            textPicker.value = '#ffffff';
+            accentPicker.value = '#ff9999';
+            focusPicker.value = '#38bdf8';
+            if (presetSelect) presetSelect.value = 'hud-aaa';
+            refreshContrastReadoutOnly();
+          }
+          announce('Thema gewijzigd naar Dark Slate HUD.');
         }
       });
 
@@ -2993,14 +3519,14 @@
 <#public-read>
     a acl:Authorization ;
     acl:agentClass foaf:Agent ;
-    acl:accessTo <./index.ttl>, <./solvinity.html>, <./solvinity-dossier-v14.jsonld> ;
+    acl:accessTo <./index.ttl>, <./solvinity.html>, <./solvinity-dossier-v17.jsonld> ;
     acl:mode acl:Read .
 `;
         downloadBlob(acl, 'index.ttl.acl', 'text/turtle;charset=utf-8');
       });
 
       document.getElementById('btn-download-jsonld').addEventListener('click', () => {
-        downloadBlob(jsonLdEl.textContent.trim(), 'solvinity-dossier-v14.jsonld', 'application/ld+json;charset=utf-8');
+        downloadBlob(jsonLdEl.textContent.trim(), 'solvinity-dossier-v17.jsonld', 'application/ld+json;charset=utf-8');
       });
 
       document.getElementById('btn-download-bibtex').addEventListener('click', () => {
@@ -3271,17 +3797,11 @@
         return `<span class="ux-badge-fail">${ratio.toFixed(2)}:1 (ONVOLDOENDE)</span>`;
       }
 
-      function updateCustomColors() {
+      function refreshContrastReadoutOnly() {
         const bg = bgPicker.value;
         const txt = textPicker.value;
         const acc = accentPicker.value;
         const foc = focusPicker.value;
-
-        root.style.setProperty('--bg-color', bg);
-        root.style.setProperty('--text-color', txt);
-        root.style.setProperty('--muted-color', txt);
-        root.style.setProperty('--accent-color', acc);
-        root.style.setProperty('--focus-ring', foc);
 
         const rText = contrastRatio(bg, txt);
         const rAccent = contrastRatio(bg, acc);
@@ -3315,8 +3835,17 @@
         });
       }
 
+      function applyCustomColorVars() {
+        root.style.setProperty('--bg-color', bgPicker.value);
+        root.style.setProperty('--text-color', textPicker.value);
+        root.style.setProperty('--muted-color', textPicker.value);
+        root.style.setProperty('--accent-color', accentPicker.value);
+        root.style.setProperty('--focus-ring', focusPicker.value);
+        refreshContrastReadoutOnly();
+      }
+
       [bgPicker, textPicker, accentPicker, focusPicker].forEach((el) => {
-        el.addEventListener('input', updateCustomColors);
+        el.addEventListener('input', applyCustomColorVars);
       });
 
       presetSelect.addEventListener('change', () => {
@@ -3334,11 +3863,11 @@
         focusPicker.value = p.foc;
         root.style.setProperty('--surface-color', p.surface);
         root.style.setProperty('--border-color', p.border);
-        updateCustomColors();
+        refreshContrastReadoutOnly();
         announce(`WCAG-preset ${presetSelect.value} toegepast.`);
       });
 
-      updateCustomColors();
+      refreshContrastReadoutOnly();
 
       // Typografie & WCAG 1.4.12 Text Spacing sliders
       const fontSizeSlider = document.getElementById('ux-font-size');
@@ -3705,6 +4234,310 @@
             auditEl.appendChild(line);
           });
           announce(`Unit tests voltooid: ${passed} van ${res.length} geslaagd.`);
+        });
+      }
+
+
+      // ============================================================
+      // v16: DYNAMISCHE KLIKBARE LABEL-INDEX DIRECTORY (#vp-labels-index)
+      // ============================================================
+      const labelDirEl = document.getElementById('dynamic-label-directory');
+      if (labelDirEl) {
+        const tagDescriptions = {
+          'ALL': 'Toont alle 8 inhoudelijke dossiers, primaire bronnen en geregistreerde conflicten.',
+          'KAMER': 'Kamerdossiers 26 643, 32 761 en 36 945-VII, Kamerbrieven, beslisnota’s, moties en Kamervragen.',
+          'DIGID': 'Architectuur en aansturing van DigiD, MijnOverheid, PICARD 1.2, Logius Standaard Platform en contractverlenging tot 5 aug 2028.',
+          'REDHAT': 'Commercieel Red Hat OpenShift onder Logius/ODC-Noord (CVE-2022-0567, RHSA-2022:1158), SLM Rijk MARRH, TenderNed 440935 en IBM-raamwerkakkoord okt 2026.',
+          'STANDAARDEN': 'Aansluitvoorwaarden (AV-stukken), Monitor Open Standaarden, NCSC-richtlijnen en Forum Standaardisatie (SPF, DKIM, DMARC, DNSSEC, STARTTLS/DANE, Null MX, Kubernetes).',
+          'NAFIN': 'Fysieke colocatie ODC Amsterdam (ODC-DJI/RWS) in Equinix AM2/AM3, Koppelnet Publieke Sector (KPS), RON-backbone en Defensie-netwerk NAFIN.',
+          'KETEN': 'Ketenpartners (Nationale Politie, OM/JenV, De Rechtspraak, gemeenten), Diginetwerk en rijkscloud-brede Rekenkameronderzoeken (Een schat aan gegevens, 2 dec 2026).',
+          'LOBBY': 'Branchelobby (Solvinity/DINL, Dutch Cloud Community, NLdigital, Bits of Freedom) en uitgevers/PE-eigenaren (Sijthoff/Waterland, Jaarbeurs, Dolphin, VMN/Bencis, FoundryCo/Regent LP).',
+          'WOZT': 'Wet ongewenste zeggenschap telecommunicatie (hoofdstuk 14a Telecommunicatiewet), BTI-overnameverbod (26 mei 2026), ECLI-uitspraken en ADV-aanbesteding.',
+          'POLITIE': 'Doorslaggevende rol van dienstverlening aan de Nationale Politie en justitieketen in ECLI:NL:RBROT:2026:8586.',
+          'SEC': 'SEC EDGAR filings van Kyndryl Holdings, Inc. (CIK 0001867072), IBM spin-off (2021), SEC Enforcement-onderzoek, restatements en berusting op 14 okt 2026.',
+          'REKENKAMER': 'Algemene Rekenkamer-rapporten NAFIN (7 nov 2024), Het Rijk in de cloud (9 dec 2024), Jaarverslag BZK 2025 (€ 80,5 mln.) en Een schat aan gegevens (2 dec 2026).',
+          'MAATSCHAPPIJ': 'Wetenschappelijke duiding (Prof. Reijer Passchier, Univ. Leiden), brandbrief Waag Futurelab e.a. en Tweede Kamer-rondetafelgesprek.',
+          'CLOUDACT': 'Extraterritoriale Amerikaanse wetgeving (U.S. CLOUD Act, FISA Section 702, EO 12333) en rijksbreed gebruik van Azure PaaS / Microsoft 365.',
+          'CONFLICT': 'Zeven structurele tegenstellingen en bestuurlijk-juridische afwijkingen tussen Kamerstukken, SEC-filings, Rekenkamer en rechtspraak.'
+        };
+
+        Object.entries(labelRubricMap).forEach(([tagKey, info]) => {
+          const matchingCount = tagKey === 'ALL'
+            ? document.querySelectorAll('.filterable').length
+            : Array.from(document.querySelectorAll('.filterable')).filter((el) =>
+                (el.getAttribute('data-tags') || '').split(/\s+/).includes(tagKey)
+              ).length;
+
+          const card = document.createElement('article');
+          card.className = 'entity-card';
+
+          const h3 = document.createElement('h3');
+          h3.textContent = `#${tagKey} — ${info.label} (${matchingCount})`;
+
+          const p = document.createElement('p');
+          p.style.fontSize = '0.9rem';
+          p.textContent = tagDescriptions[tagKey] || info.label;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `Open rubriek: ${info.label}`;
+          btn.addEventListener('click', () => activateTagAndNavigate(tagKey, true));
+
+          card.appendChild(h3);
+          card.appendChild(p);
+          card.appendChild(btn);
+          labelDirEl.appendChild(card);
+        });
+      }
+
+
+      // ============================================================
+      // v17: NPO RADIO 1 LIVE STREAM, LINKEDMEDIA & SERVERLESS WEBRTC P2P
+      // ============================================================
+      const radioAudio = document.getElementById('npo-radio1-audio');
+      const radioQuickBtn = document.getElementById('btn-radio1-quick');
+      const radioStatusEl = document.getElementById('radio1-status');
+      const radioVolume = document.getElementById('radio1-volume');
+
+      function startRadio1() {
+        if (!radioAudio) return;
+        radioAudio.play().then(() => {
+          if (radioQuickBtn) {
+            radioQuickBtn.textContent = 'Stop Radio 1';
+            radioQuickBtn.setAttribute('aria-pressed', 'true');
+            radioQuickBtn.classList.add('active');
+          }
+          if (radioStatusEl) radioStatusEl.textContent = 'Live verbonden met NPO Radio 1';
+          announce('NPO Radio 1 live stream gestart.');
+        }).catch(() => {
+          if (radioStatusEl) radioStatusEl.textContent = 'Stream geblokkeerd of offline; gebruik NPO Radio 1 Portaal.';
+          announce('NPO Radio 1 stream kon niet direct worden afgespeeld.');
+        });
+      }
+
+      function stopRadio1() {
+        if (!radioAudio) return;
+        radioAudio.pause();
+        if (radioQuickBtn) {
+          radioQuickBtn.textContent = 'NPO Radio 1';
+          radioQuickBtn.setAttribute('aria-pressed', 'false');
+          radioQuickBtn.classList.remove('active');
+        }
+        if (radioStatusEl) radioStatusEl.textContent = 'Gepauzeerd';
+        announce('NPO Radio 1 gepauzeerd.');
+      }
+
+      if (radioQuickBtn) {
+        radioQuickBtn.addEventListener('click', () => {
+          if (radioAudio && !radioAudio.paused) stopRadio1();
+          else startRadio1();
+        });
+      }
+      const btnR1Play = document.getElementById('btn-radio1-play');
+      const btnR1Stop = document.getElementById('btn-radio1-stop');
+      const btnVpR1Play = document.getElementById('btn-vp-radio1-play');
+      const btnVpR1Stop = document.getElementById('btn-vp-radio1-stop');
+      if (btnR1Play) btnR1Play.addEventListener('click', startRadio1);
+      if (btnR1Stop) btnR1Stop.addEventListener('click', stopRadio1);
+      if (btnVpR1Play) btnVpR1Play.addEventListener('click', startRadio1);
+      if (btnVpR1Stop) btnVpR1Stop.addEventListener('click', stopRadio1);
+      if (radioVolume && radioAudio) {
+        radioVolume.addEventListener('input', () => {
+          radioAudio.volume = parseFloat(radioVolume.value);
+        });
+      }
+
+      // LinkedMedia Local File Inspector & Web Audio API Test Tone
+      const lmFileInput = document.getElementById('lm-local-file');
+      const lmPreviewEl = document.getElementById('lm-media-preview');
+      if (lmFileInput && lmPreviewEl) {
+        lmFileInput.addEventListener('change', () => {
+          const file = lmFileInput.files && lmFileInput.files[0];
+          if (!file) return;
+          const blobUrl = URL.createObjectURL(file);
+          lmPreviewEl.textContent = '';
+          const info = document.createElement('div');
+          info.textContent = `Lokaal gekoppeld in RAM: ${file.name} (${file.type || 'onbekend'}, ${(file.size / 1024).toFixed(1)} KB)`;
+          lmPreviewEl.appendChild(info);
+
+          if (file.type.startsWith('audio/')) {
+            const au = document.createElement('audio');
+            au.controls = true;
+            au.src = blobUrl;
+            au.style.width = '100%';
+            au.style.marginTop = '0.5rem';
+            lmPreviewEl.appendChild(au);
+          } else if (file.type.startsWith('video/')) {
+            const vid = document.createElement('video');
+            vid.controls = true;
+            vid.src = blobUrl;
+            vid.style.width = '100%';
+            vid.style.maxHeight = '240px';
+            vid.style.marginTop = '0.5rem';
+            lmPreviewEl.appendChild(vid);
+          }
+          announce(`Bestand ${file.name} gekoppeld aan LinkedMedia in werkgeheugen.`);
+        });
+      }
+
+      const webAudioBtn = document.getElementById('btn-webaudio-ping');
+      if (webAudioBtn) {
+        webAudioBtn.addEventListener('click', () => {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+            announce('Web Audio API 440 Hz referentietoon afgespeeld.');
+          } catch (e) {
+            announce('Web Audio API niet beschikbaar.');
+          }
+        });
+      }
+
+      const lmIndexBtn = document.getElementById('btn-lm-index');
+      if (lmIndexBtn) {
+        lmIndexBtn.addEventListener('click', () => {
+          const graph = JSON.parse(jsonLdEl.textContent);
+          lmPreviewEl.textContent = `LinkedMedia RDF-index actief: ${graph.hasPart.length} gekoppelde bronnen & media-entiteiten klaar voor P2P-deling.`;
+        });
+      }
+
+      // Serverless WebRTC P2P DataChannel (iceServers: [])
+      let rtcPc = null;
+      let rtcChannel = null;
+      const localSdpEl = document.getElementById('rtc-local-sdp');
+      const remoteSdpEl = document.getElementById('rtc-remote-sdp');
+      const rtcLogEl = document.getElementById('rtc-chat-log');
+      const rtcInputEl = document.getElementById('rtc-chat-input');
+
+      function appendRtcLog(sender, msg) {
+        if (!rtcLogEl) return;
+        const line = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `[${sender}] `;
+        line.appendChild(strong);
+        line.appendChild(document.createTextNode(msg));
+        rtcLogEl.appendChild(line);
+        rtcLogEl.scrollTop = rtcLogEl.scrollHeight;
+      }
+
+      function setupDataChannel(ch) {
+        rtcChannel = ch;
+        rtcChannel.onopen = () => {
+          appendRtcLog('Verbonden', 'Serverless WebRTC DataChannel geopend!');
+          announce('WebRTC P2P verbinding tot stand gebracht.');
+        };
+        rtcChannel.onmessage = (ev) => {
+          appendRtcLog('Peer', ev.data);
+        };
+        rtcChannel.onclose = () => {
+          appendRtcLog('Systeem', 'WebRTC DataChannel gesloten.');
+        };
+      }
+
+      function initPeerConnection() {
+        if (rtcPc) rtcPc.close();
+        rtcPc = new RTCPeerConnection({ iceServers: [] });
+        rtcPc.onicecandidate = (ev) => {
+          if (!ev.candidate && localSdpEl && rtcPc.localDescription) {
+            localSdpEl.value = JSON.stringify(rtcPc.localDescription);
+          }
+        };
+        rtcPc.ondatachannel = (ev) => setupDataChannel(ev.channel);
+      }
+
+      const btnCreateOffer = document.getElementById('btn-rtc-create-offer');
+      if (btnCreateOffer) {
+        btnCreateOffer.addEventListener('click', async () => {
+          initPeerConnection();
+          const ch = rtcPc.createDataChannel('solid-dossier-p2p');
+          setupDataChannel(ch);
+          const offer = await rtcPc.createOffer();
+          await rtcPc.setLocalDescription(offer);
+          localSdpEl.value = JSON.stringify(rtcPc.localDescription);
+          appendRtcLog('Systeem', 'Lokale SDP Offer aangemaakt. Kopieer deze naar je gesprekspartner.');
+        });
+      }
+
+      const btnCopySdp = document.getElementById('btn-rtc-copy-sdp');
+      if (btnCopySdp) {
+        btnCopySdp.addEventListener('click', async () => {
+          if (!localSdpEl.value) return;
+          try {
+            await navigator.clipboard.writeText(localSdpEl.value);
+            announce('Lokale SDP gekopieerd naar klembord.');
+          } catch (e) {
+            localSdpEl.select();
+            document.execCommand('copy');
+          }
+        });
+      }
+
+      const btnAcceptOffer = document.getElementById('btn-rtc-accept-offer');
+      if (btnAcceptOffer) {
+        btnAcceptOffer.addEventListener('click', async () => {
+          try {
+            const remoteDesc = JSON.parse(remoteSdpEl.value.trim());
+            initPeerConnection();
+            await rtcPc.setRemoteDescription(remoteDesc);
+            const answer = await rtcPc.createAnswer();
+            await rtcPc.setLocalDescription(answer);
+            localSdpEl.value = JSON.stringify(rtcPc.localDescription);
+            appendRtcLog('Systeem', 'Offer verwerkt. Stuur de gegenereerde Answer SDP terug naar de peer.');
+          } catch (e) {
+            appendRtcLog('Fout', 'Ongeldige Offer SDP JSON.');
+          }
+        });
+      }
+
+      const btnAcceptAnswer = document.getElementById('btn-rtc-accept-answer');
+      if (btnAcceptAnswer) {
+        btnAcceptAnswer.addEventListener('click', async () => {
+          try {
+            const remoteDesc = JSON.parse(remoteSdpEl.value.trim());
+            if (rtcPc) {
+              await rtcPc.setRemoteDescription(remoteDesc);
+              appendRtcLog('Systeem', 'Answer verwerkt; DataChannel wordt geopend...');
+            }
+          } catch (e) {
+            appendRtcLog('Fout', 'Ongeldige Answer SDP JSON.');
+          }
+        });
+      }
+
+      const btnRtcSend = document.getElementById('btn-rtc-send');
+      if (btnRtcSend) {
+        btnRtcSend.addEventListener('click', () => {
+          const msg = rtcInputEl.value.trim();
+          if (!msg) return;
+          if (rtcChannel && rtcChannel.readyState === 'open') {
+            rtcChannel.send(msg);
+            appendRtcLog('Jij', msg);
+            rtcInputEl.value = '';
+          } else {
+            appendRtcLog('Systeem', 'DataChannel is nog niet open. Wissel eerst Offer en Answer SDP uit.');
+          }
+        });
+      }
+
+      const btnRtcSendPod = document.getElementById('btn-rtc-send-pod');
+      if (btnRtcSendPod) {
+        btnRtcSendPod.addEventListener('click', () => {
+          if (rtcChannel && rtcChannel.readyState === 'open') {
+            rtcChannel.send(jsonLdEl.textContent.trim());
+            appendRtcLog('Jij', 'Volledige W3C Solid POD JSON-LD Graph verzonden via P2P.');
+          } else {
+            appendRtcLog('Systeem', 'DataChannel is nog niet open.');
+          }
         });
       }
 
