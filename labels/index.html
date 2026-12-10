@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W3C Solid POD — Dossier Digitale Soevereiniteit &amp; Publiek Belang (Versie 2)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --surface-color: #f8f9fa;
+      --text-color: #111827;
+      --muted-color: #4b5563;
+      --accent-color: #a31c1c;
+      --accent-hover: #7f1d1d;
+      --border-color: #d1d5db;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+      --focus-ring: #2563eb;
+      --base-font-size: 19px;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #0f172a;
+      --surface-color: #1e293b;
+      --text-color: #f8fafc;
+      --muted-color: #cbd5e1;
+      --accent-color: #f87171;
+      --accent-hover: #fca5a5;
+      --border-color: #334155;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--base-font-size);
+      line-height: 1.65;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 0;
+      background: var(--accent-color);
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      z-index: 100;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 0;
+    }
+
+    header {
+      background-color: var(--surface-color);
+      border-bottom: 3px solid var(--accent-color);
+      padding: 1.5rem 2rem;
+    }
+
+    .header-inner, main, footer {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: var(--accent-color);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin: 0.25rem 0 0.5rem 0;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      color: var(--muted-color);
+      margin: 0 0 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    button {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid var(--accent-color);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      border-radius: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    button:hover, button:focus-visible {
+      background-color: var(--accent-color);
+      color: #ffffff;
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button.active {
+      background-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.95rem;
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    .search-box:focus {
+      border-color: var(--accent-color);
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    nav.toc {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--accent-color);
+      padding: 1.25rem 1.5rem;
+      border-radius: 6px;
+      margin-bottom: 2rem;
+    }
+
+    nav.toc h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+    }
+
+    nav.toc ul {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.4rem 1.5rem;
+    }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.4rem;
+      margin-top: 2rem;
+      color: var(--accent-color);
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      margin-top: 1.5rem;
+    }
+
+    a {
+      color: var(--accent-color);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:hover, a:focus-visible {
+      color: var(--accent-hover);
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .tree-list {
+      list-style: none;
+      padding-left: 0;
+      border-left: 2px solid var(--border-color);
+      margin-left: 0.5rem;
+    }
+
+    .tree-list li {
+      position: relative;
+      padding: 0.5rem 0 0.5rem 1.5rem;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .tree-list li::before {
+      content: "├─";
+      position: absolute;
+      left: 0.25rem;
+      color: var(--accent-color);
+      font-family: monospace;
+      font-weight: bold;
+    }
+
+    .tree-list li:last-child::before {
+      content: "└─";
+    }
+
+    .doc-meta {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      margin-right: 0.4rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--surface-color);
+      font-weight: 700;
+      border-bottom: 2px solid var(--accent-color);
+    }
+
+    tr:nth-child(even) {
+      background-color: var(--surface-color);
+    }
+
+    .pod-panel {
+      background-color: var(--surface-color);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    pre {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .pod-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    footer {
+      padding: 1.5rem 2rem 3rem 2rem;
+      border-top: 2px solid var(--border-color);
+      color: var(--muted-color);
+      font-size: 0.9rem;
+    }
+
+    .hidden-row {
+      display: none !important;
+    }
+  </style>
+
+  <!-- JSON-LD Semantic Graph voor W3C Solid POD / AI-agents -->
+  <script type="application/ld+json" id="solid-jsonld">
+  {
+    "@context": {
+      "@vocab": "https://schema.org/",
+      "dcterms": "http://purl.org/dc/terms/",
+      "solid": "http://www.w3.org/ns/solid/terms#",
+      "prov": "http://www.w3.org/ns/prov#"
+    },
+    "@id": "https://pod.local/dossiers/digitale-soevereiniteit-solvinity-kyndryl-v2",
+    "@type": "Dataset",
+    "name": "Kamerstukken, Kyndryl-Beursdocumentatie & Rechtspraak (Tree-Overzicht) — Versie 2",
+    "version": "2.0 (bijgewerkt t/m 9 december 2026)",
+    "dateModified": "2026-12-09",
+    "inLanguage": "nl",
+    "description": "Hiërarchische boomstructuur en chronologisch register van Nederlandse Kamerstukken, SEC EDGAR-beursmeldingen van Kyndryl Holdings, Inc. (CIK 0001867072), en rechtspraak/analyses rond Logius, Solvinity, DigiD, WOZT en NAFIN.",
+    "about": [
+      { "@type": "Organization", "name": "Kyndryl Holdings, Inc.", "identifier": "CIK 0001867072" },
+      { "@type": "Organization", "name": "Solvinity" },
+      { "@type": "GovernmentOrganization", "name": "Logius / Ministerie van BZK" },
+      { "@type": "GovernmentOrganization", "name": "Nationale Politie" },
+      { "@type": "Thing", "name": "NAFIN (Netherlands Armed Forces Integrated Network)" },
+      { "@type": "Legislation", "name": "Wet ongewenste zeggenschap telecommunicatie (WOZT)" },
+      { "@type": "Legislation", "name": "U.S. CLOUD Act / FISA Section 702 / EO 12333" }
+    ],
+    "hasPart": [
+      { "@type": "Legislation", "name": "Kamerstuk 26 643, nr. 1014", "datePublished": "2023-04-24", "url": "https://zoek.officielebekendmakingen.nl/kst-26643-1014.html" },
+      { "@type": "Legislation", "name": "Kamerstuk 26 643, nr. 1050", "datePublished": "2023-07-05", "url": "https://zoek.officielebekendmakingen.nl/kst-26643-1050.html" },
+      { "@type": "Legislation", "name": "Kamerstuk 26 643, nr. 1093", "datePublished": "2023-12-07", "url": "https://zoek.officielebekendmakingen.nl/kst-26643-1093.html" },
+      { "@type": "Legislation", "name": "Kamerstuk 26 643 / 32 761, nr. 1463", "datePublished": "2026-02-10", "url": "https://zoek.officielebekendmakingen.nl/kst-26643-1463.html" },
+      { "@type": "Legislation", "name": "Kamerstuk 26 643, nr. 1505", "datePublished": "2026-04-21", "url": "https://zoek.officielebekendmakingen.nl/kst-26643-1505.html" },
+      { "@type": "Legislation", "name": "Kamerstuk 26 643 / 32 761, nr. 1572", "datePublished": "2026-10-16", "url": "https://zoek.officielebekendmakingen.nl/kst-26643-1572.html" },
+      { "@type": "Legislation", "name": "Kamerstuk 36 945-VII, nr. 1", "datePublished": "2026-05-20", "url": "https://zoek.officielebekendmakingen.nl/kst-36945-VII-1.html" },
+      { "@type": "Legislation", "name": "Aanhangsel Handelingen 2025-2026, nr. 691", "datePublished": "2025-12-17", "url": "https://zoek.officielebekendmakingen.nl/ah-tk-20252026-691.html" },
+      { "@type": "Legislation", "name": "Aanhangsel Handelingen 2025-2026, nr. 764", "datePublished": "2025-12-19", "url": "https://zoek.officielebekendmakingen.nl/ah-tk-20252026-764.html" },
+      { "@type": "Legislation", "name": "Aanhangsel Handelingen 2025-2026, nr. 2359", "datePublished": "2026-06-25", "url": "https://zoek.officielebekendmakingen.nl/ah-tk-20252026-2359.html" },
+      { "@type": "Report", "name": "Algemene Rekenkamer: Rapport NAFIN", "datePublished": "2024-11-07", "url": "https://www.rekenkamer.nl/publicaties/rapporten/2024/11/07/de-kracht-en-kwetsbaarheid-van-het-digitale-krijgsmachtnetwerk-nafin" },
+      { "@type": "FinancialProduct", "name": "Kyndryl Form 10-K FY2026", "datePublished": "2026-05-29", "url": "https://www.sec.gov/edgar/browse/?CIK=0001867072" },
+      { "@type": "LegalForceStatus", "name": "Rechtbank Den Haag ECLI:NL:RBDHA:2026:12862", "datePublished": "2026-05-01", "url": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBDHA:2026:12862" },
+      { "@type": "LegalForceStatus", "name": "Rechtbank Rotterdam ECLI:NL:RBROT:2026:8586", "datePublished": "2026-07-15", "url": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Direct naar inhoud</a>
+
+  <header>
+    <div class="header-inner">
+      <span class="badge">W3C Solid POD &bull; RDF / JSON-LD AI-Ready Node</span>
+      <h1>Kamerstukken, Kyndryl-Beursdocumentatie &amp; Rechtspraak (Tree-Overzicht)</h1>
+      <p class="subtitle">
+        Dossier Digitale Soevereiniteit &amp; Publiek Belang — Versie 2 (bijgewerkt t/m 9 december 2026 met Kamervragen nr. 691, WOZT-rechtspraak rond de Nationale Politie, Rijksbijlagen NAFIN/Logius en maatschappelijke oproepen)
+      </p>
+
+      <div class="toolbar" role="region" aria-label="Weergave- en zoekopties">
+        <input type="search" id="filter-input" class="search-box" placeholder="Filter op Kamerstuk, SEC-filing, ECLI, datum of trefwoord..." aria-label="Filter documenten in het dossier">
+        <button type="button" id="toggle-theme" aria-pressed="false">Donker contrast (HUD)</button>
+        <button type="button" id="toggle-font" aria-pressed="false">Tekst groter (22px)</button>
+        <button type="button" id="toggle-pod-drawer" aria-expanded="false" aria-controls="pod-drawer">W3C Solid POD / Turtle &amp; ACL (OFF)</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <p>
+      Dit self-contained W3C Solid POD-knooppunt bundelt in een semantische en hiërarchische boomstructuur alle relevante Nederlandse Kamerstukken, Amerikaanse beursmeldingen (<a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC EDGAR CIK 0001867072</a> en <a href="https://investors.kyndryl.com/" target="_blank" rel="noopener noreferrer">Kyndryl Investor Relations</a>) en rechterlijke uitspraken rond Logius, Solvinity, DigiD en NAFIN. De rechtstreekse analyse van Form 8-K (6 mei 2026) en Form 10-K (29 mei 2026) bevestigt de kerncijfers van Kyndryl voor boekjaar 2026: <strong>$ 15,1 miljard omzet</strong> ($ 15.092 miljoen), <strong>$ 198 miljoen nettowinst</strong> en <strong>$ 406 miljoen vrije kasstroom</strong>.
+    </p>
+
+    <nav class="toc" aria-label="Inhoudsopgave">
+      <h2>Inhoudsopgave van het POD-dossier</h2>
+      <ul>
+        <li><a href="#sectie-1">1. Nederlandse Kamerstukken &amp; Parlementaire Bronnen</a></li>
+        <li><a href="#sectie-2">2. Beursdocumentatie Kyndryl Holdings, Inc. (NYSE: KD)</a></li>
+        <li><a href="#sectie-3">3. Rechtspraak, Juridische Duiding &amp; Maatschappelijke Oproepen</a></li>
+        <li><a href="#sectie-4">4. Snelregister: 27 Primaire Bronlinks op Datum</a></li>
+        <li><a href="#sectie-5">5. Afbakening &amp; Vertrouwelijke Stukken</a></li>
+      </ul>
+    </nav>
+
+    <!-- W3C Solid POD Drawer (Standaard OFF) -->
+    <section id="pod-drawer" class="pod-panel" hidden aria-label="W3C Solid POD en AI Metadata Export">
+      <h2>W3C Solid POD Container &amp; Linked Data (.ttl / .acl / JSON-LD)</h2>
+      <p>
+        Deze container is geoptimaliseerd voor lokale W3C Solid POD-opslag (zero-cloud) en gestructureerde inname door AI-agents via embedded <code>application/ld+json</code> en RDF/Turtle.
+      </p>
+      <div class="pod-actions">
+        <button type="button" id="btn-download-ttl">Download Solid RDF (index.ttl)</button>
+        <button type="button" id="btn-download-acl">Download WebACL (index.ttl.acl)</button>
+        <button type="button" id="btn-download-jsonld">Download JSON-LD Graph (.jsonld)</button>
+        <button type="button" id="btn-verify-hash">Bereken SHA-256 Integriteitshash</button>
+      </div>
+      <p id="hash-output" aria-live="polite"></p>
+      <h3>Voorbeeld Solid RDF / Turtle (<code>index.ttl</code>)</h3>
+      <pre id="ttl-preview">@prefix dcterms: &lt;http://purl.org/dc/terms/&gt; .
+@prefix schema: &lt;https://schema.org/&gt; .
+@prefix solid: &lt;http://www.w3.org/ns/solid/terms#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+&lt;#dossier-v2&gt; a schema:Dataset, solid:Resource ;
+    dcterms:title "Kamerstukken, Kyndryl-Beursdocumentatie &amp; Rechtspraak (Tree-Overzicht)"@nl ;
+    dcterms:modified "2026-12-09"^^xsd:date ;
+    schema:version "2.0" ;
+    dcterms:subject "Logius", "Solvinity", "DigiD", "NAFIN", "WOZT", "CLOUD Act", "Kyndryl" ;
+    dcterms:hasPart
+        &lt;https://zoek.officielebekendmakingen.nl/kst-26643-1463.html&gt;,
+        &lt;https://zoek.officielebekendmakingen.nl/kst-26643-1505.html&gt;,
+        &lt;https://zoek.officielebekendmakingen.nl/kst-26643-1572.html&gt;,
+        &lt;https://zoek.officielebekendmakingen.nl/ah-tk-20252026-691.html&gt;,
+        &lt;https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBDHA:2026:12862&gt;,
+        &lt;https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586&gt;,
+        &lt;https://www.sec.gov/edgar/browse/?CIK=0001867072&gt; .</pre>
+    </section>
+
+    <!-- SECTIE 1 -->
+    <section id="sectie-1">
+      <h2>1. Boomstructuur Nederlandse Kamerstukken en Parlementaire Bronnen</h2>
+
+      <h3>1.1 Hoofddossier 26 643 (Informatie- en communicatietechnologie — ICT)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">Overzicht</span>
+          <strong>Kamerdossier 26 643</strong> — Hoofddossier ICT bij Officiële Bekendmakingen:
+          <a href="https://zoek.officielebekendmakingen.nl/dossier/26643" target="_blank" rel="noopener noreferrer">Dossier 26 643</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">24 apr 2023</span>
+          <strong>Kamerstuk 26 643, nr. 1014</strong> — Aanbieding AcICT-advies Logius ICT-infrastructuur (d.d. 12 april 2023):
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1014.html" target="_blank" rel="noopener noreferrer">kst-26643-1014</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">5 jul 2023</span>
+          <strong>Kamerstuk 26 643, nr. 1050</strong> — Bestuurlijke reactie kabinet op het AcICT-rapport Logius-infrastructuur:
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1050.html" target="_blank" rel="noopener noreferrer">kst-26643-1050</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">6/7 dec 2023</span>
+          <strong>Kamerstuk 26 643, nr. 1093</strong> — Verslag schriftelijk overleg over Logius/PICARD 1.2 (schrappen maatwerkfuncties) en nrs. 1014/1050:
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1093.html" target="_blank" rel="noopener noreferrer">kst-26643-1093</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">10 feb 2026</span>
+          <strong>Kamerstuk 26 643 / 32 761, nr. 1463</strong> — Kamerbrief BZK over de casus Solvinity, driesporenbeleid en digitale autonomie:
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1463.html" target="_blank" rel="noopener noreferrer">kst-26643-1463</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">21 apr 2026</span>
+          <strong>Kamerstuk 26 643, nr. 1505</strong> — Kamerbrief Staatssecretaris Van der Burg over veiligheidsanalyse, melder Logius en mogelijke rechtszaak:
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1505.html" target="_blank" rel="noopener noreferrer">kst-26643-1505</a> |
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1505.pdf" target="_blank" rel="noopener noreferrer">Authentieke PDF nr. 1505</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">21 apr 2026</span>
+          <strong>Bijlage 1244986</strong> — Beslisnota bij Kamerbrief reactie commissieverzoek Privacy-adviseur BZK:
+          <a href="https://zoek.officielebekendmakingen.nl/blg-1244986" target="_blank" rel="noopener noreferrer">blg-1244986</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">Voorjaar 2026</span>
+          <strong>Motie 2026Z08340 / 2026D18701</strong> — Kamerbrede motie (141 stemmen) over zeggenschap DigiD/Solvinity:
+          <a href="https://www.tweedekamer.nl/kamerstukken/moties/detail?id=2026Z08340&amp;did=2026D18701" target="_blank" rel="noopener noreferrer">TK 2026Z08340</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">Mei 2026</span>
+          <strong>Kamerbrief 2026D24647 (EZK)</strong> — Brief van Staatssecretaris Aerdts over het WOZT-overnameverbod:
+          <a href="https://www.tweedekamer.nl/kamerstukken/brieven_regering/detail?did=2026D24647" target="_blank" rel="noopener noreferrer">TK 2026D24647</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">16 okt 2026</span>
+          <strong>Kamerstuk 26 643 / 32 761, nr. 1572</strong> — Brief Staatssecretaris Van der Burg over toekomst DigiD/Solvinity, change-of-control (ARBIT 2022) en openstaande moties (nrs. 1434, 1466, 1469, 1471, 1541, 1571):
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1572.html" target="_blank" rel="noopener noreferrer">kst-26643-1572</a> |
+          <a href="https://zoek.officielebekendmakingen.nl/kst-26643-1572.pdf" target="_blank" rel="noopener noreferrer">PDF nr. 1572</a>
+        </li>
+      </ul>
+
+      <h3>1.2 Begrotingsdossier 36 945-VII (Jaarverslag en Slotwet BZK 2025)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">Overzicht</span>
+          <strong>Kamerdossier 36 945-VII</strong> — Hoofddossier Jaarverslag en Slotwet BZK 2025:
+          <a href="https://zoek.officielebekendmakingen.nl/dossier/36945-VII" target="_blank" rel="noopener noreferrer">Dossier 36945-VII</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">20 mei 2026</span>
+          <strong>Kamerstuk 36 945-VII, nr. 1</strong> — Jaarverslag BZK 2025 (o.a. Logius € 80,5 mln. onrechtmatigheden, Tabel 35, SSC-ICT 43,8%):
+          <a href="https://zoek.officielebekendmakingen.nl/kst-36945-VII-1.html" target="_blank" rel="noopener noreferrer">kst-36945-VII-1</a> |
+          <a href="https://zoek.officielebekendmakingen.nl/kst-36945-VII-1.pdf" target="_blank" rel="noopener noreferrer">Authentieke PDF (13,8 MB)</a>
+        </li>
+      </ul>
+
+      <h3>1.3 Kamervragen (Aanhangsel Handelingen &amp; Tweede Kamer)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">2025/2026</span>
+          <strong>Aanhangsel 2025–2026, nr. 65</strong> — Antwoorden over het rijksbrede gebruik van Microsoft 365, Azure en Teams:
+          <a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-65.html" target="_blank" rel="noopener noreferrer">ah-tk-20252026-65</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">Najaar 2025</span>
+          <strong>Aanhangsel 2025–2026, nr. 632</strong> — Eerdere Kamervragen over de eigendomsstructuur en verkoop van Solvinity:
+          <a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-632.html" target="_blank" rel="noopener noreferrer">ah-tk-20252026-632</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">17 dec 2025</span>
+          <strong>Aanhangsel 2025–2026, nr. 691</strong> — Antwoord Staatssecretaris Van Marum (vragen Kathmann, zaak 2025Z19784): erkent theoretisch dataverzoek onder CLOUD Act, FISA 702 en EO 12333 buiten VS; bevestigt Solvinity-diensten bij BZK/Logius, JenV, SZW, VWS en Financiën (o.a. Azure PaaS) en ARBIT-2022 ontbindingsgrond:
+          <a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-691.html" target="_blank" rel="noopener noreferrer">ah-tk-20252026-691</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">19 dec 2025</span>
+          <strong>Aanhangsel 2025–2026, nr. 764</strong> — Antwoord Staatssecretaris Van Marum (zaak 2025Z20087) over eigendom DigiD, PICARD &amp; Solvinity:
+          <a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-764.html" target="_blank" rel="noopener noreferrer">ah-tk-20252026-764</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">Najaar 2025</span>
+          <strong>Zaak 2025Z19784 (2025D46385 / 2025D52688)</strong> — Kamervragen en beantwoording over Solvinity en de justitieketen:
+          <a href="https://www.tweedekamer.nl/kamerstukken/kamervragen/detail?id=2025Z19784&amp;did=2025D52688" target="_blank" rel="noopener noreferrer">TK 2025D52688</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">4/25 jun 2026</span>
+          <strong>Aanhangsel 2025–2026, nr. 2359</strong> — Vragen lid Van den Berg (JA21) over digitale soevereiniteit, ADV-aanbesteding en maatwerk PICARD:
+          <a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-2359.html" target="_blank" rel="noopener noreferrer">ah-tk-20252026-2359</a>
+        </li>
+      </ul>
+
+      <h3>1.4 Overige aangehaalde Kamerstukken, Rijksbijlagen &amp; Rekenkamerstukken</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">2016</span>
+          <strong>Jaarrapportage Bedrijfsvoering Rijk 2015</strong> — Overheidsbrede ICT-projectenlijst inclusief Defensies NAFIN Transport Netwerk (NTN) en aansluiting ODCs:
+          <a href="https://zoek.officielebekendmakingen.nl/blg-751345.pdf" target="_blank" rel="noopener noreferrer">blg-751345.pdf</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">2021</span>
+          <strong>Jaarrapportage Bedrijfsvoering Rijk 2020 — Bijlage 3</strong> — Grote ICT-Projecten: verantwoordt Logius-programma SAMEN (infrastructuur &amp; Digipoort) en Defensies Midlife Update NAFIN Transport Netwerk (NTNv2) als afzonderlijke rijksprojecten:
+          <a href="https://zoek.officielebekendmakingen.nl/blg-981349.pdf" target="_blank" rel="noopener noreferrer">blg-981349.pdf</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">2019</span>
+          <strong>Kamerstuk 35 153, nr. 3</strong> — Memorie van Toelichting bij de Wet ongewenste zeggenschap telecommunicatie (WOZT):
+          <a href="https://zoek.officielebekendmakingen.nl/kst-35153-3.html" target="_blank" rel="noopener noreferrer">kst-35153-3</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">2021 / 2025</span>
+          <strong>Kamerstuk 29 362, nr. 291 &amp; nr. 393</strong> — Actieplan Open op Orde en Meerjarenplannen digitale informatiehuishouding 2026–2030:
+          <a href="https://zoek.officielebekendmakingen.nl/kst-29362-291.html" target="_blank" rel="noopener noreferrer">kst-29362-291</a> |
+          <a href="https://zoek.officielebekendmakingen.nl/kst-29362-393.html" target="_blank" rel="noopener noreferrer">kst-29362-393</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">13 jun 2022</span>
+          <strong>Kamerstuk 28 362, nr. 59</strong> — Beleidslijn actieve openbaarmaking departementale beslisnota's:
+          <a href="https://zoek.officielebekendmakingen.nl/kst-28362-59.html" target="_blank" rel="noopener noreferrer">kst-28362-59</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">2025/2026</span>
+          <strong>Kamerstuk 30 821 / 32 852, nr. 302</strong> — Kamerstuk aangehaald in Kamerstuk 26 643, nr. 1463:
+          <a href="https://zoek.officielebekendmakingen.nl/kst-30821-302.html" target="_blank" rel="noopener noreferrer">kst-30821-302</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">7 nov 2024</span>
+          <strong>Algemene Rekenkamer: Rapport NAFIN</strong> — De kracht en kwetsbaarheid van het digitale krijgsmachtnetwerk NAFIN (o.a. civiele aansluitingen en onderaannemer KPN zonder ABDO-autorisatie):
+          <a href="https://www.rekenkamer.nl/publicaties/rapporten/2024/11/07/de-kracht-en-kwetsbaarheid-van-het-digitale-krijgsmachtnetwerk-nafin" target="_blank" rel="noopener noreferrer">AR Rapport NAFIN</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">9 dec 2024</span>
+          <strong>Eerste Kamer: Brief Het Rijk in de cloud</strong> — Brief van de Algemene Rekenkamer (drs. P.J. Duisenberg) over cloudonderzoek:
+          <a href="https://www.eerstekamer.nl/behandeling/20241209/brief_van_de_algemene_rekenkamer" target="_blank" rel="noopener noreferrer">EK Cloud-brief</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">23 mei 2025</span>
+          <strong>Kamerbrief Europese cloud-alternatieven + KPMG (2025D01627)</strong> — Reactie op motie-Koekkoek met verwijzing naar de brede KPMG-quickscan:
+          <a href="https://www.tweedekamer.nl/kamerstukken/brieven_regering/detail?did=2025D01627" target="_blank" rel="noopener noreferrer">TK 2025D01627</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">25 mrt 2026</span>
+          <strong>Eerste Kamer: Verslag van werkzaamheden 2025</strong> — Algemene Rekenkamer (kenmerk 165342) aan Eerste Kamer over 61 publicaties in 2025:
+          <a href="https://www.eerstekamer.nl/behandeling/20260325/verslag_van_werkzaamheden_2025" target="_blank" rel="noopener noreferrer">EK Verslag 2025</a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SECTIE 2 -->
+    <section id="sectie-2">
+      <h2>2. Boomstructuur Beursdocumentatie Kyndryl Holdings, Inc. (NYSE: KD)</h2>
+      <p>
+        Kyndryl Holdings, Inc. is geregistreerd bij de Amerikaanse Securities and Exchange Commission (SEC) onder <strong>CIK 0001867072</strong> en Commission File Number <strong>001-40853</strong> (CUSIP 50155Q100). Alle SEC-filings zijn direct opvraagbaar via het <a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC EDGAR Kyndryl Portal</a> en <a href="https://investors.kyndryl.com/financials/sec-filings/default.aspx" target="_blank" rel="noopener noreferrer">Kyndryl Investor Relations</a>.
+      </p>
+
+      <h3>2.1 Spin-off van IBM (2021)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">3 nov 2021</span>
+          <strong>Form 10 / Exhibit 99.1 (Information Statement)</strong> — Officiële afsplitsingsdocumentatie van IBM Global Technology Services (PwC-verklaring 22 jun 2021; omzet 2018–2020: $ 21,8 mld. naar $ 19,35 mld.):
+          <a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC Form 10 Ex. 99.1</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">2021</span>
+          <strong>IBM SEC Filing Exhibit 99.1 (MD&amp;A)</strong> — Historische GTS-omzetcijfers onder IBM (CIK 0000051143):
+          <a href="https://www.sec.gov/edgar/browse/?CIK=0000051143" target="_blank" rel="noopener noreferrer">SEC IBM EDGAR</a>
+        </li>
+      </ul>
+
+      <h3>2.2 Voorafgaande rapportage FY2025 (mei 2025)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">7 mei 2025</span>
+          <strong>Form 8-K Exhibit 99.1 (Q4 / FY2025)</strong> — Schaalcijfers (73.000 medewerkers, $ 15 mld. omzet, &gt; 60 landen):
+          <a href="https://investors.kyndryl.com/financials/sec-filings/default.aspx" target="_blank" rel="noopener noreferrer">SEC 2025-05-07 Ex. 99.1</a>
+        </li>
+      </ul>
+
+      <h3>2.3 Governance- en boekhoudcrisis (9 februari 2026)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">9 feb 2026</span>
+          <strong>Form 12b-25 / NT 10-Q</strong> — Notification of Late Filing (Q3 FY2026 t/m 31 dec 2025): SEC Enforcement-onderzoek kasbeheer, verwachte material weaknesses ("tone at the top"), PwC-opinie per 31 mrt 2025 niet langer betrouwbaar:
+          <a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC NT 10-Q (EDGAR)</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">9 feb 2026</span>
+          <strong>Form 8-K (Bestuurswisseling, event 5 feb)</strong> — Vertrek CFO David Wyshner, General Counsel Edward Sebold en Controller Vineet Khurana; aanstelling interim-opvolgers Harsh Chugh, Mark Ringes en Bhavna Doegar:
+          <a href="https://investors.kyndryl.com/financials/sec-filings/default.aspx" target="_blank" rel="noopener noreferrer">SEC Form 8-K (9 feb 2026)</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">9 feb 2026</span>
+          <strong>Form 8-K Exhibit 99.1 (Q3 FY2026 &amp; Solvinity)</strong> — Kwartaalcijfers Q3 FY2026 ($ 3,9 mld. omzet, $ 57 mln. nettowinst), melding Solvinity-overnameovereenkomst en uitstel 10-Q:
+          <a href="https://investors.kyndryl.com/news/news-details/2026/" target="_blank" rel="noopener noreferrer">Kyndryl IR Q3 FY2026</a>
+        </li>
+      </ul>
+
+      <h3>2.4 Herziene SEC-filings &amp; interim-compensatie (17 februari 2026)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">17 feb 2026</span>
+          <strong>Form 10-K/A (Amendment No. 1 FY2025)</strong> — Herzien jaarverslag FY2025 (Accession No. <code>0001104659-26-015713</code>):
+          <a href="https://www.sec.gov/Archives/edgar/data/1867072/000110465926015713/" target="_blank" rel="noopener noreferrer">SEC 10-K/A iXBRL Archief</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">17 feb 2026</span>
+          <strong>Form 10-Q/A (Amendment Q2 FY2026)</strong> — Herzien kwartaalverslag Q2 FY2026 (Accession No. <code>0001104659-26-015733</code>):
+          <a href="https://www.sec.gov/Archives/edgar/data/1867072/000110465926015733/" target="_blank" rel="noopener noreferrer">SEC 10-Q/A Archief</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">17 feb 2026</span>
+          <strong>Form 10-Q (Q3 FY2026 per 31 dec 2025)</strong> — Alsnog ingediend Q3-verslag; Note 8 noemt overnameprijs Solvinity (~€ 100 mln. cash) en Note 11 vermeldt effectenclass-action (feb 2026):
+          <a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC 10-Q Q3 FY2026</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">17 feb 2026</span>
+          <strong>Form 8-K/A (Compensatie interim-bestuurders)</strong> — Beloningspakketten voor Interim CFO Harsh Chugh ($ 500k RSU + $ 35k/mnd) en Interim Controller Bhavna Doegar ($ 864k RSU):
+          <a href="https://investors.kyndryl.com/financials/sec-filings/default.aspx" target="_blank" rel="noopener noreferrer">SEC Form 8-K/A (17 feb 2026)</a>
+        </li>
+      </ul>
+
+      <h3>2.5 Jaarcijfers FY2026 &amp; Investor Relations Archief (mei 2026)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">6 mei 2026</span>
+          <strong>Form 8-K &amp; Exhibit 99.1 (IR Static File, event 5 mei)</strong> — Q4 &amp; Full-Year FY2026 resultaten: $ 15,1 mld. omzet, $ 198 mln. nettowinst, $ 406 mln. vrije kasstroom (adjusted FCF $ 420 mln., adjusted EBITDA $ 2,7 mld.):
+          <a href="https://investors.kyndryl.com/financials/sec-filings/default.aspx" target="_blank" rel="noopener noreferrer">Kyndryl IR 8-K FY2026</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">29 mei 2026</span>
+          <strong>Form 10-K (Jaarverslag FY2026 per 31 mrt 2026)</strong> — Volledig geauditeerd jaarverslag (PwC-opinie d.d. 29 mei 2026): $ 15.092 mln. omzet, $ 198 mln. nettowinst, $ 2.672 mln. adjusted EBITDA, $ 948 mln. operationele kasstroom:
+          <a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC Form 10-K FY2026</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">2021–2026</span>
+          <strong>Kyndryl Investor Relations: Annual Reports &amp; Proxy Statements</strong> — Overzichtspagina met alle jaarverslagen en proxy statements (2021 t/m 2026):
+          <a href="https://investors.kyndryl.com/financials/annual-reports/default.aspx" target="_blank" rel="noopener noreferrer">Kyndryl IR Annual Reports &amp; Proxy Portaal</a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SECTIE 3 -->
+    <section id="sectie-3">
+      <h2>3. Boomstructuur Rechtspraak, Juridische Duiding &amp; Maatschappelijke Oproepen</h2>
+
+      <h3>3.1 Rechtspraak, WOZT-grondslag &amp; Verloop Overnameverbod (2026)</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">Mei 2026</span>
+          <strong>Rechtbank Den Haag (ECLI:NL:RBDHA:2026:12862)</strong> — Kort geding tegen verlenging DigiD-contract met Solvinity afgewezen wegens continuïteitsrisico DigiD:
+          <a href="https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBDHA:2026:12862" target="_blank" rel="noopener noreferrer">Rechtspraak.nl ECLI:NL:RBDHA:2026:12862</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">27 mei 2026</span>
+          <strong>Ius Mentis — Overnameverbod DigiD-hoster Solvinity</strong> — Eerste juridische duiding na het BTI/WOZT-verbod, inclusief bespreking van colocatie in ODC-DJI bij Equinix en aansluiting op RON/NAFIN:
+          <a href="https://blog.iusmentis.com/" target="_blank" rel="noopener noreferrer">Ius Mentis (27 mei 2026)</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">29 mei 2026</span>
+          <strong>ICTRecht — Het Solvinity-verbod en de grenzen van het publiek belang</strong> — Analyse van de drie mogelijke WOZT-gronden (Amerikaanse jurisdictie, Kyndryls financiële situatie en interne-controlezwakheden) en vergelijking met Defensie/Microsoft:
+          <a href="https://www.ictrecht.nl/blog" target="_blank" rel="noopener noreferrer">ICTRecht Blog (29 mei 2026)</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">24 jun 2026</span>
+          <strong>Logius — Informatie leverancier Solvinity</strong> — Officiële dossierpagina van Logius met tijdlijn (21 jan 2026 debat, 26 mei BTI-verbod, 4 juni ADV-aanbesteding):
+          <a href="https://www.logius.nl/" target="_blank" rel="noopener noreferrer">Logius Dossier Solvinity</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">15 jul 2026</span>
+          <strong>Rechtbank Rotterdam (ECLI:NL:RBROT:2026:8586) &amp; Ius Mentis-duiding</strong> — Schorsingsverzoek van Solvinity-eigenaar Host Lux / Vitruvian Partners tegen het WOZT-verbod afgewezen; naast CLOUD Act/FISA was vooral Solvinitys dienstverlening aan de Nationale Politie doorslaggevend:
+          <a href="https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586" target="_blank" rel="noopener noreferrer">Rechtspraak.nl ECLI:NL:RBROT:2026:8586</a> |
+          <a href="https://blog.iusmentis.com/" target="_blank" rel="noopener noreferrer">Ius Mentis (15 jul 2026)</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">27 aug 2026</span>
+          <strong>MenA.nl — Kyndryl ziet af van overname, strijd gaat door</strong> — Kyndryl legt zich in kwartaaltoelichting neer bij het verbod tegen achtergrond van het SEC-onderzoek en koershalvering, terwijl Solvinity en Vitruvian Partners bezwaar voortzetten:
+          <a href="https://mena.nl/" target="_blank" rel="noopener noreferrer">MenA.nl (27 aug 2026)</a>
+        </li>
+      </ul>
+
+      <h3>3.2 Wetenschap, Maatschappelijke Oproepen &amp; Kamer-rondetafel</h3>
+      <ul class="tree-list">
+        <li class="filterable">
+          <span class="doc-meta">16 dec 2025</span>
+          <strong>Universiteit Leiden — Prof. Reijer Passchier over DigiD en Solvinity</strong> — Waarschuwing over het verlies van publieke zeggenschap door vrij verhandelbare aandelen bij vitale cloudleveranciers en pleidooi voor steward-ownership:
+          <a href="https://www.universiteitleiden.nl/nieuws" target="_blank" rel="noopener noreferrer">Universiteit Leiden Nieuws (16 dec 2025)</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">14 jan 2026</span>
+          <strong>Waag Futurelab e.a. — Oproep: DigiD mag niet in Amerikaanse handen vallen</strong> — Brandbrief (d.d. 12 jan 2026) aan het BTI door onder meer Waag Futurelab, Privacy First, Stichting Firewall, Eric Smit (FTM) en Jelle Postma met eis tot transparantie in de investeringstoets:
+          <a href="https://waag.org/nl/article/oproep-digid-mag-niet-amerikaanse-handen-vallen/" target="_blank" rel="noopener noreferrer">Waag Futurelab Brandbrief (14 jan 2026)</a>
+        </li>
+        <li class="filterable">
+          <span class="doc-meta">27/28 jan 2026</span>
+          <strong>Tweede Kamer-rondetafelgesprek Solvinity/DigiD (1848.nl &amp; Bits of Freedom)</strong> — Woordelijk transcript en reactie van Bits of Freedom (Evelyn Austin), waarin de DigiNotar-crisis uit 2011 als bestuurlijke waarschuwing werd aangehaald:
+          <a href="https://www.1848.nl/" target="_blank" rel="noopener noreferrer">1848.nl Transcript</a> |
+          <a href="https://www.bitsoffreedom.nl/" target="_blank" rel="noopener noreferrer">Bits of Freedom</a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SECTIE 4 -->
+    <section id="sectie-4">
+      <h2>4. Snelregister: Belangrijkste 27 Bronlinks op Datum</h2>
+      <p>
+        Chronologische ingang op de 27 primaire documenten, rechtspraak- en sectoranalyses uit alle drie de bomen.
+      </p>
+
+      <div style="overflow-x: auto;">
+        <table id="register-table">
+          <thead>
+            <tr>
+              <th>Datum</th>
+              <th>Document / Kenmerk</th>
+              <th>Onderwerp</th>
+              <th>Directe Bronlink</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="filterable">
+              <td>2021 (3 nov)</td>
+              <td>SEC Form 10 / Ex. 99.1</td>
+              <td>Spin-off Kyndryl van IBM</td>
+              <td><a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC EDGAR (CIK 0001867072)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>2021 (bijl. 2020)</td>
+              <td>Jaarrapportage Rijk 2020 Bijl. 3</td>
+              <td>SAMEN (Logius) &amp; NAFIN (NTNv2) gescheiden</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/blg-981349.pdf" target="_blank" rel="noopener noreferrer">Overheid.nl (blg-981349)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>24 apr 2023</td>
+              <td>Kamerstuk 26 643, nr. 1014</td>
+              <td>Aanbieding AcICT-advies Logius</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/kst-26643-1014.html" target="_blank" rel="noopener noreferrer">Overheid.nl (nr. 1014)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>5 jul 2023</td>
+              <td>Kamerstuk 26 643, nr. 1050</td>
+              <td>Bestuurlijke reactie AcICT-rapport</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/kst-26643-1050.html" target="_blank" rel="noopener noreferrer">Overheid.nl (nr. 1050)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>6/7 dec 2023</td>
+              <td>Kamerstuk 26 643, nr. 1093</td>
+              <td>Schriftelijk overleg PICARD 1.2</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/kst-26643-1093.html" target="_blank" rel="noopener noreferrer">Overheid.nl (nr. 1093)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>7 nov 2024</td>
+              <td>Algemene Rekenkamer NAFIN</td>
+              <td>Civiele aansluiting &amp; onderaannemer KPN</td>
+              <td><a href="https://www.rekenkamer.nl/publicaties/rapporten/2024/11/07/de-kracht-en-kwetsbaarheid-van-het-digitale-krijgsmachtnetwerk-nafin" target="_blank" rel="noopener noreferrer">Rekenkamer.nl</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>9 dec 2024</td>
+              <td>EK-brief Rekenkamer</td>
+              <td>Onderzoek Het Rijk in de cloud</td>
+              <td><a href="https://www.eerstekamer.nl/behandeling/20241209/brief_van_de_algemene_rekenkamer" target="_blank" rel="noopener noreferrer">Eerstekamer.nl</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>23 mei 2025</td>
+              <td>Kamerbrief + 2025D01627</td>
+              <td>Europese cloud-alternatieven / KPMG</td>
+              <td><a href="https://www.tweedekamer.nl/kamerstukken/brieven_regering/detail?did=2025D01627" target="_blank" rel="noopener noreferrer">TweedeKamer.nl</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>16 dec 2025</td>
+              <td>Universiteit Leiden</td>
+              <td>Prof. Passchier: aandelen vs. zeggenschap</td>
+              <td><a href="https://www.universiteitleiden.nl/nieuws" target="_blank" rel="noopener noreferrer">UniversiteitLeiden.nl</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>17 dec 2025</td>
+              <td>Aanhangsel nr. 691</td>
+              <td>CLOUD Act/FISA buiten VS &amp; Solvinity-klanten</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-691.html" target="_blank" rel="noopener noreferrer">Overheid.nl (ah-tk-691)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>19 dec 2025</td>
+              <td>Aanhangsel nr. 764</td>
+              <td>Kamervragen DigiD / Solvinity</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-764.html" target="_blank" rel="noopener noreferrer">Overheid.nl (ah-tk-764)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>14 jan 2026</td>
+              <td>Waag Futurelab e.a.</td>
+              <td>Brandbrief BTI: DigiD niet in VS-handen</td>
+              <td><a href="https://waag.org/nl/article/oproep-digid-mag-niet-amerikaanse-handen-vallen/" target="_blank" rel="noopener noreferrer">Waag.org</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>27 jan 2026</td>
+              <td>Rondetafelgesprek TK</td>
+              <td>Transcript Kamerdebat incl. DigiNotar</td>
+              <td><a href="https://www.1848.nl/" target="_blank" rel="noopener noreferrer">1848.nl</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>9 feb 2026</td>
+              <td>SEC Form 12b-25 / NT 10-Q</td>
+              <td>Uitstel Q3 10-Q &amp; SEC-onderzoek</td>
+              <td><a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC EDGAR</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>9 feb 2026</td>
+              <td>SEC Form 8-K &amp; Ex. 99.1</td>
+              <td>Vertrek topbestuurders &amp; Solvinity</td>
+              <td><a href="https://investors.kyndryl.com/financials/sec-filings/default.aspx" target="_blank" rel="noopener noreferrer">Kyndryl SEC Filings</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>10 feb 2026</td>
+              <td>Kamerstuk 26 643, nr. 1463</td>
+              <td>Driesporenbeleid Solvinity</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/kst-26643-1463.html" target="_blank" rel="noopener noreferrer">Overheid.nl (nr. 1463)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>17 feb 2026</td>
+              <td>SEC 10-K/A, 10-Q/A &amp; 10-Q</td>
+              <td>Herziene filings &amp; Q3 FY2026</td>
+              <td><a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC EDGAR</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>25 mrt 2026</td>
+              <td>EK kenmerk 165342</td>
+              <td>Verslag van werkzaamheden 2025 AR</td>
+              <td><a href="https://www.eerstekamer.nl/behandeling/20260325/verslag_van_werkzaamheden_2025" target="_blank" rel="noopener noreferrer">Eerstekamer.nl</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>21 apr 2026</td>
+              <td>Kamerstuk 26 643, nr. 1505</td>
+              <td>Veiligheidsanalyse &amp; melder Logius</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/kst-26643-1505.html" target="_blank" rel="noopener noreferrer">Overheid.nl (nr. 1505)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>6 mei 2026</td>
+              <td>Kyndryl 8-K / IR Static File</td>
+              <td>Jaarcijfers FY2026 ($ 15,1 mld.)</td>
+              <td><a href="https://investors.kyndryl.com/financials/sec-filings/default.aspx" target="_blank" rel="noopener noreferrer">Kyndryl IR</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>20 mei 2026</td>
+              <td>Kamerstuk 36 945-VII, nr. 1</td>
+              <td>Jaarverslag BZK 2025 (Logius)</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/kst-36945-VII-1.html" target="_blank" rel="noopener noreferrer">Overheid.nl (36945-VII-1)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>27 mei 2026</td>
+              <td>Ius Mentis-analyse</td>
+              <td>WOZT-verbod, ODC-DJI Equinix &amp; RON/NAFIN</td>
+              <td><a href="https://blog.iusmentis.com/" target="_blank" rel="noopener noreferrer">Ius Mentis</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>29 mei 2026</td>
+              <td>SEC Form 10-K FY2026</td>
+              <td>Geauditeerd jaarverslag FY2026</td>
+              <td><a href="https://www.sec.gov/edgar/browse/?CIK=0001867072" target="_blank" rel="noopener noreferrer">SEC EDGAR</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>4/25 jun 2026</td>
+              <td>Aanhangsel nr. 2359</td>
+              <td>Kamervragen ADV-aanbesteding PICARD</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-2359.html" target="_blank" rel="noopener noreferrer">Overheid.nl (ah-tk-2359)</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>15 jul 2026</td>
+              <td>Ius Mentis (Rb. Rotterdam)</td>
+              <td>WOZT-grondslag Nationale Politie &amp; CLOUD Act</td>
+              <td><a href="https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:8586" target="_blank" rel="noopener noreferrer">Rechtspraak.nl / Ius Mentis</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>27 aug 2026</td>
+              <td>MenA.nl</td>
+              <td>Kyndryl ziet af; Solvinity procedeert door</td>
+              <td><a href="https://mena.nl/" target="_blank" rel="noopener noreferrer">MenA.nl</a></td>
+            </tr>
+            <tr class="filterable">
+              <td>16 okt 2026</td>
+              <td>Kamerstuk 26 643, nr. 1572</td>
+              <td>Toekomst DigiD &amp; openstaande moties</td>
+              <td><a href="https://zoek.officielebekendmakingen.nl/kst-26643-1572.html" target="_blank" rel="noopener noreferrer">Overheid.nl (nr. 1572)</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Bovenstaande chronologie laat zien dat de discussie tussen december 2025 en oktober 2026 verschoof van een zuiver privaatrechtelijke overnamevraag (Kyndryl–Solvinity) naar een brede toetsing onder de WOZT en de Aanbestedingswet Defensie en Veiligheid (ADV), waarbij de diensten aan de Nationale Politie en de extraterritoriale reikwijdte van de CLOUD Act juridisch de doorslag gaven.
+      </p>
+    </section>
+
+    <!-- SECTIE 5 -->
+    <section id="sectie-5">
+      <h2>5. Afbakening: Verwezen stukken zonder zelfstandige link in het dossier</h2>
+      <ul>
+        <li>
+          <strong>Afzonderlijke moties en brieven in dossier 26 643 en 26 485</strong> die in Kamerstuk 26 643, nrs. 1505 en 1572 worden genoemd: nrs. 1434, 1466, 1469, 1471, 1506, 1507, 1514, 1517, 1541, 1571 (<code>2026D50919</code>) en <a href="https://zoek.officielebekendmakingen.nl/kst-26485-450.html" target="_blank" rel="noopener noreferrer">26 485, nr. 450</a>.
+        </li>
+        <li>
+          <strong>Vertrouwelijke bijlagen en adviezen:</strong> het BTI-advies over de Solvinity-overname, de risicoanalyses van de Taskforce Economische Veiligheid (TFEV) en de gerubriceerde veiligheidsanalyse van Logius (november 2025) zijn uitsluitend vertrouwelijk met de Tweede Kamer gedeeld.
+        </li>
+        <li>
+          <strong>URL-normalisatie Waag Futurelab:</strong> in eerdere tekstrapporten stond de oude URL-variant met <code>-in-</code>; in dit dossier is de werkende URL (<a href="https://waag.org/nl/article/oproep-digid-mag-niet-amerikaanse-handen-vallen/" target="_blank" rel="noopener noreferrer">waag.org</a>) opgenomen.
+        </li>
+        <li>
+          <strong>Externe beursportals:</strong> de ISIN-code <code>US50155Q1004</code> (CUSIP <code>50155Q100</code> staat op Kyndryls Form 12b-25) en commerciële koersportals maken geen deel uit van de primaire SEC- of Overheid.nl-bronnen.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <strong>W3C Solid POD Self-Contained Node</strong> &bull; Zero-cloud &bull; Geen tracking, geen externe CDN's, geen cookies &bull; WCAG 2.2 AAA &bull; Embedded JSON-LD &amp; RDF/Turtle export.
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('toggle-theme');
+      const fontBtn = document.getElementById('toggle-font');
+      const podBtn = document.getElementById('toggle-pod-drawer');
+      const podDrawer = document.getElementById('pod-drawer');
+      const filterInput = document.getElementById('filter-input');
+
+      // Thema wisselen (Wit / Meekrab vs. Dark Slate HUD)
+      themeBtn.addEventListener('click', () => {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          root.removeAttribute('data-theme');
+          themeBtn.textContent = 'Donker contrast (HUD)';
+          themeBtn.setAttribute('aria-pressed', 'false');
+        } else {
+          root.setAttribute('data-theme', 'dark');
+          themeBtn.textContent = 'Licht contrast (Meekrab)';
+          themeBtn.setAttribute('aria-pressed', 'true');
+        }
+      });
+
+      // Lettergrootte schalen (19px -> 22px)
+      fontBtn.addEventListener('click', () => {
+        const isLarge = fontBtn.getAttribute('aria-pressed') === 'true';
+        if (isLarge) {
+          root.style.setProperty('--base-font-size', '19px');
+          fontBtn.textContent = 'Tekst groter (22px)';
+          fontBtn.setAttribute('aria-pressed', 'false');
+        } else {
+          root.style.setProperty('--base-font-size', '22px');
+          fontBtn.textContent = 'Standaard tekst (19px)';
+          fontBtn.setAttribute('aria-pressed', 'true');
+        }
+      });
+
+      // W3C Solid POD / Linked Data lade (standaard OFF)
+      podBtn.addEventListener('click', () => {
+        const isOpen = !podDrawer.hasAttribute('hidden');
+        if (isOpen) {
+          podDrawer.setAttribute('hidden', '');
+          podBtn.textContent = 'W3C Solid POD / Turtle & ACL (OFF)';
+          podBtn.setAttribute('aria-expanded', 'false');
+          podBtn.classList.remove('active');
+        } else {
+          podDrawer.removeAttribute('hidden');
+          podBtn.textContent = 'W3C Solid POD / Turtle & ACL (ON)';
+          podBtn.setAttribute('aria-expanded', 'true');
+          podBtn.classList.add('active');
+        }
+      });
+
+      // Live zoekfilter over alle items en tabelrijen
+      filterInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const items = document.querySelectorAll('.filterable');
+        items.forEach((el) => {
+          const text = el.textContent.toLowerCase();
+          if (!q || text.includes(q)) {
+            el.classList.remove('hidden-row');
+          } else {
+            el.classList.add('hidden-row');
+          }
+        });
+      });
+
+      // Helper voor lokale bestandsdownload (zero-cloud Blob)
+      function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btn-download-ttl').addEventListener('click', () => {
+        const ttl = document.getElementById('ttl-preview').textContent;
+        downloadBlob(ttl, 'index.ttl', 'text/turtle;charset=utf-8');
+      });
+
+      document.getElementById('btn-download-acl').addEventListener('click', () => {
+        const acl = `@prefix acl: <http://www.w3.org/ns/auth/acl#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+<#owner>
+    a acl:Authorization ;
+    acl:agentClass foaf:Agent ;
+    acl:accessTo <./index.ttl>, <./index.html> ;
+    acl:mode acl:Read .
+`;
+        downloadBlob(acl, 'index.ttl.acl', 'text/turtle;charset=utf-8');
+      });
+
+      document.getElementById('btn-download-jsonld').addEventListener('click', () => {
+        const jsonld = document.getElementById('solid-jsonld').textContent.trim();
+        downloadBlob(jsonld, 'dossier-digitale-soevereiniteit-v2.jsonld', 'application/ld+json;charset=utf-8');
+      });
+
+      // Web Crypto SHA-256 integriteitscontrole
+      document.getElementById('btn-verify-hash').addEventListener('click', async () => {
+        const out = document.getElementById('hash-output');
+        try {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(document.getElementById('solid-jsonld').textContent.trim());
+          const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          const hashHex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+          out.textContent = 'SHA-256 (JSON-LD Graph): ' + hashHex;
+        } catch (err) {
+          out.textContent = 'Web Crypto SHA-256 niet beschikbaar in deze context.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
