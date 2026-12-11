@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://linkedon-sigma.vercel.app https:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
-  <title>Solid card.md Reader</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://linkedon-sigma.vercel.app https:; img-src 'self' https: data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>Solid card.md &amp; Pixelfed Album Reader</title>
   <style>
     :root {
       --bg: #FAFAFA;
       --surface: #FFFFFF;
       --ink: #141414;
+      --muted: #424242;
       --accent: #A31C1C;
       --accent-dark: #7A1212;
       --border: #2B2B2B;
@@ -29,7 +30,7 @@
     }
 
     main {
-      max-width: 52rem;
+      max-width: 64rem;
       margin: 0 auto;
     }
 
@@ -39,7 +40,7 @@
       margin-bottom: 1.5rem;
     }
 
-    h1, h2, h3 {
+    h1, h2, h3, h4 {
       color: var(--accent);
       line-height: 1.3;
       margin-top: 1.5rem;
@@ -47,25 +48,35 @@
 
     h1 { margin-top: 0; font-size: 1.9rem; }
 
-    .controls {
+    .panel {
       background: var(--surface);
       border: 2px solid var(--border);
-      padding: 1rem;
+      padding: 1.25rem;
       margin-bottom: 1.5rem;
       display: grid;
-      gap: 0.75rem;
+      gap: 0.85rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 0.85rem;
     }
 
     label {
       font-weight: 700;
       display: block;
+      margin-bottom: 0.25rem;
     }
 
-    input[type="url"], textarea {
+    input[type="url"],
+    input[type="text"],
+    input[type="password"],
+    textarea {
       width: 100%;
       font-size: 19px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      padding: 0.6rem;
+      padding: 0.55rem;
       border: 2px solid var(--border);
       background: var(--surface);
       color: var(--ink);
@@ -75,13 +86,14 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
+      align-items: center;
     }
 
     button, .file-label {
       background: var(--accent);
       color: #FFFFFF;
       border: 2px solid var(--accent-dark);
-      padding: 0.6rem 1rem;
+      padding: 0.55rem 1rem;
       font-size: 19px;
       font-weight: 700;
       cursor: pointer;
@@ -100,6 +112,12 @@
 
     button.secondary:hover {
       background: #ECECEC;
+    }
+
+    button.tab-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent-dark);
     }
 
     :focus-visible {
@@ -138,10 +156,92 @@
       font-size: 0.95rem;
     }
 
-    article a {
+    a {
       color: var(--accent-dark);
       font-weight: 700;
       text-decoration: underline;
+    }
+
+    /* Pixelfed Albums & Photo Grid */
+    .album-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .album-meta {
+      margin: 0 0 1rem 0;
+      color: var(--muted);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 1rem;
+    }
+
+    figure.photo-card {
+      margin: 0;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-trigger {
+      padding: 0;
+      border: 0;
+      background: #EAEAEA;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+
+    .photo-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    figcaption {
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .photo-date {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Accessible Lightbox Dialog */
+    dialog {
+      max-width: 56rem;
+      width: 92vw;
+      max-height: 92vh;
+      border: 3px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 1.25rem;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.78);
+    }
+
+    .dialog-img {
+      max-width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 1rem auto;
+      background: #141414;
     }
 
     details {
@@ -178,33 +278,74 @@
 <body>
   <main>
     <header>
-      <h1>Solid <code>card.md</code> Reader</h1>
-      <p>Leest Markdown rechtstreeks vanaf een URL of lokaal bestand en vertaalt de bron naar Solid RDF/Turtle (<code>card.ttl</code>) en Web Access Control (<code>.acl</code>).</p>
+      <h1>Solid <code>card.md</code> &amp; Pixelfed Album Reader</h1>
+      <p>Leest <code>card.md</code>, laadt Pixelfed-fotoalbums (Collections &amp; posts) en exporteert gekoppelde Solid RDF/Turtle (<code>card.ttl</code>) en <code>.acl</code>.</p>
     </header>
 
-    <section class="controls" aria-label="Bron laden">
-      <label for="sourceUrl">Bron-URL van <code>card.md</code></label>
-      <input id="sourceUrl" type="url" value="https://linkedon-sigma.vercel.app/card.md" autocomplete="off">
-
+    <!-- 1. Solid card.md bron -->
+    <section class="panel" aria-label="Solid card.md laden">
+      <h2>1. Solid <code>card.md</code></h2>
+      <div>
+        <label for="sourceUrl">Bron-URL van <code>card.md</code></label>
+        <input id="sourceUrl" type="url" value="https://linkedon-sigma.vercel.app/card.md" autocomplete="off">
+      </div>
       <div class="btn-row">
-        <button id="btnFetch" type="button">Laad URL</button>
-        <label class="file-label" for="fileInput">Open lokaal .md bestand</label>
-        <input id="fileInput" class="sr-only" type="file" accept=".md,.txt,.ttl">
-        <button id="btnSpeak" type="button" class="secondary">Voorlezen (Spraak)</button>
+        <button id="btnFetchCard" type="button">Laad card.md</button>
+        <label class="file-label" for="fileCardInput">Open lokaal .md bestand</label>
+        <input id="fileCardInput" class="sr-only" type="file" accept=".md,.txt">
+        <button id="btnSpeak" type="button" class="secondary">Voorlezen</button>
         <button id="btnStop" type="button" class="secondary">Stop spraak</button>
       </div>
-
-      <div id="statusBox" class="status" role="status" aria-live="polite">
-        Klaar om te laden...
-      </div>
+      <div id="statusCard" class="status" role="status" aria-live="polite">Klaar om card.md te laden...</div>
     </section>
 
     <article id="readerOutput" aria-label="Inhoud van card.md">
       <p>De inhoud van <code>card.md</code> verschijnt hier.</p>
     </article>
 
+    <!-- 2. Pixelfed Fotoalbums -->
+    <section class="panel" aria-label="Pixelfed fotoalbums">
+      <h2>2. Pixelfed Fotoalbums</h2>
+      <div class="grid-2">
+        <div>
+          <label for="pfInstance">Pixelfed-instantie</label>
+          <input id="pfInstance" type="url" value="https://pixelfed.social" autocomplete="off">
+        </div>
+        <div>
+          <label for="pfUser">Gebruikersnaam (zonder @)</label>
+          <input id="pfUser" type="text" value="vanvrijberghe" autocomplete="off">
+        </div>
+      </div>
+
+      <details>
+        <summary>Optioneel: API-token (alleen in RAM) of lokale Pixelfed-export</summary>
+        <p>Voor privé-albums of als de instantie CORS/API beperkt, kun je een tijdelijk Bearer-token invullen of een lokaal geëxporteerd Pixelfed <code>outbox.json</code> / <code>.atom</code>-bestand laden.</p>
+        <div style="margin-bottom:0.75rem;">
+          <label for="pfToken">Persoonlijk API-token (optioneel, wordt niet opgeslagen)</label>
+          <input id="pfToken" type="password" placeholder="Alleen nodig voor afgeschermde albums" autocomplete="off">
+        </div>
+        <div class="btn-row">
+          <label class="file-label" for="filePfInput">Laad lokale Pixelfed JSON / Atom export</label>
+          <input id="filePfInput" class="sr-only" type="file" accept=".json,.atom,.xml">
+        </div>
+      </details>
+
+      <div class="btn-row">
+        <button id="btnFetchPf" type="button">Laad Pixelfed &amp; alle albums</button>
+      </div>
+
+      <div id="statusPf" class="status" role="status" aria-live="polite">
+        Klaar om Pixelfed-albums op te halen...
+      </div>
+
+      <nav id="albumTabs" class="album-tabs" aria-label="Kies een fotoalbum"></nav>
+      <p id="albumMeta" class="album-meta"></p>
+      <div id="photoGrid" class="photo-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- 3. Solid Export -->
     <details open>
-      <summary>Solid <code>card.ttl</code> (RDF/Turtle voor je POD)</summary>
+      <summary>Solid <code>card.ttl</code> &amp; <code>.acl</code> (inclusief Pixelfed-albums)</summary>
       <div class="btn-row" style="margin-top:0.75rem;">
         <button id="btnDownloadTtl" type="button" class="secondary">Download card.ttl</button>
         <button id="btnDownloadAcl" type="button" class="secondary">Download card.md.acl</button>
@@ -213,30 +354,63 @@
     </details>
 
     <details>
-      <summary>Handmatige invoer / CORS-fallback</summary>
-      <p>Blokkeert de server CORS? Plak de ruwe inhoud van <code>card.md</code> hieronder en klik op verwerken.</p>
+      <summary>Handmatige invoer / CORS-fallback voor card.md</summary>
       <label for="manualMd" class="sr-only">Plak Markdown</label>
-      <textarea id="manualMd" rows="8" placeholder="# Titel&#10;&#10;Plak hier de inhoud van card.md..."></textarea>
+      <textarea id="manualMd" rows="6" placeholder="# Titel&#10;&#10;Plak hier de ruwe inhoud van card.md..."></textarea>
       <div class="btn-row" style="margin-top:0.6rem;">
         <button id="btnParseManual" type="button">Verwerk geplakte tekst</button>
       </div>
     </details>
   </main>
 
+  <!-- Toegankelijke lichtbak -->
+  <dialog id="lightbox" aria-labelledby="lbTitle">
+    <h3 id="lbTitle" style="margin-top:0;">Foto</h3>
+    <img id="lbImg" class="dialog-img" alt="">
+    <p id="lbCaption"></p>
+    <p id="lbMeta" class="photo-date"></p>
+    <div class="btn-row">
+      <a id="lbLink" href="#" target="_blank" rel="noopener noreferrer">Open op Pixelfed</a>
+      <button id="btnCloseLb" type="button" class="secondary">Sluiten (Esc)</button>
+    </div>
+  </dialog>
+
   <script>
     (function () {
       const sourceInput = document.getElementById("sourceUrl");
-      const statusBox = document.getElementById("statusBox");
+      const statusCard = document.getElementById("statusCard");
       const readerOutput = document.getElementById("readerOutput");
       const ttlOutput = document.getElementById("ttlOutput");
       const manualMd = document.getElementById("manualMd");
 
-      let currentMarkdown = "";
-      let currentTtl = "";
-      let currentAcl = "";
+      const pfInstanceInput = document.getElementById("pfInstance");
+      const pfUserInput = document.getElementById("pfUser");
+      const pfTokenInput = document.getElementById("pfToken");
+      const statusPf = document.getElementById("statusPf");
+      const albumTabs = document.getElementById("albumTabs");
+      const albumMeta = document.getElementById("albumMeta");
+      const photoGrid = document.getElementById("photoGrid");
 
-      function setStatus(msg) {
-        statusBox.textContent = msg;
+      const lightbox = document.getElementById("lightbox");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbImg = document.getElementById("lbImg");
+      const lbCaption = document.getElementById("lbCaption");
+      const lbMeta = document.getElementById("lbMeta");
+      const lbLink = document.getElementById("lbLink");
+
+      const state = {
+        cardUrl: sourceInput.value.trim(),
+        cardMd: "",
+        cardHash: "",
+        pixelfedProfileUrl: "",
+        albums: [], // [{ id, title, description, url, photos: [{ url, preview, alt, caption, date, postUrl }] }]
+        activeAlbumId: null,
+        ttl: "",
+        acl: ""
+      };
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
       }
 
       async function sha256Hex(text) {
@@ -247,12 +421,13 @@
           .join("");
       }
 
-      function clearNode(node) {
-        while (node.firstChild) {
-          node.removeChild(node.firstChild);
-        }
+      function stripHtmlToText(htmlString) {
+        if (!htmlString) return "";
+        const doc = new DOMParser().parseFromString(htmlString, "text/html");
+        return (doc.body.textContent || "").trim();
       }
 
+      /* ---------- Veilige Markdown Renderer (zero innerHTML) ---------- */
       function appendInline(parent, text) {
         const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
         let lastIndex = 0;
@@ -284,7 +459,6 @@
           }
           lastIndex = tokenRegex.lastIndex;
         }
-
         if (lastIndex < text.length) {
           parent.appendChild(document.createTextNode(text.slice(lastIndex)));
         }
@@ -320,12 +494,10 @@
             }
             continue;
           }
-
           if (inCode) {
             codeBuffer.push(line);
             continue;
           }
-
           if (/^\s*[-*]\s+/.test(line)) {
             if (!listEl) listEl = document.createElement("ul");
             const li = document.createElement("li");
@@ -338,8 +510,7 @@
 
           const hMatch = /^(#{1,3})\s+(.*)$/.exec(line);
           if (hMatch) {
-            const level = hMatch[1].length;
-            const h = document.createElement("h" + Math.min(level + 1, 4));
+            const h = document.createElement("h" + Math.min(hMatch[1].length + 1, 4));
             appendInline(h, hMatch[2]);
             readerOutput.appendChild(h);
           } else if (line.trim().startsWith(">")) {
@@ -357,12 +528,14 @@
         closeList();
       }
 
-      function buildSolidFiles(url, md, hash) {
-        const firstHeading = (md.match(/^#\s+(.+)$/m) || [])[1] || "Solid Card";
-        const safeTitle = firstHeading.replace(/"/g, '\\"');
+      /* ---------- Solid RDF/Turtle & ACL generator ---------- */
+      async function rebuildSolidExport() {
+        const firstHeading = (state.cardMd.match(/^#\s+(.+)$/m) || [])[1] || "Solid Card";
+        const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ");
         const isoDate = new Date().toISOString();
+        const albumManifestHash = await sha256Hex(JSON.stringify(state.albums));
 
-        currentTtl = [
+        const lines = [
           "@prefix solid: [http://www.w3.org/ns/solid/terms#](http://www.w3.org/ns/solid/terms#).",
           "@prefix foaf: [http://xmlns.com/foaf/0.1/](http://xmlns.com/foaf/0.1/).",
           "@prefix dct: [http://purl.org/dc/terms/](http://purl.org/dc/terms/).",
@@ -370,19 +543,45 @@
           "",
           "<>",
           "    a foaf:PersonalProfileDocument ;",
-          `    dct:title "${safeTitle}"@nl ;`,
+          `    dct:title "${esc(firstHeading)}"@nl ;`,
           `    dct:modified "${isoDate}"^^[http://www.w3.org/2001/XMLSchema#dateTime](http://www.w3.org/2001/XMLSchema#dateTime) ;`,
           "    foaf:maker <#me> ;",
           "    foaf:primaryTopic <#me> .",
           "",
           "<#me>",
           "    a schema:Person, foaf:Person ;",
-          `    schema:mainEntityOfPage <${url}> ;`,
-          "    schema:encodingFormat \"text/markdown\" ;",
-          `    dct:identifier "sha256:${hash}" .`
-        ].join("\n");
+          `    schema:mainEntityOfPage <${state.cardUrl}> ;`,
+          '    schema:encodingFormat "text/markdown" ;',
+          `    dct:identifier "sha256:${state.cardHash || "leeg"}" ;`
+        ];
 
-        currentAcl = [
+        if (state.pixelfedProfileUrl) {
+          lines.push(`    schema:sameAs <${state.pixelfedProfileUrl}> ;`);
+        }
+
+        if (state.albums.length > 0) {
+          const refs = state.albums.map((_, idx) => `<#album-${idx + 1}>`).join(", ");
+          lines.push(`    schema:hasPart ${refs} ;`);
+        }
+
+        lines.push(`    dct:description "Pixelfed albums SHA-256: ${albumManifestHash}" .`);
+
+        state.albums.forEach((alb, idx) => {
+          lines.push(
+            "",
+            `<#album-${idx + 1}>`,
+            "    a schema:ImageGallery ;",
+            `    dct:title "${esc(alb.title)}"@nl ;`,
+            `    schema:numberOfItems ${alb.photos.length} ;`
+          );
+          if (alb.url) {
+            lines.push(`    schema:url <${alb.url}> ;`);
+          }
+          lines.push(`    dct:description "${esc(alb.description || "Pixelfed fotoalbum")}" .`);
+        });
+
+        state.ttl = lines.join("\n");
+        state.acl = [
           "@prefix acl: [http://www.w3.org/ns/auth/acl#](http://www.w3.org/ns/auth/acl#).",
           "@prefix foaf: [http://xmlns.com/foaf/0.1/](http://xmlns.com/foaf/0.1/).",
           "",
@@ -399,31 +598,364 @@
           "    acl:mode acl:Read, acl:Write, acl:Control ."
         ].join("\n");
 
-        ttlOutput.textContent = currentTtl;
+        ttlOutput.textContent = state.ttl;
       }
 
+      /* ---------- Card.md ophalen ---------- */
       async function processMarkdown(md, sourceLabel) {
-        currentMarkdown = md;
+        state.cardMd = md;
+        state.cardUrl = sourceLabel;
+        state.cardHash = await sha256Hex(md);
         renderMarkdownSafe(md);
-        const hash = await sha256Hex(md);
-        buildSolidFiles(sourceLabel, md, hash);
-        setStatus(`Geladen: ${sourceLabel} | SHA-256: ${hash}`);
+        await rebuildSolidExport();
+        statusCard.textContent = `Geladen: ${sourceLabel} | SHA-256: ${state.cardHash}`;
       }
 
-      async function loadFromUrl() {
+      async function loadCardFromUrl() {
         const url = sourceInput.value.trim();
         if (!url) return;
-        setStatus(`Ophalen van ${url}...`);
+        statusCard.textContent = `Ophalen van ${url}...`;
         try {
           const res = await fetch(url, { mode: "cors", cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const text = await res.text();
           await processMarkdown(text, url);
         } catch (err) {
-          setStatus(`Kon URL niet direct laden (${err.message}). Gebruik lokaal bestand of plak de tekst bij 'Handmatige invoer'.`);
+          statusCard.textContent = `Kon card.md niet direct laden (${err.message}). Gebruik lokaal bestand of handmatige invoer.`;
         }
       }
 
+      /* ---------- Pixelfed API + Albums ophalen ---------- */
+      async function fetchJsonSafe(url, token) {
+        const headers = { "Accept": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        const res = await fetch(url, { mode: "cors", headers, cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+
+      function normalizeStatusesToPhotos(statuses) {
+        const photos = [];
+        for (const st of statuses || []) {
+          const caption = stripHtmlToText(st.content || st.content_text || "");
+          const date = st.created_at ? st.created_at.slice(0, 10) : "";
+          const postUrl = st.url || "";
+          const attachments = st.media_attachments || [];
+          for (const m of attachments) {
+            if (m.type && m.type !== "image" && m.type !== "unknown") continue;
+            photos.push({
+              url: m.url || m.remote_url || m.preview_url,
+              preview: m.preview_url || m.url || m.remote_url,
+              alt: m.description || caption || "Pixelfed foto",
+              caption,
+              date,
+              postUrl
+            });
+          }
+        }
+        return photos;
+      }
+
+      async function fetchPixelfedCollections(baseUrl, accountId, token) {
+        const endpoints = [
+          `${baseUrl}/api/v1.1/collections/accounts/${accountId}`,
+          `${baseUrl}/api/pixelfed/v1/collections/accounts/${accountId}`,
+          `${baseUrl}/api/local/profile/collections/${accountId}`
+        ];
+
+        for (const ep of endpoints) {
+          try {
+            const raw = await fetchJsonSafe(ep, token);
+            const list = Array.isArray(raw) ? raw : (raw.data || raw.collections || []);
+            if (!Array.isArray(list)) continue;
+
+            const albums = [];
+            for (const col of list) {
+              let items = col.posts || col.items || [];
+              if (items.length === 0 && col.id) {
+                for (const itemEp of [
+                  `${baseUrl}/api/v1.1/collections/items/${col.id}`,
+                  `${baseUrl}/api/pixelfed/v1/collections/items/${col.id}`
+                ]) {
+                  try {
+                    const itemData = await fetchJsonSafe(itemEp, token);
+                    items = Array.isArray(itemData) ? itemData : (itemData.posts || itemData.data || []);
+                    if (items.length > 0) break;
+                  } catch (_) { /* volgende endpoint */ }
+                }
+              }
+              albums.push({
+                id: `col-${col.id}`,
+                title: col.title || `Album #${col.id}`,
+                description: stripHtmlToText(col.description || ""),
+                url: col.url || `${baseUrl}/i/web/collection/${col.id}`,
+                photos: normalizeStatusesToPhotos(items)
+              });
+            }
+            return albums;
+          } catch (_) { /* probeer volgende versie-endpoint */ }
+        }
+        return [];
+      }
+
+      async function fetchAllPixelfedStatuses(baseUrl, accountId, token) {
+        const all = [];
+        let maxId = null;
+        for (let page = 0; page < 5; page++) {
+          const q = new URLSearchParams({ only_media: "true", limit: "40" });
+          if (maxId) q.set("max_id", maxId);
+          const batch = await fetchJsonSafe(`${baseUrl}/api/v1/accounts/${accountId}/statuses?${q}`, token);
+          if (!Array.isArray(batch) || batch.length === 0) break;
+          all.push(...batch);
+          maxId = batch[batch.length - 1].id;
+          if (batch.length < 40) break;
+        }
+        return all;
+      }
+
+      function parseAtomToAlbum(xmlText, baseUrl, username) {
+        const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+        const entries = Array.from(doc.querySelectorAll("entry"));
+        const photos = [];
+        for (const entry of entries) {
+          const title = (entry.querySelector("title")?.textContent || "").trim();
+          const published = (entry.querySelector("published, updated")?.textContent || "").slice(0, 10);
+          const link = entry.querySelector("link[rel='alternate']")?.getAttribute("href") || "";
+          const enclosures = Array.from(entry.querySelectorAll("link[rel='enclosure']"));
+          for (const enc of enclosures) {
+            const href = enc.getAttribute("href");
+            if (href) {
+              photos.push({
+                url: href,
+                preview: href,
+                alt: title || "Pixelfed foto",
+                caption: title,
+                date: published,
+                postUrl: link
+              });
+            }
+          }
+        }
+        return [{
+          id: "atom-all",
+          title: `Alle foto's (${username} Atom)`,
+          description: "Geladen via de publieke Pixelfed Atom-feed.",
+          url: `${baseUrl}/${username}`,
+          photos
+        }];
+      }
+
+      function renderAlbumsUI() {
+        clearNode(albumTabs);
+        clearNode(photoGrid);
+        albumMeta.textContent = "";
+
+        if (state.albums.length === 0) {
+          albumMeta.textContent = "Geen fotoalbums gevonden.";
+          return;
+        }
+
+        if (!state.activeAlbumId || !state.albums.some(a => a.id === state.activeAlbumId)) {
+          state.activeAlbumId = state.albums[0].id;
+        }
+
+        state.albums.forEach((alb) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "secondary tab-btn";
+          btn.textContent = `${alb.title} (${alb.photos.length})`;
+          btn.setAttribute("aria-pressed", String(alb.id === state.activeAlbumId));
+          btn.addEventListener("click", () => {
+            state.activeAlbumId = alb.id;
+            renderAlbumsUI();
+          });
+          albumTabs.appendChild(btn);
+        });
+
+        const active = state.albums.find(a => a.id === state.activeAlbumId);
+        if (!active) return;
+
+        albumMeta.textContent = active.description
+          ? `${active.title} — ${active.description} (${active.photos.length} foto's)`
+          : `${active.title} (${active.photos.length} foto's)`;
+
+        if (active.photos.length === 0) {
+          const p = document.createElement("p");
+          p.textContent = "Dit album bevat geen publieke afbeeldingen (of vereist een API-token).";
+          photoGrid.appendChild(p);
+          return;
+        }
+
+        active.photos.forEach((photo, idx) => {
+          const fig = document.createElement("figure");
+          fig.className = "photo-card";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "photo-trigger";
+          btn.setAttribute("aria-label", `Vergroot foto ${idx + 1}: ${photo.alt.slice(0, 80)}`);
+
+          const img = document.createElement("img");
+          img.src = photo.preview;
+          img.alt = photo.alt;
+          img.loading = "lazy";
+          btn.appendChild(img);
+
+          btn.addEventListener("click", () => {
+            lbTitle.textContent = active.title;
+            lbImg.src = photo.url;
+            lbImg.alt = photo.alt;
+            lbCaption.textContent = photo.caption || photo.alt;
+            lbMeta.textContent = photo.date ? `Datum: ${photo.date}` : "";
+            lbLink.href = photo.postUrl || state.pixelfedProfileUrl || "#";
+            lightbox.showModal();
+          });
+
+          const cap = document.createElement("figcaption");
+          const textDiv = document.createElement("div");
+          textDiv.textContent = photo.caption
+            ? (photo.caption.length > 110 ? photo.caption.slice(0, 107) + "..." : photo.caption)
+            : photo.alt;
+          cap.appendChild(textDiv);
+
+          if (photo.date) {
+            const dateDiv = document.createElement("div");
+            dateDiv.className = "photo-date";
+            dateDiv.textContent = photo.date;
+            cap.appendChild(dateDiv);
+          }
+
+          fig.appendChild(btn);
+          fig.appendChild(cap);
+          photoGrid.appendChild(fig);
+        });
+      }
+
+      async function loadPixelfed() {
+        const baseUrl = pfInstanceInput.value.trim().replace(/\/+$/, "");
+        const username = pfUserInput.value.trim().replace(/^@/, "");
+        const token = pfTokenInput.value.trim();
+
+        if (!baseUrl || !username) return;
+        state.pixelfedProfileUrl = `${baseUrl}/${username}`;
+        statusPf.textContent = `Ophalen van Pixelfed-profiel en albums voor ${username} op ${baseUrl}...`;
+
+        try {
+          const account = await fetchJsonSafe(`${baseUrl}/api/v1/accounts/lookup?acct=${encodeURIComponent(username)}`, token);
+          state.pixelfedProfileUrl = account.url || state.pixelfedProfileUrl;
+
+          const [collections, statuses] = await Promise.all([
+            fetchPixelfedCollections(baseUrl, account.id, token),
+            fetchAllPixelfedStatuses(baseUrl, account.id, token)
+          ]);
+
+          const albums = [];
+
+          // 1. Alle officiële Pixelfed-albums (Collections)
+          for (const col of collections) {
+            albums.push(col);
+          }
+
+          // 2. Overzichtsalbum met alle publieke foto's
+          const allPhotos = normalizeStatusesToPhotos(statuses);
+          albums.unshift({
+            id: "all-media",
+            title: "Alle foto's",
+            description: `Alle publieke mediaposts van @${account.username}`,
+            url: state.pixelfedProfileUrl,
+            photos: allPhotos
+          });
+
+          // 3. Automatische tag-albums (als er geen of weinig Collections zijn)
+          const byTag = new Map();
+          for (const st of statuses) {
+            const tags = (st.tags || []).map(t => t.name).filter(Boolean);
+            if (tags.length === 0) continue;
+            const stPhotos = normalizeStatusesToPhotos([st]);
+            for (const tag of tags) {
+              if (!byTag.has(tag)) byTag.set(tag, []);
+              byTag.get(tag).push(...stPhotos);
+            }
+          }
+          for (const [tag, photos] of byTag.entries()) {
+            if (photos.length >= 2) {
+              albums.push({
+                id: `tag-${tag}`,
+                title: `#${tag}`,
+                description: `Automatisch album op hashtag #${tag}`,
+                url: `${baseUrl}/discover/tags/${encodeURIComponent(tag)}`,
+                photos
+              });
+            }
+          }
+
+          state.albums = albums;
+          state.activeAlbumId = albums[0]?.id || null;
+          renderAlbumsUI();
+          await rebuildSolidExport();
+          statusPf.textContent = `Geladen: @${account.username} | ${collections.length} Pixelfed-album(s), ${allPhotos.length} foto's in totaal.`;
+        } catch (apiErr) {
+          // Fallback naar publieke Atom-feed
+          try {
+            const atomRes = await fetch(`${baseUrl}/users/${encodeURIComponent(username)}.atom`, { mode: "cors" });
+            if (!atomRes.ok) throw new Error(`HTTP ${atomRes.status}`);
+            const xml = await atomRes.text();
+            state.albums = parseAtomToAlbum(xml, baseUrl, username);
+            state.activeAlbumId = state.albums[0].id;
+            renderAlbumsUI();
+            await rebuildSolidExport();
+            statusPf.textContent = `Geladen via Atom-feed (${state.albums[0].photos.length} foto's). API-melding: ${apiErr.message}`;
+          } catch (atomErr) {
+            statusPf.textContent = `Kon Pixelfed niet direct laden (${apiErr.message}). Gebruik een API-token of laad een lokale Pixelfed JSON/Atom export.`;
+          }
+        }
+      }
+
+      /* ---------- Lokale Pixelfed JSON / Atom import ---------- */
+      function parseLocalPixelfedJson(data, filename) {
+        const albums = [];
+        // ActivityPub outbox.json (OrderedCollection)
+        if (Array.isArray(data.orderedItems)) {
+          const photos = [];
+          for (const item of data.orderedItems) {
+            const obj = item.object || item;
+            const atts = Array.isArray(obj.attachment) ? obj.attachment : [];
+            const caption = stripHtmlToText(obj.content || obj.summary || "");
+            const date = (obj.published || "").slice(0, 10);
+            for (const a of atts) {
+              if (a.url) {
+                photos.push({
+                  url: a.url,
+                  preview: a.url,
+                  alt: a.name || caption || "Pixelfed foto",
+                  caption,
+                  date,
+                  postUrl: obj.url || obj.id || ""
+                });
+              }
+            }
+          }
+          albums.push({
+            id: "local-outbox",
+            title: `Export (${filename})`,
+            description: "Lokaal geladen ActivityPub outbox.json",
+            url: state.pixelfedProfileUrl,
+            photos
+          });
+        } else if (Array.isArray(data)) {
+          // Mastodon/Pixelfed statuses JSON array
+          albums.push({
+            id: "local-statuses",
+            title: `Export (${filename})`,
+            description: "Lokaal geladen Pixelfed statuses JSON",
+            url: state.pixelfedProfileUrl,
+            photos: normalizeStatusesToPhotos(data)
+          });
+        }
+        return albums;
+      }
+
+      /* ---------- Event listeners ---------- */
       function downloadText(filename, content, mime) {
         const blob = new Blob([content], { type: mime });
         const a = document.createElement("a");
@@ -433,13 +965,33 @@
         URL.revokeObjectURL(a.href);
       }
 
-      document.getElementById("btnFetch").addEventListener("click", loadFromUrl);
+      document.getElementById("btnFetchCard").addEventListener("click", loadCardFromUrl);
+      document.getElementById("btnFetchPf").addEventListener("click", loadPixelfed);
+      document.getElementById("btnCloseLb").addEventListener("click", () => lightbox.close());
 
-      document.getElementById("fileInput").addEventListener("change", async (e) => {
+      document.getElementById("fileCardInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        await processMarkdown(await file.text(), file.name);
+      });
+
+      document.getElementById("filePfInput").addEventListener("change", async (e) => {
         const file = e.target.files[0];
         if (!file) return;
         const text = await file.text();
-        await processMarkdown(text, file.name);
+        try {
+          if (file.name.endsWith(".json")) {
+            state.albums = parseLocalPixelfedJson(JSON.parse(text), file.name);
+          } else {
+            state.albums = parseAtomToAlbum(text, pfInstanceInput.value.trim(), pfUserInput.value.trim());
+          }
+          state.activeAlbumId = state.albums[0]?.id || null;
+          renderAlbumsUI();
+          await rebuildSolidExport();
+          statusPf.textContent = `Lokaal bestand geladen: ${file.name} (${state.albums.length} album(s)).`;
+        } catch (err) {
+          statusPf.textContent = `Fout bij lezen van ${file.name}: ${err.message}`;
+        }
       });
 
       document.getElementById("btnParseManual").addEventListener("click", () => {
@@ -449,11 +1001,11 @@
       });
 
       document.getElementById("btnDownloadTtl").addEventListener("click", () => {
-        if (currentTtl) downloadText("card.ttl", currentTtl, "text/turtle");
+        if (state.ttl) downloadText("card.ttl", state.ttl, "text/turtle");
       });
 
       document.getElementById("btnDownloadAcl").addEventListener("click", () => {
-        if (currentAcl) downloadText("card.md.acl", currentAcl, "text/turtle");
+        if (state.acl) downloadText("card.md.acl", state.acl, "text/turtle");
       });
 
       document.getElementById("btnSpeak").addEventListener("click", () => {
@@ -468,7 +1020,9 @@
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       });
 
-      loadFromUrl();
+      // Start automatisch
+      loadCardFromUrl();
+      loadPixelfed();
     })();
   </script>
 </body>
