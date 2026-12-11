@@ -1,0 +1,30 @@
+---
+webid: "https://jouw-pod.voorbeeld/profile/card.ttl#me"
+type: "foaf:Person"
+oidcIssuer: "https://jouw-pod.voorbeeld/"
+storage: "https://jouw-pod.voorbeeld/"
+sameAs:
+  - "https://pixelfed.social/jouw-account"
+  - "https://mastodon.nl/@jouw-account"
+reference: "https://www.linkedin.com/help/linkedin/answer/a1342692"
+verificationMethod: "W3C WebID-OIDC / SHA-256"
+---
+
+# Soevereine Solid Identiteit (`#me`)
+
+## 1. Kernidentiteit (WebID)
+* **Naam / Pseudoniem:** [Jouw publieke naam of alias]
+* **WebID:** `https://jouw-pod.voorbeeld/profile/card.ttl#me`
+* **POD-opslag:** `https://jouw-pod.voorbeeld/`
+* **Toegangsbeleid:** Alleen publieke profielgegevens (`acl:Read` voor `foaf:Agent`); alle overige gegevens blijven privé onder eigen beheer.
+
+## 2. Verificatie & Dataminimalisatie
+* **Eigen beheer:** Identiteitsverificatie verloopt via **Solid-OIDC** en cryptografische integriteit (`SHA-256`), zonder overdracht van overheids-ID's aan centrale platformen.
+* **Gekoppelde profielen (`rel="me"` / `schema:sameAs`):**
+  * Pixelfed: `https://pixelfed.social/jouw-account`
+  * Fediverse: `https://mastodon.nl/@jouw-account`
+* **Externe referentie:** `https://www.linkedin.com/help/linkedin/answer/a1342692`
+
+## 3. Publieke sleutel / Integriteit
+* **Hash-controle:** Verifieer dit document lokaal via Web Crypto API (`SHA-256`) in de Solid Reader.
+* **Laatste update:** 2026-12-11
