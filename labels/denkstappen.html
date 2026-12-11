@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';"
+  />
+  <title>Datasouvereine Solid Card — W3C WebID &amp; POD</title>
+  <style>
+    /* ==========================================================================
+       WCAG 2.2 AAA DESIGN TOKENS — ZERO-CLOUD & HOOG CONTRAST
+       Achtergrond: Krijtwit (#FAF9F6) | Tekst: Diepzwart (#111111)
+       Primair accent: Meekraprood (#A31C1C) — contrast > 7.5:1 op krijtwit/wit
+       ========================================================================== */
+    :root {
+      --bg-page: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2EFE9;
+      --text-main: #111111;
+      --text-secondary: #2B2B2B;
+      --accent: #A31C1C;
+      --accent-dark: #7A1212;
+      --border-strong: #111111;
+      --border-soft: #595959;
+      --code-bg: #141414;
+      --code-fg: #FAF9F6;
+      --badge-bg: #EBF5EE;
+      --badge-fg: #0D4F24;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 19px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Strikte WCAG 2.2 AAA focus-indicator */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+      border-radius: var(--radius);
+    }
+
+    /* ==========================================================================
+       HEADER & HOOFDLAYOUT
+       ========================================================================== */
+    .site-header {
+      background-color: var(--bg-surface);
+      border-bottom: 3px solid var(--border-strong);
+      padding: 1.25rem 1rem;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .zero-cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--badge-bg);
+      color: var(--badge-fg);
+      border: 2px solid var(--badge-fg);
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 1.75rem 0 3rem 0;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 960px) {
+      .layout-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+
+    .panel-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+
+    /* ==========================================================================
+       1. VISUELE DATASOUVEREINE SOLID CARD
+       ========================================================================== */
+    .solid-card {
+      background-color: var(--bg-surface);
+      border: 3px solid var(--border-strong);
+      border-top: 10px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 6px 0 var(--border-strong);
+      margin-bottom: 1.75rem;
+    }
+
+    .solid-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--bg-subtle);
+      margin-bottom: 1.1rem;
+    }
+
+    .solid-identity {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .card-role {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .card-meta-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-meta-row {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-left: 5px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+    }
+
+    .card-meta-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 0.15rem;
+    }
+
+    .card-meta-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .hash-panel {
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+
+    .hash-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    .hash-code {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      word-break: break-all;
+    }
+
+    /* ==========================================================================
+       2. INTERACTIEVE PROFIEL-EDITOR
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+    }
+
+    .field-group input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.65rem 0.8rem;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      min-height: 48px;
+    }
+
+    .field-group input:focus {
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       3. WEB ACCESS CONTROL (WAC / .acl) RECHTENMATRIX
+       ========================================================================== */
+    .acl-table-wrap {
+      overflow-x: auto;
+    }
+
+    .acl-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .acl-table th,
+    .acl-table td {
+      border: 2px solid var(--border-strong);
+      padding: 0.65rem 0.6rem;
+      text-align: center;
+    }
+
+    .acl-table th:first-child,
+    .acl-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .acl-table thead th {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .acl-checkbox {
+      width: 26px;
+      height: 26px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    /* ==========================================================================
+       4. LIVE EXPORT-TABBLADEN & KNOPPEN
+       ========================================================================== */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.6rem 1rem;
+      min-height: 48px;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent-dark);
+      color: #FFFFFF;
+    }
+
+    .code-output {
+      background-color: var(--code-bg);
+      color: var(--code-fg);
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 380px;
+      margin-bottom: 1rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.65rem 1.15rem;
+      min-height: 48px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border: 2px solid var(--accent-dark);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .live-status {
+      margin-top: 0.75rem;
+      min-height: 1.65rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .site-footer {
+      border-top: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      padding: 1.25rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <a href="#hoofdinhoud" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <!-- ========================================================================
+       HEADER
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="brand-title">Datasouvereine Solid Card</h1>
+        <p class="brand-subtitle">W3C Solid WebID &amp; POD Profielkaart · 100% RAM-only · Offline-First</p>
+      </div>
+      <div class="zero-cloud-pill" role="status">
+        <span aria-hidden="true">●</span>
+        <span>Zero-Cloud · Lokaal Geverifieerd</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HOOFDINHOUD
+       ======================================================================== -->
+  <main id="hoofdinhoud" class="container">
+    <!-- 1. VISUELE DATASOUVEREINE SOLID CARD -->
+    <section aria-labelledby="kaartTitel">
+      <article class="solid-card">
+        <div class="solid-card-head">
+          <div class="solid-identity">
+            <!-- Inline SVG Solid-embleem (geïnspireerd op W3C Solid zeshoek-knooppunt) -->
+            <svg width="68" height="68" viewBox="0 0 80 80" role="img" aria-label="W3C Solid Datasouvereiniteit Embleem">
+              <polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="#A31C1C" stroke="#111111" stroke-width="3" />
+              <polygon points="40,16 61,28 61,52 40,64 19,52 19,28" fill="#FAF9F6" stroke="#111111" stroke-width="2.5" />
+              <circle cx="40" cy="40" r="9" fill="#A31C1C" />
+              <line x1="40" y1="16" x2="40" y2="31" stroke="#111111" stroke-width="2.5" />
+              <line x1="61" y1="52" x2="48" y2="44.5" stroke="#111111" stroke-width="2.5" />
+              <line x1="19" y1="52" x2="32" y2="44.5" stroke="#111111" stroke-width="2.5" />
+            </svg>
+            <div>
+              <h2 id="kaartTitel" class="card-name"></h2>
+              <p id="cardRoleDisplay" class="card-role"></p>
+            </div>
+          </div>
+          <span class="zero-cloud-pill">Zero-Cloud · Lokaal Geverifieerd</span>
+        </div>
+
+        <div class="card-meta-list">
+          <div class="card-meta-row">
+            <span class="card-meta-label">WebID URI</span>
+            <span id="cardWebIdDisplay" class="card-meta-value"></span>
+          </div>
+          <div class="card-meta-row">
+            <span class="card-meta-label">POD Storage URI (pim:storage)</span>
+            <span id="cardStorageDisplay" class="card-meta-value"></span>
+          </div>
+          <div class="card-meta-row">
+            <span class="card-meta-label">OIDC Issuer (solid:oidcIssuer)</span>
+            <span id="cardIssuerDisplay" class="card-meta-value"></span>
+          </div>
+          <div class="card-meta-row">
+            <span class="card-meta-label">LDP Inbox (ldp:inbox)</span>
+            <span id="cardInboxDisplay" class="card-meta-value"></span>
+          </div>
+          <div class="card-meta-row">
+            <span class="card-meta-label">Publieke Sleutel / Fingerprint</span>
+            <span id="cardKeyDisplay" class="card-meta-value"></span>
+          </div>
+        </div>
+
+        <!-- Live Web Crypto SHA-256 Integriteitshash -->
+        <div class="hash-panel" aria-live="polite">
+          <div class="hash-title">Live SHA-256 Integriteitshash van card.ttl (Web Crypto API)</div>
+          <code id="sha256Output" class="hash-code">Berekenen...</code>
+        </div>
+      </article>
+    </section>
+
+    <div class="layout-grid">
+      <!-- LINKERKOLOM: PROFIEL-EDITOR & WAC RECHTENMATRIX -->
+      <div>
+        <!-- 2. INTERACTIEVE PROFIEL-EDITOR -->
+        <section class="panel" aria-labelledby="editorTitel" style="margin-bottom: 1.75rem;">
+          <h2 id="editorTitel" class="panel-title">Profiel-editor (100% Lokaal in RAM)</h2>
+          <form id="profileForm" class="form-grid" novalidate>
+            <div class="field-group">
+              <label for="inputName">Naam (foaf:name / vcard:fn)</label>
+              <input id="inputName" name="name" type="text" autocomplete="off" />
+            </div>
+
+            <div class="field-group">
+              <label for="inputRole">Rol / Omschrijving (vcard:role)</label>
+              <input id="inputRole" name="role" type="text" autocomplete="off" />
+            </div>
+
+            <div class="field-group">
+              <label for="inputWebId">WebID URI</label>
+              <input id="inputWebId" name="webId" type="url" autocomplete="off" />
+            </div>
+
+            <div class="field-group">
+              <label for="inputStorage">POD Storage URI</label>
+              <input id="inputStorage" name="storage" type="url" autocomplete="off" />
+            </div>
+
+            <div class="field-group">
+              <label for="inputIssuer">OIDC Issuer URI</label>
+              <input id="inputIssuer" name="issuer" type="url" autocomplete="off" />
+            </div>
+
+            <div class="field-group">
+              <label for="inputInbox">LDP Inbox URI</label>
+              <input id="inputInbox" name="inbox" type="url" autocomplete="off" />
+            </div>
+
+            <div class="field-group">
+              <label for="inputKey">Publieke Sleutel / Fingerprint</label>
+              <input id="inputKey" name="keyFingerprint" type="text" autocomplete="off" />
+            </div>
+          </form>
+        </section>
+
+        <!-- 3. WEB ACCESS CONTROL (WAC / .acl) RECHTENMATRIX -->
+        <section class="panel" aria-labelledby="aclTitel">
+          <h2 id="aclTitel" class="panel-title">Web Access Control (WAC / .acl) Rechtenmatrix</h2>
+          <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-secondary);">
+            Stel per doelgroep in welke W3C WAC-rechten worden vastgelegd in <code>card.ttl.acl</code>.
+          </p>
+          <div class="acl-table-wrap">
+            <table class="acl-table">
+              <thead>
+                <tr>
+                  <th scope="col">Doelgroep</th>
+                  <th scope="col">Read</th>
+                  <th scope="col">Write</th>
+                  <th scope="col">Append</th>
+                  <th scope="col">Control</th>
+                </tr>
+              </thead>
+              <tbody id="aclTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- RECHTERKOLOM: LIVE EXPORT-TABBLADEN -->
+      <section class="panel" aria-labelledby="exportTitel">
+        <h2 id="exportTitel" class="panel-title">Live W3C Solid Exports</h2>
+
+        <div class="tab-bar" role="tablist" aria-label="Exportformaten">
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            id="tab-card-ttl"
+            aria-selected="true"
+            aria-controls="exportCodePanel"
+            data-format="cardTtl"
+          >
+            card.ttl
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            id="tab-card-acl"
+            aria-selected="false"
+            aria-controls="exportCodePanel"
+            data-format="cardAcl"
+          >
+            card.ttl.acl
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            id="tab-card-jsonld"
+            aria-selected="false"
+            aria-controls="exportCodePanel"
+            data-format="cardJsonLd"
+          >
+            card.jsonld
+          </button>
+        </div>
+
+        <pre id="exportCodePanel" class="code-output" tabindex="0" role="tabpanel" aria-labelledby="tab-card-ttl"></pre>
+
+        <div class="action-row">
+          <button type="button" id="copyBtn" class="btn-primary">Kopieer naar klembord</button>
+          <button type="button" id="downloadBtn" class="btn-secondary">Download bestand</button>
+        </div>
+
+        <div id="liveAnnouncement" class="live-status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Datasouvereine Solid Card · Volledig offline-first in RAM · Geen cookies, geen trackers, geen externe netwerkverzoeken.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         INITIËLE STATE (100% RAM-ONLY)
+         ======================================================================== */
+      const profileState = {
+        name: "Sanne van den Berg",
+        role: "Datasouvereine WebID-houder · Open Standaarden",
+        webId: "https://pod.voorbeeld.nl/profile/card#me",
+        storage: "https://pod.voorbeeld.nl/",
+        issuer: "https://id.voorbeeld.nl/",
+        inbox: "https://pod.voorbeeld.nl/inbox/",
+        keyFingerprint: "SHA256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      };
+
+      const aclGroups = [
+        {
+          id: "owner",
+          label: "Eigenaar (#me)",
+          modes: { Read: true, Write: true, Append: true, Control: true }
+        },
+        {
+          id: "trusted",
+          label: "Vertrouwde Kring",
+          modes: { Read: true, Write: false, Append: true, Control: false }
+        },
+        {
+          id: "public",
+          label: "Publiek (foaf:Agent)",
+          modes: { Read: true, Write: false, Append: false, Control: false }
+        }
+      ];
+
+      const ACL_MODES = ["Read", "Write", "Append", "Control"];
+      let activeFormat = "cardTtl";
+
+      /* ========================================================================
+         DOM-REFERENTIES
+         ======================================================================== */
+      const el = {
+        kaartTitel: document.getElementById("kaartTitel"),
+        cardRoleDisplay: document.getElementById("cardRoleDisplay"),
+        cardWebIdDisplay: document.getElementById("cardWebIdDisplay"),
+        cardStorageDisplay: document.getElementById("cardStorageDisplay"),
+        cardIssuerDisplay: document.getElementById("cardIssuerDisplay"),
+        cardInboxDisplay: document.getElementById("cardInboxDisplay"),
+        cardKeyDisplay: document.getElementById("cardKeyDisplay"),
+        sha256Output: document.getElementById("sha256Output"),
+        inputName: document.getElementById("inputName"),
+        inputRole: document.getElementById("inputRole"),
+        inputWebId: document.getElementById("inputWebId"),
+        inputStorage: document.getElementById("inputStorage"),
+        inputIssuer: document.getElementById("inputIssuer"),
+        inputInbox: document.getElementById("inputInbox"),
+        inputKey: document.getElementById("inputKey"),
+        aclTableBody: document.getElementById("aclTableBody"),
+        exportCodePanel: document.getElementById("exportCodePanel"),
+        copyBtn: document.getElementById("copyBtn"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        liveAnnouncement: document.getElementById("liveAnnouncement"),
+        tabButtons: Array.from(document.querySelectorAll(".tab-btn"))
+      };
+
+      /* ========================================================================
+         HULPFUNCTIES VOOR VEILIGE RDF/TURTLE & URI ESCAPING
+         ======================================================================== */
+      function escapeTurtleLiteral(value) {
+        return String(value)
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"')
+          .replace(/\r?\n/g, " ");
+      }
+
+      function sanitizeUri(value, fallback) {
+        const cleaned = String(value || "").trim().replace(/[<>\\"\s]/g, "");
+        return cleaned.length > 0 ? cleaned : fallback;
+      }
+
+      /* ========================================================================
+         EXPORT-GENERATOREN (card.ttl, card.ttl.acl, card.jsonld)
+         ======================================================================== */
+      function generateCardTtl() {
+        const webId = sanitizeUri(profileState.webId, "https://pod.voorbeeld.nl/profile/card#me");
+        const storage = sanitizeUri(profileState.storage, "https://pod.voorbeeld.nl/");
+        const issuer = sanitizeUri(profileState.issuer, "https://id.voorbeeld.nl/");
+        const inbox = sanitizeUri(profileState.inbox, "https://pod.voorbeeld.nl/inbox/");
+        const name = escapeTurtleLiteral(profileState.name);
+        const role = escapeTurtleLiteral(profileState.role);
+        const keyFp = escapeTurtleLiteral(profileState.keyFingerprint);
+
+        return [
+          "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+          "@prefix solid: <http://www.w3.org/ns/solid/terms#> .",
+          "@prefix pim: <http://www.w3.org/ns/pim/space#> .",
+          "@prefix ldp: <http://www.w3.org/ns/ldp#> .",
+          "@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .",
+          "@prefix dcterms: <http://purl.org/dc/terms/> .",
+          "",
+          "<" + webId + ">",
+          "    a foaf:Person, vcard:Individual ;",
+          '    foaf:name "' + name + '" ;',
+          '    vcard:fn "' + name + '" ;',
+          '    vcard:role "' + role + '" ;',
+          "    pim:storage <" + storage + "> ;",
+          "    solid:oidcIssuer <" + issuer + "> ;",
+          "    ldp:inbox <" + inbox + "> ;",
+          '    dcterms:identifier "' + keyFp + '" .'
+        ].join("\n");
+      }
+
+      function generateCardAcl() {
+        const webId = sanitizeUri(profileState.webId, "https://pod.voorbeeld.nl/profile/card#me");
+        const storage = sanitizeUri(profileState.storage, "https://pod.voorbeeld.nl/");
+        const lines = [
+          "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
+          "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+          ""
+        ];
+
+        aclGroups.forEach(function (group) {
+          const activeModes = ACL_MODES.filter(function (mode) {
+            return Boolean(group.modes[mode]);
+          });
+
+          if (activeModes.length === 0) {
+            return;
+          }
+
+          const modeList = activeModes.map(function (m) {
+            return "acl:" + m;
+          }).join(", ");
+
+          if (group.id === "owner") {
+            lines.push("<#owner>");
+            lines.push("    a acl:Authorization ;");
+            lines.push("    acl:agent <" + webId + "> ;");
+            lines.push("    acl:accessTo <./card.ttl> ;");
+            lines.push("    acl:mode " + modeList + " .");
+            lines.push("");
+          } else if (group.id === "trusted") {
+            lines.push("<#trustedCircle>");
+            lines.push("    a acl:Authorization ;");
+            lines.push("    acl:agentGroup <" + storage + "groups/vertrouwd.ttl#kring> ;");
+            lines.push("    acl:accessTo <./card.ttl> ;");
+            lines.push("    acl:mode " + modeList + " .");
+            lines.push("");
+          } else if (group.id === "public") {
+            lines.push("<#public>");
+            lines.push("    a acl:Authorization ;");
+            lines.push("    acl:agentClass foaf:Agent ;");
+            lines.push("    acl:accessTo <./card.ttl> ;");
+            lines.push("    acl:mode " + modeList + " .");
+            lines.push("");
+          }
+        });
+
+        return lines.join("\n").trim();
+      }
+
+      function generateCardJsonLd() {
+        const webId = sanitizeUri(profileState.webId, "https://pod.voorbeeld.nl/profile/card#me");
+        const storage = sanitizeUri(profileState.storage, "https://pod.voorbeeld.nl/");
+        const issuer = sanitizeUri(profileState.issuer, "https://id.voorbeeld.nl/");
+        const inbox = sanitizeUri(profileState.inbox, "https://pod.voorbeeld.nl/inbox/");
+
+        const doc = {
+          "@context": {
+            foaf: "http://xmlns.com/foaf/0.1/",
+            solid: "http://www.w3.org/ns/solid/terms#",
+            pim: "http://www.w3.org/ns/pim/space#",
+            ldp: "http://www.w3.org/ns/ldp#",
+            vcard: "http://www.w3.org/2006/vcard/ns#",
+            dcterms: "http://purl.org/dc/terms/"
+          },
+          "@id": webId,
+          "@type": ["foaf:Person", "vcard:Individual"],
+          "foaf:name": profileState.name,
+          "vcard:fn": profileState.name,
+          "vcard:role": profileState.role,
+          "pim:storage": { "@id": storage },
+          "solid:oidcIssuer": { "@id": issuer },
+          "ldp:inbox": { "@id": inbox },
+          "dcterms:identifier": profileState.keyFingerprint
+        };
+
+        return JSON.stringify(doc, null, 2);
+      }
+
+      function getActiveExportPayload() {
+        if (activeFormat === "cardAcl") {
+          return { filename: "card.ttl.acl", mime: "text/turtle;charset=utf-8", content: generateCardAcl() };
+        }
+        if (activeFormat === "cardJsonLd") {
+          return { filename: "card.jsonld", mime: "application/ld+json;charset=utf-8", content: generateCardJsonLd() };
+        }
+        return { filename: "card.ttl", mime: "text/turtle;charset=utf-8", content: generateCardTtl() };
+      }
+
+      /* ========================================================================
+         LIVE WEB CRYPTO SHA-256 INTEGRITEITSHASH VAN card.ttl
+         ======================================================================== */
+      async function updateSha256Hash(ttlContent) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(ttlContent);
+            const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+            const hashBytes = new Uint8Array(hashBuffer);
+            const hexParts = [];
+            for (let i = 0; i < hashBytes.length; i += 1) {
+              hexParts.push(hashBytes[i].toString(16).padStart(2, "0"));
+            }
+            el.sha256Output.textContent = hexParts.join("");
+          } else {
+            el.sha256Output.textContent = "Web Crypto API vereist een beveiligde context (HTTPS of localhost).";
+          }
+        } catch (err) {
+          el.sha256Output.textContent = "SHA-256 berekening niet beschikbaar in deze browsercontext.";
+        }
+      }
+
+      /* ========================================================================
+         VEILIGE DOM-RENDERING (GEEN innerHTML)
+         ======================================================================== */
+      function buildAclMatrix() {
+        el.aclTableBody.replaceChildren();
+
+        aclGroups.forEach(function (group) {
+          const row = document.createElement("tr");
+
+          const labelCell = document.createElement("td");
+          labelCell.textContent = group.label;
+          row.appendChild(labelCell);
+
+          ACL_MODES.forEach(function (mode) {
+            const cell = document.createElement("td");
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.className = "acl-checkbox";
+            checkbox.checked = Boolean(group.modes[mode]);
+            checkbox.setAttribute("aria-label", mode + " recht voor " + group.label);
+
+            checkbox.addEventListener("change", function () {
+              group.modes[mode] = checkbox.checked;
+              renderAll();
+              announce(mode + "-recht voor " + group.label + (checkbox.checked ? " ingeschakeld." : " uitgeschakeld."));
+            });
+
+            cell.appendChild(checkbox);
+            row.appendChild(cell);
+          });
+
+          el.aclTableBody.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        el.kaartTitel.textContent = profileState.name || "Naamloze WebID";
+        el.cardRoleDisplay.textContent = profileState.role || "";
+        el.cardWebIdDisplay.textContent = profileState.webId;
+        el.cardStorageDisplay.textContent = profileState.storage;
+        el.cardIssuerDisplay.textContent = profileState.issuer;
+        el.cardInboxDisplay.textContent = profileState.inbox;
+        el.cardKeyDisplay.textContent = profileState.keyFingerprint;
+
+        const payload = getActiveExportPayload();
+        el.exportCodePanel.textContent = payload.content;
+
+        const cardTtl = generateCardTtl();
+        updateSha256Hash(cardTtl);
+      }
+
+      function announce(message) {
+        el.liveAnnouncement.textContent = message;
+      }
+
+      /* ========================================================================
+         EVENT LISTENERS (EDITOR, TABS, KOPIËREN, DOWNLOADEN)
+         ======================================================================== */
+      function bindEditorInputs() {
+        const mapping = [
+          { input: el.inputName, key: "name" },
+          { input: el.inputRole, key: "role" },
+          { input: el.inputWebId, key: "webId" },
+          { input: el.inputStorage, key: "storage" },
+          { input: el.inputIssuer, key: "issuer" },
+          { input: el.inputInbox, key: "inbox" },
+          { input: el.inputKey, key: "keyFingerprint" }
+        ];
+
+        mapping.forEach(function (item) {
+          item.input.value = profileState[item.key];
+          item.input.addEventListener("input", function () {
+            profileState[item.key] = item.input.value;
+            renderAll();
+          });
+        });
+      }
+
+      function bindTabs() {
+        el.tabButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeFormat = btn.getAttribute("data-format");
+            el.tabButtons.forEach(function (other) {
+              other.setAttribute("aria-selected", other === btn ? "true" : "false");
+            });
+            el.exportCodePanel.setAttribute("aria-labelledby", btn.id);
+            renderAll();
+            announce("Exportweergave gewijzigd naar " + btn.textContent.trim() + ".");
+          });
+        });
+      }
+
+      function bindExportActions() {
+        el.copyBtn.addEventListener("click", function () {
+          const payload = getActiveExportPayload();
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = payload.content;
+          tempTextarea.setAttribute("readonly", "readonly");
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+
+          let copied = false;
+          try {
+            copied = document.execCommand("copy");
+          } catch (err) {
+            copied = false;
+          }
+          document.body.removeChild(tempTextarea);
+
+          if (copied) {
+            announce(payload.filename + " gekopieerd naar klembord.");
+          } else {
+            announce("Kopiëren mislukt; selecteer de tekst handmatig in het codevak.");
+          }
+        });
+
+        el.downloadBtn.addEventListener("click", function () {
+          const payload = getActiveExportPayload();
+          const blob = new Blob([payload.content], { type: payload.mime });
+          const objectUrl = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = objectUrl;
+          link.download = payload.filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(objectUrl);
+          }, 1000);
+          announce(payload.filename + " wordt gedownload.");
+        });
+      }
+
+      /* ========================================================================
+         INITIALISATIE
+         ======================================================================== */
+      window.addEventListener("DOMContentLoaded", function () {
+        bindEditorInputs();
+        buildAclMatrix();
+        bindTabs();
+        bindExportActions();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
