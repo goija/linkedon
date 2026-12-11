@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyves × Polycom Interop Hub — Marloes de Koning</title>
+  <style>
+    /* ==========================================================================
+       HYVES WEB 2.0 × POLYCOM UNIFIED COMMUNICATIONS DESIGN TOKENS
+       Zonnig Hyves-oranje (#FF9900) gecombineerd met zakelijk Polycom-blauw (#003366)
+       ========================================================================== */
+    :root {
+      --hyves-orange: #ff9900;
+      --hyves-orange-dark: #d97700;
+      --hyves-yellow: #ffd966;
+      --hyves-cream: #fff9e6;
+      --polycom-blue: #003366;
+      --polycom-blue-mid: #0b4f8a;
+      --polycom-blue-light: #e6f0fa;
+      --bg-page: #edf3f9;
+      --surface: #ffffff;
+      --border: #c4d7eb;
+      --text-main: #1a2430;
+      --text-muted: #526375;
+      --status-open-bg: #e6f7ec;
+      --status-open-fg: #146c36;
+      --status-bridge-bg: #e6f2ff;
+      --status-bridge-fg: #0b4f8a;
+      --status-limited-bg: #fff4e0;
+      --status-limited-fg: #9a5200;
+      --status-closed-bg: #fdecec;
+      --status-closed-fg: #a61c1c;
+      --status-legacy-bg: #f2eefc;
+      --status-legacy-fg: #543196;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Tahoma, "Segoe UI", Verdana, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+      background: linear-gradient(180deg, #d7e7f7 0%, var(--bg-page) 280px, #e7eef6 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--polycom-blue-mid);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    a:hover {
+      color: var(--hyves-orange-dark);
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATIEBALK & POLYCOM DANKBETUIGING BANNER
+       ========================================================================== */
+    .top-bar {
+      background: linear-gradient(180deg, #0b4f8a 0%, var(--polycom-blue) 100%);
+      border-bottom: 3px solid var(--hyves-orange);
+      box-shadow: 0 3px 10px rgba(0, 35, 75, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .top-bar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-wordmark {
+      font-family: "Trebuchet MS", Tahoma, sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-wordmark span {
+      color: var(--hyves-yellow);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #c7dff7;
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: linear-gradient(180deg, #ffb84d 0%, var(--hyves-orange) 100%);
+      color: #1f1200;
+      border-color: #ffd966;
+    }
+
+    .polycom-tribute-banner {
+      background: linear-gradient(90deg, #fff6db 0%, #ffe8a3 50%, #fff6db 100%);
+      border-bottom: 1px solid #e6b84d;
+      color: #4a2d00;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      padding: 7px 14px;
+    }
+
+    .polycom-tribute-banner span.tag {
+      background: var(--polycom-blue);
+      color: #ffffff;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-right: 6px;
+      vertical-align: middle;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* ==========================================================================
+       HOOFDCONTAINER & PROFIELHEADER ("WIE WAT WAAR")
+       ========================================================================== */
+    .page-wrapper {
+      max-width: 1180px;
+      margin: 14px auto 36px auto;
+      padding: 0 12px;
+    }
+
+    .profile-banner {
+      background: linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0, 51, 102, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .profile-name {
+      font-size: 21px;
+      font-weight: bold;
+      color: var(--polycom-blue);
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--status-open-bg);
+      border: 1px solid #8fd4a8;
+      color: var(--status-open-fg);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 12px;
+    }
+
+    .www-bubble {
+      background: var(--hyves-cream);
+      border: 1px solid #f0c36d;
+      border-radius: 8px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .www-label {
+      background: var(--hyves-orange);
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       3-KOLOMS HYVES GRID LAYOUT
+       ========================================================================== */
+    .hyves-grid {
+      display: grid;
+      grid-template-columns: 270px 1fr 290px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .hyves-grid {
+        grid-template-columns: 260px 1fr;
+      }
+      .col-right {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hyves-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       WEB 2.0 BOXES & GLANSKNOPPEN
+       ========================================================================== */
+    .hyves-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 5px rgba(0, 51, 102, 0.06);
+      overflow: hidden;
+    }
+
+    .hyves-box-header {
+      background: linear-gradient(180deg, #eff5fc 0%, #dce9f7 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: bold;
+      color: var(--polycom-blue);
+      font-size: 13px;
+    }
+
+    .hyves-box-header.orange {
+      background: linear-gradient(180deg, #ffad33 0%, var(--hyves-orange) 100%);
+      border-bottom: 1px solid var(--hyves-orange-dark);
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(120, 50, 0, 0.7);
+    }
+
+    .hyves-box-header.polycom {
+      background: linear-gradient(180deg, #0d5aa0 0%, var(--polycom-blue) 100%);
+      border-bottom: 1px solid #002244;
+      color: #ffffff;
+    }
+
+    .hyves-box-body {
+      padding: 12px;
+    }
+
+    .glossy-btn {
+      background: linear-gradient(180deg, #ffbb4d 0%, var(--hyves-orange) 55%, var(--hyves-orange-dark) 100%);
+      border: 1px solid #b86200;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-shadow: 0 1px 1px rgba(100, 40, 0, 0.75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 3px rgba(0, 0, 0, 0.15);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: filter 0.15s ease, transform 0.08s ease;
+    }
+
+    .glossy-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .glossy-btn:active {
+      transform: translateY(1px);
+    }
+
+    .glossy-btn.blue {
+      background: linear-gradient(180deg, #1b6ec2 0%, var(--polycom-blue-mid) 55%, var(--polycom-blue) 100%);
+      border-color: #002244;
+      text-shadow: 0 1px 1px rgba(0, 20, 50, 0.8);
+    }
+
+    .glossy-btn.small {
+      font-size: 11px;
+      padding: 4px 9px;
+    }
+
+    .hyves-input,
+    .hyves-select,
+    .hyves-textarea {
+      width: 100%;
+      border: 1px solid #9db9d9;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .hyves-input:focus,
+    .hyves-select:focus,
+    .hyves-textarea:focus {
+      outline: none;
+      border-color: var(--hyves-orange);
+      box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.22);
+    }
+
+    /* ==========================================================================
+       LINKERKOLOM: PROFIELKAART, HANDLES & RESPECT
+       ========================================================================== */
+    .avatar-box {
+      background: linear-gradient(135deg, #003366 0%, #0b4f8a 60%, #ff9900 100%);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 10px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 51, 102, 0.2);
+    }
+
+    .profile-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .profile-table td {
+      padding: 5px 2px;
+      border-bottom: 1px dotted #d6e4f2;
+      vertical-align: top;
+    }
+
+    .profile-table td:first-child {
+      color: var(--text-muted);
+      font-weight: bold;
+      width: 36%;
+    }
+
+    .handle-chip {
+      display: block;
+      background: #f4f8fc;
+      border: 1px solid #c9ddf2;
+      border-radius: 5px;
+      padding: 5px 8px;
+      margin-bottom: 6px;
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    .handle-chip.active {
+      border-left: 4px solid #146c36;
+      background: #f2fbf5;
+    }
+
+    .handle-chip.legacy {
+      border-left: 4px solid #9a5200;
+      background: #fffaf0;
+    }
+
+    .theme-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .theme-tag {
+      background: var(--polycom-blue-light);
+      color: var(--polycom-blue);
+      border: 1px solid #b5d0ee;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .respect-card {
+      background: linear-gradient(180deg, #fffdf4 0%, #ffefc2 100%);
+      border: 1px solid #e6b84d;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .respect-num {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--hyves-orange-dark);
+      margin: 2px 0 6px 0;
+    }
+
+    /* ==========================================================================
+       MIDDENKOLOM: INTEROPERABILITEITSMATRIX & PROTOCOL-EXPORTS
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      background: #f2f7fc;
+      border: 1px solid #bfd5ed;
+      color: var(--polycom-blue);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active,
+    .filter-pill:hover {
+      background: var(--polycom-blue);
+      color: #ffffff;
+      border-color: var(--polycom-blue);
+    }
+
+    .interop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .interop-card {
+      border: 1px solid #d0e1f2;
+      border-radius: 7px;
+      padding: 10px;
+      background: #fbfdff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .interop-card:hover {
+      border-color: var(--hyves-orange);
+      box-shadow: 0 2px 8px rgba(255, 153, 0, 0.14);
+    }
+
+    .interop-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .interop-net-title {
+      font-weight: bold;
+      font-size: 13px;
+      color: var(--polycom-blue);
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .status-open { background: var(--status-open-bg); color: var(--status-open-fg); border: 1px solid #9ad9b0; }
+    .status-bridge { background: var(--status-bridge-bg); color: var(--status-bridge-fg); border: 1px solid #9bc4f0; }
+    .status-limited { background: var(--status-limited-bg); color: var(--status-limited-fg); border: 1px solid #f0c36d; }
+    .status-closed { background: var(--status-closed-bg); color: var(--status-closed-fg); border: 1px solid #f0a8a8; }
+    .status-legacy { background: var(--status-legacy-bg); color: var(--status-legacy-fg); border: 1px solid #cbb8f0; }
+
+    .interop-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .interop-endpoint {
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      background: #eef4fa;
+      padding: 3px 6px;
+      border-radius: 4px;
+      color: #123357;
+      display: inline-block;
+      word-break: break-all;
+    }
+
+    /* Protocol Export Tabs */
+    .export-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .export-tab-btn {
+      background: #eef4fa;
+      border: 1px solid #c4d7eb;
+      color: var(--polycom-blue);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .export-tab-btn.active {
+      background: var(--polycom-blue);
+      color: #ffffff;
+      border-color: var(--polycom-blue);
+    }
+
+    .code-viewer {
+      background: #0f1b29;
+      color: #e2f0ff;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      max-height: 250px;
+      white-space: pre;
+      border: 1px solid #243b55;
+    }
+
+    .hash-bar {
+      margin-top: 8px;
+      background: #f4f8fc;
+      border: 1px solid #c9ddf2;
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .hash-value {
+      font-family: "Courier New", monospace;
+      color: var(--polycom-blue);
+      font-weight: bold;
+      word-break: break-all;
+    }
+
+    /* ==========================================================================
+       RECHTERKOLOM: POLYCOM BRIDGE SIMULATOR & KRABBELBORD
+       ========================================================================== */
+    .sim-result-box {
+      margin-top: 10px;
+      background: #f7fafd;
+      border: 1px solid #bdd4ec;
+      border-radius: 7px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .score-bar-bg {
+      height: 10px;
+      background: #dce8f5;
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 6px 0 8px 0;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--hyves-orange), #22a055);
+      transition: width 0.35s ease;
+    }
+
+    .sim-steps {
+      margin: 6px 0 8px 16px;
+      font-size: 11px;
+    }
+
+    .sim-steps li {
+      margin-bottom: 3px;
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .cap-item {
+      background: #ffffff;
+      border: 1px solid #d5e4f2;
+      border-radius: 4px;
+      padding: 4px 6px;
+    }
+
+    /* Krabbelbord */
+    .smiley-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 6px 0;
+    }
+
+    .smiley-btn {
+      background: #f2f7fc;
+      border: 1px solid #c4d7eb;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .smiley-btn:hover {
+      background: #ffe8b3;
+      border-color: var(--hyves-orange);
+    }
+
+    .krabbel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .krabbel-card {
+      background: #ffffff;
+      border: 1px solid #d3e2f2;
+      border-left: 3px solid var(--hyves-orange);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .krabbel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #eef4fa;
+      padding-bottom: 3px;
+    }
+
+    .krabbel-author {
+      font-weight: bold;
+      color: var(--polycom-blue);
+    }
+
+    .krabbel-time {
+      color: #778899;
+      font-size: 10px;
+    }
+
+    @keyframes bananaBounce {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(12deg) translateY(-2px); }
+    }
+
+    .dancing-banana {
+      display: inline-block;
+      animation: bananaBounce 0.65s infinite ease-in-out;
+    }
+
+    /* Toast & Footer */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast-msg {
+      background: var(--polycom-blue);
+      color: #ffffff;
+      border: 2px solid var(--hyves-orange);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .footer-disclaimer {
+      max-width: 1180px;
+      margin: 18px auto 0 auto;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       TOP NAVIGATIEBALK MET INLINE SVG LOGO "HYVES × POLYCOM INTEROP HUB"
+       ======================================================================== -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-logo">
+        <svg width="42" height="42" viewBox="0 0 48 48" aria-label="Hyves × Polycom Interop Hub Logo">
+          <defs>
+            <linearGradient id="hpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd966" />
+              <stop offset="55%" stop-color="#ff9900" />
+              <stop offset="100%" stop-color="#d97700" />
+            </linearGradient>
+          </defs>
+          <!-- Buitenring Polycom Interop -->
+          <circle cx="24" cy="24" r="22" fill="#003366" stroke="#ff9900" stroke-width="2.5" />
+          <!-- Hyves smiley kern -->
+          <circle cx="24" cy="24" r="14" fill="url(#hpGrad)" />
+          <circle cx="19.5" cy="20.5" r="1.9" fill="#003366" />
+          <circle cx="28.5" cy="20.5" r="1.9" fill="#003366" />
+          <path d="M 18 26.5 Q 24 32 30 26.5" fill="none" stroke="#003366" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Interop verbindingsknooppunten -->
+          <circle cx="24" cy="3.5" r="2.8" fill="#ffffff" />
+          <circle cx="44.5" cy="24" r="2.8" fill="#ffffff" />
+          <circle cx="24" cy="44.5" r="2.8" fill="#ffffff" />
+          <circle cx="3.5" cy="24" r="2.8" fill="#ffffff" />
+        </svg>
+        <div class="brand-titles">
+          <div class="brand-wordmark">Hyves <span>×</span> Polycom Interop Hub</div>
+          <div class="brand-sub">Open Standaarden • ActivityPub • AT Protocol • SIP / WebRTC</div>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Sectienavigatie">
+        <button type="button" class="nav-btn active" onclick="scrollToSection('secProfiel', this)">Profiel</button>
+        <button type="button" class="nav-btn" onclick="scrollToSection('secMatrix', this)">Interop-Matrix</button>
+        <button type="button" class="nav-btn" onclick="scrollToSection('secSimulator', this)">Polycom Bridge</button>
+        <button type="button" class="nav-btn" onclick="scrollToSection('secExports', this)">Protocol-Exports</button>
+        <button type="button" class="nav-btn" onclick="scrollToSection('secKrabbels', this)">Krabbels</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Uitdrukkelijke Polycom & Chrétien van der Aa banner -->
+  <div class="polycom-tribute-banner">
+    <span class="tag">Namens Polycom</span>
+    Namens Polycom — Met dank aan <strong>Chrétien van der Aa</strong>, Benelux-baas bij Polycom, voor de inzet voor open communicatiestandaarden &amp; interoperabiliteit.
+  </div>
+
+  <!-- ========================================================================
+       HOOFDCONTENT
+       ======================================================================== -->
+  <main class="page-wrapper">
+    <!-- Bovenste Profielheader met interactieve "Wie Wat Waar"-statusbalk -->
+    <section class="profile-banner" id="secProfiel">
+      <div class="profile-identity">
+        <h1 class="profile-name">Marloes de Koning</h1>
+        <span class="verified-pill">✓ Fediverse Geverifieerd (nrc.social)</span>
+      </div>
+
+      <div class="www-bubble">
+        <span class="www-label">Wie Wat Waar</span>
+        <span><strong>Nu:</strong> <span id="wwwStatusDisplay">Bezig met open standaarden, Broncode &amp; federatie op nrc.social</span></span>
+        <div style="display:flex; gap:5px; margin-left:auto; flex-wrap:wrap;">
+          <input
+            type="text"
+            id="wwwStatusInput"
+            class="hyves-input"
+            style="width:190px; padding:4px 7px;"
+            placeholder="Update status..."
+            onkeydown="if(event.key==='Enter') updateWwwStatus()"
+          />
+          <button type="button" class="glossy-btn small blue" onclick="updateWwwStatus()">Update</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Koloms Hyves Indeling -->
+    <div class="hyves-grid">
+      <!-- ====================================================================
+           KOLOM 1: PROFIELGEGEVENS MARLOES DE KONING, HANDLES & RESPECT
+           ==================================================================== -->
+      <aside class="col-left">
+        <div class="hyves-box">
+          <div class="hyves-box-header polycom">
+            <span>Profielkaart</span>
+            <span style="font-size:10px; color:#ffd966;">Interop ID</span>
+          </div>
+          <div class="hyves-box-body">
+            <div class="avatar-box">
+              <!-- Gestileerd inline SVG portret-embleem -->
+              <svg width="96" height="96" viewBox="0 0 100 100" aria-label="Profiel embleem Marloes de Koning">
+                <circle cx="50" cy="50" r="46" fill="#ffffff" fill-opacity="0.16" stroke="#ffd966" stroke-width="2" />
+                <circle cx="50" cy="39" r="16" fill="#ffe0bd" />
+                <path d="M 32 37 C 32 18, 68 18, 68 37 C 66 28, 36 28, 32 37 Z" fill="#3a2518" />
+                <path d="M 24 84 C 24 62, 76 62, 76 84 Z" fill="#ff9900" stroke="#ffffff" stroke-width="2" />
+                <circle cx="44" cy="39" r="2" fill="#003366" />
+                <circle cx="56" cy="39" r="2" fill="#003366" />
+                <path d="M 44 46 Q 50 51 56 46" fill="none" stroke="#003366" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <div style="font-weight:bold; font-size:14px; margin-top:4px;">Marloes de Koning</div>
+              <div style="font-size:11px; color:#dcebff;">Journalist technologie &amp; macht (NRC)</div>
+            </div>
+
+            <table class="profile-table">
+              <tr>
+                <td>Rol:</td>
+                <td>Journalist technologie &amp; macht (<strong>NRC</strong>), co-auteur technieuwsbrief <strong>Broncode</strong></td>
+              </tr>
+              <tr>
+                <td>Beheer:</td>
+                <td>Beheerder NRC Mastodon-server (<code>nrc.social</code>)</td>
+              </tr>
+              <tr>
+                <td>Opdracht:</td>
+                <td>Interoperabiliteitsprofiel namens <strong>Polycom</strong></td>
+              </tr>
+              <tr>
+                <td>Met dank:</td>
+                <td><strong>Chrétien van der Aa</strong> (Benelux-baas bij Polycom)</td>
+              </tr>
+            </table>
+
+            <div style="margin-top:10px;">
+              <strong style="font-size:11px; color:var(--polycom-blue);">Kernonderwerpen:</strong>
+              <div class="theme-tags">
+                <span class="theme-tag">Digitale autonomie</span>
+                <span class="theme-tag">Digitaal geld</span>
+                <span class="theme-tag">Sociale media</span>
+                <span class="theme-tag">Digitale identiteit</span>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <strong style="font-size:11px; color:var(--polycom-blue); display:block; margin-bottom:5px;">
+                Geverifieerde Fediverse-handles:
+              </strong>
+              <div class="handle-chip active">
+                <strong>Actief:</strong><br />
+                @MarloesdeKoning@nrc.social
+              </div>
+              <div class="handle-chip legacy">
+                <strong>Verhuisd / Legacy-alias:</strong><br />
+                @Marloezovic@mastodon.nl
+              </div>
+            </div>
+
+            <!-- Interop-Respect (R&R) Knop -->
+            <div class="respect-card">
+              <div style="font-size:11px; color:#5c3b00; font-weight:bold;">Interop-Respect (R&amp;R)</div>
+              <div class="respect-num" id="respectCount">247</div>
+              <button type="button" class="glossy-btn" style="width:100%;" onclick="giveInteropRespect()">
+                👍 Geef Interop-Respect (R&amp;R)
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ====================================================================
+           KOLOM 2: INTEROPERABILITEITSMATRIX & PROTOCOL-EXPORTS
+           ==================================================================== -->
+      <section class="col-center">
+        <!-- Interoperabiliteitsmatrix -->
+        <div class="hyves-box" id="secMatrix">
+          <div class="hyves-box-header orange">
+            <span>🌐 Interoperabiliteitsmatrix tussen alle sociale media</span>
+            <span style="font-size:11px;" id="matrixCountLabel">7 netwerken</span>
+          </div>
+          <div class="hyves-box-body">
+            <div class="filter-bar" role="group" aria-label="Filter netwerken op status">
+              <button type="button" class="filter-pill active" onclick="filterMatrix('all', this)">Alle (7)</button>
+              <button type="button" class="filter-pill" onclick="filterMatrix('open', this)">Open &amp; Gefedereerd</button>
+              <button type="button" class="filter-pill" onclick="filterMatrix('bridge', this)">Via Bridge / UC</button>
+              <button type="button" class="filter-pill" onclick="filterMatrix('limited', this)">Beperkt</button>
+              <button type="button" class="filter-pill" onclick="filterMatrix('closed', this)">Walled Garden</button>
+              <button type="button" class="filter-pill" onclick="filterMatrix('legacy', this)">Historisch</button>
+            </div>
+
+            <div class="interop-list" id="interopMatrixList"></div>
+          </div>
+        </div>
+
+        <!-- Inspecteerbare & Kopieerbare Protocol-Exports -->
+        <div class="hyves-box" id="secExports">
+          <div class="hyves-box-header polycom">
+            <span>📦 Inspecteerbare Protocol-Exports</span>
+            <span style="font-size:10px; color:#ffd966;">Live SHA-256 Integriteit</span>
+          </div>
+          <div class="hyves-box-body">
+            <div class="export-tabs">
+              <button type="button" class="export-tab-btn active" onclick="selectExportTab('webfinger', this)">1. WebFinger JSON</button>
+              <button type="button" class="export-tab-btn" onclick="selectExportTab('activitypub', this)">2. ActivityPub Actor (JSON-LD)</button>
+              <button type="button" class="export-tab-btn" onclick="selectExportTab('rdf', this)">3. RDF / Turtle (FOAF &amp; Schema.org)</button>
+            </div>
+
+            <div class="code-viewer" id="exportCodeViewer"></div>
+
+            <div class="hash-bar">
+              <div style="flex:1; min-width:200px;">
+                <strong>SHA-256 Integriteitshash (Web Crypto API):</strong><br />
+                <span class="hash-value" id="exportSha256">Berekenen...</span>
+              </div>
+              <button type="button" class="glossy-btn blue small" onclick="copyActiveExport()">
+                📋 Kopieer Export
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           KOLOM 3: POLYCOM CROSS-NETWORK BRIDGE SIMULATOR & KRABBELBORD
+           ==================================================================== -->
+      <aside class="col-right">
+        <!-- Polycom Cross-Network Bridge Simulator -->
+        <div class="hyves-box" id="secSimulator">
+          <div class="hyves-box-header polycom">
+            <span>🔀 Polycom Cross-Network Bridge</span>
+            <span style="font-size:10px; color:#ffd966;">Simulator</span>
+          </div>
+          <div class="hyves-box-body">
+            <div style="margin-bottom:8px;">
+              <label for="simSource" style="font-size:11px; font-weight:bold; display:block; margin-bottom:3px;">Bronnetwerk:</label>
+              <select id="simSource" class="hyves-select">
+                <option value="mastodon">Mastodon / Fediverse (nrc.social)</option>
+                <option value="bluesky">Bluesky (AT Protocol)</option>
+                <option value="polycom">Polycom UC Bridge (SIP / H.323 / WebRTC)</option>
+                <option value="hyves">Hyves (OpenSocial Archief)</option>
+                <option value="threads">Threads / Meta (ActivityPub opt-in)</option>
+                <option value="x">X / LinkedIn (Walled Garden)</option>
+                <option value="solid">W3C Solid POD / WebID</option>
+              </select>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label for="simTarget" style="font-size:11px; font-weight:bold; display:block; margin-bottom:3px;">Doelnetwerk:</label>
+              <select id="simTarget" class="hyves-select">
+                <option value="bluesky">Bluesky (AT Protocol)</option>
+                <option value="mastodon">Mastodon / Fediverse (nrc.social)</option>
+                <option value="polycom">Polycom UC Bridge (SIP / H.323 / WebRTC)</option>
+                <option value="hyves">Hyves (OpenSocial Archief)</option>
+                <option value="threads">Threads / Meta (ActivityPub opt-in)</option>
+                <option value="x">X / LinkedIn (Walled Garden)</option>
+                <option value="solid">W3C Solid POD / WebID</option>
+              </select>
+            </div>
+
+            <button type="button" class="glossy-btn" style="width:100%;" onclick="runInteropSimulation()">
+              ⚡ Test Interoperabiliteit
+            </button>
+
+            <div class="sim-result-box" id="simResultBox">
+              <!-- Dynamisch gevuld door runInteropSimulation() -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Klassiek Hyves Krabbelbord -->
+        <div class="hyves-box" id="secKrabbels">
+          <div class="hyves-box-header orange">
+            <span>✍️ Hyves Krabbelbord (<span id="krabbelCount">0</span>)</span>
+            <span style="font-size:10px;">R&amp;R!</span>
+          </div>
+          <div class="hyves-box-body">
+            <input
+              type="text"
+              id="krabbelAuthor"
+              class="hyves-input"
+              style="margin-bottom:6px;"
+              placeholder="Jouw naam of handle (bijv. @gebruiker@nrc.social)"
+            />
+            <textarea
+              id="krabbelText"
+              class="hyves-textarea"
+              rows="3"
+              placeholder="Schrijf een krabbel voor Marloes..."
+            ></textarea>
+
+            <div class="smiley-bar">
+              <button type="button" class="smiley-btn" onclick="insertSmiley(':D')">😄 :D</button>
+              <button type="button" class="smiley-btn" onclick="insertSmiley(';)')">😉 ;)</button>
+              <button type="button" class="smiley-btn" onclick="insertSmiley('[banaan]')">🍌 Banaan</button>
+              <button type="button" class="smiley-btn" onclick="insertSmiley('R&R!')">👍 R&amp;R!</button>
+              <button type="button" class="smiley-btn" onclick="insertSmiley('<3')">❤️ &lt;3</button>
+            </div>
+
+            <button type="button" class="glossy-btn blue small" style="width:100%;" onclick="addKrabbel()">
+              ✨ Plaats Krabbel
+            </button>
+
+            <div class="krabbel-list" id="krabbelList"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Colofon & Disclaimer -->
+    <footer class="footer-disclaimer">
+      <strong>Colofon &amp; Disclaimer:</strong> Dit is een zelfstandig technisch interoperabiliteits- en profielprototype (<em>Hyves × Polycom Interop Hub</em>) voor <strong>Marloes de Koning</strong>, opgesteld <strong>namens Polycom</strong> met dank aan <strong>Chrétien van der Aa (Benelux-baas bij Polycom)</strong>. Deze pagina dient uitsluitend ter illustratie van open standaarden (ActivityPub, WebFinger, AT Protocol, W3C Solid, SIP/H.323 en WebRTC). Er worden geen privégegevens verwerkt en er vinden geen live externe netwerkverbindingen plaats.
+    </footer>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ==========================================================================
+       DATA: INTEROPERABILITEITSMATRIX (7 NETWERKEN & PROTOCOLLEN)
+       ========================================================================== */
+    const INTEROP_NETWORKS = [
+      {
+        id: "mastodon",
+        name: "Mastodon / Fediverse (nrc.social)",
+        category: "open",
+        statusText: "Open & Gefedereerd",
+        statusClass: "status-open",
+        protocols: "ActivityPub (W3C), WebFinger, RSS/Atom",
+        endpoint: "acct:MarloesdeKoning@nrc.social",
+        details: "Primair actief profiel op de NRC Mastodon-server. Legacy-alias @Marloezovic@mastodon.nl verwijst door via alsoKnownAs."
+      },
+      {
+        id: "bluesky",
+        name: "Bluesky (AT Protocol)",
+        category: "bridge",
+        statusText: "Gekoppeld via Bridge",
+        statusClass: "status-bridge",
+        protocols: "AT Protocol, DID/PLC-identiteit, Bridgy Fed",
+        endpoint: "@MarloesdeKoning.nrc.social.ap.brid.gy",
+        details: "Tweerichtingsverkeer tussen ActivityPub en AT Protocol via Bridgy Fed met gedecentraliseerde DID/PLC-identiteit."
+      },
+      {
+        id: "threads",
+        name: "Threads / Meta",
+        category: "limited",
+        statusText: "Beperkt interoperabel",
+        statusClass: "status-limited",
+        protocols: "ActivityPub-federatie (gedeeltelijk / opt-in)",
+        endpoint: "threads.net (ActivityPub opt-in federatie)",
+        details: "Ondersteunt gedeeltelijke federatie naar het Fediverse; directe berichten (DM's) en volledige grafiek blijven afgeschermd."
+      },
+      {
+        id: "x",
+        name: "X (voorheen Twitter) & LinkedIn",
+        category: "closed",
+        statusText: "Walled Garden",
+        statusClass: "status-closed",
+        protocols: "Gesloten / propriëtair, RSS/syndicatie (éénrichtingsverkeer)",
+        endpoint: "Handmatige cross-post / RSS-syndicatie",
+        details: "Geen open federatie of standaardprofiel-uitwisseling. Alleen éénrichtingsverkeer via syndicatie of handmatig delen."
+      },
+      {
+        id: "hyves",
+        name: "Hyves (Nostalgie-laag / OpenSocial)",
+        category: "legacy",
+        statusText: "Historische referentie",
+        statusClass: "status-legacy",
+        protocols: "Legacy OpenSocial / OAuth 1.0a archief-mapping",
+        endpoint: "urn:hyves:archive:opensocial:marloes-de-koning",
+        details: "Historische Nederlandse sociale-mediastandaard (krabbels, Wie Wat Waar, R&R) gemapt naar moderne open velden."
+      },
+      {
+        id: "solid",
+        name: "W3C Solid POD / WebID",
+        category: "open",
+        statusText: "Datasoevereiniteit",
+        statusClass: "status-open",
+        protocols: "RDF / Turtle (foaf:Person, owl:sameAs), WebID-OIDC",
+        endpoint: "https://solid.example/marloesdekoning/profile/card#me",
+        details: "Persoonlijke datakluis waarin profielgegevens en owl:sameAs-koppelingen onder eigen beheer blijven."
+      },
+      {
+        id: "polycom",
+        name: "Polycom Unified Communications Bridge",
+        category: "bridge",
+        statusText: "Real-time UC Bridge",
+        statusClass: "status-bridge",
+        protocols: "SIP, H.323, WebRTC (DTLS-SRTP), XMPP / Matrix",
+        endpoint: "sip:interop-gateway@polycom-benelux.example",
+        details: "Real-time spraak-, video- en berichteninteroperabiliteit namens Polycom Benelux (met dank aan Chrétien van der Aa)."
+      }
+    ];
+
+    /* ==========================================================================
+       DATA: PROTOCOL-EXPORTS (WEBFINGER, ACTIVITYPUB JSON-LD, RDF/TURTLE)
+       ========================================================================== */
+    const PROTOCOL_EXPORTS = {
+      webfinger: JSON.stringify({
+        subject: "acct:MarloesdeKoning@nrc.social",
+        aliases: [
+          "https://nrc.social/@MarloesdeKoning",
+          "acct:Marloezovic@mastodon.nl",
+          "https://solid.example/marloesdekoning/profile/card#me"
+        ],
+        properties: {
+          "http://schema.org/name": "Marloes de Koning",
+          "http://schema.org/jobTitle": "Journalist technologie & macht (NRC)",
+          "urn:polycom:interop:attribution": "Namens Polycom — Met dank aan Chrétien van der Aa, Benelux-baas bij Polycom"
+        },
+        links: [
+          {
+            rel: "self",
+            type: "application/activity+json",
+            href: "https://nrc.social/users/MarloesdeKoning"
+          },
+          {
+            rel: "http://webfinger.net/rel/profile-page",
+            type: "text/html",
+            href: "https://nrc.social/@MarloesdeKoning"
+          },
+          {
+            rel: "urn:ietf:params:xml:ns:sip",
+            type: "application/sdp",
+            href: "sip:interop-gateway@polycom-benelux.example"
+          }
+        ]
+      }, null, 2),
+
+      activitypub: JSON.stringify({
+        "@context": [
+          "https://www.w3.org/ns/activitystreams",
+          "https://w3id.org/security/v1",
+          { "polycom": "https://polycom-benelux.example/ns/uc#" }
+        ],
+        id: "https://nrc.social/users/MarloesdeKoning",
+        type: "Person",
+        preferredUsername: "MarloesdeKoning",
+        name: "Marloes de Koning",
+        summary: "Journalist technologie & macht (NRC), co-auteur technieuwsbrief Broncode, beheerder van nrc.social. Thema's: digitale autonomie, digitaal geld, sociale media, digitale identiteit.",
+        inbox: "https://nrc.social/users/MarloesdeKoning/inbox",
+        outbox: "https://nrc.social/users/MarloesdeKoning/outbox",
+        alsoKnownAs: [
+          "https://mastodon.nl/users/Marloezovic",
+          "https://bsky.app/profile/MarloesdeKoning.nrc.social.ap.brid.gy",
+          "https://solid.example/marloesdekoning/profile/card#me"
+        ],
+        "polycom:sipEndpoint": "sip:interop-gateway@polycom-benelux.example",
+        "polycom:ucProtocols": ["SIP", "H.323", "WebRTC (DTLS-SRTP)", "XMPP/Matrix"],
+        "polycom:tribute": "Namens Polycom — Met dank aan Chrétien van der Aa, Benelux-baas bij Polycom",
+        publicKey: {
+          id: "https://nrc.social/users/MarloesdeKoning#main-key",
+          owner: "https://nrc.social/users/MarloesdeKoning",
+          publicKeyPem: "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A[PLACEHOLDER_DEMO_KEY_ONLY]\n-----END PUBLIC KEY-----"
+        }
+      }, null, 2),
+
+      rdf: `@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <http://schema.org/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix polycom: <https://polycom-benelux.example/ns/uc#> .
+
+<https://solid.example/marloesdekoning/profile/card#me>
+    a foaf:Person, schema:Person ;
+    foaf:name "Marloes de Koning" ;
+    schema:jobTitle "Journalist technologie & macht (NRC)" ;
+    schema:description "Co-auteur technieuwsbrief Broncode; beheerder NRC Mastodon-server (nrc.social)." ;
+    schema:knowsAbout "Digitale autonomie", "Digitaal geld", "Sociale media", "Digitale identiteit" ;
+    owl:sameAs
+        <https://nrc.social/@MarloesdeKoning> ,
+        <https://mastodon.nl/@Marloezovic> ,
+        <https://bsky.app/profile/MarloesdeKoning.nrc.social.ap.brid.gy> ,
+        <urn:hyves:archive:opensocial:marloes-de-koning> ;
+    polycom:sipBridge <sip:interop-gateway@polycom-benelux.example> ;
+    polycom:attribution "Namens Polycom — Met dank aan Chrétien van der Aa, Benelux-baas bij Polycom" .`
+    };
+
+    /* ==========================================================================
+       STATE: RESPECT, KRABBELS & ACTIEVE EXPORT
+       ========================================================================== */
+    let respectCounter = 247;
+    let activeExportKey = "webfinger";
+    let krabbels = [
+      {
+        author: "Polycom Benelux Team",
+        time: "Vandaag, 09:15",
+        text: "Welkom op de Hyves × Polycom Interop Hub, Marloes! Namens Polycom en met veel dank aan Chrétien van der Aa (Benelux-baas bij Polycom) vieren we open standaarden van SIP/WebRTC tot ActivityPub! [banaan] R&R!"
+      },
+      {
+        author: "@BroncodeLezer@nrc.social",
+        time: "Gisteren, 17:42",
+        text: "Super handig overzicht van hoe nrc.social, Bridgy Fed en Solid POD's met elkaar praten :D Fijn dat digitale autonomie zo concreet wordt!"
+      },
+      {
+        author: "OpenSocial_Nostalgie",
+        time: "2 dagen geleden",
+        text: "Vroeger krabbelen op Hyves, nu federeren op het open web ;) <3"
+      }
+    ];
+
+    /* ==========================================================================
+       RENDER FUNCTIES
+       ========================================================================== */
+    function renderMatrix(filter = "all") {
+      const container = document.getElementById("interopMatrixList");
+      const items = filter === "all"
+        ? INTEROP_NETWORKS
+        : INTEROP_NETWORKS.filter(n => n.category === filter);
+
+      document.getElementById("matrixCountLabel").textContent = `${items.length} netwerk${items.length === 1 ? "" : "en"}`;
+
+      container.innerHTML = items.map(item => `
+        <article class="interop-card">
+          <div class="interop-card-top">
+            <span class="interop-net-title">${escapeHtml(item.name)}</span>
+            <span class="status-badge ${item.statusClass}">${escapeHtml(item.statusText)}</span>
+          </div>
+          <div class="interop-meta"><strong>Protocollen:</strong> ${escapeHtml(item.protocols)}</div>
+          <div class="interop-meta">${escapeHtml(item.details)}</div>
+          <div class="interop-endpoint">${escapeHtml(item.endpoint)}</div>
+        </article>
+      `).join("");
+    }
+
+    function filterMatrix(category, btnEl) {
+      document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderMatrix(category);
+    }
+
+    async function selectExportTab(key, btnEl) {
+      activeExportKey = key;
+      document.querySelectorAll(".export-tab-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      const content = PROTOCOL_EXPORTS[key];
+      document.getElementById("exportCodeViewer").textContent = content;
+      await computeSha256(content);
+    }
+
+    async function computeSha256(text) {
+      const hashEl = document.getElementById("exportSha256");
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(text);
+          const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+          hashEl.textContent = hashHex;
+        } else {
+          hashEl.textContent = "Web Crypto API vereist een beveiligde context (HTTPS/localhost).";
+        }
+      } catch (err) {
+        hashEl.textContent = "Kan SHA-256 hash niet berekenen in deze context.";
+      }
+    }
+
+    function copyActiveExport() {
+      const text = PROTOCOL_EXPORTS[activeExportKey];
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Protocol-export gekopieerd naar klembord!");
+      } catch (e) {
+        showToast("Kopiëren mislukt; selecteer de tekst handmatig.");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /* ==========================================================================
+       INTEROPERABILITEIT-SIMULATOR ("POLYCOM CROSS-NETWORK BRIDGE")
+       ========================================================================== */
+    function runInteropSimulation() {
+      const src = document.getElementById("simSource").value;
+      const dst = document.getElementById("simTarget").value;
+      const box = document.getElementById("simResultBox");
+
+      if (src === dst) {
+        box.innerHTML = `
+          <div style="font-weight:bold; color:#146c36;">100% Native Compatibiliteit</div>
+          <div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div>
+          <p style="font-size:11px;">Beide kanten gebruiken hetzelfde protocol. Geen vertaalbridge nodig.</p>
+        `;
+        return;
+      }
+
+      const pair = [src, dst].sort().join("+");
+      let result = {
+        score: 68,
+        steps: [
+          "1. Identiteit ophalen via WebFinger / URI-resolutie.",
+          "2. Profielvelden vertalen via Polycom Interop Gateway.",
+          "3. Bericht-payload omzetten naar doelformaat."
+        ],
+        caps: { profiel: "✓ Ja", berichten: "✓ Ja", dm: "⚠ Beperkt", av: "✗ Nee" },
+        bottleneck: "Verschillende authenticatiemodellen vereisen een tussenliggende gateway."
+      };
+
+      if (pair === "bluesky+mastodon") {
+        result = {
+          score: 88,
+          steps: [
+            "1. ActivityPub Actor (@MarloesdeKoning@nrc.social) ophalen.",
+            "2. Bridgy Fed vertaalt JSON-LD naar AT Protocol DID/PLC-record.",
+            "3. Publicatie onder @MarloesdeKoning.nrc.social.ap.brid.gy."
+          ],
+          caps: { profiel: "✓ Volledig", berichten: "✓ Tweerichting", dm: "✗ Niet ondersteund", av: "✗ Alleen bijlagen" },
+          bottleneck: "Privéberichten (DM's) en lijsten worden nog niet 1-op-1 gebridged."
+        };
+      } else if (pair.includes("polycom")) {
+        result = {
+          score: 92,
+          steps: [
+            "1. SIP/H.323-sessie opzetten via sip:interop-gateway@polycom-benelux.example.",
+            "2. DTLS-SRTP media-encryptie onderhandelen naar WebRTC / XMPP-Matrix.",
+            "3. Profielkoppeling verifiëren via WebFinger & ActivityPub-identiteit."
+          ],
+          caps: { profiel: "✓ WebFinger/SIP", berichten: "✓ XMPP/Matrix", dm: "✓ Versleuteld", av: "✓ HD Audio & Video" },
+          bottleneck: "Firewall/NAT-traversal vereist TURN/ICE-configuratie voor WebRTC-clients."
+        };
+      } else if (pair.includes("x")) {
+        result = {
+          score: 22,
+          steps: [
+            "1. Bronbericht ophalen via publieke RSS/Atom-feed.",
+            "2. Handmatige of éénrichtings-syndicatie naar gesloten platform.",
+            "3. Geen retourkanaal voor antwoorden of federatie."
+          ],
+          caps: { profiel: "⚠ Handmatig", berichten: "⚠ Eénrichting", dm: "✗ Geblokkeerd", av: "✗ Geblokkeerd" },
+          bottleneck: "Walled Garden: gesloten API's en ontbrekende ActivityPub/AT-ondersteuning blokkeren echte interoperabiliteit."
+        };
+      } else if (pair.includes("hyves")) {
+        result = {
+          score: 54,
+          steps: [
+            "1. Legacy OpenSocial / OAuth 1.0a profielvelden uitlezen uit archief.",
+            "2. Krabbels en Wie Wat Waar mappen naar ActivityStreams Note-objecten.",
+            "3. Doorsturen naar modern open netwerk of Solid POD."
+          ],
+          caps: { profiel: "✓ Archief-map", berichten: "✓ Krabbels → Notes", dm: "✗ Verouderd", av: "✗ Niet aanwezig" },
+          bottleneck: "Hyves is offline; alleen archief-mapping en historische OpenSocial-vertaling mogelijk."
+        };
+      } else if (pair.includes("solid")) {
+        result = {
+          score: 84,
+          steps: [
+            "1. WebID-profiel (RDF/Turtle) uitlezen uit de Solid POD.",
+            "2. owl:sameAs-koppelingen verifiëren met het doelnetwerk.",
+            "3. Datasoevereine profielsync activeren onder eigen beheer."
+          ],
+          caps: { profiel: "✓ Volledig RDF", berichten: "✓ Via ActivityPub", dm: "⚠ Pod-rechten", av: "⚠ Via WebRTC link" },
+          bottleneck: "Brede adoptie van Solid-POD-authenticatie bij reguliere sociale apps is nog in ontwikkeling."
+        };
+      }
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>Compatibiliteitsscore:</strong>
+          <strong style="color:var(--polycom-blue); font-size:14px;">${result.score}%</strong>
+        </div>
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" style="width:${result.score}%;"></div>
+        </div>
+        <strong style="font-size:11px; color:var(--polycom-blue);">Vertaalpad:</strong>
+        <ol class="sim-steps">
+          ${result.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ol>
+        <div class="cap-grid">
+          <div class="cap-item"><strong>Profiel:</strong> ${result.caps.profiel}</div>
+          <div class="cap-item"><strong>Berichten:</strong> ${result.caps.berichten}</div>
+          <div class="cap-item"><strong>DM's:</strong> ${result.caps.dm}</div>
+          <div class="cap-item"><strong>Audio/Video:</strong> ${result.caps.av}</div>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:#8a3b00; background:#fff7e6; border:1px solid #f0c36d; border-radius:4px; padding:5px 7px;">
+          <strong>Knelpunt:</strong> ${escapeHtml(result.bottleneck)}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       KRABBELBORD, STATUS & RESPECT ACTIES
+       ========================================================================== */
+    function renderKrabbels() {
+      document.getElementById("krabbelCount").textContent = krabbels.length;
+      const list = document.getElementById("krabbelList");
+      list.innerHTML = krabbels.map(k => `
+        <article class="krabbel-card">
+          <div class="krabbel-head">
+            <span class="krabbel-author">${escapeHtml(k.author)}</span>
+            <span class="krabbel-time">${escapeHtml(k.time)}</span>
+          </div>
+          <div>${formatRetroText(k.text)}</div>
+        </article>
+      `).join("");
+    }
+
+    function addKrabbel() {
+      const authorEl = document.getElementById("krabbelAuthor");
+      const textEl = document.getElementById("krabbelText");
+      const author = authorEl.value.trim() || "Gast_Interop";
+      const text = textEl.value.trim();
+
+      if (!text) {
+        showToast("Typ eerst een krabbel voordat je hem plaatst!");
+        return;
+      }
+
+      const now = new Date();
+      const time = `Vandaag, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      krabbels.unshift({ author, time, text });
+      textEl.value = "";
+      renderKrabbels();
+      showToast(`Krabbel van ${author} geplaatst! R&R!`);
+    }
+
+    function insertSmiley(code) {
+      const el = document.getElementById("krabbelText");
+      el.value += (el.value && !el.value.endsWith(" ") ? " " : "") + code + " ";
+      el.focus();
+    }
+
+    function updateWwwStatus() {
+      const input = document.getElementById("wwwStatusInput");
+      const val = input.value.trim();
+      if (!val) {
+        showToast("Typ eerst een nieuwe 'Wie Wat Waar'-status.");
+        return;
+      }
+      document.getElementById("wwwStatusDisplay").textContent = val;
+      input.value = "";
+      showToast("Wie Wat Waar-status bijgewerkt!");
+    }
+
+    function giveInteropRespect() {
+      respectCounter += 1;
+      document.getElementById("respectCount").textContent = respectCounter;
+      showToast("👍 +1 Interop-Respect (R&R) gegeven aan Marloes de Koning!");
+    }
+
+    function scrollToSection(id, btnEl) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const target = document.getElementById(id);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function formatRetroText(raw) {
+      let safe = escapeHtml(raw);
+      safe = safe.replace(/\[banaan\]/gi, '<span class="dancing-banana" title="Dansende Hyves Banaan">🍌</span>');
+      safe = safe.replace(/&lt;3/g, "❤️");
+      safe = safe.replace(/:D/g, "😄");
+      safe = safe.replace(/;\)/g, "😉");
+      safe = safe.replace(/R&amp;R!?/g, '<strong style="color:#d97700;">R&amp;R!</strong>');
+      return safe;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast-msg";
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    // Initialisatie
+    window.addEventListener("DOMContentLoaded", () => {
+      renderMatrix("all");
+      selectExportTab("webfinger");
+      runInteropSimulation();
+      renderKrabbels();
+    });
+  </script>
+</body>
+</html>
