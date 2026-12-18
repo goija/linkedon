@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; form-action 'none';">
-  <title>Lokale TLS Proxy, HAProxy Config &amp; Auditlog (SHA-256)</title>
+  <title>Lokale TLS Proxy, Bind Server &amp; Auditlog (SHA-256)</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -70,7 +70,13 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 1.25rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0.75rem;
     }
 
     section {
@@ -101,6 +107,7 @@
     }
 
     input[type="text"],
+    input[type="number"],
     select,
     textarea {
       width: 100%;
@@ -223,7 +230,7 @@
 <body>
   <header>
     <div>
-      <h1>Lokale TLS Proxy, HAProxy &amp; Auditlog</h1>
+      <h1>Lokale TLS Proxy, Bind Server &amp; Auditlog</h1>
       <span class="mono">Zero-dependency • RAM-only • Web Crypto SHA-256 hash-keten</span>
     </div>
     <div class="controls" role="group" aria-label="Tekstgrootte">
@@ -233,9 +240,45 @@
   </header>
 
   <main>
+    <section aria-labelledby="bind-heading">
+      <h2 id="bind-heading">1. Bind-server &amp; Backend configuratie</h2>
+      <div class="grid">
+        <div>
+          <div class="row-2">
+            <div>
+              <label for="bindHost">Proxy Bind Host (TLS in)</label>
+              <input type="text" id="bindHost" value="127.0.0.1">
+            </div>
+            <div>
+              <label for="bindPort">Proxy Poort</label>
+              <input type="number" id="bindPort" value="8443" min="1" max="65535">
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="backendHost">Backend / Python3 Server Host</label>
+              <input type="text" id="backendHost" value="127.0.0.1">
+            </div>
+            <div>
+              <label for="backendPort">Backend Poort</label>
+              <input type="number" id="backendPort" value="45320" min="1" max="65535">
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="pyCommand">Direct startcommando (Python 3)</label>
+          <pre id="pyCommand"></pre>
+          <div class="btn-row">
+            <button type="button" class="secondary" id="copyCmdBtn">Kopieer commando</button>
+            <button type="button" class="secondary" id="presetLocalBtn">Reset 127.0.0.1:45320</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="grid">
       <section aria-labelledby="sim-heading">
-        <h2 id="sim-heading">1. Verzoek door proxy sturen (simulatie)</h2>
+        <h2 id="sim-heading">2. Verzoek door proxy sturen (simulatie)</h2>
         <form id="proxyForm">
           <label for="clientIp">Client IP</label>
           <input type="text" id="clientIp" value="127.0.0.1" required>
@@ -269,9 +312,9 @@
       </section>
 
       <section aria-labelledby="inspect-heading">
-        <h2 id="inspect-heading">2. Header-injectie &amp; backend-antwoord</h2>
+        <h2 id="inspect-heading">3. Header-injectie &amp; backend-antwoord</h2>
         <p class="mono" id="lastSummary">Nog geen verzoek verwerkt.</p>
-        <label for="rawHeaders">Doorgestuurd naar backend (<code>127.0.0.1:8080</code>)</label>
+        <label for="rawHeaders">Doorgestuurd naar backend (<span id="targetLabel" class="mono">127.0.0.1:45320</span>)</label>
         <pre id="rawHeaders">—</pre>
         <label for="backendResp">Ontvangen van honeypot/backend</label>
         <pre id="backendResp">—</pre>
@@ -279,7 +322,7 @@
     </div>
 
     <section aria-labelledby="haproxy-heading">
-      <h2 id="haproxy-heading">3. HAProxy configuratie (<code>haproxy.cfg</code>)</h2>
+      <h2 id="haproxy-heading">4. HAProxy configuratie (<code>haproxy.cfg</code>)</h2>
       <div class="controls">
         <label class="inline"><input type="checkbox" id="hpMinTls13"> Forceer <code>ssl-min-ver TLSv1.3</code></label>
         <label class="inline"><input type="checkbox" id="hpForwardFor" checked> <code>option forwardfor</code> (X-Forwarded-For)</label>
@@ -294,7 +337,7 @@
     </section>
 
     <section aria-labelledby="audit-heading">
-      <h2 id="audit-heading">4. Auditlog &amp; SHA-256 integriteitscontrole</h2>
+      <h2 id="audit-heading">5. Auditlog &amp; SHA-256 integriteitscontrole</h2>
       <div class="controls">
         <span id="chainStatus" class="status ok">Keten geldig (0 regels)</span>
         <button type="button" id="verifyBtn">Controleer SHA-256 keten</button>
@@ -347,6 +390,14 @@
       let currentFontSize = 16;
 
       const el = {
+        bindHost: document.getElementById("bindHost"),
+        bindPort: document.getElementById("bindPort"),
+        backendHost: document.getElementById("backendHost"),
+        backendPort: document.getElementById("backendPort"),
+        pyCommand: document.getElementById("pyCommand"),
+        copyCmdBtn: document.getElementById("copyCmdBtn"),
+        presetLocalBtn: document.getElementById("presetLocalBtn"),
+        targetLabel: document.getElementById("targetLabel"),
         form: document.getElementById("proxyForm"),
         clientIp: document.getElementById("clientIp"),
         tlsVersion: document.getElementById("tlsVersion"),
@@ -375,7 +426,28 @@
         fontInc: document.getElementById("fontInc")
       };
 
+      function getEndpoints() {
+        return {
+          bindHost: el.bindHost.value.trim() || "127.0.0.1",
+          bindPort: String(parseInt(el.bindPort.value, 10) || 8443),
+          backendHost: el.backendHost.value.trim() || "127.0.0.1",
+          backendPort: String(parseInt(el.backendPort.value, 10) || 45320)
+        };
+      }
+
+      function buildPythonCommand() {
+        const ep = getEndpoints();
+        return [
+          `# 1. Start lokale server (backend):`,
+          `python3 -m http.server ${ep.backendPort} --bind ${ep.backendHost}`,
+          ``,
+          `# 2. Test via TLS proxy:`,
+          `curl -k -i https://${ep.bindHost}:${ep.bindPort}/`
+        ].join("\n");
+      }
+
       function buildHaproxyConfig() {
+        const ep = getEndpoints();
         const minVer = el.hpMinTls13.checked ? "TLSv1.3" : "TLSv1.2";
         const globalLines = [
           "global",
@@ -401,7 +473,7 @@
           "    timeout server 30s",
           "",
           "frontend local_tls_in",
-          "    bind 127.0.0.1:8443 ssl crt /etc/haproxy/certs/local.pem"
+          `    bind ${ep.bindHost}:${ep.bindPort} ssl crt /etc/haproxy/certs/local.pem`
         ];
         if (el.hpForwardFor.checked) {
           frontendLines.push("    option forwardfor");
@@ -415,13 +487,16 @@
           "    default_backend honeypot_back",
           "",
           "backend honeypot_back",
-          "    server local_hp 127.0.0.1:8080"
+          `    server local_hp ${ep.backendHost}:${ep.backendPort}`
         );
 
         return globalLines.concat(frontendLines).join("\n");
       }
 
-      function renderHaproxyConfig() {
+      function syncConfigViews() {
+        const ep = getEndpoints();
+        el.targetLabel.textContent = `${ep.backendHost}:${ep.backendPort}`;
+        el.pyCommand.textContent = buildPythonCommand();
         el.haproxyPreview.textContent = buildHaproxyConfig();
       }
 
@@ -505,6 +580,7 @@
       }
 
       async function processRequest(method, path) {
+        const ep = getEndpoints();
         const clientIp = el.clientIp.value.trim() || "127.0.0.1";
         const [tlsVersion, cipher] = el.tlsVersion.value.split("|");
         const cleanPath = path.startsWith("/") ? path : `/${path}`;
@@ -526,7 +602,7 @@
 
         const injectedLines = [
           requestLine,
-          "Host: 127.0.0.1:8080",
+          `Host: ${ep.backendHost}:${ep.backendPort}`,
           `User-Agent: ${userAgent}`,
           `X-Real-IP: ${clientIp}`
         ];
@@ -550,8 +626,30 @@
         await verifyChain();
       }
 
+      [el.bindHost, el.bindPort, el.backendHost, el.backendPort].forEach((inp) => {
+        inp.addEventListener("input", syncConfigViews);
+      });
+
       [el.hpMinTls13, el.hpForwardFor, el.hpJsonLog, el.hpNoExtra, el.hpNoVerify].forEach((cb) => {
-        cb.addEventListener("change", renderHaproxyConfig);
+        cb.addEventListener("change", syncConfigViews);
+      });
+
+      el.presetLocalBtn.addEventListener("click", () => {
+        el.bindHost.value = "127.0.0.1";
+        el.bindPort.value = "8443";
+        el.backendHost.value = "127.0.0.1";
+        el.backendPort.value = "45320";
+        syncConfigViews();
+      });
+
+      el.copyCmdBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildPythonCommand());
+          el.copyCmdBtn.textContent = "Gekopieerd";
+          setTimeout(() => { el.copyCmdBtn.textContent = "Kopieer commando"; }, 1500);
+        } catch {
+          el.copyCmdBtn.textContent = "Selecteer handmatig";
+        }
       });
 
       el.downloadCfgBtn.addEventListener("click", () => {
@@ -627,7 +725,7 @@
         document.documentElement.style.setProperty("--font-size", `${currentFontSize}px`);
       });
 
-      renderHaproxyConfig();
+      syncConfigViews();
     })();
   </script>
 </body>
