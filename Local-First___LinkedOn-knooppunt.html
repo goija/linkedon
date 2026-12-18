@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>LinkedOn Knooppunt — Decentraal Local-First &amp; Peer-Host Overzicht</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-surface: #defbe6;
+      --error: #da1e28;
+      --error-surface: #fff1f1;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Shared semantic & scale tokens */
+      --positive: #198038;
+      --warning: #7d5100;
+      --warning-surface: #fcf4d6;
+      --focus: #0f62fe;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      --border-1: 1px;
+      --border-2: 2px;
+      --border-3: 3px;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: var(--body-size);
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: var(--border-2) solid var(--focus);
+      outline-offset: var(--border-2);
+    }
+
+    /* Typography helpers */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+
+    .display-title {
+      font-size: var(--display-size);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .helper {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.875rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Masthead / Header */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule);
+    }
+    .masthead-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .masthead-subtitle {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Mode switcher (Zonder koppelingen / Met koppelingen) */
+    .mode-switch-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      align-items: flex-start;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-container);
+      border: var(--rule);
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.875rem;
+      border-bottom: var(--border-2) solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+      white-space: nowrap;
+    }
+    .mode-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .mode-btn.is-active {
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+    .mode-btn .status-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      display: inline-block;
+      background: var(--secondary);
+    }
+    .mode-btn.is-active[data-mode="local"] .status-dot {
+      background: var(--tertiary);
+    }
+    .mode-btn.is-active[data-mode="linked"] .status-dot {
+      background: var(--primary);
+    }
+
+    /* Carbon Notification Strip */
+    .notification-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: var(--border-3) solid var(--tertiary);
+    }
+    .notification-strip.is-linked {
+      border-left-color: var(--primary);
+    }
+    .notification-strip.is-error {
+      border-left-color: var(--error);
+    }
+    .notification-main {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .notification-icon {
+      display: inline-flex;
+      color: var(--tertiary);
+      flex-shrink: 0;
+    }
+    .notification-strip.is-linked .notification-icon { color: var(--primary); }
+    .notification-strip.is-error .notification-icon { color: var(--error); }
+
+    /* Carbon flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: var(--border-2) solid transparent;
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-tile.is-valid {
+      border-bottom: var(--border-2) solid var(--tertiary);
+    }
+    .kpi-tile.is-invalid {
+      border-bottom: var(--border-2) solid var(--error);
+    }
+
+    /* Section Headers */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .section-head-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Asymmetric Split Layouts */
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Buttons (Carbon square corners, 40px/44px min touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: var(--border-1) solid transparent;
+      font-weight: 400;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-left: var(--space-sm);
+      padding-right: var(--space-sm);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--on-surface);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Inputs & Form controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .layer .input, .layer .select, .layer .textarea {
+      background: var(--background);
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .textarea-mono {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      min-height: 140px;
+    }
+    .input-error {
+      border-bottom: var(--border-2) solid var(--error);
+    }
+
+    /* Endpoint tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      border-bottom: var(--border-2) solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Tags & Status badges */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.75rem;
+      font-weight: 400;
+      border: 0;
+    }
+    button.tag {
+      cursor: pointer;
+      height: auto;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    button.tag:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    button.tag.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border-left: var(--border-3) solid var(--tertiary);
+      color: var(--on-surface);
+    }
+    .status-pill.is-warning {
+      border-left-color: var(--warning);
+      background: var(--warning-surface);
+    }
+    .status-pill.is-error {
+      border-left-color: var(--error);
+      background: var(--error-surface);
+    }
+    .status-pill.is-info {
+      border-left-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Profile cards */
+    .profile-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-left: var(--border-3) solid var(--primary);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .profile-card:hover {
+      background: var(--surface-container-high);
+    }
+    .profile-card.is-offline {
+      border-left-color: var(--outline);
+    }
+    .profile-card.is-selected {
+      outline: var(--border-2) solid var(--primary);
+      outline-offset: -2px;
+    }
+    .kv-list {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-xs) var(--space-md);
+      margin: 0;
+      font-size: 0.875rem;
+    }
+    .kv-list dt {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .kv-list dd {
+      margin: 0;
+      word-break: break-word;
+    }
+
+    /* Code / JSON block */
+    .code-well {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    /* Trust Zone SVG Panel */
+    .zone-svg-wrap {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .zone-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .zone-node {
+      cursor: pointer;
+    }
+    .zone-node rect.zone-box {
+      fill: var(--surface-container);
+      stroke: var(--outline-variant);
+      stroke-width: 1.5;
+      transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out);
+    }
+    .zone-node:hover rect.zone-box,
+    .zone-node.is-selected rect.zone-box {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .zone-node.is-sealed rect.zone-box {
+      fill: var(--surface-container-low);
+      stroke: var(--outline);
+      stroke-dasharray: 4 3;
+    }
+
+    /* Message Feed */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .msg-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .msg-item {
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--rule);
+      border-left: var(--border-3) solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .msg-item:first-child {
+      border-top: 0;
+    }
+    .msg-item:hover {
+      background: var(--surface-container-high);
+    }
+    .msg-item.is-active {
+      background: var(--background);
+      border-left-color: var(--primary);
+      outline: var(--rule);
+    }
+    .msg-detail {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-top: var(--indicator);
+    }
+    .msg-body {
+      max-width: 65ch;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Collapsible composer drawer */
+    .composer-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--border-3) solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .composer-panel[hidden] {
+      display: none;
+    }
+
+    /* Checkbox row */
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .check-row input[type="checkbox"] {
+      width: 1.125rem;
+      height: 1.125rem;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Tables (Carbon zebra striping) */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    table.carbon-table tbody tr {
+      background: var(--background);
+      border-bottom: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    table.carbon-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+    table.carbon-table tbody tr.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: middle;
+    }
+    table.carbon-table .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hash comparison cards */
+    .hash-readout {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Container queries for dense card adaptation */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Page-level responsive breakpoints */
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-7-5, .split-5-7 { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .masthead {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .split-2 { grid-template-columns: 1fr; }
+      .page-footer { grid-template-columns: 1fr; }
+      .mode-switch { width: 100%; }
+      .mode-btn { flex: 1 1 0; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-copy">
+        <span class="label">Decentraal Knooppunt · Solid &amp; Peer-Host</span>
+        <h1 class="headline display-title">LinkedOn <strong>Local-First</strong> Knooppunt</h1>
+        <p class="masthead-subtitle">
+          Verken het <span class="mono">/api/v1/profiles</span> peer-model (<span class="mono">p1</span> &amp; <span class="mono">p2</span>), publiceer berichten zoals <span class="mono">m1</span> en verifieer elke verkeerslog en payload deterministisch met SHA-256.
+        </p>
+      </div>
+
+      <div class="mode-switch-wrap">
+        <span class="label" id="mode-switch-label">Koppelingsmodus (Koppelvlakbeleid)</span>
+        <div class="mode-switch" role="group" aria-labelledby="mode-switch-label">
+          <button type="button" id="btn-mode-local" class="mode-btn is-active" data-mode="local" aria-pressed="true" onclick="setConnectionMode('local')">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Zonder koppelingen</span>
+          </button>
+          <button type="button" id="btn-mode-linked" class="mode-btn" data-mode="linked" aria-pressed="false" onclick="setConnectionMode('linked')">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Met koppelingen</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ACTIVE MODE NOTIFICATION STRIP -->
+    <div id="mode-banner" class="notification-strip" role="status" aria-live="polite">
+      <div class="notification-main">
+        <span class="notification-icon" aria-hidden="true"><i data-lucide="shield-check" width="18" height="18"></i></span>
+        <span id="mode-banner-text">
+          <strong>Zonder koppelingen (100% lokaal):</strong> Alle profielen en berichten draaien in de lokale kluis zonder uitgaande netwerkverzoeken. Centrale trackers zijn uitgesloten.
+        </span>
+      </div>
+      <span id="mode-banner-badge" class="status-pill">ZONE 4 · AIR-GAPPED</span>
+    </div>
+
+    <!-- TOP-LINE KPI HIERARCHY -->
+    <section aria-label="Kernindicatoren van het knooppunt" class="kpi-grid">
+      <div class="kpi-tile key-tile">
+        <span class="label">Peer-Host Profielen</span>
+        <span class="key-value" id="kpi-peers">1 / 2</span>
+        <span class="helper" id="kpi-peers-sub">p1 actief · p2 gepauzeerd (lokaal)</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Local-First Berichten</span>
+        <span class="key-value" id="kpi-messages">4</span>
+        <span class="helper" id="kpi-messages-sub">Inclusief m1 · Technology</span>
+      </div>
+      <div class="kpi-tile is-valid" id="kpi-integrity-tile">
+        <span class="label">SHA-256 Ketenintegriteit</span>
+        <span class="key-value" id="kpi-integrity">100%</span>
+        <span class="helper" id="kpi-integrity-sub">Alle verkeerslogs geverifieerd</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Centrale Trackers</span>
+        <span class="key-value" id="kpi-trackers">0</span>
+        <span class="helper">Geen HubSpot, Clarity of IAB TCF</span>
+      </div>
+    </section>
+
+    <!-- SECTION 1: PEER-HOST PROFIELMODEL & ZONERING -->
+    <section class="section-block" aria-labelledby="sec-profiles-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <h2 id="sec-profiles-title" class="headline section-title">Peer-Host Profielmodel <strong>/api/v1/profiles</strong></h2>
+          <p class="helper">Decentrale identiteiten <span class="mono">p1</span> en <span class="mono">p2</span> met zone-isolatie en gecontroleerde P2P-uitwisseling.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-sync-peers" class="btn btn-primary" onclick="triggerPeerSync()" disabled>
+            <span>Synchroniseer p1 ↔ p2</span>
+            <i data-lucide="refresh-cw" width="16" height="16" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="split-7-5">
+        <!-- Left: Profiles & JSON Inspector -->
+        <div class="card-wrapper" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="tab-bar" role="tablist" aria-label="API Endpoints">
+            <button type="button" class="tab-btn is-active" data-endpoint="all" role="tab" aria-selected="true" onclick="selectEndpoint('all')">GET /api/v1/profiles</button>
+            <button type="button" class="tab-btn" data-endpoint="p1" role="tab" aria-selected="false" onclick="selectEndpoint('p1')">GET /api/v1/profiles/p1</button>
+            <button type="button" class="tab-btn" data-endpoint="p2" role="tab" aria-selected="false" onclick="selectEndpoint('p2')">GET /api/v1/profiles/p2</button>
+          </div>
+
+          <div class="split-2" id="profile-cards-container">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <div>
+                <span class="label">Live JSON-respons</span>
+                <span class="mono" style="font-size: 0.8125rem;" id="endpoint-path-label">GET /api/v1/profiles</span>
+              </div>
+              <div class="btn-row">
+                <span id="endpoint-hash-badge" class="status-pill">SHA-256: berekend</span>
+                <button type="button" class="btn btn-secondary" onclick="copyEndpointJson()">
+                  <span id="btn-copy-json-text">Kopieer JSON</span>
+                </button>
+              </div>
+            </div>
+            <pre id="endpoint-json-output" class="code-well" aria-live="polite"></pre>
+            <div class="hash-readout" id="endpoint-sha256-readout"></div>
+          </div>
+        </div>
+
+        <!-- Right: Trust Zone & Koppelvlak Architecture SVG -->
+        <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <div>
+              <span class="label">PvIB Zonering &amp; Vertrouwd Toegangspad</span>
+              <h3 class="subhead">Koppelvlakarchitectuur</h3>
+            </div>
+            <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);" id="topology-mode-tag">LOKAAL</span>
+          </div>
+
+          <div class="zone-svg-wrap">
+            <svg class="zone-svg" viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactief zoneringsschema van Zone 4 Kluis tot Zone 1 Onvertrouwd">
+              <!-- Zone 4: Kluis / RAM -->
+              <g id="svg-zone-4" class="zone-node is-selected" onclick="selectZone('z4')" tabindex="0" role="button" aria-label="Zone 4 Zeer vertrouwd Kluis">
+                <rect class="zone-box" x="12" y="12" width="436" height="68" />
+                <text x="24" y="34" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">ZONE 4 · ZEER VERTROUWD (KLUIS / RAM)</text>
+                <text x="24" y="54" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="12">p1 Lokale Pod, SHA-256 Crypto Engine &amp; Sleutelbeheer</text>
+                <rect x="356" y="24" width="78" height="22" fill="var(--tertiary-surface)" />
+                <text x="395" y="39" text-anchor="middle" fill="var(--tertiary)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">ACTIEF</text>
+              </g>
+
+              <!-- Arrow Zone 4 <-> Zone 3 -->
+              <line x1="230" y1="80" x2="230" y2="104" stroke="var(--primary)" stroke-width="2" />
+              <circle cx="230" cy="92" r="5" fill="var(--primary)" />
+
+              <!-- Zone 3: Vertrouwd Tenant Lane -->
+              <g id="svg-zone-3" class="zone-node" onclick="selectZone('z3')" tabindex="0" role="button" aria-label="Zone 3 Vertrouwd Tenant Lane">
+                <rect class="zone-box" x="12" y="104" width="436" height="68" />
+                <text x="24" y="126" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">ZONE 3 · VERTROUWD (TENANT LANE)</text>
+                <text x="24" y="146" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="12">Berichtenstroom (m1..m4), AVG/PII-maskering &amp; DataChannels</text>
+                <rect x="356" y="116" width="78" height="22" fill="var(--primary-container)" />
+                <text x="395" y="131" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">LOKAAL</text>
+              </g>
+
+              <!-- Koppelvlak KV-1/KV-2 line -->
+              <line id="svg-kv-line" x1="230" y1="172" x2="230" y2="198" stroke="var(--outline)" stroke-width="2" stroke-dasharray="4 3" />
+              <circle id="svg-kv-dot" cx="230" cy="185" r="6" fill="var(--outline)" />
+              <text id="svg-kv-label" x="244" y="189" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">KV-1/KV-2 AFGESLOTEN</text>
+
+              <!-- Zone 2: Semi-vertrouwd VTP / p2 -->
+              <g id="svg-zone-2" class="zone-node is-sealed" onclick="selectZone('z2')" tabindex="0" role="button" aria-label="Zone 2 Semi-vertrouwd Koppelnet p2">
+                <rect class="zone-box" x="12" y="198" width="436" height="68" />
+                <text x="24" y="220" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">ZONE 2 · SEMI-VERTROUWD (KOPPELNETWERK p2)</text>
+                <text x="24" y="240" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="12">Gecontroleerde P2P-tunnel (DTLS 1.3 + AES-256-GCM) naar p2</text>
+                <rect id="svg-z2-badge-bg" x="356" y="210" width="78" height="22" fill="var(--surface-container-high)" />
+                <text id="svg-z2-badge-text" x="395" y="225" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">GEPAUZEERD</text>
+              </g>
+
+              <!-- Blocked line to Zone 1 -->
+              <line x1="230" y1="266" x2="230" y2="288" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="2 3" />
+              <rect x="190" y="271" width="80" height="14" fill="var(--error-surface)" />
+              <text x="230" y="281" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">GEBLOKKEERD</text>
+
+              <!-- Zone 1: Onvertrouwd (Central Trackers) -->
+              <g id="svg-zone-1" class="zone-node is-sealed" onclick="selectZone('z1')" tabindex="0" role="button" aria-label="Zone 1 Onvertrouwd Publiek Internet en Trackers">
+                <rect class="zone-box" x="12" y="288" width="436" height="60" />
+                <text x="24" y="309" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">ZONE 1 · ONVERTROUWD (CENTRALE TRACKERS)</text>
+                <text x="24" y="328" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="12">IAB TCF, HubSpot, Clarity &amp; derde-partij telemetrie geweigerd</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="layer" id="zone-detail-box" aria-live="polite">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BERICHTEN & LOCAL-FIRST PUBLICATIES -->
+    <section class="section-block" aria-labelledby="sec-messages-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <h2 id="sec-messages-title" class="headline section-title">Decentrale <strong>Berichtenstroom</strong></h2>
+          <p class="helper">Lokaal opgeslagen berichten zoals <span class="mono">m1</span> met categorieën, tags en optionele AVG/PII-maskering.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-toggle-composer" class="btn btn-secondary" onclick="toggleComposer()">
+            <span>+ Nieuw lokaal bericht</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Composer Form -->
+      <form id="composer-panel" class="composer-panel" hidden onsubmit="handleCreateMessage(event)">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <h3 class="subhead">Nieuw local-first bericht opstellen</h3>
+          <button type="button" class="btn btn-ghost" onclick="toggleComposer(false)">Sluiten</button>
+        </div>
+
+        <div class="split-2">
+          <div class="field">
+            <label class="field-label" for="new-msg-title">Titel van het bericht</label>
+            <input type="text" id="new-msg-title" class="input" placeholder="Bijv. Verificatie van Solid-pods via VTP" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="new-msg-category">Categorie</label>
+            <select id="new-msg-category" class="select">
+              <option value="Technology">Technology</option>
+              <option value="Architectuur">Architectuur</option>
+              <option value="Beveiliging">Beveiliging</option>
+              <option value="Compliance">Compliance</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="new-msg-tags">Tags (kommagescheiden)</label>
+          <input type="text" id="new-msg-tags" class="input" value="privacy, local-first, solid">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="new-msg-body">Berichtinhoud (wordt lokaal gehasht met SHA-256)</label>
+          <textarea id="new-msg-body" class="textarea" placeholder="Schrijf hier het bericht voor de lokale feed..." required></textarea>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <p id="composer-feedback" class="helper" role="status" aria-live="polite"></p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" onclick="toggleComposer(false)">Annuleren</button>
+            <button type="submit" class="btn btn-primary">Publiceer &amp; Hash met SHA-256</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="field">
+          <label class="field-label" for="msg-search">Zoeken op titel, ID, inhoud of tag</label>
+          <input type="search" id="msg-search" class="input" placeholder="Zoek bijv. m1, local-first, solid..." oninput="handleFilterChange()">
+        </div>
+        <div class="field">
+          <label class="field-label" for="msg-category-filter">Categoriefilter</label>
+          <select id="msg-category-filter" class="select" onchange="handleFilterChange()">
+            <option value="ALLE">Alle categorieën</option>
+            <option value="Technology">Technology</option>
+            <option value="Architectuur">Architectuur</option>
+            <option value="Beveiliging">Beveiliging</option>
+            <option value="Compliance">Compliance</option>
+          </select>
+        </div>
+        <label class="check-row" for="pii-redact-toggle">
+          <input type="checkbox" id="pii-redact-toggle" onchange="handleRedactToggle()">
+          <span>AVG / PII-maskering toepassen</span>
+        </label>
+      </div>
+
+      <div class="tag-row" id="tag-filter-row" aria-label="Filter op tag">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="split-5-7">
+        <!-- Message list -->
+        <div class="layer" style="padding: 0;">
+          <div class="msg-list" id="msg-list-container" role="listbox" aria-label="Berichtenoverzicht">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Active message detail -->
+        <article class="msg-detail" id="msg-detail-container" aria-live="polite">
+          <!-- Rendered by JS -->
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SHA-256 VERIFICATIE VAN VERKEERSLOGS EN PAYLOADS -->
+    <section class="section-block" id="sha256-workbench" aria-labelledby="sec-sha256-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <h2 id="sec-sha256-title" class="headline section-title">SHA-256 Verificatie van <strong>Verkeerslogs &amp; Payloads</strong></h2>
+          <p class="helper">Write-once logketen met sequentienummer, vorige hash en directe deterministische herberekening in de browser.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="verifyAllTrafficLogs()">
+            <span>Verifieer volledige keten</span>
+            <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="exportVerificationReport()">
+            <span>Exporteer rapport (.txt)</span>
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Traffic Log Table -->
+      <div class="table-wrap">
+        <table class="carbon-table" aria-label="Gekoppelde verkeerslogs met SHA-256 hashes">
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Tijdstempel (UTC)</th>
+              <th>Actie / Route</th>
+              <th>Zone-overgang</th>
+              <th class="num-col">Bytes</th>
+              <th>SHA-256 Digest</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="traffic-log-tbody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Live Payload Inspector & 1-Byte Tamper Test -->
+      <div class="split-7-5">
+        <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="label">Live Payload Inspector</span>
+              <h3 class="subhead" id="inspector-log-title">Logregel #1 — INIT_NODE</h3>
+            </div>
+            <span id="inspector-match-pill" class="status-pill">✓ SHA-256 KOMT OVEREEN</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="payload-editor">
+              Ruwe payload (pas 1 teken of spatie aan om het SHA-256 lawine-effect te zien)
+            </label>
+            <textarea id="payload-editor" class="textarea textarea-mono" oninput="handlePayloadInput(this.value)"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="simulateOneByteTamper()">
+              <span>Simuleer 1-byte manipulatie (+ spatie)</span>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="restoreOriginalPayload()">
+              <span>Herstel originele payload</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div>
+            <span class="label">Cryptografische Vergelijking</span>
+            <h3 class="subhead">Deterministische Vingerafdruk</h3>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+            <span class="label">Opgeslagen verwachting (Anker-hash)</span>
+            <div id="expected-hash-box" class="hash-readout"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+            <span class="label">Live herberekende SHA-256 (Web Crypto / FIPS 180-4)</span>
+            <div id="computed-hash-box" class="hash-readout"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+            <span class="label">Vorige keten-hash (prevHash) &amp; Bytegrootte</span>
+            <div id="chain-meta-box" class="hash-readout"></div>
+          </div>
+
+          <div id="tamper-explanation" class="notification-strip" style="margin-top: auto;">
+            <div class="notification-main">
+              <span class="notification-icon" aria-hidden="true"><i data-lucide="lock" width="16" height="16"></i></span>
+              <span id="tamper-explanation-text">Identieke hash bevestigt dat er geen enkele byte is gewijzigd sinds vastlegging.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER & SOURCES -->
+    <footer class="page-footer">
+      <div style="display: flex; flex-direction: column; gap: var(--space-xs); max-width: 72ch;">
+        <span class="label">Grondslag &amp; Bronverwijzing</span>
+        <p class="helper">
+          Architectuur en verificatieregels zijn gebaseerd op: <em>IB Patronen PvIB 1.0</em> (Zonering, Koppelvlakken, Vertrouwd Toegangspad en Write-Once Logging), het <em>MCP Tenant-Lane</em> 4-zonenmodel (DTLS 1.3, AES-256-GCM en AVG/PII-maskering), <em>Bewijzen via SHA-256 en ruwe headers</em>, de <em>Koninklijke Vereeniging 'Handelsrecht' Preadviezen 2022</em> over deterministische SHA-256 ketenintegriteit, en <em>AVG &amp; wettelijke geheimhouding zonder adtech-telemetrie</em>.
+        </p>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-reset-node" class="btn btn-ghost" onclick="resetNodeState(this)">
+          <span>Herstel standaardknooppunt</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. PURE-JS DETERMINISTIC SHA-256 (FIPS 180-4) + WEB CRYPTO WRAPPER
+    // =========================================================================
+    function sha256Fallback(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      var maxWord = Math.pow(2, 32);
+      var i, j;
+      var result = '';
+      var words = [];
+      var asciiBitLength = ascii.length * 8;
+      var hash = sha256Fallback.h = sha256Fallback.h || [];
+      var k = sha256Fallback.k = sha256Fallback.k || [];
+      var primeCounter = k.length;
+      var isComposite = {};
+
+      for (var candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (i = 0; i < 313; i += candidate) {
+            isComposite[i] = candidate;
+          }
+          hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+
+      ascii += '\x80';
+      while ((ascii.length % 64) - 56) ascii += '\x00';
+      for (i = 0; i < ascii.length; i++) {
+        j = ascii.charCodeAt(i);
+        if (j >> 8) return '';
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+
+      var hState = hash.slice(0, 8);
+      for (j = 0; j < words.length;) {
+        var w = words.slice(j, (j += 16));
+        var oldHash = hState.slice(0);
+        for (i = 0; i < 64; i++) {
+          var w15 = w[i - 15], w2 = w[i - 2];
+          var a = hState[0], e = hState[4];
+          var temp1 = hState[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & hState[5]) ^ ((~e) & hState[6])) +
+            k[i] +
+            (w[i] = (i < 16) ? w[i] : (
+              w[i - 16] +
+              (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+              w[i - 7] +
+              (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & hState[1]) ^ (a & hState[2]) ^ (hState[1] & hState[2]));
+
+          hState = [(temp1 + temp2) | 0].concat(hState);
+          hState[4] = (hState[4] + temp1) | 0;
+          hState.pop();
+        }
+        for (i = 0; i < 8; i++) {
+          hState[i] = (hState[i] + oldHash[i]) | 0;
+        }
+      }
+
+      for (i = 0; i < 8; i++) {
+        for (j = 3; j + 1; j--) {
+          var b = (hState[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function utf8Bytes(str) {
+      return new TextEncoder().encode(str);
+    }
+
+    async function computeSha256(str) {
+      var bytes = utf8Bytes(str);
+      if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+        try {
+          var digest = await window.crypto.subtle.digest('SHA-256', bytes);
+          var arr = Array.from(new Uint8Array(digest));
+          return arr.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        } catch (err) {
+          // Fallback to pure JS
+        }
+      }
+      var binary = '';
+      for (var i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return sha256Fallback(binary);
+    }
+
+    // =========================================================================
+    // 2. SEED DATA (GROUNDED IN USER REQUEST & SOURCES)
+    // =========================================================================
+    var DEFAULT_PROFILES = {
+      p1: {
+        id: `p1`,
+        role: `Local-First Peer Host (Primair)`,
+        displayName: `Sander Vermeulen`,
+        handle: `@sander.vermeulen@peer-nl-01.local`,
+        host: `peer-nl-01.local`,
+        solidWebId: `solid://peer-nl-01.local/profile/card#me`,
+        trustZone: `Zone 4 — Zeer vertrouwd (Kluis / RAM)`,
+        publicKeyFingerprint: `sha256:9f82c1e04b7a3d18`,
+        protocols: [`LocalStorage-RAM`, `WebCrypto-AES-256-GCM`, `Solid-Pod-v1`],
+        trackingPolicy: `strict-zero-tracking`,
+        emailForPiiDemo: `s.vermeulen@praktijk-lokaal.nl`,
+        statusLabel: `Actief (Lokaal)`
+      },
+      p2: {
+        id: `p2`,
+        role: `Federatieve Peer-Host (Koppelnetwerk)`,
+        displayName: `Mila de Vries`,
+        handle: `@mila.devries@peer-nl-02.vtp`,
+        host: `peer-nl-02.vtp.internal`,
+        solidWebId: `solid://peer-nl-02.vtp/profile/card#me`,
+        trustZone: `Zone 2/3 — Semi-vertrouwd naar Vertrouwd (VTP)`,
+        publicKeyFingerprint: `sha256:4a17e892c50f61b4`,
+        protocols: [`WebRTC-DataChannel`, `DTLS-1.3`, `VTP-Tunnel`],
+        trackingPolicy: `strict-zero-tracking`,
+        emailForPiiDemo: `m.devries@knooppunt-twee.nl`,
+        statusLabel: `Gepauzeerd (Zonder koppelingen)`
+      }
+    };
+
+    var DEFAULT_MESSAGES = [
+      {
+        id: `m1`,
+        authorId: `p1`,
+        authorName: `Sander Vermeulen (p1)`,
+        title: `Waarom local-first architectuur de toekomst is`,
+        category: `Technology`,
+        tags: [`privacy`, `local-first`, `solid`],
+        timestamp: `2026-12-17T09:15:00Z`,
+        body: `Bij een local-first architectuur blijft de primaire waarheid op het eigen apparaat van de gebruiker in plaats van in een centrale cloud-database. Net als bij Solid-pods behoudt de eigenaar volledige zeggenschap over het profielmodel (/api/v1/profiles, p1 en p2) en worden gegevens alleen via een expliciet Vertrouwd Toegangspad uitgewisseld.\n\nWaar reguliere platformen vaak adtech-telemetrie (zoals IAB TCF, HubSpot of Clarity) meezenden, blokkeert dit knooppunt elke derde-partij tracker. Contactverwijzingen zoals s.vermeulen@praktijk-lokaal.nl worden bij P2P-overdracht automatisch gemaskeerd volgens de AVG. Elke payload en logregel wordt lokaal vastgelegd met een deterministische SHA-256 vingerafdruk, zodat manipulatie van zelfs één enkele byte direct zichtbaar is.`
+      },
+      {
+        id: `m2`,
+        authorId: `p2`,
+        authorName: `Mila de Vries (p2)`,
+        title: `Zonering en het Vertrouwd Toegangspad tussen peer-hosts`,
+        category: `Architectuur`,
+        tags: [`zonering`, `local-first`, `vtp`],
+        timestamp: `2026-12-17T10:02:00Z`,
+        body: `Volgens het PvIB-zoneringsmodel mag verkeer tussen gescheiden vertrouwenszones nooit ongecontroleerd plaatsvinden. Tussen Zone 4 (Kluis / Web Crypto) en Zone 2 (Semi-vertrouwd koppelnetwerk p2) dwingen koppelvlakken KV-1 en KV-2 pakketinspectie, wederzijdse sleutelverificatie en protocolfiltering af.\n\nIn de stand 'Zonder koppelingen' zijn alle externe koppelvlakken volledig afgesloten. Zodra de beheerder overschakelt naar 'Met koppelingen', ontstaat een rechtstreekse DTLS 1.3 / AES-256-GCM peer-tunnel zonder centrale tussenserver en zonder gedragsprofilering.`
+      },
+      {
+        id: `m3`,
+        authorId: `p1`,
+        authorName: `Sander Vermeulen (p1)`,
+        title: `Manipulatiebestendige logketen met SHA-256`,
+        category: `Beveiliging`,
+        tags: [`sha-256`, `integriteit`, `privacy`],
+        timestamp: `2026-12-17T11:20:00Z`,
+        body: `Net zoals bij het vastleggen van ruwe .eml-headers en body-hashes levert een SHA-256-berekening een vaste 256-bits (64 hex-tekens) digitale vingerafdruk op. Omdat elke verkeerslogregel niet alleen de hash van zijn eigen payload bevat maar ook de hash van het voorgaande blok (prevHash), vormt het logboek een verifieerbare keten.\n\nVerander je in de payload-inspector ook maar één enkele spatie of leesteken, dan verandert de gehele digest onherkenbaar en slaat de ketenverificatie direct alarm.`
+      },
+      {
+        id: `m4`,
+        authorId: `p2`,
+        authorName: `Mila de Vries (p2)`,
+        title: `Wettelijke geheimhouding, AVG en nul adtech-telemetrie`,
+        category: `Compliance`,
+        tags: [`privacy`, `avg`, `solid`],
+        timestamp: `2026-12-17T12:40:00Z`,
+        body: `In juridische en professionele dossiers botst ongevraagde cloud-telemetrie direct met geheimhoudingsplichten en dataminimalisatie onder de AVG. Door generieke externe trackers en onbeheerde cloud-prompts uit te sluiten en communicatie tussen p1 (s.vermeulen@praktijk-lokaal.nl) en p2 (m.devries@knooppunt-twee.nl) via lokale maskering en write-once auditlogging te laten verlopen, blijft de bewijspositie sluitend.`
+      }
+    ];
+
+    var ZONE_DETAILS = {
+      z4: {
+        title: `Zone 4 · Zeer vertrouwd (Kluis / RAM)`,
+        criteria: `Vertrouwelijkheid, Integriteit, Beschikbaarheid`,
+        description: `Bevat het primaire p1-profiel, lokale berichtopslag en de client-side Web Crypto engine (SHA-256 & AES-256-GCM). Sleutels verlaten nooit deze zone.`
+      },
+      z3: {
+        title: `Zone 3 · Vertrouwd (Tenant Lane)`,
+        criteria: `Geïsoleerde verwerking & AVG/PII-maskering`,
+        description: `Verwerkt de berichtenstroom (m1–m4), filtert gevoelige persoonsgegevens voordat eventuele synchronisatie plaatsvindt en bewaakt dual-mode DataChannels.`
+      },
+      z2: {
+        title: `Zone 2 · Semi-vertrouwd (Koppelnetwerk p2)`,
+        criteria: `Koppelvlak KV-1/KV-2 · Pakketinspectie & VTP`,
+        description: `Alleen geopend in de modus 'Met koppelingen'. Legt een wederzijds geauthenticeerde P2P-tunnel naar p2 zonder centrale tracking of tussenopslag.`
+      },
+      z1: {
+        title: `Zone 1 · Onvertrouwd (Publiek Internet & Trackers)`,
+        criteria: `Strikte blokkade · Nul externe telemetrie`,
+        description: `Alle derde-partij trackingscripts (IAB TCF, HubSpot, Intercom, Clarity) blijven in beide modi permanent geblokkeerd.`
+      }
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    var appState = {
+      mode: 'local', // 'local' | 'linked'
+      selectedEndpoint: 'all', // 'all' | 'p1' | 'p2'
+      selectedZone: 'z4',
+      selectedMessageId: 'm1',
+      selectedLogSeq: 1,
+      searchQuery: '',
+      categoryFilter: 'ALLE',
+      tagFilter: null,
+      redactPii: false,
+      composerOpen: false,
+      messages: [],
+      trafficLogs: [],
+      tamperDrafts: {} // seq -> current textarea value if modified
+    };
+
+    // =========================================================================
+    // 4. STATE INITIALIZATION & HASH CHAIN BUILDER
+    // =========================================================================
+    async function buildSeedLogs(messages) {
+      var rawEntries = [
+        {
+          seq: 1,
+          timestamp: `2026-12-17T09:00:00Z`,
+          action: `INIT_NODE /api/v1/profiles`,
+          zoneFlow: `Zone 4 (Kluis) → Lokaal`,
+          payloadObj: {
+            event: `NODE_BOOTSTRAP`,
+            mode: `local`,
+            profilesLoaded: [`p1`, `p2`],
+            centralTrackersBlocked: [`IAB_TCF`, `HubSpot`, `Clarity`]
+          }
+        },
+        {
+          seq: 2,
+          timestamp: `2026-12-17T09:15:02Z`,
+          action: `PUBLISH_LOCAL /messages/m1`,
+          zoneFlow: `Zone 4 (Kluis) → Zone 3 (Tenant Lane)`,
+          payloadObj: {
+            id: messages[0].id,
+            author: messages[0].authorId,
+            title: messages[0].title,
+            category: messages[0].category,
+            tags: messages[0].tags,
+            solidPod: `solid://peer-nl-01.local/posts/m1`
+          }
+        },
+        {
+          seq: 3,
+          timestamp: `2026-12-17T10:05:18Z`,
+          action: `VERIFY_ENDPOINT /api/v1/profiles/p2`,
+          zoneFlow: `Zone 3 → KV-1 (Inspectie p2)`,
+          payloadObj: {
+            endpoint: `/api/v1/profiles/p2`,
+            host: `peer-nl-02.vtp.internal`,
+            vtpPolicy: `DTLS-1.3+AES-256-GCM`,
+            piiRedactionRequired: true
+          }
+        },
+        {
+          seq: 4,
+          timestamp: `2026-12-17T11:20:44Z`,
+          action: `AUDIT_CHAIN /logs/sha256`,
+          zoneFlow: `Zone 4 (Write-Once Audit)`,
+          payloadObj: {
+            event: `MERKLE_LOG_CHECKPOINT`,
+            totalMessages: messages.length,
+            algorithm: `SHA-256`,
+            trackingRequests: 0
+          }
+        }
+      ];
+
+      var prevHash = '0000000000000000000000000000000000000000000000000000000000000000';
+      var logs = [];
+      for (var i = 0; i < rawEntries.length; i++) {
+        var entry = rawEntries[i];
+        var payloadStr = JSON.stringify({
+          seq: entry.seq,
+          timestamp: entry.timestamp,
+          action: entry.action,
+          prevHash: prevHash,
+          data: entry.payloadObj
+        }, null, 2);
+        var digest = await computeSha256(payloadStr);
+        logs.push({
+          seq: entry.seq,
+          timestamp: entry.timestamp,
+          action: entry.action,
+          zoneFlow: entry.zoneFlow,
+          payload: payloadStr,
+          bytes: utf8Bytes(payloadStr).length,
+          prevHash: prevHash,
+          expectedHash: digest,
+          computedHash: digest,
+          valid: true
+        });
+        prevHash = digest;
+      }
+      return logs;
+    }
+
+    async function appendTrafficLog(action, zoneFlow, payloadObj) {
+      var lastLog = appState.trafficLogs[appState.trafficLogs.length - 1];
+      var nextSeq = lastLog ? lastLog.seq + 1 : 1;
+      var prevHash = lastLog ? lastLog.expectedHash : '0000000000000000000000000000000000000000000000000000000000000000';
+      var timestamp = new Date().toISOString();
+      var payloadStr = JSON.stringify({
+        seq: nextSeq,
+        timestamp: timestamp,
+        action: action,
+        prevHash: prevHash,
+        data: payloadObj
+      }, null, 2);
+      var digest = await computeSha256(payloadStr);
+      appState.trafficLogs.push({
+        seq: nextSeq,
+        timestamp: timestamp,
+        action: action,
+        zoneFlow: zoneFlow,
+        payload: payloadStr,
+        bytes: utf8Bytes(payloadStr).length,
+        prevHash: prevHash,
+        expectedHash: digest,
+        computedHash: digest,
+        valid: true
+      });
+      appState.selectedLogSeq = nextSeq;
+    }
+
+    // =========================================================================
+    // 5. PERSISTENCE VIA NOTEBOOKAPPAPI
+    // =========================================================================
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            mode: appState.mode,
+            selectedEndpoint: appState.selectedEndpoint,
+            selectedZone: appState.selectedZone,
+            selectedMessageId: appState.selectedMessageId,
+            selectedLogSeq: appState.selectedLogSeq,
+            searchQuery: appState.searchQuery,
+            categoryFilter: appState.categoryFilter,
+            tagFilter: appState.tagFilter,
+            redactPii: appState.redactPii,
+            messages: appState.messages,
+            trafficLogs: appState.trafficLogs,
+            tamperDrafts: appState.tamperDrafts
+          });
+        } catch (err) {
+          // Graceful fallback if host limit reached
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. HELPERS (PII MASKING, ESCAPING, ACTIVE PROFILES)
+    // =========================================================================
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function redactSensitiveText(text) {
+      if (!appState.redactPii) return text;
+      return String(text)
+        .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[E-MAIL GEMASKEERD]')
+        .replace(/sha256:[a-f0-9]{16}/gi, 'sha256:[SLEUTEL-MASK]');
+    }
+
+    function getCurrentProfiles() {
+      var isLinked = appState.mode === 'linked';
+      var p1 = Object.assign({}, DEFAULT_PROFILES.p1, {
+        connectionMode: appState.mode,
+        activeChannel: isLinked ? `VTP-Tunnel (DTLS 1.3 + AES-256-GCM)` : `Lokaal (Air-gapped)`
+      });
+      var p2 = Object.assign({}, DEFAULT_PROFILES.p2, {
+        connectionMode: appState.mode,
+        statusLabel: isLinked ? `Verbonden via VTP (Geen tracking)` : `Gepauzeerd (Zonder koppelingen)`,
+        reachable: isLinked
+      });
+      return { p1: p1, p2: p2 };
+    }
+
+    // =========================================================================
+    // 7. RENDER FUNCTIONS
+    // =========================================================================
+    function renderModeUI() {
+      var isLinked = appState.mode === 'linked';
+      var btnLocal = document.getElementById('btn-mode-local');
+      var btnLinked = document.getElementById('btn-mode-linked');
+      var banner = document.getElementById('mode-banner');
+      var bannerText = document.getElementById('mode-banner-text');
+      var bannerBadge = document.getElementById('mode-banner-badge');
+      var syncBtn = document.getElementById('btn-sync-peers');
+      var kpiPeers = document.getElementById('kpi-peers');
+      var kpiPeersSub = document.getElementById('kpi-peers-sub');
+      var topoTag = document.getElementById('topology-mode-tag');
+
+      if (btnLocal) {
+        btnLocal.classList.toggle('is-active', !isLinked);
+        btnLocal.setAttribute('aria-pressed', String(!isLinked));
+      }
+      if (btnLinked) {
+        btnLinked.classList.toggle('is-active', isLinked);
+        btnLinked.setAttribute('aria-pressed', String(isLinked));
+      }
+      if (banner) {
+        banner.classList.toggle('is-linked', isLinked);
+      }
+      if (bannerText) {
+        bannerText.innerHTML = isLinked
+          ? `<strong>Met koppelingen (Gecontroleerd P2P):</strong> Tunnel <span class="mono">p1 ↔ p2</span> actief via Vertrouwd Toegangspad (DTLS 1.3 + AES-256-GCM) met verplichte PII-maskering. Centrale trackers blijven uitgesloten.`
+          : `<strong>Zonder koppelingen (100% lokaal):</strong> Alle profielen en berichten draaien in de lokale kluis zonder uitgaande netwerkverzoeken. Centrale trackers zijn uitgesloten.`;
+      }
+      if (bannerBadge) {
+        bannerBadge.textContent = isLinked ? `VTP ACTIEF · P2P` : `ZONE 4 · AIR-GAPPED`;
+        bannerBadge.className = isLinked ? `status-pill is-info` : `status-pill`;
+      }
+      if (syncBtn) {
+        syncBtn.disabled = !isLinked;
+        syncBtn.title = isLinked ? `Synchroniseer profielen en berichten met p2` : `Schakel naar 'Met koppelingen' om te synchroniseren met p2`;
+      }
+      if (kpiPeers) kpiPeers.textContent = isLinked ? `2 / 2` : `1 / 2`;
+      if (kpiPeersSub) kpiPeersSub.textContent = isLinked ? `p1 ↔ p2 gekoppeld via VTP` : `p1 actief · p2 gepauzeerd (lokaal)`;
+      if (topoTag) topoTag.textContent = isLinked ? `P2P VTP-TUNNEL` : `LOKAAL (AIR-GAPPED)`;
+
+      // Update SVG topology elements
+      var kvLine = document.getElementById('svg-kv-line');
+      var kvDot = document.getElementById('svg-kv-dot');
+      var kvLabel = document.getElementById('svg-kv-label');
+      var z2Node = document.getElementById('svg-zone-2');
+      var z2Bg = document.getElementById('svg-z2-badge-bg');
+      var z2Text = document.getElementById('svg-z2-badge-text');
+
+      if (kvLine) {
+        kvLine.setAttribute('stroke', isLinked ? 'var(--primary)' : 'var(--outline)');
+        if (isLinked) kvLine.removeAttribute('stroke-dasharray');
+        else kvLine.setAttribute('stroke-dasharray', '4 3');
+      }
+      if (kvDot) kvDot.setAttribute('fill', isLinked ? 'var(--primary)' : 'var(--outline)');
+      if (kvLabel) {
+        kvLabel.textContent = isLinked ? `KV-1/KV-2 GEOPEND (VTP)` : `KV-1/KV-2 AFGESLOTEN`;
+        kvLabel.setAttribute('fill', isLinked ? 'var(--primary)' : 'var(--on-surface-variant)');
+      }
+      if (z2Node) z2Node.classList.toggle('is-sealed', !isLinked);
+      if (z2Bg) z2Bg.setAttribute('fill', isLinked ? 'var(--primary-container)' : 'var(--surface-container-high)');
+      if (z2Text) {
+        z2Text.textContent = isLinked ? `VERBONDEN` : `GEPAUZEERD`;
+        z2Text.setAttribute('fill', isLinked ? 'var(--on-primary-container)' : 'var(--on-surface)');
+      }
+    }
+
+    async function renderProfilesSection() {
+      var container = document.getElementById('profile-cards-container');
+      var jsonOut = document.getElementById('endpoint-json-output');
+      var pathLabel = document.getElementById('endpoint-path-label');
+      var shaReadout = document.getElementById('endpoint-sha256-readout');
+      var hashBadge = document.getElementById('endpoint-hash-badge');
+      var data = getCurrentProfiles();
+      var isLinked = appState.mode === 'linked';
+
+      // Update endpoint tab active state
+      var tabs = document.querySelectorAll('.tab-btn[data-endpoint]');
+      tabs.forEach(function (t) {
+        var active = t.getAttribute('data-endpoint') === appState.selectedEndpoint;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+
+      if (container) {
+        var cards = [data.p1, data.p2].map(function (p) {
+          var isSelected = appState.selectedEndpoint === p.id;
+          var isOffline = p.id === 'p2' && !isLinked;
+          var pillClass = isOffline ? 'status-pill is-warning' : 'status-pill';
+          var emailVal = redactSensitiveText(p.emailForPiiDemo);
+          return `
+            <div class="profile-card ${isOffline ? 'is-offline' : ''} ${isSelected ? 'is-selected' : ''}" onclick="selectEndpoint('${p.id}')" role="button" tabindex="0">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <span class="label">PEER-HOST · ${escapeHtml(p.id)}</span>
+                <span class="${pillClass}">${escapeHtml(p.statusLabel)}</span>
+              </div>
+              <h3 class="subhead">${escapeHtml(p.displayName)}</h3>
+              <dl class="kv-list">
+                <dt>Host</dt>
+                <dd class="mono">${escapeHtml(p.host)}</dd>
+                <dt>Rol</dt>
+                <dd>${escapeHtml(p.role)}</dd>
+                <dt>Zone</dt>
+                <dd>${escapeHtml(p.trustZone)}</dd>
+                <dt>Solid Pod</dt>
+                <dd class="mono">${escapeHtml(p.solidWebId)}</dd>
+                <dt>Contact</dt>
+                <dd class="mono">${escapeHtml(emailVal)}</dd>
+              </dl>
+            </div>
+          `;
+        }).join('');
+        container.innerHTML = cards;
+      }
+
+      // Compute API JSON payload
+      var payloadObj;
+      var endpointPath = '/api/v1/profiles';
+      if (appState.selectedEndpoint === 'p1') {
+        endpointPath = '/api/v1/profiles/p1';
+        payloadObj = {
+          endpoint: endpointPath,
+          mode: appState.mode,
+          tracking: `disabled`,
+          profile: data.p1
+        };
+      } else if (appState.selectedEndpoint === 'p2') {
+        endpointPath = '/api/v1/profiles/p2';
+        payloadObj = {
+          endpoint: endpointPath,
+          mode: appState.mode,
+          tracking: `disabled`,
+          profile: data.p2
+        };
+      } else {
+        payloadObj = {
+          endpoint: endpointPath,
+          mode: appState.mode,
+          tracking: `disabled`,
+          count: 2,
+          profiles: [data.p1, data.p2]
+        };
+      }
+
+      var rawJson = JSON.stringify(payloadObj, null, 2);
+      var displayJson = redactSensitiveText(rawJson);
+      var hash = await computeSha256(displayJson);
+      var byteLen = utf8Bytes(displayJson).length;
+
+      if (pathLabel) pathLabel.textContent = `GET ${endpointPath}`;
+      if (jsonOut) jsonOut.textContent = displayJson;
+      if (shaReadout) shaReadout.textContent = `SHA-256 (${byteLen} bytes): ${hash}`;
+      if (hashBadge) hashBadge.textContent = `SHA-256: ${hash.slice(0, 12)}…`;
+    }
+
+    function renderZoneDetail() {
+      var box = document.getElementById('zone-detail-box');
+      var info = ZONE_DETAILS[appState.selectedZone] || ZONE_DETAILS.z4;
+      var zoneIds = ['z4', 'z3', 'z2', 'z1'];
+      zoneIds.forEach(function (zid) {
+        var el = document.getElementById(`svg-zone-${zid.slice(1)}`);
+        if (el) el.classList.toggle('is-selected', zid === appState.selectedZone);
+      });
+      if (box) {
+        box.innerHTML = `
+          <span class="label">${escapeHtml(info.criteria)}</span>
+          <h4 class="subhead" style="margin-top: var(--space-xs);">${escapeHtml(info.title)}</h4>
+          <p class="helper" style="margin-top: var(--space-xs); color: var(--on-surface);">${escapeHtml(info.description)}</p>
+        `;
+      }
+    }
+
+    function getFilteredMessages() {
+      var q = appState.searchQuery.trim().toLowerCase();
+      return appState.messages.filter(function (m) {
+        if (appState.categoryFilter !== 'ALLE' && m.category !== appState.categoryFilter) return false;
+        if (appState.tagFilter && m.tags.indexOf(appState.tagFilter) === -1) return false;
+        if (q) {
+          var hay = `${m.id} ${m.title} ${m.category} ${m.tags.join(' ')} ${m.body}`.toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    async function renderMessagesSection() {
+      var kpiMsgs = document.getElementById('kpi-messages');
+      var kpiMsgsSub = document.getElementById('kpi-messages-sub');
+      if (kpiMsgs) kpiMsgs.textContent = String(appState.messages.length);
+      if (kpiMsgsSub) {
+        kpiMsgsSub.textContent = appState.mode === 'linked'
+          ? `Gerepliceerd tussen p1 & p2`
+          : `Lokaal opgeslagen (inclusief m1)`;
+      }
+
+      // Render unique tag filters
+      var tagContainer = document.getElementById('tag-filter-row');
+      if (tagContainer) {
+        var allTags = [];
+        appState.messages.forEach(function (m) {
+          m.tags.forEach(function (t) {
+            if (allTags.indexOf(t) === -1) allTags.push(t);
+          });
+        });
+        var tagHtml = `<button type="button" class="tag ${appState.tagFilter === null ? 'is-active' : ''}" onclick="setTagFilter(null)">Alle tags</button>`;
+        tagHtml += allTags.map(function (t) {
+          var active = appState.tagFilter === t;
+          return `<button type="button" class="tag ${active ? 'is-active' : ''}" onclick="setTagFilter('${escapeHtml(t)}')">#${escapeHtml(t)}</button>`;
+        }).join('');
+        tagContainer.innerHTML = tagHtml;
+      }
+
+      var filtered = getFilteredMessages();
+      var listEl = document.getElementById('msg-list-container');
+      var detailEl = document.getElementById('msg-detail-container');
+
+      // Ensure selected message exists in filtered or fall back
+      var activeMsg = filtered.find(function (m) { return m.id === appState.selectedMessageId; }) || filtered[0] || null;
+      if (activeMsg) {
+        appState.selectedMessageId = activeMsg.id;
+      }
+
+      if (listEl) {
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div style="padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm);">
+              <span class="label">Geen berichten gevonden</span>
+              <p class="helper">Er komen geen berichten overeen met de actieve zoekterm of tagfilter.</p>
+              <div><button type="button" class="btn btn-secondary" onclick="clearMessageFilters()">Filters wissen</button></div>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = filtered.map(function (m) {
+            var isAct = activeMsg && m.id === activeMsg.id;
+            return `
+              <div class="msg-item ${isAct ? 'is-active' : ''}" role="option" aria-selected="${String(isAct)}" tabindex="0" onclick="selectMessage('${escapeHtml(m.id)}')">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <span class="label">${escapeHtml(m.id)} · ${escapeHtml(m.category)}</span>
+                  <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">${escapeHtml(m.timestamp.slice(0, 10))}</span>
+                </div>
+                <strong style="font-weight: 600;">${escapeHtml(m.title)}</strong>
+                <div class="tag-row">
+                  ${m.tags.map(function (t) { return `<span class="tag">${escapeHtml(t)}</span>`; }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (detailEl) {
+        if (!activeMsg) {
+          detailEl.innerHTML = `
+            <span class="label">Geen bericht geselecteerd</span>
+            <p class="helper">Pas de filters aan of stel een nieuw lokaal bericht op.</p>
+          `;
+        } else {
+          var redactedBody = redactSensitiveText(activeMsg.body);
+          var msgPayload = JSON.stringify({
+            id: activeMsg.id,
+            authorId: activeMsg.authorId,
+            title: activeMsg.title,
+            category: activeMsg.category,
+            tags: activeMsg.tags,
+            timestamp: activeMsg.timestamp,
+            body: redactedBody
+          }, null, 2);
+          var msgHash = await computeSha256(msgPayload);
+          var syncBadge = appState.mode === 'linked'
+            ? `<span class="status-pill is-info">Gerepliceerd p1 ↔ p2</span>`
+            : `<span class="status-pill">Alleen lokaal opgeslagen</span>`;
+
+          var bodyParagraphs = redactedBody.split('\n\n').map(function (p) {
+            return `<p class="msg-body">${escapeHtml(p)}</p>`;
+          }).join('');
+
+          detailEl.innerHTML = `
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="label">${escapeHtml(activeMsg.id)} · Categorie: ${escapeHtml(activeMsg.category)}</span>
+              ${syncBadge}
+            </div>
+            <h3 class="headline section-title" style="font-weight: 600;">${escapeHtml(activeMsg.title)}</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: 0.875rem; color: var(--on-surface-variant);">
+              <span>Auteur: <strong style="color: var(--on-surface);">${escapeHtml(activeMsg.authorName)}</strong></span>
+              <span class="mono">UTC: ${escapeHtml(activeMsg.timestamp)}</span>
+            </div>
+            <div class="tag-row">
+              ${activeMsg.tags.map(function (t) { return `<span class="tag">${escapeHtml(t)}</span>`; }).join('')}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm); border-top: var(--rule); padding-top: var(--space-md);">
+              ${bodyParagraphs}
+            </div>
+            <div class="layer" style="background: var(--background); border: var(--rule); display: flex; flex-direction: column; gap: var(--space-xs);">
+              <span class="label">SHA-256 Payload-vingerafdruk (${utf8Bytes(msgPayload).length} bytes)</span>
+              <div class="mono" style="font-size: 0.75rem; word-break: break-all;">${escapeHtml(msgHash)}</div>
+              <div style="margin-top: var(--space-xs);">
+                <button type="button" class="btn btn-secondary" onclick="inspectMessageInSha256('${escapeHtml(activeMsg.id)}')">
+                  <span>Open payload in SHA-256 werkbank</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    async function renderTrafficLogsSection() {
+      var tbody = document.getElementById('traffic-log-tbody');
+      var validCount = 0;
+
+      // Recompute status for all logs considering any tamperDrafts
+      for (var i = 0; i < appState.trafficLogs.length; i++) {
+        var log = appState.trafficLogs[i];
+        var activePayload = Object.prototype.hasOwnProperty.call(appState.tamperDrafts, String(log.seq))
+          ? appState.tamperDrafts[String(log.seq)]
+          : log.payload;
+        var recomputed = await computeSha256(activePayload);
+        log.computedHash = recomputed;
+        log.valid = (recomputed === log.expectedHash);
+        if (log.valid) validCount++;
+      }
+
+      // Update Integrity KPI tile
+      var totalLogs = appState.trafficLogs.length;
+      var pct = totalLogs > 0 ? Math.round((validCount / totalLogs) * 100) : 100;
+      var kpiTile = document.getElementById('kpi-integrity-tile');
+      var kpiVal = document.getElementById('kpi-integrity');
+      var kpiSub = document.getElementById('kpi-integrity-sub');
+      if (kpiVal) kpiVal.textContent = `${pct}%`;
+      if (kpiTile) {
+        kpiTile.classList.toggle('is-valid', validCount === totalLogs);
+        kpiTile.classList.toggle('is-invalid', validCount !== totalLogs);
+      }
+      if (kpiSub) {
+        kpiSub.textContent = validCount === totalLogs
+          ? `${validCount}/${totalLogs} verkeerslogs geverifieerd`
+          : `Afwijking gedetecteerd in ${totalLogs - validCount} logregel(s)`;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = appState.trafficLogs.map(function (log) {
+          var isSelected = log.seq === appState.selectedLogSeq;
+          var activePayload = Object.prototype.hasOwnProperty.call(appState.tamperDrafts, String(log.seq))
+            ? appState.tamperDrafts[String(log.seq)]
+            : log.payload;
+          var currentBytes = utf8Bytes(activePayload).length;
+          var pill = log.valid
+            ? `<span class="status-pill">✓ Geldig</span>`
+            : `<span class="status-pill is-error">✕ Afwijking</span>`;
+          return `
+            <tr class="${isSelected ? 'is-selected' : ''}" tabindex="0" onclick="selectLogEntry(${log.seq})">
+              <td class="mono">#${log.seq}</td>
+              <td class="mono">${escapeHtml(log.timestamp.replace('T', ' ').slice(0, 19))}</td>
+              <td class="mono">${escapeHtml(log.action)}</td>
+              <td>${escapeHtml(log.zoneFlow)}</td>
+              <td class="num-col">${currentBytes}</td>
+              <td class="mono">${escapeHtml(log.computedHash.slice(0, 16))}…</td>
+              <td>${pill}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderPayloadInspector();
+    }
+
+    async function renderPayloadInspector() {
+      var log = appState.trafficLogs.find(function (l) { return l.seq === appState.selectedLogSeq; }) || appState.trafficLogs[0];
+      if (!log) return;
+
+      var titleEl = document.getElementById('inspector-log-title');
+      var editorEl = document.getElementById('payload-editor');
+      var expectedBox = document.getElementById('expected-hash-box');
+      var computedBox = document.getElementById('computed-hash-box');
+      var chainBox = document.getElementById('chain-meta-box');
+      var matchPill = document.getElementById('inspector-match-pill');
+      var tamperStrip = document.getElementById('tamper-explanation');
+      var tamperText = document.getElementById('tamper-explanation-text');
+
+      var activePayload = Object.prototype.hasOwnProperty.call(appState.tamperDrafts, String(log.seq))
+        ? appState.tamperDrafts[String(log.seq)]
+        : log.payload;
+      var computed = await computeSha256(activePayload);
+      var bytesNow = utf8Bytes(activePayload).length;
+      var isMatch = computed === log.expectedHash;
+
+      if (titleEl) titleEl.textContent = `Logregel #${log.seq} — ${log.action}`;
+      if (editorEl && editorEl.value !== activePayload) {
+        editorEl.value = activePayload;
+      }
+      if (editorEl) {
+        editorEl.classList.toggle('input-error', !isMatch);
+      }
+      if (expectedBox) expectedBox.textContent = log.expectedHash;
+      if (computedBox) computedBox.textContent = computed;
+      if (chainBox) {
+        chainBox.textContent = `prevHash: ${log.prevHash}\nHuidige grootte: ${bytesNow} bytes (origineel: ${log.bytes} bytes)`;
+      }
+      if (matchPill) {
+        matchPill.textContent = isMatch ? `✓ SHA-256 KOMT OVEREEN` : `✕ HASH-AFWIJKING GEDETECTEERD`;
+        matchPill.className = isMatch ? `status-pill` : `status-pill is-error`;
+      }
+      if (tamperStrip) {
+        tamperStrip.classList.toggle('is-error', !isMatch);
+      }
+      if (tamperText) {
+        tamperText.textContent = isMatch
+          ? `Identieke 256-bits vingerafdruk bevestigt dat er geen enkele byte is gewijzigd sinds vastlegging.`
+          : `Manipulatie gedetecteerd: het verschil van ${bytesNow - log.bytes} byte(s) breekt de SHA-256 vingerafdruk en de logketen. Herstel de originele payload om de integriteit te herstellen.`;
+      }
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE EVENT HANDLERS (ALL HOISTED FUNCTIONS)
+    // =========================================================================
+    async function setConnectionMode(mode) {
+      if (appState.mode === mode) return;
+      appState.mode = mode;
+      renderModeUI();
+      await renderProfilesSection();
+      await renderMessagesSection();
+      await appendTrafficLog(
+        mode === 'linked' ? `ENABLE_P2P_VTP` : `ISOLATE_LOCAL_AIRGAP`,
+        mode === 'linked' ? `Zone 3 ↔ Zone 2 (KV-1/KV-2)` : `Zone 4 (Afgeschermd)`,
+        {
+          mode: mode,
+          p2Reachable: mode === 'linked',
+          centralTrackers: 0
+        }
+      );
+      await renderTrafficLogsSection();
+      await persistState();
+    }
+
+    async function selectEndpoint(endpointKey) {
+      appState.selectedEndpoint = endpointKey;
+      await renderProfilesSection();
+      await persistState();
+    }
+
+    async function copyEndpointJson() {
+      var jsonOut = document.getElementById('endpoint-json-output');
+      var btnText = document.getElementById('btn-copy-json-text');
+      if (!jsonOut) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(jsonOut.textContent);
+        }
+        if (btnText) {
+          btnText.textContent = `Gekopieerd ✓`;
+          setTimeout(function () {
+            btnText.textContent = `Kopieer JSON`;
+          }, 1800);
+        }
+      } catch (err) {
+        if (btnText) btnText.textContent = `Selecteer & kopieer`;
+      }
+    }
+
+    async function triggerPeerSync() {
+      if (appState.mode !== 'linked') return;
+      await appendTrafficLog(
+        `P2P_SYNC p1 ↔ p2`,
+        `Zone 3 (p1) ↔ VTP-Tunnel ↔ Zone 2 (p2)`,
+        {
+          source: `p1`,
+          target: `p2`,
+          syncedMessages: appState.messages.map(function (m) { return m.id; }),
+          encryption: `DTLS-1.3+AES-256-GCM`,
+          piiMasked: appState.redactPii
+        }
+      );
+      await renderTrafficLogsSection();
+      await persistState();
+    }
+
+    async function selectZone(zoneKey) {
+      appState.selectedZone = zoneKey;
+      renderZoneDetail();
+      await persistState();
+    }
+
+    function toggleComposer(forceState) {
+      var panel = document.getElementById('composer-panel');
+      if (!panel) return;
+      var next = typeof forceState === 'boolean' ? forceState : panel.hidden;
+      appState.composerOpen = next;
+      panel.hidden = !next;
+      if (next) {
+        var titleInput = document.getElementById('new-msg-title');
+        if (titleInput) titleInput.focus();
+      }
+    }
+
+    async function handleCreateMessage(event) {
+      event.preventDefault();
+      var titleEl = document.getElementById('new-msg-title');
+      var catEl = document.getElementById('new-msg-category');
+      var tagsEl = document.getElementById('new-msg-tags');
+      var bodyEl = document.getElementById('new-msg-body');
+      var feedbackEl = document.getElementById('composer-feedback');
+
+      if (!titleEl || !bodyEl) return;
+      var title = titleEl.value.trim();
+      var body = bodyEl.value.trim();
+      if (title.length < 3 || body.length < 10) {
+        if (feedbackEl) feedbackEl.textContent = `Geef een titel (min. 3 tekens) en berichttekst (min. 10 tekens) op.`;
+        return;
+      }
+
+      var tagsRaw = tagsEl ? tagsEl.value : '';
+      var tags = tagsRaw.split(',').map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean);
+      if (tags.length === 0) tags = [`local-first`];
+
+      var nextNum = appState.messages.length + 1;
+      var newId = `m${nextNum}`;
+      var newMsg = {
+        id: newId,
+        authorId: `p1`,
+        authorName: `Sander Vermeulen (p1)`,
+        title: title,
+        category: catEl ? catEl.value : `Technology`,
+        tags: tags,
+        timestamp: new Date().toISOString(),
+        body: body
+      };
+
+      appState.messages.unshift(newMsg);
+      appState.selectedMessageId = newId;
+
+      await appendTrafficLog(
+        `PUBLISH_${appState.mode === 'linked' ? 'P2P' : 'LOCAL'} /messages/${newId}`,
+        appState.mode === 'linked' ? `Zone 4 → Zone 3 → VTP (p2)` : `Zone 4 → Zone 3 (Lokaal)`,
+        {
+          id: newMsg.id,
+          title: newMsg.title,
+          category: newMsg.category,
+          tags: newMsg.tags,
+          bytes: utf8Bytes(newMsg.body).length
+        }
+      );
+
+      titleEl.value = '';
+      bodyEl.value = '';
+      if (feedbackEl) feedbackEl.textContent = '';
+      toggleComposer(false);
+
+      await renderMessagesSection();
+      await renderTrafficLogsSection();
+      await persistState();
+    }
+
+    async function handleFilterChange() {
+      var qEl = document.getElementById('msg-search');
+      var cEl = document.getElementById('msg-category-filter');
+      appState.searchQuery = qEl ? qEl.value : '';
+      appState.categoryFilter = cEl ? cEl.value : 'ALLE';
+      await renderMessagesSection();
+      await persistState();
+    }
+
+    async function setTagFilter(tag) {
+      appState.tagFilter = (appState.tagFilter === tag) ? null : tag;
+      await renderMessagesSection();
+      await persistState();
+    }
+
+    async function clearMessageFilters() {
+      appState.searchQuery = '';
+      appState.categoryFilter = 'ALLE';
+      appState.tagFilter = null;
+      var qEl = document.getElementById('msg-search');
+      var cEl = document.getElementById('msg-category-filter');
+      if (qEl) qEl.value = '';
+      if (cEl) cEl.value = 'ALLE';
+      await renderMessagesSection();
+      await persistState();
+    }
+
+    async function handleRedactToggle() {
+      var toggle = document.getElementById('pii-redact-toggle');
+      appState.redactPii = Boolean(toggle && toggle.checked);
+      await renderProfilesSection();
+      await renderMessagesSection();
+      await persistState();
+    }
+
+    async function selectMessage(msgId) {
+      appState.selectedMessageId = msgId;
+      await renderMessagesSection();
+      await persistState();
+    }
+
+    async function inspectMessageInSha256(msgId) {
+      var msg = appState.messages.find(function (m) { return m.id === msgId; });
+      if (!msg) return;
+      await appendTrafficLog(
+        `INSPECT_PAYLOAD /messages/${msg.id}`,
+        `Zone 3 → Zone 4 (SHA-256 Audit)`,
+        {
+          id: msg.id,
+          authorId: msg.authorId,
+          title: msg.title,
+          category: msg.category,
+          tags: msg.tags,
+          body: redactSensitiveText(msg.body)
+        }
+      );
+      await renderTrafficLogsSection();
+      await persistState();
+      var workbench = document.getElementById('sha256-workbench');
+      if (workbench) workbench.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function selectLogEntry(seq) {
+      appState.selectedLogSeq = seq;
+      await renderTrafficLogsSection();
+      await persistState();
+    }
+
+    async function handlePayloadInput(value) {
+      var seq = String(appState.selectedLogSeq);
+      var log = appState.trafficLogs.find(function (l) { return l.seq === appState.selectedLogSeq; });
+      if (log && value === log.payload) {
+        delete appState.tamperDrafts[seq];
+      } else {
+        appState.tamperDrafts[seq] = value;
+      }
+      await renderTrafficLogsSection();
+      await persistState();
+    }
+
+    async function simulateOneByteTamper() {
+      var editorEl = document.getElementById('payload-editor');
+      if (!editorEl) return;
+      var tampered = editorEl.value + ' ';
+      editorEl.value = tampered;
+      await handlePayloadInput(tampered);
+    }
+
+    async function restoreOriginalPayload() {
+      var log = appState.trafficLogs.find(function (l) { return l.seq === appState.selectedLogSeq; });
+      if (!log) return;
+      delete appState.tamperDrafts[String(log.seq)];
+      var editorEl = document.getElementById('payload-editor');
+      if (editorEl) editorEl.value = log.payload;
+      await renderTrafficLogsSection();
+      await persistState();
+    }
+
+    async function verifyAllTrafficLogs() {
+      await renderTrafficLogsSection();
+    }
+
+    function exportVerificationReport() {
+      var lines = [
+        `LINKEDON LOCAL-FIRST KNOOPPUNT — SHA-256 VERIFICATIERAPPORT`,
+        `Tijdstempel rapport: ${new Date().toISOString()}`,
+        `Actieve modus: ${appState.mode === 'linked' ? 'Met koppelingen (VTP P2P)' : 'Zonder koppelingen (100% lokaal)'}`,
+        `Centrale trackers: 0`,
+        `------------------------------------------------------------`
+      ];
+      appState.trafficLogs.forEach(function (log) {
+        lines.push(
+          `#${log.seq} | ${log.timestamp} | ${log.action} | ${log.valid ? 'GELDIG' : 'AFWIJKING'}`,
+          `  Zone: ${log.zoneFlow}`,
+          `  PrevHash: ${log.prevHash}`,
+          `  Verwacht: ${log.expectedHash}`,
+          `  Berekend: ${log.computedHash}`,
+          ``
+        );
+      });
+      var content = lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `linkedon-sha256-verificatie.txt`
+        });
+      }
+    }
+
+    async function resetNodeState(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Klik nogmaals om te herstellen`;
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Herstel standaardknooppunt`;
+          }
+        }, 4000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Herstel standaardknooppunt`;
+      }
+      appState.mode = 'local';
+      appState.selectedEndpoint = 'all';
+      appState.selectedZone = 'z4';
+      appState.selectedMessageId = 'm1';
+      appState.selectedLogSeq = 1;
+      appState.searchQuery = '';
+      appState.categoryFilter = 'ALLE';
+      appState.tagFilter = null;
+      appState.redactPii = false;
+      appState.tamperDrafts = {};
+      appState.messages = DEFAULT_MESSAGES.slice();
+      appState.trafficLogs = await buildSeedLogs(appState.messages);
+
+      var qEl = document.getElementById('msg-search');
+      var cEl = document.getElementById('msg-category-filter');
+      var rEl = document.getElementById('pii-redact-toggle');
+      if (qEl) qEl.value = '';
+      if (cEl) cEl.value = 'ALLE';
+      if (rEl) rEl.checked = false;
+
+      renderModeUI();
+      renderZoneDetail();
+      await renderProfilesSection();
+      await renderMessagesSection();
+      await renderTrafficLogsSection();
+      await persistState();
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP
+    // =========================================================================
+    async function initApp() {
+      var saved = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          saved = await window.notebookAppApi.getAppState();
+        } catch (err) {
+          saved = null;
+        }
+      }
+
+      if (saved && Array.isArray(saved.messages) && saved.messages.length > 0 && Array.isArray(saved.trafficLogs) && saved.trafficLogs.length > 0) {
+        appState.mode = saved.mode || 'local';
+        appState.selectedEndpoint = saved.selectedEndpoint || 'all';
+        appState.selectedZone = saved.selectedZone || 'z4';
+        appState.selectedMessageId = saved.selectedMessageId || 'm1';
+        appState.selectedLogSeq = saved.selectedLogSeq || 1;
+        appState.searchQuery = saved.searchQuery || '';
+        appState.categoryFilter = saved.categoryFilter || 'ALLE';
+        appState.tagFilter = saved.tagFilter || null;
+        appState.redactPii = Boolean(saved.redactPii);
+        appState.messages = saved.messages;
+        appState.trafficLogs = saved.trafficLogs;
+        appState.tamperDrafts = saved.tamperDrafts || {};
+      } else {
+        appState.messages = DEFAULT_MESSAGES.slice();
+        appState.trafficLogs = await buildSeedLogs(appState.messages);
+      }
+
+      var qEl = document.getElementById('msg-search');
+      var cEl = document.getElementById('msg-category-filter');
+      var rEl = document.getElementById('pii-redact-toggle');
+      if (qEl) qEl.value = appState.searchQuery;
+      if (cEl) cEl.value = appState.categoryFilter;
+      if (rEl) rEl.checked = appState.redactPii;
+
+      renderModeUI();
+      renderZoneDetail();
+      await renderProfilesSection();
+      await renderMessagesSection();
+      await renderTrafficLogsSection();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var target = e.target;
+        if (!target || target.tagName === 'BUTTON' || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
+        if (target.matches('.profile-card, .msg-item, .zone-node, table.carbon-table tbody tr')) {
+          e.preventDefault();
+          target.click();
+        }
+      });
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

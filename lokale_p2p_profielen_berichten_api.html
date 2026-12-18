@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Strikte Content Security Policy: geen externe scripts, fonts, frames of netwerkverbindingen -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>Lokale P2P Profielen &amp; Berichten API (WebRTC DataChannel)</title>
+  <style>
+    /* =====================================================================
+       BASISVARIABELEN & ONTWERPTOKENS (Hoog contrast / WCAG 2.2 AAA)
+       ===================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #F4F4F4;
+      --bg-surface-hover: #E8E8E8;
+      --text-primary: #111111;
+      --text-secondary: #2B2B2B;
+      --accent: #A31C1C;          /* Zeeuws meekraprood */
+      --accent-hover: #7A1414;
+      --accent-contrast: #FFFFFF;
+      --border-strong: #111111;
+      --border-subtle: #CCCCCC;
+      --status-ok-bg: #E6F4EA;
+      --status-ok-text: #0D5025;
+      --status-wait-bg: #FEF3C7;
+      --status-wait-text: #78350F;
+      --status-off-bg: #FEE2E2;
+      --status-off-text: #7F1D1D;
+      --radius: 8px;
+      --font-scale: 1;
+      --font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Toegankelijke skiplink */
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 1rem;
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+      outline: 3px solid var(--border-strong);
+      outline-offset: 2px;
+    }
+
+    /* Duidelijke focus-randen voor volledige toetsenbordnavigatie */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* =====================================================================
+       HEADER & TOEGANKELIJKHEIDSCONTROLES
+       ===================================================================== */
+    .site-header {
+      background-color: var(--bg-page);
+      border-bottom: 4px solid var(--accent);
+      padding: 1.25rem 0 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0.25rem 0 0;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Live Statusbadge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 2px solid var(--border-strong);
+    }
+
+    .status-badge.disconnected {
+      background-color: var(--status-off-bg);
+      color: var(--status-off-text);
+      border-color: var(--status-off-text);
+    }
+
+    .status-badge.waiting {
+      background-color: var(--status-wait-bg);
+      color: var(--status-wait-text);
+      border-color: var(--status-wait-text);
+    }
+
+    .status-badge.connected {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border-color: var(--status-ok-text);
+    }
+
+    /* Tekstgrootte-regelaars */
+    .a11y-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--bg-surface);
+      padding: 0.25rem 0.5rem;
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius);
+    }
+
+    .a11y-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 0.2rem;
+    }
+
+    .size-btn {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      min-width: 40px;
+      min-height: 40px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .size-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    /* Tab-navigatie */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      border-bottom-width: 4px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    /* =====================================================================
+       HOOFDCONTENT & PANELEN
+       ===================================================================== */
+    main {
+      flex: 1;
+      padding: 1.5rem 0 2.5rem;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.35rem;
+    }
+
+    .panel-card h3 {
+      margin: 0.75rem 0 0.4rem;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* Knoppen */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      border-radius: var(--radius);
+      cursor: pointer;
+      min-height: 44px;
+      border: 2px solid var(--border-strong);
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.75rem 0;
+    }
+
+    /* Formulierelementen */
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      font-size: 0.95rem;
+    }
+
+    textarea, input[type="text"], input[type="search"], select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .hash-box {
+      margin-top: 0.45rem;
+      padding: 0.5rem 0.75rem;
+      background-color: var(--bg-page);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: var(--text-primary);
+    }
+
+    .hash-label {
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    /* Notificatiebalk */
+    .notice {
+      padding: 0.75rem 1rem;
+      background-color: var(--bg-page);
+      border-left: 5px solid var(--accent);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 0.75rem 0;
+      font-weight: 600;
+    }
+
+    /* Resultaatkaarten in API Explorer */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .item-card {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .item-card h4 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+
+    .json-output {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+      margin: 0.75rem 0 0;
+    }
+
+    /* Logtabel */
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      background-color: var(--bg-page);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--text-primary);
+      color: var(--bg-page);
+      font-weight: 800;
+    }
+
+    .dir-tx {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .dir-rx {
+      font-weight: 800;
+      color: #0D5025;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--bg-surface);
+      border-top: 3px solid var(--border-strong);
+      padding: 1rem 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <a href="#hoofdinhoud" class="skip-link">Naar hoofdinhoud gaan</a>
+
+  <header class="site-header" role="banner">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <h1>Lokale P2P Profielen &amp; Berichten API (WebRTC DataChannel)</h1>
+          <p>Serverless Peer-to-Peer REST-laag met <code>iceServers: []</code> en SHA-256 integriteitscontrole</p>
+        </div>
+
+        <div class="header-actions">
+          <span id="status-badge" class="status-badge disconnected" role="status" aria-live="polite">
+            Status: Niet verbonden
+          </span>
+
+          <div class="a11y-controls" role="group" aria-label="Tekstgrootte aanpassen">
+            <span class="a11y-label">Tekst:</span>
+            <button type="button" class="size-btn" data-scale="0.9" aria-pressed="false" aria-label="Kleinere tekst">A-</button>
+            <button type="button" class="size-btn" data-scale="1" aria-pressed="true" aria-label="Standaard tekstgrootte">A</button>
+            <button type="button" class="size-btn" data-scale="1.2" aria-pressed="false" aria-label="Grotere tekst">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Hoofdnavigatie">
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-sdp" aria-selected="true" aria-controls="panel-sdp">
+          1. Serverless Koppeling (SDP)
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-explorer" aria-selected="false" aria-controls="panel-explorer">
+          2. Profielen &amp; Berichten (API Explorer)
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-log" aria-selected="false" aria-controls="panel-log">
+          3. Datakanaal Log &amp; Audit
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="hoofdinhoud" tabindex="-1">
+    <div class="container">
+      <div id="global-notice" class="notice" role="status" aria-live="polite">
+        Klaar voor gebruik. Kies "Simuleer Lokale Loopback Test" voor een directe test in één tabblad, of wissel handmatig een SDP Offer en Answer uit tussen twee tabbladen.
+      </div>
+
+      <!-- TAB 1: SERVERLESS KOPPELING (SDP) -->
+      <section id="panel-sdp" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-sdp">
+        <div class="panel-card">
+          <h2>Snelle Lokale Test (Zero-Trust Loopback)</h2>
+          <p>
+            Maak twee lokale <code>RTCPeerConnection</code>-instanties aan binnen dit tabblad met <code>iceServers: []</code>. De Host-peer fungeert als API-server en de Client-peer stuurt echte DataChannel-verzoeken.
+          </p>
+          <div class="btn-row">
+            <button type="button" id="btn-loopback" class="btn btn-primary">
+              Simuleer Lokale Loopback Test (2 Peers in 1 tab)
+            </button>
+            <button type="button" id="btn-disconnect" class="btn btn-secondary">
+              Verbinding sluiten &amp; resetten
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- HOST (API-SERVER) -->
+          <div class="panel-card">
+            <h2>Host-peer (API-server)</h2>
+            <p>Stap 1: Maak een SDP Offer aan. Kopieer dit naar de Peer. Stap 3: Plak het ontvangen Answer hieronder.</p>
+            <div class="btn-row">
+              <button type="button" id="btn-create-offer" class="btn btn-primary">Maak Offer</button>
+              <button type="button" id="btn-copy-offer" class="btn btn-secondary">Kopieer Offer</button>
+            </div>
+            <label for="host-offer-out">Lokaal SDP Offer (JSON)</label>
+            <textarea id="host-offer-out" readonly placeholder="Klik op 'Maak Offer' om een lokaal SDP Offer te genereren..."></textarea>
+            <div class="hash-box">
+              <span class="hash-label">SHA-256:</span>
+              <span id="host-offer-hash">—</span>
+            </div>
+
+            <h3>Answer van Peer verwerken</h3>
+            <label for="host-answer-in">Plak SDP Answer (JSON)</label>
+            <textarea id="host-answer-in" placeholder="Plak hier het Answer van de Peer..."></textarea>
+            <div class="hash-box">
+              <span class="hash-label">SHA-256:</span>
+              <span id="host-answer-hash">—</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-process-answer" class="btn btn-primary">Verwerk Answer</button>
+            </div>
+          </div>
+
+          <!-- PEER (API-CLIENT) -->
+          <div class="panel-card">
+            <h2>Peer-client (API-aanvrager)</h2>
+            <p>Stap 2: Plak het Offer van de Host en genereer een Answer. Kopieer het Answer terug naar de Host.</p>
+            <label for="peer-offer-in">Plak SDP Offer van Host (JSON)</label>
+            <textarea id="peer-offer-in" placeholder="Plak hier het Offer van de Host..."></textarea>
+            <div class="btn-row">
+              <button type="button" id="btn-process-offer" class="btn btn-primary">Verwerk Offer &amp; Maak Answer</button>
+              <button type="button" id="btn-copy-answer" class="btn btn-secondary">Kopieer Answer</button>
+            </div>
+
+            <label for="peer-answer-out">Lokaal SDP Answer (JSON)</label>
+            <textarea id="peer-answer-out" readonly placeholder="Wordt automatisch ingevuld na 'Verwerk Offer & Maak Answer'..."></textarea>
+            <div class="hash-box">
+              <span class="hash-label">SHA-256:</span>
+              <span id="peer-answer-hash">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: API EXPLORER -->
+      <section id="panel-explorer" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-explorer">
+        <div class="grid-2">
+          <!-- Profielen -->
+          <div class="panel-card">
+            <h2>Profielen opvragen (<code>GET /api/v1/profiles</code>)</h2>
+            <div class="form-row">
+              <div>
+                <label for="prof-q">Zoekterm (q)</label>
+                <input type="search" id="prof-q" placeholder="bijv. Python, Utrecht, Vries...">
+              </div>
+              <div>
+                <label for="prof-skill">Vaardigheid (skill)</label>
+                <input type="text" id="prof-skill" placeholder="bijv. WCAG 2.2">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-get-profiles" class="btn btn-primary">Verstuur GET /api/v1/profiles</button>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label for="prof-id">Specifiek profiel-ID</label>
+                <select id="prof-id">
+                  <option value="p1">p1 (R. de Vries)</option>
+                  <option value="p2">p2 (K. Bakker)</option>
+                  <option value="p3">p3 (M. Jansen)</option>
+                  <option value="p99">p99 (Niet-bestaand → 404)</option>
+                </select>
+              </div>
+              <div>
+                <button type="button" id="btn-get-profile-by-id" class="btn btn-secondary">GET /api/v1/profiles/{id}</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Berichten -->
+          <div class="panel-card">
+            <h2>Berichten opvragen (<code>GET /api/v1/messages</code>)</h2>
+            <div class="form-row">
+              <div>
+                <label for="msg-q">Zoekterm (q)</label>
+                <input type="search" id="msg-q" placeholder="bijv. AI, lokaal, WCAG...">
+              </div>
+              <div>
+                <label for="msg-cat">Categorie</label>
+                <select id="msg-cat">
+                  <option value="">Alle categorieën</option>
+                  <option value="Technology">Technology</option>
+                  <option value="Communication">Communication</option>
+                  <option value="Innovation">Innovation</option>
+                  <option value="Design">Design</option>
+                </select>
+              </div>
+              <div>
+                <label for="msg-sort">Sortering</label>
+                <select id="msg-sort">
+                  <option value="newest">Nieuwste eerst (newest)</option>
+                  <option value="oldest">Oudste eerst (oldest)</option>
+                  <option value="likes">Meeste likes (likes)</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-get-messages" class="btn btn-primary">Verstuur GET /api/v1/messages</button>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label for="msg-id">Specifiek bericht-ID</label>
+                <select id="msg-id">
+                  <option value="m1">m1 (local-first)</option>
+                  <option value="m2">m2 (open communicatie)</option>
+                  <option value="m3">m3 (AI in 2026)</option>
+                  <option value="m4">m4 (WCAG 2.2)</option>
+                  <option value="m99">m99 (Niet-bestaand → 404)</option>
+                </select>
+              </div>
+              <div>
+                <button type="button" id="btn-get-message-by-id" class="btn btn-secondary">GET /api/v1/messages/{id}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Ontvangen API-respons (via WebRTC DataChannel)</h2>
+          <div id="api-meta" class="notice">Nog geen verzoek verstuurd.</div>
+          <div id="api-cards" class="results-grid" aria-live="polite"></div>
+          <h3>Ruwe JSON-payload</h3>
+          <pre id="api-json" class="json-output">{}</pre>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOG & AUDIT -->
+      <section id="panel-log" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-log">
+        <div class="panel-card">
+          <h2>Datakanaal Log &amp; SHA-256 Integriteitsaudit</h2>
+          <p>Live overzicht van alle verzonden (TX) en ontvangen (RX) JSON-pakketten over het WebRTC DataChannel, inclusief grootte in bytes en SHA-256 hash.</p>
+          <div class="btn-row">
+            <button type="button" id="btn-clear-log" class="btn btn-secondary">Log leegmaken</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Tijd</th>
+                  <th scope="col">Richting</th>
+                  <th scope="col">Pad / Status</th>
+                  <th scope="col">Bytes</th>
+                  <th scope="col">SHA-256 Hash</th>
+                </tr>
+              </thead>
+              <tbody id="audit-log-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      Alleen lokaal in RAM &bull; Geen externe servers &bull; Persoonlijk gebruik
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // 1. LOKALE MOCKDATA (uitsluitend in RAM)
+      // ===================================================================
+      const PROFILES_DB = [
+        {
+          id: 'p1',
+          handle: 'dev_alpha',
+          name: 'R. de Vries',
+          headline: 'Architect & Data-analist',
+          location: 'Nederland',
+          bio: 'Bouwt lokale, privacyvriendelijke webapplicaties en 3D-kaarten.',
+          skills: ['Python', 'JavaScript', 'GeoJSON', 'WCAG 2.2'],
+          joined_at: '2024-03-12T09:30:00'
+        },
+        {
+          id: 'p2',
+          handle: 'k_bakker',
+          name: 'K. Bakker',
+          headline: 'Teamlead Communicatie & Strategie',
+          location: 'Utrecht',
+          bio: 'Gericht op open communicatie en effectief samenwerken in technische teams.',
+          skills: ['Leiderschap', 'Communicatie', 'Projectmanagement'],
+          joined_at: '2023-11-05T14:15:00'
+        },
+        {
+          id: 'p3',
+          handle: 'm_jansen',
+          name: 'M. Jansen',
+          headline: 'Onderzoeker & Innovatieadviseur',
+          location: 'Rotterdam',
+          bio: 'Analyseert trends in innovatie, AI en duurzame technologie.',
+          skills: ['Innovatie', 'AI Trends', 'Data-analyse', 'Schrijven'],
+          joined_at: '2025-01-20T11:00:00'
+        }
+      ];
+
+      const MESSAGES_DB = [
+        {
+          id: 'm1',
+          author_id: 'p1',
+          title: 'Waarom local-first architectuur de toekomst is',
+          body: 'Door applicaties zonder onnodige externe afhankelijkheden te bouwen, blijft de gebruiker eigenaar van de eigen data.',
+          category: 'Technology',
+          tags: ['privacy', 'local-first', 'architectuur'],
+          likes: 42,
+          published_at: '2026-12-10T10:00:00'
+        },
+        {
+          id: 'm2',
+          author_id: 'p2',
+          title: 'Open communicatie bij lastige keuzes',
+          body: 'Psychologische veiligheid ontstaat wanneer teamleden twijfels mogen uitspreken zonder direct afgerekend te worden.',
+          category: 'Communication',
+          tags: ['leiderschap', 'communicatie', 'teams'],
+          likes: 28,
+          published_at: '2026-12-12T15:30:00'
+        },
+        {
+          id: 'm3',
+          author_id: 'p3',
+          title: 'Praktische toepassingen van AI in 2026',
+          body: 'In plaats van blindelings vertrouwen op gegenereerde tekst, werkt AI het best als rekenmachine en verificatiehulpmiddel.',
+          category: 'Innovation',
+          tags: ['ai', 'innovatie', 'verificatie'],
+          likes: 65,
+          published_at: '2026-12-15T08:45:00'
+        },
+        {
+          id: 'm4',
+          author_id: 'p1',
+          title: 'Toegankelijkheid (WCAG 2.2) vanaf de eerste regel code',
+          body: 'Hoog contrast, toetsenbordnavigatie en duidelijke structuur maken een site voor iedereen beter leesbaar.',
+          category: 'Design',
+          tags: ['wcag', 'toegankelijkheid', 'ux'],
+          likes: 51,
+          published_at: '2026-12-17T13:20:00'
+        }
+      ];
+
+      // ===================================================================
+      // 2. WEBRTC & APPLICATIESTATUS (iceServers: [] -> strikt lokaal)
+      // ===================================================================
+      const RTC_CONFIG = { iceServers: [] };
+      let hostPC = null;
+      let hostDC = null;
+      let peerPC = null;
+      let peerDC = null;
+      const pendingRequests = new Map();
+      let reqCounter = 1;
+
+      // DOM-referenties
+      const statusBadge = document.getElementById('status-badge');
+      const globalNotice = document.getElementById('global-notice');
+      const hostOfferOut = document.getElementById('host-offer-out');
+      const hostOfferHash = document.getElementById('host-offer-hash');
+      const hostAnswerIn = document.getElementById('host-answer-in');
+      const hostAnswerHash = document.getElementById('host-answer-hash');
+      const peerOfferIn = document.getElementById('peer-offer-in');
+      const peerAnswerOut = document.getElementById('peer-answer-out');
+      const peerAnswerHash = document.getElementById('peer-answer-hash');
+      const apiMeta = document.getElementById('api-meta');
+      const apiCards = document.getElementById('api-cards');
+      const apiJson = document.getElementById('api-json');
+      const auditLogBody = document.getElementById('audit-log-body');
+
+      // ===================================================================
+      // 3. HULPFUNCTIES (SHA-256, veilige DOM-updates, klembord)
+      // ===================================================================
+      function clearElement(el) {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+      }
+
+      function setNotice(text) {
+        globalNotice.textContent = text;
+      }
+
+      function setStatus(state, label) {
+        statusBadge.className = 'status-badge ' + state;
+        statusBadge.textContent = 'Status: ' + label;
+      }
+
+      async function sha256Hex(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(text);
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          const arr = Array.from(new Uint8Array(buf));
+          return arr.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+        return 'Web Crypto niet beschikbaar in deze context';
+      }
+
+      function copyTextSafe(text) {
+        if (!text) return;
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          setNotice('Gekopieerd naar klembord.');
+        } catch (err) {
+          setNotice('Kopiëren mislukt; selecteer de tekst handmatig.');
+        }
+        document.body.removeChild(temp);
+      }
+
+      function waitForIceComplete(pc) {
+        return new Promise(function (resolve) {
+          if (pc.iceGatheringState === 'complete') {
+            resolve();
+            return;
+          }
+          const check = function () {
+            if (pc.iceGatheringState === 'complete') {
+              pc.removeEventListener('icegatheringstatechange', check);
+              resolve();
+            }
+          };
+          pc.addEventListener('icegatheringstatechange', check);
+          setTimeout(resolve, 1500);
+        });
+      }
+
+      async function appendAuditLog(direction, summary, payloadStr) {
+        const hash = await sha256Hex(payloadStr);
+        const bytes = new TextEncoder().encode(payloadStr).length;
+        const now = new Date();
+        const timeStr = now.toTimeString().split(' ')[0];
+
+        const tr = document.createElement('tr');
+
+        const tdTime = document.createElement('td');
+        tdTime.textContent = timeStr;
+
+        const tdDir = document.createElement('td');
+        tdDir.textContent = direction;
+        tdDir.className = direction === 'TX' ? 'dir-tx' : 'dir-rx';
+
+        const tdSum = document.createElement('td');
+        tdSum.textContent = summary;
+
+        const tdBytes = document.createElement('td');
+        tdBytes.textContent = bytes + ' B';
+
+        const tdHash = document.createElement('td');
+        tdHash.textContent = hash;
+        tdHash.className = 'mono';
+
+        tr.appendChild(tdTime);
+        tr.appendChild(tdDir);
+        tr.appendChild(tdSum);
+        tr.appendChild(tdBytes);
+        tr.appendChild(tdHash);
+
+        auditLogBody.insertBefore(tr, auditLogBody.firstChild);
+      }
+
+      // ===================================================================
+      // 4. LOKALE API-ROUTER (draait op de Host-peer over DataChannel)
+      // ===================================================================
+      function handleApiRequest(req) {
+        const path = req.path || '';
+        const params = req.params || {};
+
+        if (path === '/api/v1/profiles') {
+          let results = PROFILES_DB.slice();
+          if (params.q) {
+            const q = String(params.q).toLowerCase();
+            results = results.filter(function (p) {
+              return (
+                p.name.toLowerCase().includes(q) ||
+                p.handle.toLowerCase().includes(q) ||
+                p.headline.toLowerCase().includes(q) ||
+                p.location.toLowerCase().includes(q) ||
+                p.bio.toLowerCase().includes(q) ||
+                p.skills.some(function (s) { return s.toLowerCase().includes(q); })
+              );
+            });
+          }
+          if (params.skill) {
+            const sk = String(params.skill).toLowerCase();
+            results = results.filter(function (p) {
+              return p.skills.some(function (s) { return s.toLowerCase().includes(sk); });
+            });
+          }
+          return { id: req.id, status: 200, path: path, data: results };
+        }
+
+        if (path.indexOf('/api/v1/profiles/') === 0) {
+          const pid = path.replace('/api/v1/profiles/', '');
+          const profile = PROFILES_DB.find(function (p) { return p.id === pid; });
+          if (!profile) {
+            return { id: req.id, status: 404, path: path, error: 'Profiel niet gevonden' };
+          }
+          const msgs = MESSAGES_DB.filter(function (m) { return m.author_id === profile.id; });
+          return { id: req.id, status: 200, path: path, data: Object.assign({}, profile, { messages: msgs }) };
+        }
+
+        if (path === '/api/v1/messages') {
+          let results = MESSAGES_DB.slice();
+          if (params.q) {
+            const q = String(params.q).toLowerCase();
+            results = results.filter(function (m) {
+              return (
+                m.title.toLowerCase().includes(q) ||
+                m.body.toLowerCase().includes(q) ||
+                m.tags.some(function (t) { return t.toLowerCase().includes(q); })
+              );
+            });
+          }
+          if (params.category) {
+            const cat = String(params.category).toLowerCase();
+            results = results.filter(function (m) { return m.category.toLowerCase() === cat; });
+          }
+          const sort = params.sort || 'newest';
+          if (sort === 'newest') {
+            results.sort(function (a, b) { return b.published_at.localeCompare(a.published_at); });
+          } else if (sort === 'oldest') {
+            results.sort(function (a, b) { return a.published_at.localeCompare(b.published_at); });
+          } else if (sort === 'likes') {
+            results.sort(function (a, b) { return b.likes - a.likes; });
+          }
+          return { id: req.id, status: 200, path: path, data: results };
+        }
+
+        if (path.indexOf('/api/v1/messages/') === 0) {
+          const mid = path.replace('/api/v1/messages/', '');
+          const msg = MESSAGES_DB.find(function (m) { return m.id === mid; });
+          if (!msg) {
+            return { id: req.id, status: 404, path: path, error: 'Bericht niet gevonden' };
+          }
+          return { id: req.id, status: 200, path: path, data: msg };
+        }
+
+        return { id: req.id, status: 404, path: path, error: 'Endpoint onbekend' };
+      }
+
+      // ===================================================================
+      // 5. WEBRTC DATA CHANNEL SETUP
+      // ===================================================================
+      function setupHostChannel(dc) {
+        hostDC = dc;
+        dc.onopen = function () {
+          setStatus('connected', 'Verbonden (Host & API actief)');
+          setNotice('WebRTC DataChannel is geopend. De Host-peer verwerkt nu lokale API-verzoeken.');
+        };
+        dc.onclose = function () {
+          setStatus('disconnected', 'Niet verbonden');
+        };
+        dc.onmessage = async function (event) {
+          const raw = event.data;
+          try {
+            const req = JSON.parse(raw);
+            await appendAuditLog('RX', 'HOST ← ' + req.method + ' ' + req.path, raw);
+            const resp = handleApiRequest(req);
+            const respRaw = JSON.stringify(resp);
+            dc.send(respRaw);
+            await appendAuditLog('TX', 'HOST → HTTP ' + resp.status + ' ' + resp.path, respRaw);
+          } catch (err) {
+            setNotice('Fout bij verwerken van inkomend DataChannel-pakket.');
+          }
+        };
+      }
+
+      function setupPeerChannel(dc) {
+        peerDC = dc;
+        dc.onopen = function () {
+          setStatus('connected', 'Verbonden (DataChannel gereed)');
+          setNotice('WebRTC DataChannel is verbonden! Gebruik de API Explorer om profielen en berichten op te vragen.');
+        };
+        dc.onclose = function () {
+          setStatus('disconnected', 'Niet verbonden');
+        };
+        dc.onmessage = async function (event) {
+          const raw = event.data;
+          try {
+            const resp = JSON.parse(raw);
+            await appendAuditLog('RX', 'PEER ← HTTP ' + resp.status + ' ' + resp.path, raw);
+            if (pendingRequests.has(resp.id)) {
+              const resolve = pendingRequests.get(resp.id);
+              pendingRequests.delete(resp.id);
+              resolve(resp);
+            }
+          } catch (err) {
+            setNotice('Fout bij lezen van API-respons.');
+          }
+        };
+      }
+
+      function resetConnections() {
+        if (hostDC) { hostDC.close(); hostDC = null; }
+        if (peerDC) { peerDC.close(); peerDC = null; }
+        if (hostPC) { hostPC.close(); hostPC = null; }
+        if (peerPC) { peerPC.close(); peerPC = null; }
+        pendingRequests.clear();
+        setStatus('disconnected', 'Niet verbonden');
+        setNotice('Alle lokale WebRTC-verbindingen zijn gesloten en gereset.');
+      }
+
+      async function createHostOffer() {
+        if (hostPC) { hostPC.close(); }
+        hostPC = new RTCPeerConnection(RTC_CONFIG);
+        const dc = hostPC.createDataChannel('lokale-p2p-api');
+        setupHostChannel(dc);
+
+        const offer = await hostPC.createOffer();
+        await hostPC.setLocalDescription(offer);
+        await waitForIceComplete(hostPC);
+
+        const offerJson = JSON.stringify(hostPC.localDescription);
+        hostOfferOut.value = offerJson;
+        hostOfferHash.textContent = await sha256Hex(offerJson);
+        setStatus('waiting', 'Wachten op Answer...');
+        setNotice('Lokaal SDP Offer aangemaakt. Kopieer dit naar de Peer.');
+        return offerJson;
+      }
+
+      async function processOfferCreateAnswer(offerStr) {
+        if (!offerStr || !offerStr.trim()) {
+          setNotice('Plak eerst een geldig SDP Offer.');
+          return null;
+        }
+        if (peerPC) { peerPC.close(); }
+        peerPC = new RTCPeerConnection(RTC_CONFIG);
+        peerPC.ondatachannel = function (event) {
+          setupPeerChannel(event.channel);
+        };
+
+        const offerObj = JSON.parse(offerStr);
+        await peerPC.setRemoteDescription(offerObj);
+        const answer = await peerPC.createAnswer();
+        await peerPC.setLocalDescription(answer);
+        await waitForIceComplete(peerPC);
+
+        const answerJson = JSON.stringify(peerPC.localDescription);
+        peerAnswerOut.value = answerJson;
+        peerAnswerHash.textContent = await sha256Hex(answerJson);
+        setStatus('waiting', 'Wachten op Host-bevestiging...');
+        setNotice('SDP Answer gegenereerd. Kopieer dit terug naar de Host.');
+        return answerJson;
+      }
+
+      async function processHostAnswer(answerStr) {
+        if (!hostPC || !answerStr || !answerStr.trim()) {
+          setNotice('Maak eerst een Offer en plak een geldig SDP Answer.');
+          return;
+        }
+        hostAnswerHash.textContent = await sha256Hex(answerStr);
+        const answerObj = JSON.parse(answerStr);
+        await hostPC.setRemoteDescription(answerObj);
+        setNotice('Answer verwerkt. DataChannel wordt opgebouwd...');
+      }
+
+      async function runLoopbackTest() {
+        resetConnections();
+        try {
+          const offerJson = await createHostOffer();
+          peerOfferIn.value = offerJson;
+          const answerJson = await processOfferCreateAnswer(offerJson);
+          hostAnswerIn.value = answerJson;
+          await processHostAnswer(answerJson);
+        } catch (err) {
+          setNotice('Loopback-fout: ' + err.message);
+        }
+      }
+
+      // ===================================================================
+      // 6. API-VERZOEKEN VERSTUREN OVER DATACHANNEL
+      // ===================================================================
+      async function sendApiRequest(path, params) {
+        if (!peerDC || peerDC.readyState !== 'open') {
+          setNotice('Geen actief DataChannel. Start eerst de Loopback Test of voltooi de SDP-koppeling.');
+          apiMeta.textContent = 'Fout: niet verbonden met een Host-peer.';
+          return;
+        }
+
+        const id = 'req-' + (reqCounter++);
+        const payload = { id: id, method: 'GET', path: path, params: params || {} };
+        const raw = JSON.stringify(payload);
+
+        const respPromise = new Promise(function (resolve) {
+          pendingRequests.set(id, resolve);
+        });
+
+        peerDC.send(raw);
+        await appendAuditLog('TX', 'PEER → GET ' + path, raw);
+
+        const resp = await respPromise;
+        renderApiResponse(resp);
+      }
+
+      function renderApiResponse(resp) {
+        clearElement(apiCards);
+        apiJson.textContent = JSON.stringify(resp, null, 2);
+
+        if (resp.status !== 200) {
+          apiMeta.textContent = 'HTTP ' + resp.status + ' — ' + resp.path + ' — ' + (resp.error || 'Fout');
+          return;
+        }
+
+        const items = Array.isArray(resp.data) ? resp.data : [resp.data];
+        apiMeta.textContent = 'HTTP 200 OK — ' + resp.path + ' — ' + items.length + ' resultaat/resultaten ontvangen via DataChannel.';
+
+        items.forEach(function (item) {
+          const card = document.createElement('article');
+          card.className = 'item-card';
+
+          const title = document.createElement('h4');
+          const sub = document.createElement('p');
+          sub.style.margin = '0';
+
+          const tags = document.createElement('div');
+          tags.className = 'tag-list';
+
+          if (item.handle) {
+            title.textContent = item.name + ' (' + item.id + ')';
+            sub.textContent = item.headline + ' — ' + item.location + '. ' + item.bio;
+            (item.skills || []).forEach(function (sk) {
+              const span = document.createElement('span');
+              span.className = 'tag';
+              span.textContent = sk;
+              tags.appendChild(span);
+            });
+          } else {
+            title.textContent = item.title + ' (' + item.id + ')';
+            sub.textContent = item.body + ' • Likes: ' + item.likes + ' • ' + item.category;
+            (item.tags || []).forEach(function (t) {
+              const span = document.createElement('span');
+              span.className = 'tag';
+              span.textContent = '#' + t;
+              tags.appendChild(span);
+            });
+          }
+
+          card.appendChild(title);
+          card.appendChild(sub);
+          card.appendChild(tags);
+          apiCards.appendChild(card);
+        });
+      }
+
+      // ===================================================================
+      // 7. EVENTLISTENERS (Tabs, A-/A/A+, Knoppen)
+      // ===================================================================
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('aria-controls');
+          tabButtons.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+          tabPanels.forEach(function (p) {
+            if (p.id === targetId) p.classList.add('active');
+            else p.classList.remove('active');
+          });
+        });
+      });
+
+      const sizeButtons = document.querySelectorAll('.size-btn');
+      sizeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.documentElement.style.setProperty('--font-scale', btn.getAttribute('data-scale'));
+          sizeButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        });
+      });
+
+      document.getElementById('btn-loopback').addEventListener('click', runLoopbackTest);
+      document.getElementById('btn-disconnect').addEventListener('click', resetConnections);
+      document.getElementById('btn-create-offer').addEventListener('click', function () { createHostOffer().catch(function (e) { setNotice(e.message); }); });
+      document.getElementById('btn-copy-offer').addEventListener('click', function () { copyTextSafe(hostOfferOut.value); });
+      document.getElementById('btn-process-offer').addEventListener('click', function () { processOfferCreateAnswer(peerOfferIn.value).catch(function (e) { setNotice(e.message); }); });
+      document.getElementById('btn-copy-answer').addEventListener('click', function () { copyTextSafe(peerAnswerOut.value); });
+      document.getElementById('btn-process-answer').addEventListener('click', function () { processHostAnswer(hostAnswerIn.value).catch(function (e) { setNotice(e.message); }); });
+
+      document.getElementById('btn-get-profiles').addEventListener('click', function () {
+        sendApiRequest('/api/v1/profiles', {
+          q: document.getElementById('prof-q').value.trim(),
+          skill: document.getElementById('prof-skill').value.trim()
+        });
+      });
+
+      document.getElementById('btn-get-profile-by-id').addEventListener('click', function () {
+        const pid = document.getElementById('prof-id').value;
+        sendApiRequest('/api/v1/profiles/' + pid, {});
+      });
+
+      document.getElementById('btn-get-messages').addEventListener('click', function () {
+        sendApiRequest('/api/v1/messages', {
+          q: document.getElementById('msg-q').value.trim(),
+          category: document.getElementById('msg-cat').value,
+          sort: document.getElementById('msg-sort').value
+        });
+      });
+
+      document.getElementById('btn-get-message-by-id').addEventListener('click', function () {
+        const mid = document.getElementById('msg-id').value;
+        sendApiRequest('/api/v1/messages/' + mid, {});
+      });
+
+      document.getElementById('btn-clear-log').addEventListener('click', function () {
+        clearElement(auditLogBody);
+        setNotice('Auditlog geleegd.');
+      });
+    })();
+  </script>
+</body>
+</html>

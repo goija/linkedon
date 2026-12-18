@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Strikte Content Security Policy: geen externe scripts, fonts, frames of netwerkverbindingen -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>Lokale P2P Profielen &amp; Berichten API (WebRTC DataChannel)</title>
+  <style>
+    /* =====================================================================
+       BASISVARIABELEN & ONTWERPTOKENS (Hoog contrast / WCAG 2.2 AAA)
+       ===================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #F4F4F4;
+      --bg-surface-hover: #E8E8E8;
+      --text-primary: #111111;
+      --text-secondary: #2B2B2B;
+      --accent: #A31C1C;          /* Zeeuws meekraprood */
+      --accent-hover: #7A1414;
+      --accent-contrast: #FFFFFF;
+      --border-strong: #111111;
+      --border-subtle: #CCCCCC;
+      --status-ok-bg: #E6F4EA;
+      --status-ok-text: #0D5025;
+      --status-wait-bg: #FEF3C7;
+      --status-wait-text: #78350F;
+      --status-off-bg: #FEE2E2;
+      --status-off-text: #7F1D1D;
+      --radius: 8px;
+      --font-scale: 1;
+      --font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Toegankelijke skiplink */
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 1rem;
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+      outline: 3px solid var(--border-strong);
+      outline-offset: 2px;
+    }
+
+    /* Duidelijke focus-randen voor volledige toetsenbordnavigatie */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* =====================================================================
+       HEADER & TOEGANKELIJKHEIDSCONTROLES
+       ===================================================================== */
+    .site-header {
+      background-color: var(--bg-page);
+      border-bottom: 4px solid var(--accent);
+      padding: 1.25rem 0 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0.25rem 0 0;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Live Statusbadge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 2px solid var(--border-strong);
+    }
+
+    .status-badge.disconnected {
+      background-color: var(--status-off-bg);
+      color: var(--status-off-text);
+      border-color: var(--status-off-text);
+    }
+
+    .status-badge.waiting {
+      background-color: var(--status-wait-bg);
+      color: var(--status-wait-text);
+      border-color: var(--status-wait-text);
+    }
+
+    .status-badge.connected {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border-color: var(--status-ok-text);
+    }
+
+    /* Tekstgrootte-regelaars */
+    .a11y-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--bg-surface);
+      padding: 0.25rem 0.5rem;
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius);
+    }
+
+    .a11y-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 0.2rem;
+    }
+
+    .size-btn {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      min-width: 40px;
+      min-height: 40px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .size-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    /* Tab-navigatie */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      border-bottom-width: 4px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    /* =====================================================================
+       HOOFDCONTENT & PANELEN
+       ===================================================================== */
+    main {
+      flex: 1;
+      padding: 1.5rem 0 2.5rem;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.35rem;
+    }
+
+    .panel-card h3 {
+      margin: 0.75rem 0 0.4rem;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* Knoppen */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      border-radius: var(--radius);
+      cursor: pointer;
+      min-height: 44px;
+      border: 2px solid var(--border-strong);
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.75rem 0;
+    }
+
+    /* Formulierelementen */
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      font-size: 0.95rem;
+    }
+
+    textarea, input[type="text"], input[type="search"], select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .hash-box {
+      margin-top: 0.45rem;
+      padding: 0.5rem 0.75rem;
+      background-color: var(--bg-page);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: var(--text-primary);
+    }
+
+    .hash-label {
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    /* Notificatiebalk */
+    .notice {
+      padding: 0.75rem 1rem;
+      background-color: var(--bg-page);
+      border-left: 5px solid var(--accent);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 0.75rem 0;
+      font-weight: 600;
+    }
+
+    /* Resultaatkaarten in API Explorer */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .item-card {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .item-card h4 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+
+    .json-output {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+      margin: 0.75rem 0 0;
+    }
+
+    /* Logtabel */
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      background-color: var(--bg-page);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--text-primary);
+      color: var(--bg-page);
+      font-weight: 800;
+    }
+
+    .dir-tx {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .dir-rx {
+      font-weight: 800;
+      color: #0D5025;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--bg-surface);
+      border-top: 3px solid var(--border-strong);
+      padding: 1rem 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <a href="#hoofdinhoud" class="skip-link">Naar hoofdinhoud gaan</a>
+
+  <header class="site-header" role="banner">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <h1>Lokale P2P Profielen &amp; Berichten API (WebRTC DataChannel)</h1>
+          <p>Serverless Peer-to-Peer REST-laag met <code>iceServers: []</code> en SHA-256 integriteitscontrole</p>
+        </div>
+
+        <div class="header-actions">
+          <span id="status-badge" class="status-badge disconnected" role="status" aria-live="polite">
+            Status: Niet verbonden
+          </span>
+
+          <div class="a11y-controls" role="group" aria-label="Tekstgrootte aanpassen">
+            <span class="a11y-label">Tekst:</span>
+            <button type="button" class="size-btn" data-scale="0.9" aria-pressed="false" aria-label="Kleinere tekst">A-</button>
+            <button type="button" class="size-btn" data-scale="1" aria-pressed="true" aria-label="Standaard tekstgrootte">A</button>
+            <button type="button" class="size-btn" data-scale="1.2" aria-pressed="false" aria-label="Grotere tekst">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Hoofdnavigatie">
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-sdp" aria-selected="true" aria-controls="panel-sdp">
+          1. WebRTC DataChannel &amp; API
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-reader" aria-selected="false" aria-controls="panel-reader">
+          2. Berichten, Artikelen &amp; Antwoorden (Lezer)
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-manage" aria-selected="false" aria-controls="panel-manage">
+          3. Profiel, Artikel &amp; Antwoord invoeren
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-log" aria-selected="false" aria-controls="panel-log">
+          4. SHA-256 Auditlog
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="hoofdinhoud" tabindex="-1">
+    <div class="container">
+      <div id="global-notice" class="notice" role="status" aria-live="polite">
+        Klaar voor gebruik. Alle gegevens blijven uitsluitend in het vluchtige RAM-geheugen.
+      </div>
+
+      <!-- TAB 1: WEBRTC DATACHANNEL & API EXPLORER -->
+      <section id="panel-sdp" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-sdp">
+        <div class="panel-card">
+          <h2>Serverless WebRTC Koppeling (<code>iceServers: []</code>)</h2>
+          <p>Start direct een lokale loopback-simulatie (Host &harr; Peer in één tabblad) of wissel handmatig SDP Offer/Answer uit.</p>
+          <div class="btn-row">
+            <button type="button" id="btn-loopback" class="btn btn-primary">Start lokale Loopback Test</button>
+            <button type="button" id="btn-disconnect" class="btn btn-secondary">Verbinding verbreken / Reset</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Host (API-aanbieder)</h3>
+              <div class="btn-row">
+                <button type="button" id="btn-create-offer" class="btn btn-secondary">1. Maak SDP Offer</button>
+                <button type="button" id="btn-copy-offer" class="btn btn-secondary">Kopieer Offer</button>
+              </div>
+              <label for="host-offer-out">Uitgaand SDP Offer</label>
+              <textarea id="host-offer-out" readonly placeholder="Klik op 'Maak SDP Offer'..."></textarea>
+              <div class="hash-box"><span class="hash-label">SHA-256 Offer:</span><span id="host-offer-hash">—</span></div>
+              <label for="host-answer-in" style="margin-top:0.65rem;">Ontvangen SDP Answer</label>
+              <textarea id="host-answer-in" placeholder="Plak hier het SDP Answer..."></textarea>
+              <div class="btn-row">
+                <button type="button" id="btn-process-answer" class="btn btn-primary">3. Verwerk Answer</button>
+              </div>
+              <div class="hash-box"><span class="hash-label">SHA-256 Answer:</span><span id="host-answer-hash">—</span></div>
+            </div>
+            <div>
+              <h3>Peer (API-afnemer)</h3>
+              <label for="peer-offer-in">Ontvangen SDP Offer</label>
+              <textarea id="peer-offer-in" placeholder="Plak hier het SDP Offer..."></textarea>
+              <div class="btn-row">
+                <button type="button" id="btn-process-offer" class="btn btn-primary">2. Verwerk Offer &amp; maak Answer</button>
+                <button type="button" id="btn-copy-answer" class="btn btn-secondary">Kopieer Answer</button>
+              </div>
+              <label for="peer-answer-out">Uitgaand SDP Answer</label>
+              <textarea id="peer-answer-out" readonly placeholder="Wordt hier gegenereerd..."></textarea>
+              <div class="hash-box"><span class="hash-label">SHA-256 Answer:</span><span id="peer-answer-hash">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-card">
+            <h2>Profielen opvragen (<code>GET /api/v1/profiles</code>)</h2>
+            <div class="form-row">
+              <div>
+                <label for="prof-q">Zoekterm (q)</label>
+                <input type="search" id="prof-q" placeholder="bijv. Python, Utrecht, Vries...">
+              </div>
+              <div>
+                <label for="prof-skill">Vaardigheid (skill)</label>
+                <input type="text" id="prof-skill" placeholder="bijv. WCAG 2.2">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-get-profiles" class="btn btn-primary">GET /api/v1/profiles</button>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="prof-id">Specifiek profiel-ID</label>
+                <select id="prof-id"></select>
+              </div>
+              <div>
+                <button type="button" id="btn-get-profile-by-id" class="btn btn-secondary">GET /api/v1/profiles/{id}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2>Berichten, Artikelen &amp; Antwoorden API</h2>
+            <div class="form-row">
+              <div>
+                <label for="msg-q">Zoekterm (q)</label>
+                <input type="search" id="msg-q" placeholder="bijv. AI, lokaal, WCAG...">
+              </div>
+              <div>
+                <label for="msg-cat">Categorie</label>
+                <select id="msg-cat">
+                  <option value="">Alle categorieën</option>
+                  <option value="Technology">Technology</option>
+                  <option value="Communication">Communication</option>
+                  <option value="Innovation">Innovation</option>
+                  <option value="Design">Design</option>
+                </select>
+              </div>
+              <div>
+                <label for="msg-sort">Sortering</label>
+                <select id="msg-sort">
+                  <option value="newest">Nieuwste eerst</option>
+                  <option value="oldest">Oudste eerst</option>
+                  <option value="likes">Meeste likes</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-get-messages" class="btn btn-primary">GET /api/v1/messages</button>
+              <button type="button" id="btn-get-articles" class="btn btn-primary">GET /api/v1/articles</button>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="art-id">Artikel-ID voor antwoorden</label>
+                <select id="art-id"></select>
+              </div>
+              <div>
+                <button type="button" id="btn-get-article-answers" class="btn btn-secondary">GET /api/v1/articles/{id}/answers</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="msg-id">Specifiek bericht-ID</label>
+                <select id="msg-id"></select>
+              </div>
+              <div>
+                <button type="button" id="btn-get-message-by-id" class="btn btn-secondary">GET /api/v1/messages/{id}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Ontvangen API-respons (via WebRTC DataChannel)</h2>
+          <div id="api-meta" class="notice">Nog geen verzoek verstuurd.</div>
+          <div class="hash-box" style="margin-bottom:0.45rem;">
+            <span class="hash-label">SHA-256 transport-hash:</span>
+            <span id="api-resp-hash">—</span>
+          </div>
+          <div class="hash-box" style="margin-bottom:0.75rem;">
+            <span class="hash-label">SHA-256 data-hash (zonder id/timestamp):</span>
+            <span id="api-data-hash">—</span>
+          </div>
+          <div id="api-cards" class="results-grid" aria-live="polite"></div>
+          <h3>Ruwe JSON-payload</h3>
+          <pre id="api-json" class="json-output">{}</pre>
+        </div>
+      </section>
+
+      <!-- TAB 2: BERICHTEN, ARTIKELEN & ANTWOORDEN (LEZER + VOORLEESFUNCTIE) -->
+      <section id="panel-reader" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-reader">
+        <div class="panel-card">
+          <h2>Berichten, Artikelen &amp; Antwoorden (Lezer)</h2>
+          <p>Lees alle lokale profielen, volledige artikelen, berichten en geneste antwoorden. Gebruik de voorleesknop (<code>nl-NL</code>) om teksten hardop voor te laten lezen.</p>
+          <div class="form-row">
+            <div>
+              <label for="reader-author">Filter op auteur</label>
+              <select id="reader-author"></select>
+            </div>
+            <div>
+              <label for="reader-cat">Filter op categorie</label>
+              <select id="reader-cat">
+                <option value="">Alle categorieën</option>
+                <option value="Technology">Technology</option>
+                <option value="Communication">Communication</option>
+                <option value="Innovation">Innovation</option>
+                <option value="Design">Design</option>
+              </select>
+            </div>
+            <div>
+              <label for="reader-type">Type inhoud</label>
+              <select id="reader-type">
+                <option value="all">Alles (Artikelen &amp; Berichten)</option>
+                <option value="article">Alleen Artikelen</option>
+                <option value="message">Alleen Berichten</option>
+              </select>
+            </div>
+            <div>
+              <button type="button" id="btn-stop-speech" class="btn btn-secondary">Stop voorlezen</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="reader-feed" aria-live="polite"></div>
+      </section>
+
+      <!-- TAB 3: PROFIEL, ARTIKEL & ANTWOORD INVOEREN (CRUD IN RAM) -->
+      <section id="panel-manage" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-manage">
+        <div class="grid-2">
+          <div class="panel-card">
+            <h2>Profiel toevoegen</h2>
+            <form id="form-add-profile">
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-prof-name">Naam (verplicht)</label>
+                <input type="text" id="new-prof-name" required placeholder="bijv. A. Vermeulen">
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-prof-handle">Handle / alias (verplicht)</label>
+                <input type="text" id="new-prof-handle" required placeholder="bijv. @a_vermeulen">
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-prof-headline">Rol / Headline (verplicht)</label>
+                <input type="text" id="new-prof-headline" required placeholder="bijv. System Architect">
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-prof-location">Locatie (optioneel)</label>
+                <input type="text" id="new-prof-location" placeholder="bijv. Eindhoven">
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-prof-bio">Bio (verplicht)</label>
+                <textarea id="new-prof-bio" required placeholder="Korte beschrijving..."></textarea>
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-prof-skills">Vaardigheden (kommagescheiden)</label>
+                <input type="text" id="new-prof-skills" placeholder="bijv. WebRTC, Privacy, Python">
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Profiel opslaan in RAM</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h2>Bericht of Artikel plaatsen</h2>
+            <form id="form-add-message">
+              <div class="form-row">
+                <div>
+                  <label for="new-msg-type">Type</label>
+                  <select id="new-msg-type">
+                    <option value="article">Artikel (lang)</option>
+                    <option value="message">Bericht (kort)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="new-msg-author">Auteur (profiel)</label>
+                  <select id="new-msg-author" required></select>
+                </div>
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-msg-title">Titel (verplicht)</label>
+                <input type="text" id="new-msg-title" required placeholder="bijv. Veilige P2P-data-uitwisseling">
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <label for="new-msg-body">Tekst (verplicht)</label>
+                <textarea id="new-msg-body" required placeholder="Schrijf hier het artikel of bericht..."></textarea>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label for="new-msg-cat">Categorie</label>
+                  <select id="new-msg-cat">
+                    <option value="Technology">Technology</option>
+                    <option value="Innovation">Innovation</option>
+                    <option value="Communication">Communication</option>
+                    <option value="Design">Design</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="new-msg-tags">Tags (kommagescheiden)</label>
+                  <input type="text" id="new-msg-tags" placeholder="bijv. p2p, webrtc">
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Opslaan in RAM</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Antwoord / Reactie toevoegen</h2>
+          <form id="form-add-answer">
+            <div class="form-row">
+              <div>
+                <label for="new-ans-target">Op welk bericht/artikel?</label>
+                <select id="new-ans-target" required></select>
+              </div>
+              <div>
+                <label for="new-ans-author">Auteur van antwoord</label>
+                <select id="new-ans-author" required></select>
+              </div>
+            </div>
+            <div style="margin-bottom:0.65rem;">
+              <label for="new-ans-body">Antwoordtekst (verplicht)</label>
+              <textarea id="new-ans-body" required placeholder="Schrijf hier een inhoudelijke reactie..."></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Antwoord opslaan in RAM</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h2>Huidige profielen in RAM</h2>
+          <div id="manage-profiles-list" class="results-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Lokale JSON Export &amp; Import</h2>
+          <p>Sla de volledige RAM-dataset (profielen, artikelen, berichten en antwoorden) op als lokaal JSON-bestand of laad een bestand in.</p>
+          <div class="btn-row">
+            <button type="button" id="btn-export-json" class="btn btn-primary">Exporteer dataset (.json)</button>
+            <label for="input-import-json" class="btn btn-secondary" style="margin:0; display:inline-flex;">
+              Importeer dataset (.json)
+            </label>
+            <input type="file" id="input-import-json" accept="application/json,.json" style="display:none;">
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SHA-256 AUDITLOG -->
+      <section id="panel-log" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-log">
+        <div class="panel-card">
+          <h2>Datakanaal Log &amp; SHA-256 Integriteitsaudit</h2>
+          <p>Live overzicht van alle verzonden (TX) en ontvangen (RX) JSON-pakketten over het WebRTC DataChannel, inclusief grootte in bytes, queryparameters, transport-hash en stabiele data-hash.</p>
+          <div class="btn-row">
+            <button type="button" id="btn-clear-log" class="btn btn-secondary">Log leegmaken</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Tijd</th>
+                  <th scope="col">Richting</th>
+                  <th scope="col">Pad / Status</th>
+                  <th scope="col">Bytes</th>
+                  <th scope="col">SHA-256 Transport-hash</th>
+                  <th scope="col">SHA-256 Data-hash</th>
+                </tr>
+              </thead>
+              <tbody id="audit-log-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      Alleen lokaal in RAM &bull; Geen externe servers &bull; Persoonlijk gebruik
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // 1. LOKALE MOCKDATA (Profielen, Artikelen, Berichten & Antwoorden)
+      // ===================================================================
+      const PROFILES_DB = [
+        {
+          id: 'p1',
+          handle: 'dev_alpha',
+          name: 'R. de Vries',
+          headline: 'Architect & Data-analist',
+          location: 'Nederland',
+          bio: 'Bouwt lokale, privacyvriendelijke webapplicaties en 3D-kaarten.',
+          skills: ['Python', 'JavaScript', 'WebRTC', 'WCAG 2.2'],
+          joined_at: '2024-03-12T09:30:00'
+        },
+        {
+          id: 'p2',
+          handle: 'k_bakker',
+          name: 'K. Bakker',
+          headline: 'Teamlead Communicatie & Strategie',
+          location: 'Utrecht',
+          bio: 'Gericht op open communicatie en effectief samenwerken in technische teams.',
+          skills: ['Leiderschap', 'Communicatie', 'Projectmanagement'],
+          joined_at: '2023-11-05T14:15:00'
+        },
+        {
+          id: 'p3',
+          handle: 'm_jansen',
+          name: 'M. Jansen',
+          headline: 'Onderzoeker & Innovatieadviseur',
+          location: 'Rotterdam',
+          bio: 'Analyseert trends in innovatie, AI-verificatie en duurzame technologie.',
+          skills: ['Innovatie', 'AI Trends', 'Data-analyse', 'Schrijven'],
+          joined_at: '2025-01-20T11:00:00'
+        },
+        {
+          id: 'p4',
+          handle: 's_de_groot',
+          name: 'S. de Groot',
+          headline: 'Specialist Digitale Toegankelijkheid',
+          location: 'Groningen',
+          bio: 'Helpt organisaties om strikte WCAG 2.2 AAA-standaarden praktisch toe te passen.',
+          skills: ['WCAG 2.2', 'HTML5', 'Screenreaders', 'UX'],
+          joined_at: '2024-09-01T08:00:00'
+        }
+      ];
+
+      const MESSAGES_DB = [
+        {
+          id: 'm1',
+          type: 'article',
+          author_id: 'p1',
+          title: 'Waarom local-first architectuur de toekomst is',
+          body: 'Door applicaties zonder onnodige externe afhankelijkheden te bouwen, blijft de gebruiker volledig eigenaar van de eigen data. In een local-first opzet met WebRTC DataChannels vindt de communicatie rechtstreeks tussen peers plaats zonder centrale opslag. Dit verhoogt niet alleen de privacy, maar zorgt er ook voor dat software jarenlang offline bruikbaar blijft.',
+          category: 'Technology',
+          tags: ['privacy', 'local-first', 'webrtc'],
+          likes: 42,
+          published_at: '2026-12-10T10:00:00'
+        },
+        {
+          id: 'm2',
+          type: 'message',
+          author_id: 'p2',
+          title: 'Open communicatie bij lastige keuzes',
+          body: 'Psychologische veiligheid ontstaat wanneer teamleden twijfels mogen uitspreken zonder direct afgerekend te worden. Plan korte reflectiemomenten in na grote technische beslissingen.',
+          category: 'Communication',
+          tags: ['leiderschap', 'communicatie', 'teams'],
+          likes: 28,
+          published_at: '2026-12-12T15:30:00'
+        },
+        {
+          id: 'm3',
+          type: 'article',
+          author_id: 'p3',
+          title: 'Praktische AI-verificatie in 2026',
+          body: 'In plaats van blindelings te vertrouwen op gegenereerde tekst, werkt AI het best als rekenmachine en verificatiehulpmiddel. Controleer altijd bronnen, test code lokaal in isolatie en gebruik cryptografische hashes zoals SHA-256 om de integriteit van ontvangen antwoorden te bevestigen.',
+          category: 'Innovation',
+          tags: ['ai', 'verificatie', 'sha256'],
+          likes: 65,
+          published_at: '2026-12-15T08:45:00'
+        },
+        {
+          id: 'm4',
+          type: 'article',
+          author_id: 'p4',
+          title: 'Toegankelijkheid (WCAG 2.2) vanaf de eerste regel code',
+          body: 'Hoog contrast, duidelijke toetsenbordnavigatie, een skiplink en ondersteuning voor spraakondersteuning maken een applicatie voor iedereen beter leesbaar. Door semantische HTML5-elementen te gebruiken blijft de inhoud ook met schermlezers moeiteloos te volgen.',
+          category: 'Design',
+          tags: ['wcag', 'toegankelijkheid', 'ux'],
+          likes: 51,
+          published_at: '2026-12-17T13:20:00'
+        }
+      ];
+
+      const ANSWERS_DB = [
+        {
+          id: 'a1',
+          item_id: 'm1',
+          author_id: 'p2',
+          body: 'Sterk punt! Juist het ontbreken van centrale opslag maakt uitleg over privacy naar eindgebruikers toe veel eenvoudiger.',
+          published_at: '2026-12-10T11:45:00'
+        },
+        {
+          id: 'a2',
+          item_id: 'm1',
+          author_id: 'p3',
+          body: 'Ik ben benieuwd hoe dit schaalt als je grotere JSON-datasets via een handmatige SDP-uitwisseling wilt synchroniseren.',
+          published_at: '2026-12-11T09:10:00'
+        },
+        {
+          id: 'a3',
+          item_id: 'm3',
+          author_id: 'p1',
+          body: 'De combinatie van lokale testomgevingen en SHA-256-controles voorkomt dat ongemerkt gewijzigde data wordt geaccepteerd.',
+          published_at: '2026-12-15T14:20:00'
+        },
+        {
+          id: 'a4',
+          item_id: 'm4',
+          author_id: 'p2',
+          body: 'De voorleesknop per artikel en reactie werkt erg prettig tijdens het nalezen van langere stukken.',
+          published_at: '2026-12-17T16:05:00'
+        }
+      ];
+
+      // ===================================================================
+      // 2. WEBRTC & APPLICATIESTATUS (iceServers: [] -> strikt lokaal)
+      // ===================================================================
+      const RTC_CONFIG = { iceServers: [] };
+      let hostPC = null;
+      let hostDC = null;
+      let peerPC = null;
+      let peerDC = null;
+      const pendingRequests = new Map();
+      let reqCounter = 1;
+
+      const statusBadge = document.getElementById('status-badge');
+      const globalNotice = document.getElementById('global-notice');
+      const hostOfferOut = document.getElementById('host-offer-out');
+      const hostOfferHash = document.getElementById('host-offer-hash');
+      const hostAnswerIn = document.getElementById('host-answer-in');
+      const hostAnswerHash = document.getElementById('host-answer-hash');
+      const peerOfferIn = document.getElementById('peer-offer-in');
+      const peerAnswerOut = document.getElementById('peer-answer-out');
+      const peerAnswerHash = document.getElementById('peer-answer-hash');
+      const apiMeta = document.getElementById('api-meta');
+      const apiRespHash = document.getElementById('api-resp-hash');
+      const apiDataHash = document.getElementById('api-data-hash');
+      const apiCards = document.getElementById('api-cards');
+      const apiJson = document.getElementById('api-json');
+      const auditLogBody = document.getElementById('audit-log-body');
+      async function appendAuditLog(direction, summary, payloadStr, dataHashOverride, isEmptyList) {
+        const transportHash = await sha256Hex(payloadStr);
+        const dataHash = dataHashOverride || '—';
+        const bytes = new TextEncoder().encode(payloadStr).length;
+        const now = new Date();
+        const timeStr = now.toTimeString().split(' ')[0];
+
+        const tr = document.createElement('tr');
+        const tdTime = document.createElement('td');
+        tdTime.textContent = timeStr;
+        const tdDir = document.createElement('td');
+        tdDir.textContent = direction;
+        tdDir.className = direction === 'TX' ? 'dir-tx' : 'dir-rx';
+        const tdSum = document.createElement('td');
+        const sumSpan = document.createElement('span');
+        sumSpan.textContent = summary;
+        tdSum.appendChild(sumSpan);
+        if (isEmptyList) {
+          const emptyBadge = document.createElement('span');
+          emptyBadge.className = 'tag';
+          emptyBadge.style.marginLeft = '0.45rem';
+          emptyBadge.textContent = '0 items';
+          tdSum.appendChild(emptyBadge);
+        }
+        const tdBytes = document.createElement('td');
+        tdBytes.textContent = bytes + ' B';
+        const tdHash = document.createElement('td');
+        tdHash.textContent = transportHash;
+        tdHash.className = 'mono';
+        const tdDataHash = document.createElement('td');
+        tdDataHash.textContent = dataHash;
+        tdDataHash.className = 'mono';
+
+        tr.appendChild(tdTime);
+        tr.appendChild(tdDir);
+        tr.appendChild(tdSum);
+        tr.appendChild(tdBytes);
+        tr.appendChild(tdHash);
+        tr.appendChild(tdDataHash);
+        auditLogBody.insertBefore(tr, auditLogBody.firstChild);
+      }
+
+      function formatQueryString(params) {
+        if (!params || typeof params !== 'object') return '';
+        const parts = [];
+        Object.keys(params).forEach(function (key) {
+          const val = params[key];
+          if (val !== undefined && val !== null && String(val).trim() !== '') {
+            parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(val).trim()));
+          }
+        });
+        return parts.length > 0 ? '?' + parts.join('&') : '';
+      }
+
+      function normalizeFilterParam(val) {
+        if (val === undefined || val === null) return '';
+        const trimmed = String(val).trim().toLowerCase();
+        if (!trimmed || trimmed === 'all' || trimmed === 'alle') return '';
+        return trimmed;
+      }
+
+      function safeSlice(items, params) {
+        const rawLimit = params ? params.limit : undefined;
+        const rawOffset = params ? params.offset : undefined;
+        const parsedLimit = parseInt(rawLimit, 10);
+        const parsedOffset = parseInt(rawOffset, 10);
+        const limit = (Number.isFinite(parsedLimit) && parsedLimit > 0) ? parsedLimit : 50;
+        const offset = (Number.isFinite(parsedOffset) && parsedOffset >= 0) ? parsedOffset : 0;
+        return items.slice(offset, offset + limit);
+      }
+
+      function setNotice(text) {
+        globalNotice.textContent = text;
+      }
+
+      function setStatus(state, label) {
+        statusBadge.className = 'status-badge ' + state;
+        statusBadge.textContent = 'Status: ' + label;
+      }
+
+      function getProfileById(id) {
+        return PROFILES_DB.find(function (p) { return p.id === id; }) || { id: id, name: 'Onbekend (' + id + ')', handle: '' };
+      }
+
+      function speakDutch(text) {
+        if (!('speechSynthesis' in window)) {
+          setNotice('Web Speech API wordt niet ondersteund door deze browser.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'nl-NL';
+        utterance.rate = 0.98;
+        window.speechSynthesis.speak(utterance);
+        setNotice('Voorlezen gestart (nl-NL).');
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          setNotice('Voorlezen gestopt.');
+        }
+      }
+
+      async function sha256Hex(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(text);
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          const arr = Array.from(new Uint8Array(buf));
+          return arr.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+        return 'Web Crypto niet beschikbaar in deze context';
+      }
+
+      function copyTextSafe(text) {
+        if (!text) return;
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          setNotice('Gekopieerd naar klembord.');
+        } catch (err) {
+          setNotice('Kopiëren mislukt; selecteer de tekst handmatig.');
+        }
+        document.body.removeChild(temp);
+      }
+
+      function waitForIceComplete(pc) {
+        return new Promise(function (resolve) {
+          if (pc.iceGatheringState === 'complete') {
+            resolve();
+            return;
+          }
+          const check = function () {
+            if (pc.iceGatheringState === 'complete') {
+              pc.removeEventListener('icegatheringstatechange', check);
+              resolve();
+            }
+          };
+          pc.addEventListener('icegatheringstatechange', check);
+          setTimeout(resolve, 1500);
+        });
+      }
+
+      async function appendAuditLog(direction, summary, payloadStr) {
+        const hash = await sha256Hex(payloadStr);
+        const bytes = new TextEncoder().encode(payloadStr).length;
+        const now = new Date();
+        const timeStr = now.toTimeString().split(' ')[0];
+
+        const tr = document.createElement('tr');
+        const tdTime = document.createElement('td');
+        tdTime.textContent = timeStr;
+        const tdDir = document.createElement('td');
+        tdDir.textContent = direction;
+        tdDir.className = direction === 'TX' ? 'dir-tx' : 'dir-rx';
+        const tdSum = document.createElement('td');
+        tdSum.textContent = summary;
+        const tdBytes = document.createElement('td');
+        tdBytes.textContent = bytes + ' B';
+        const tdHash = document.createElement('td');
+        tdHash.textContent = hash;
+        tdHash.className = 'mono';
+
+        tr.appendChild(tdTime);
+        tr.appendChild(tdDir);
+        tr.appendChild(tdSum);
+        tr.appendChild(tdBytes);
+        tr.appendChild(tdHash);
+        auditLogBody.insertBefore(tr, auditLogBody.firstChild);
+      }
+
+      // ===================================================================
+      // 4. LEZER & BEHEER-UI SYNCHRONISEREN
+      // ===================================================================
+      function renderReaderFeed() {
+        clearElement(readerFeed);
+        const authorFilter = selectReaderAuthor.value;
+        const catFilter = selectReaderCat.value;
+        const typeFilter = selectReaderType.value;
+
+        let items = MESSAGES_DB.slice();
+        if (authorFilter) {
+          items = items.filter(function (m) { return m.author_id === authorFilter; });
+        }
+        if (catFilter) {
+          items = items.filter(function (m) { return m.category === catFilter; });
+        }
+        if (typeFilter !== 'all') {
+          items = items.filter(function (m) { return (m.type || 'message') === typeFilter; });
+        }
+
+        items.sort(function (a, b) { return b.published_at.localeCompare(a.published_at); });
+
+        if (items.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'panel-card';
+          empty.textContent = 'Geen berichten of artikelen gevonden voor dit filter.';
+          readerFeed.appendChild(empty);
+          return;
+        }
+
+        items.forEach(function (item) {
+          const author = getProfileById(item.author_id);
+          const card = document.createElement('article');
+          card.className = 'panel-card';
+
+          const h2 = document.createElement('h2');
+          const typeLabel = (item.type === 'article') ? '[Artikel] ' : '[Bericht] ';
+          h2.textContent = typeLabel + item.title;
+
+          const meta = document.createElement('p');
+          meta.style.margin = '0.2rem 0 0.65rem';
+          meta.style.fontWeight = '700';
+          meta.textContent = author.name + ' (' + author.handle + ') • ' + item.category + ' • Likes: ' + item.likes;
+
+          const body = document.createElement('p');
+          body.style.margin = '0 0 0.75rem';
+          body.textContent = item.body;
+
+          const btnRow = document.createElement('div');
+          btnRow.className = 'btn-row';
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
+          speakBtn.className = 'btn btn-secondary';
+          speakBtn.textContent = 'Lees voor';
+          speakBtn.addEventListener('click', function () {
+            speakDutch(item.title + '. Geschreven door ' + author.name + '. ' + item.body);
+          });
+          btnRow.appendChild(speakBtn);
+
+          const tags = document.createElement('div');
+          tags.className = 'tag-list';
+          (item.tags || []).forEach(function (t) {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = '#' + t;
+            tags.appendChild(span);
+          });
+
+          card.appendChild(h2);
+          card.appendChild(meta);
+          card.appendChild(body);
+          card.appendChild(tags);
+          card.appendChild(btnRow);
+
+          // Geneste antwoorden / reacties
+          const replies = ANSWERS_DB.filter(function (a) { return a.item_id === item.id; });
+          const repliesHeading = document.createElement('h3');
+          repliesHeading.textContent = 'Antwoorden (' + replies.length + ')';
+          card.appendChild(repliesHeading);
+
+          replies.forEach(function (rep) {
+            const repAuthor = getProfileById(rep.author_id);
+            const repBox = document.createElement('div');
+            repBox.style.backgroundColor = 'var(--bg-page)';
+            repBox.style.borderLeft = '4px solid var(--accent)';
+            repBox.style.padding = '0.65rem 0.85rem';
+            repBox.style.marginBottom = '0.5rem';
+            repBox.style.borderRadius = '0 6px 6px 0';
+
+            const repMeta = document.createElement('strong');
+            repMeta.textContent = repAuthor.name + ': ';
+            const repText = document.createElement('span');
+            repText.textContent = rep.body;
+
+            const repSpeak = document.createElement('button');
+            repSpeak.type = 'button';
+            repSpeak.className = 'btn btn-secondary';
+            repSpeak.style.marginLeft = '0.6rem';
+            repSpeak.style.minHeight = '34px';
+            repSpeak.style.padding = '0.25rem 0.6rem';
+            repSpeak.style.fontSize = '0.82rem';
+            repSpeak.textContent = 'Lees voor';
+            repSpeak.addEventListener('click', function () {
+              speakDutch('Antwoord van ' + repAuthor.name + ': ' + rep.body);
+            });
+
+            repBox.appendChild(repMeta);
+            repBox.appendChild(repText);
+            repBox.appendChild(repSpeak);
+            card.appendChild(repBox);
+          });
+
+          // Inline antwoordformulier direct onder het item
+          const replyForm = document.createElement('form');
+          replyForm.style.marginTop = '0.75rem';
+          replyForm.style.display = 'flex';
+          replyForm.style.flexWrap = 'wrap';
+          replyForm.style.gap = '0.5rem';
+          replyForm.style.alignItems = 'center';
+
+          const replyInput = document.createElement('input');
+          replyInput.type = 'text';
+          replyInput.required = true;
+          replyInput.placeholder = 'Schrijf een antwoord in vluchtig RAM...';
+          replyInput.style.flex = '1 1 240px';
+
+          const replySubmit = document.createElement('button');
+          replySubmit.type = 'submit';
+          replySubmit.className = 'btn btn-primary';
+          replySubmit.textContent = 'Plaats antwoord';
+
+          replyForm.appendChild(replyInput);
+          replyForm.appendChild(replySubmit);
+
+          replyForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const txt = replyInput.value.trim();
+            if (!txt) return;
+            ANSWERS_DB.push({
+              id: 'a' + Date.now().toString(36),
+              item_id: item.id,
+              author_id: PROFILES_DB[0] ? PROFILES_DB[0].id : 'p1',
+              body: txt,
+              published_at: new Date().toISOString()
+            });
+            refreshDataUI();
+            setNotice('Antwoord toegevoegd aan "' + item.title + '".');
+          });
+
+          card.appendChild(replyForm);
+          readerFeed.appendChild(card);
+        });
+      }
+
+      function refreshDataUI() {
+        const fillProfileSelect = function (sel, includeAll) {
+          const prev = sel.value;
+          clearElement(sel);
+          if (includeAll) {
+            const allOpt = document.createElement('option');
+            allOpt.value = '';
+            allOpt.textContent = 'Alle auteurs';
+            sel.appendChild(allOpt);
+          }
+          PROFILES_DB.forEach(function (p) {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.id + ' — ' + p.name;
+            sel.appendChild(opt);
+          });
+          if (prev) sel.value = prev;
+        };
+
+        fillProfileSelect(selectNewMsgAuthor, false);
+        fillProfileSelect(selectNewAnsAuthor, false);
+        fillProfileSelect(selectReaderAuthor, true);
+
+        clearElement(selectProfId);
+        PROFILES_DB.forEach(function (p) {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.id + ' (' + p.name + ')';
+          selectProfId.appendChild(opt);
+        });
+
+        clearElement(selectMsgId);
+        clearElement(selectNewAnsTarget);
+        MESSAGES_DB.forEach(function (m) {
+          const label = m.id + ' (' + m.title.slice(0, 30) + ')';
+          const opt1 = document.createElement('option');
+          opt1.value = m.id;
+          opt1.textContent = label;
+          selectMsgId.appendChild(opt1);
+
+          const opt2 = document.createElement('option');
+          opt2.value = m.id;
+          opt2.textContent = label;
+          selectNewAnsTarget.appendChild(opt2);
+        });
+
+        clearElement(selectArtId);
+        MESSAGES_DB.filter(function (m) { return m.type === 'article'; }).forEach(function (a) {
+          const opt = document.createElement('option');
+          opt.value = a.id;
+          opt.textContent = a.id + ' (' + a.title.slice(0, 28) + ')';
+          selectArtId.appendChild(opt);
+        });
+
+        // Beheerlijst van profielen
+        clearElement(manageProfilesList);
+        PROFILES_DB.forEach(function (p) {
+          const card = document.createElement('article');
+          card.className = 'item-card';
+          const h4 = document.createElement('h4');
+          h4.textContent = p.name + ' (' + p.id + ')';
+          const meta = document.createElement('p');
+          meta.style.margin = '0';
+          meta.textContent = p.handle + ' • ' + p.headline + (p.location ? ' • ' + p.location : '');
+          const bio = document.createElement('p');
+          bio.style.margin = '0';
+          bio.textContent = p.bio;
+          const tags = document.createElement('div');
+          tags.className = 'tag-list';
+          (p.skills || []).forEach(function (sk) {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = sk;
+            tags.appendChild(span);
+          });
+          card.appendChild(h4);
+          card.appendChild(meta);
+          card.appendChild(bio);
+          card.appendChild(tags);
+
+          if (p.custom) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-secondary';
+            delBtn.style.marginTop = '0.5rem';
+            delBtn.textContent = 'Verwijder profiel';
+            delBtn.addEventListener('click', function () {
+              const pIdx = PROFILES_DB.findIndex(function (item) { return item.id === p.id; });
+              if (pIdx !== -1) PROFILES_DB.splice(pIdx, 1);
+              for (let i = MESSAGES_DB.length - 1; i >= 0; i--) {
+                if (MESSAGES_DB[i].author_id === p.id) MESSAGES_DB.splice(i, 1);
+              }
+              refreshDataUI();
+              setNotice('Profiel ' + p.name + ' verwijderd uit RAM.');
+            });
+            card.appendChild(delBtn);
+          }
+          manageProfilesList.appendChild(card);
+        });
+
+        renderReaderFeed();
+      }
+
+      // ===================================================================
+      // 5. LOKALE API-ROUTER (over WebRTC DataChannel)
+      // ===================================================================
+      function handleApiRequest(req) {
+        const path = req.path || '';
+        const params = req.params || {};
+
+        if (path === '/api/v1/profiles') {
+          let results = PROFILES_DB.slice();
+          const q = normalizeFilterParam(params.q);
+          if (q) {
+            results = results.filter(function (p) {
+              return (
+                (p.name || '').toLowerCase().includes(q) ||
+                (p.handle || '').toLowerCase().includes(q) ||
+                (p.headline || '').toLowerCase().includes(q) ||
+                (p.location || '').toLowerCase().includes(q) ||
+                (p.bio || '').toLowerCase().includes(q) ||
+                (Array.isArray(p.skills) && p.skills.some(function (s) {
+                  return (s || '').toLowerCase().includes(q);
+                }))
+              );
+            });
+          }
+          const sk = normalizeFilterParam(params.skill);
+          if (sk) {
+            results = results.filter(function (p) {
+              return Array.isArray(p.skills) && p.skills.some(function (s) {
+                return (s || '').toLowerCase().trim().includes(sk);
+              });
+            });
+          }
+          return { id: req.id, status: 200, path: path, data: safeSlice(results, params) };
+        }
+
+        if (path.indexOf('/api/v1/profiles/') === 0) {
+          const pid = path.replace('/api/v1/profiles/', '');
+          const profile = PROFILES_DB.find(function (p) { return p.id === pid; });
+          if (!profile) return { id: req.id, status: 404, path: path, error: 'Profiel niet gevonden' };
+          const msgs = MESSAGES_DB.filter(function (m) { return m.author_id === profile.id; });
+          return { id: req.id, status: 200, path: path, data: Object.assign({}, profile, { items: msgs }) };
+        }
+
+        if (path === '/api/v1/articles') {
+          let articles = MESSAGES_DB.filter(function (m) { return m.type === 'article'; });
+          const q = normalizeFilterParam(params.q);
+          if (q) {
+            articles = articles.filter(function (m) {
+              return (
+                (m.title || '').toLowerCase().includes(q) ||
+                (m.body || '').toLowerCase().includes(q) ||
+                (Array.isArray(m.tags) && m.tags.some(function (t) { return (t || '').toLowerCase().includes(q); }))
+              );
+            });
+          }
+          const cat = normalizeFilterParam(params.category);
+          if (cat) {
+            articles = articles.filter(function (m) { return (m.category || '').toLowerCase() === cat; });
+          }
+          const authorId = normalizeFilterParam(params.author_id);
+          if (authorId) {
+            articles = articles.filter(function (m) { return (m.author_id || '').toLowerCase() === authorId; });
+          }
+          return { id: req.id, status: 200, path: path, data: safeSlice(articles, params) };
+        }
+
+        if (path.indexOf('/api/v1/articles/') === 0 && path.endsWith('/answers')) {
+          const aid = path.replace('/api/v1/articles/', '').replace('/answers', '');
+          const replies = ANSWERS_DB.filter(function (a) { return a.item_id === aid; });
+          return { id: req.id, status: 200, path: path, data: safeSlice(replies, params) };
+        }
+
+        if (path === '/api/v1/messages') {
+          let results = MESSAGES_DB.slice();
+          const q = normalizeFilterParam(params.q);
+          if (q) {
+            results = results.filter(function (m) {
+              return (
+                (m.title || '').toLowerCase().includes(q) ||
+                (m.body || '').toLowerCase().includes(q) ||
+                (Array.isArray(m.tags) && m.tags.some(function (t) { return (t || '').toLowerCase().includes(q); }))
+              );
+            });
+          }
+          const cat = normalizeFilterParam(params.category);
+          if (cat) {
+            results = results.filter(function (m) { return (m.category || '').toLowerCase() === cat; });
+          }
+          const authorId = normalizeFilterParam(params.author_id);
+          if (authorId) {
+            results = results.filter(function (m) { return (m.author_id || '').toLowerCase() === authorId; });
+          }
+          const sort = normalizeFilterParam(params.sort) || 'newest';
+          if (sort === 'newest') results.sort(function (a, b) { return (b.published_at || '').localeCompare(a.published_at || ''); });
+          else if (sort === 'oldest') results.sort(function (a, b) { return (a.published_at || '').localeCompare(b.published_at || ''); });
+          else if (sort === 'likes') results.sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); });
+          return { id: req.id, status: 200, path: path, data: safeSlice(results, params) };
+        }
+
+        if (path.indexOf('/api/v1/messages/') === 0) {
+          const mid = path.replace('/api/v1/messages/', '');
+          const msg = MESSAGES_DB.find(function (m) { return m.id === mid; });
+          if (!msg) return { id: req.id, status: 404, path: path, error: 'Bericht niet gevonden' };
+          return { id: req.id, status: 200, path: path, data: msg };
+        }
+
+        return { id: req.id, status: 404, path: path, error: 'Endpoint onbekend' };
+      }
+
+      // ===================================================================
+      // 6. WEBRTC DATA CHANNEL SETUP & API VERZENDING
+      // ===================================================================
+      function setupHostChannel(dc) {
+        hostDC = dc;
+        dc.onopen = function () {
+          setStatus('connected', 'Verbonden (Host & API actief)');
+          setNotice('WebRTC DataChannel is geopend.');
+        };
+        dc.onclose = function () { setStatus('disconnected', 'Niet verbonden'); };
+        dc.onmessage = async function (event) {
+          const raw = event.data;
+          try {
+            const req = JSON.parse(raw);
+            const qs = formatQueryString(req.params);
+            await appendAuditLog('RX', 'HOST ← ' + req.method + ' ' + req.path + qs, raw);
+            const resp = handleApiRequest(req);
+            const respRaw = JSON.stringify(resp);
+            const dataHash = await sha256Hex(JSON.stringify(resp.data !== undefined ? resp.data : null));
+            const isEmpty = Array.isArray(resp.data) && resp.data.length === 0;
+            dc.send(respRaw);
+            await appendAuditLog('TX', 'HOST → HTTP ' + resp.status + ' ' + resp.path + qs, respRaw, dataHash, isEmpty);
+          } catch (err) {
+            setNotice('Fout bij verwerken van pakket.');
+          }
+        };
+      }
+
+      function setupPeerChannel(dc) {
+        peerDC = dc;
+        dc.onopen = function () {
+          setStatus('connected', 'Verbonden (DataChannel gereed)');
+          setNotice('WebRTC DataChannel is verbonden!');
+        };
+        dc.onclose = function () { setStatus('disconnected', 'Niet verbonden'); };
+        dc.onmessage = async function (event) {
+          const raw = event.data;
+          try {
+            const resp = JSON.parse(raw);
+            const dataHash = await sha256Hex(JSON.stringify(resp.data !== undefined ? resp.data : null));
+            const isEmpty = Array.isArray(resp.data) && resp.data.length === 0;
+            await appendAuditLog('RX', 'PEER ← HTTP ' + resp.status + ' ' + resp.path, raw, dataHash, isEmpty);
+            if (pendingRequests.has(resp.id)) {
+              const resolve = pendingRequests.get(resp.id);
+              pendingRequests.delete(resp.id);
+              resolve(resp);
+            }
+          } catch (err) {
+            setNotice('Fout bij lezen van API-respons.');
+          }
+        };
+      }
+
+      function resetConnections() {
+        if (hostDC) { hostDC.close(); hostDC = null; }
+        if (peerDC) { peerDC.close(); peerDC = null; }
+        if (hostPC) { hostPC.close(); hostPC = null; }
+        if (peerPC) { peerPC.close(); peerPC = null; }
+        pendingRequests.clear();
+        setStatus('disconnected', 'Niet verbonden');
+        setNotice('Alle lokale WebRTC-verbindingen zijn gesloten.');
+      }
+
+      async function createHostOffer() {
+        if (hostPC) hostPC.close();
+        hostPC = new RTCPeerConnection(RTC_CONFIG);
+        setupHostChannel(hostPC.createDataChannel('lokale-p2p-api'));
+        const offer = await hostPC.createOffer();
+        await hostPC.setLocalDescription(offer);
+        await waitForIceComplete(hostPC);
+        const offerJson = JSON.stringify(hostPC.localDescription);
+        hostOfferOut.value = offerJson;
+        hostOfferHash.textContent = await sha256Hex(offerJson);
+        setStatus('waiting', 'Wachten op Answer...');
+        return offerJson;
+      }
+
+      async function processOfferCreateAnswer(offerStr) {
+        if (!offerStr || !offerStr.trim()) return null;
+        if (peerPC) peerPC.close();
+        peerPC = new RTCPeerConnection(RTC_CONFIG);
+        peerPC.ondatachannel = function (event) { setupPeerChannel(event.channel); };
+        await peerPC.setRemoteDescription(JSON.parse(offerStr));
+        const answer = await peerPC.createAnswer();
+        await peerPC.setLocalDescription(answer);
+        await waitForIceComplete(peerPC);
+        const answerJson = JSON.stringify(peerPC.localDescription);
+        peerAnswerOut.value = answerJson;
+        peerAnswerHash.textContent = await sha256Hex(answerJson);
+        setStatus('waiting', 'Wachten op Host-bevestiging...');
+        return answerJson;
+      }
+
+      async function processHostAnswer(answerStr) {
+        if (!hostPC || !answerStr || !answerStr.trim()) return;
+        hostAnswerHash.textContent = await sha256Hex(answerStr);
+        await hostPC.setRemoteDescription(JSON.parse(answerStr));
+      }
+
+      async function runLoopbackTest() {
+        resetConnections();
+        try {
+          const offerJson = await createHostOffer();
+          peerOfferIn.value = offerJson;
+          const answerJson = await processOfferCreateAnswer(offerJson);
+          hostAnswerIn.value = answerJson;
+          await processHostAnswer(answerJson);
+        } catch (err) {
+          setNotice('Loopback-fout: ' + err.message);
+        }
+      }
+
+      async function sendApiRequest(path, params) {
+        if (!peerDC || peerDC.readyState !== 'open') {
+          setNotice('Start eerst de Loopback Test of voltooi de SDP-koppeling.');
+          return;
+        }
+        const id = 'req-' + (reqCounter++);
+        const cleanParams = {};
+        Object.keys(params || {}).forEach(function (k) {
+          const v = params[k];
+          if (v !== undefined && v !== null && String(v).trim() !== '') {
+            cleanParams[k] = String(v).trim();
+          }
+        });
+        const qs = formatQueryString(cleanParams);
+        const raw = JSON.stringify({ id: id, method: 'GET', path: path, params: cleanParams });
+        const startTime = performance.now();
+        const respPromise = new Promise(function (resolve) { pendingRequests.set(id, resolve); });
+        peerDC.send(raw);
+        await appendAuditLog('TX', 'PEER → GET ' + path + qs, raw);
+        const resp = await respPromise;
+        const durationMs = Math.round((performance.now() - startTime) * 100) / 100;
+        const respHash = await sha256Hex(JSON.stringify(resp));
+        const dataHash = await sha256Hex(JSON.stringify(resp.data !== undefined ? resp.data : null));
+
+        clearElement(apiCards);
+        apiJson.textContent = JSON.stringify(resp, null, 2);
+        apiRespHash.textContent = respHash;
+        apiDataHash.textContent = dataHash;
+        const items = Array.isArray(resp.data) ? resp.data : [resp.data];
+        apiMeta.textContent = 'HTTP ' + resp.status + ' — ' + resp.path + qs + ' — ' + items.length + ' resultaat/resultaten (' + durationMs + ' ms).';
+
+        items.forEach(function (item) {
+          if (!item) return;
+          const card = document.createElement('article');
+          card.className = 'item-card';
+          const h4 = document.createElement('h4');
+          const p = document.createElement('p');
+          p.style.margin = '0';
+          if (item.handle) {
+            h4.textContent = item.name + ' (' + item.id + ')';
+            p.textContent = item.headline + ' — ' + item.bio;
+          } else if (item.title) {
+            h4.textContent = item.title + ' (' + item.id + ')';
+            p.textContent = item.body;
+          } else {
+            h4.textContent = 'Antwoord (' + item.id + ')';
+            p.textContent = item.body;
+          }
+          card.appendChild(h4);
+          card.appendChild(p);
+          apiCards.appendChild(card);
+        });
+      }
+
+      // ===================================================================
+      // 7. EVENTLISTENERS
+      // ===================================================================
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('aria-controls');
+          tabButtons.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+          tabPanels.forEach(function (p) {
+            if (p.id === targetId) p.classList.add('active');
+            else p.classList.remove('active');
+          });
+        });
+      });
+
+      const sizeButtons = document.querySelectorAll('.size-btn');
+      sizeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.documentElement.style.setProperty('--font-scale', btn.getAttribute('data-scale'));
+          sizeButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        });
+      });
+
+      document.getElementById('btn-loopback').addEventListener('click', runLoopbackTest);
+      document.getElementById('btn-disconnect').addEventListener('click', resetConnections);
+      document.getElementById('btn-create-offer').addEventListener('click', createHostOffer);
+      document.getElementById('btn-copy-offer').addEventListener('click', function () { copyTextSafe(hostOfferOut.value); });
+      document.getElementById('btn-process-offer').addEventListener('click', function () { processOfferCreateAnswer(peerOfferIn.value); });
+      document.getElementById('btn-copy-answer').addEventListener('click', function () { copyTextSafe(peerAnswerOut.value); });
+      document.getElementById('btn-process-answer').addEventListener('click', function () { processHostAnswer(hostAnswerIn.value); });
+
+      document.getElementById('btn-get-profiles').addEventListener('click', function () {
+        sendApiRequest('/api/v1/profiles', {
+          q: document.getElementById('prof-q').value.trim(),
+          skill: document.getElementById('prof-skill').value.trim()
+        });
+      });
+      document.getElementById('btn-get-profile-by-id').addEventListener('click', function () {
+        sendApiRequest('/api/v1/profiles/' + selectProfId.value, {});
+      });
+      document.getElementById('btn-get-messages').addEventListener('click', function () {
+        sendApiRequest('/api/v1/messages', {
+          q: document.getElementById('msg-q').value.trim(),
+          category: document.getElementById('msg-cat').value,
+          sort: document.getElementById('msg-sort').value
+        });
+      });
+      document.getElementById('btn-get-articles').addEventListener('click', function () {
+        sendApiRequest('/api/v1/articles', {});
+      });
+      document.getElementById('btn-get-article-answers').addEventListener('click', function () {
+        sendApiRequest('/api/v1/articles/' + selectArtId.value + '/answers', {});
+      });
+      document.getElementById('btn-get-message-by-id').addEventListener('click', function () {
+        sendApiRequest('/api/v1/messages/' + selectMsgId.value, {});
+      });
+
+      selectReaderAuthor.addEventListener('change', renderReaderFeed);
+      selectReaderCat.addEventListener('change', renderReaderFeed);
+      selectReaderType.addEventListener('change', renderReaderFeed);
+      document.getElementById('btn-stop-speech').addEventListener('click', stopSpeech);
+      document.getElementById('btn-clear-log').addEventListener('click', function () {
+        clearElement(auditLogBody);
+        setNotice('Auditlog geleegd.');
+      });
+
+      document.getElementById('form-add-profile').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('new-prof-name').value.trim();
+        let handle = document.getElementById('new-prof-handle').value.trim();
+        if (handle.charAt(0) === '@') handle = handle.slice(1);
+        const headline = document.getElementById('new-prof-headline').value.trim();
+        const location = document.getElementById('new-prof-location').value.trim();
+        const bio = document.getElementById('new-prof-bio').value.trim();
+        const skills = document.getElementById('new-prof-skills').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        PROFILES_DB.push({
+          id: 'p' + Date.now().toString(36),
+          handle: handle,
+          name: name,
+          headline: headline,
+          location: location || 'Onbekend',
+          bio: bio,
+          skills: skills,
+          joined_at: new Date().toISOString(),
+          custom: true
+        });
+        e.target.reset();
+        refreshDataUI();
+        setNotice('Profiel "' + name + '" opgeslagen in RAM.');
+      });
+
+      document.getElementById('form-add-message').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const type = document.getElementById('new-msg-type').value;
+        const authorId = selectNewMsgAuthor.value;
+        const title = document.getElementById('new-msg-title').value.trim();
+        const body = document.getElementById('new-msg-body').value.trim();
+        const category = document.getElementById('new-msg-cat').value;
+        const tags = document.getElementById('new-msg-tags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+        MESSAGES_DB.push({
+          id: 'm' + Date.now().toString(36),
+          type: type,
+          author_id: authorId,
+          title: title,
+          body: body,
+          category: category,
+          tags: tags,
+          likes: 0,
+          published_at: new Date().toISOString()
+        });
+        e.target.reset();
+        refreshDataUI();
+        setNotice('Item "' + title + '" opgeslagen in RAM.');
+      });
+
+      document.getElementById('form-add-answer').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const targetId = selectNewAnsTarget.value;
+        const authorId = selectNewAnsAuthor.value;
+        const body = document.getElementById('new-ans-body').value.trim();
+        if (!targetId || !body) return;
+        ANSWERS_DB.push({
+          id: 'a' + Date.now().toString(36),
+          item_id: targetId,
+          author_id: authorId,
+          body: body,
+          published_at: new Date().toISOString()
+        });
+        e.target.reset();
+        refreshDataUI();
+        setNotice('Antwoord opgeslagen in RAM.');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify({
+          exported_at: new Date().toISOString(),
+          profiles: PROFILES_DB,
+          messages: MESSAGES_DB,
+          answers: ANSWERS_DB
+        }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'webrtc_p2p_dataset.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setNotice('Dataset geëxporteerd als webrtc_p2p_dataset.json.');
+      });
+
+      // ===================================================================
+      // 8. LOKALE RFC-4180 CSV- & JSON-IMPORTER (vluchtig RAM)
+      // ===================================================================
+      const importSummaryEl = document.getElementById('import-summary');
+      const importTypeSelect = document.getElementById('import-type');
+      const importModeSelect = document.getElementById('import-mode');
+      const importPasteEl = document.getElementById('import-paste');
+
+      function showImportSummary(text) {
+        importSummaryEl.style.display = 'block';
+        importSummaryEl.textContent = text;
+        setNotice(text);
+      }
+
+      function detectCsvDelimiter(text) {
+        const firstLine = (text.split(/\r\n|\n|\r/)[0] || '');
+        let commas = 0;
+        let semis = 0;
+        let inQuotes = false;
+        for (let i = 0; i < firstLine.length; i++) {
+          const ch = firstLine[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (!inQuotes) {
+            if (ch === ',') commas++;
+            else if (ch === ';') semis++;
+          }
+        }
+        return semis > commas ? ';' : ',';
+      }
+
+      // Pure JS RFC-4180 CSV-parser (aanhalingstekens, escaped quotes, CRLF/LF, , of ;)
+      function parseCsvRfc4180(rawText) {
+        const clean = rawText.replace(/^\uFEFF/, '');
+        const delimiter = detectCsvDelimiter(clean);
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === delimiter) {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              if (row.some(function (c) { return c !== ''; })) rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              if (row.some(function (c) { return c !== ''; })) rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        row.push(field.trim());
+        if (row.some(function (c) { return c !== ''; })) rows.push(row);
+
+        if (rows.length === 0) return { headers: [], records: [], delimiter: delimiter };
+        const headers = rows[0].map(function (h) { return h.trim(); });
+        const records = [];
+        for (let r = 1; r < rows.length; r++) {
+          const obj = {};
+          for (let c = 0; c < headers.length; c++) {
+            obj[headers[c].toLowerCase()] = rows[r][c] !== undefined ? rows[r][c] : '';
+          }
+          records.push(obj);
+        }
+        return { headers: headers, records: records, delimiter: delimiter };
+      }
+
+      function pickField(rec, keys) {
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i].toLowerCase();
+          if (rec[k] !== undefined && String(rec[k]).trim() !== '') {
+            return String(rec[k]).trim();
+          }
+        }
+        return '';
+      }
+
+      function detectCsvKind(headers) {
+        const lower = headers.map(function (h) { return h.toLowerCase(); });
+        if (lower.some(function (h) { return h === 'first name' || h === 'last name' || h === 'connected on' || h === 'company'; })) {
+          return 'profiles';
+        }
+        if (lower.some(function (h) { return h === 'article id' || h === 'parent' || h === 'item_id' || h === 'parent id'; })) {
+          return 'answers';
+        }
+        if (lower.some(function (h) { return h === 'sharecommentary' || h === 'title' || h === 'body' || h === 'content'; })) {
+          return 'messages';
+        }
+        return 'profiles';
+      }
+
+      async function processImportText(rawText, sourceLabel) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) {
+          showImportSummary('Geen gegevens gevonden om te importeren.');
+          return;
+        }
+
+        const mode = importModeSelect.value;
+        let selectedType = importTypeSelect.value;
+        let addedProfiles = 0;
+        let addedMessages = 0;
+        let addedArticles = 0;
+        let addedAnswers = 0;
+        let skipped = 0;
+
+        if (selectedType === 'auto') {
+          if (trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[') {
+            selectedType = 'json';
+          }
+        }
+
+        if (selectedType === 'json') {
+          let parsed;
+          try {
+            parsed = JSON.parse(trimmed);
+          } catch (err) {
+            showImportSummary('Fout: ongeldige JSON-syntaxis (' + err.message + ').');
+            return;
+          }
+
+          if (mode === 'replace') {
+            PROFILES_DB.length = 0;
+            MESSAGES_DB.length = 0;
+            ANSWERS_DB.length = 0;
+          }
+
+          if (Array.isArray(parsed.profiles)) {
+            parsed.profiles.forEach(function (p) {
+              if (p && p.name) {
+                PROFILES_DB.push(p);
+                addedProfiles++;
+              } else {
+                skipped++;
+              }
+            });
+          }
+          if (Array.isArray(parsed.messages)) {
+            parsed.messages.forEach(function (m) {
+              if (m && (m.title || m.body)) {
+                MESSAGES_DB.push(m);
+                if (m.type === 'article') addedArticles++;
+                else addedMessages++;
+              } else {
+                skipped++;
+              }
+            });
+          }
+          if (Array.isArray(parsed.articles)) {
+            parsed.articles.forEach(function (a) {
+              if (a && (a.title || a.body)) {
+                MESSAGES_DB.push(Object.assign({}, a, { type: 'article' }));
+                addedArticles++;
+              } else {
+                skipped++;
+              }
+            });
+          }
+          if (Array.isArray(parsed.answers)) {
+            parsed.answers.forEach(function (ans) {
+              if (ans && ans.body) {
+                ANSWERS_DB.push(ans);
+                addedAnswers++;
+              } else {
+                skipped++;
+              }
+            });
+          }
+        } else {
+          const parsedCsv = parseCsvRfc4180(trimmed);
+          if (parsedCsv.records.length === 0) {
+            showImportSummary('CSV bevat geen gegevensrijen.');
+            return;
+          }
+          const kind = selectedType === 'auto' ? detectCsvKind(parsedCsv.headers) : selectedType;
+
+          if (mode === 'replace') {
+            if (kind === 'profiles') PROFILES_DB.length = 0;
+            if (kind === 'messages') MESSAGES_DB.length = 0;
+            if (kind === 'answers') ANSWERS_DB.length = 0;
+          }
+
+          parsedCsv.records.forEach(function (rec, idx) {
+            if (kind === 'profiles') {
+              const firstName = pickField(rec, ['first name', 'voornaam']);
+              const lastName = pickField(rec, ['last name', 'achternaam']);
+              const fullName = pickField(rec, ['name', 'naam']) || (firstName + ' ' + lastName).trim();
+              if (!fullName) {
+                skipped++;
+                return;
+              }
+              const position = pickField(rec, ['position', 'headline', 'functie', 'rol']);
+              const company = pickField(rec, ['company', 'bedrijf']);
+              const bio = pickField(rec, ['bio', 'summary', 'url', 'profiel']);
+              const skillsRaw = pickField(rec, ['skills', 'vaardigheden']);
+              const joined = pickField(rec, ['connected on', 'joined_at', 'date', 'datum']) || new Date().toISOString();
+              const handleBase = fullName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+              PROFILES_DB.push({
+                id: 'p_imp_' + Date.now().toString(36) + '_' + idx,
+                handle: pickField(rec, ['handle', 'alias']) || handleBase || ('user_' + idx),
+                name: fullName,
+                headline: [position, company].filter(Boolean).join(' bij ') || 'Geïmporteerd profiel',
+                location: pickField(rec, ['location', 'locatie']) || 'Onbekend',
+                bio: bio || 'Geïmporteerd uit lokale CSV-export.',
+                skills: skillsRaw ? skillsRaw.split(/[,;|]/).map(function (s) { return s.trim(); }).filter(Boolean) : [],
+                joined_at: joined,
+                custom: true
+              });
+              addedProfiles++;
+            } else if (kind === 'messages') {
+              const body = pickField(rec, ['body', 'content', 'sharecommentary', 'tekst', 'message']);
+              const title = pickField(rec, ['title', 'titel', 'subject']) || (body ? body.slice(0, 48) : '');
+              if (!title && !body) {
+                skipped++;
+                return;
+              }
+              const category = pickField(rec, ['category', 'categorie']) || 'Technology';
+              const tagsRaw = pickField(rec, ['tags', 'label']);
+              const authorRaw = pickField(rec, ['author', 'author_id', 'auteur']) || (PROFILES_DB[0] ? PROFILES_DB[0].id : 'p1');
+              const pubDate = pickField(rec, ['date', 'published_at', 'datum']) || new Date().toISOString();
+              const isArticle = (pickField(rec, ['type']) === 'article') || body.length > 220;
+
+              MESSAGES_DB.push({
+                id: 'm_imp_' + Date.now().toString(36) + '_' + idx,
+                type: isArticle ? 'article' : 'message',
+                author_id: authorRaw,
+                title: title || 'Zonder titel',
+                body: body || title,
+                category: category,
+                tags: tagsRaw ? tagsRaw.split(/[,;|]/).map(function (t) { return t.trim(); }).filter(Boolean) : [],
+                likes: 0,
+                published_at: pubDate
+              });
+              if (isArticle) addedArticles++;
+              else addedMessages++;
+            } else if (kind === 'answers') {
+              const body = pickField(rec, ['body', 'content', 'antwoord', 'reactie', 'text']);
+              if (!body) {
+                skipped++;
+                return;
+              }
+              const parentId = pickField(rec, ['article id', 'parent', 'item_id', 'parent id', 'bericht']) || (MESSAGES_DB[0] ? MESSAGES_DB[0].id : 'm1');
+              const authorRaw = pickField(rec, ['author', 'author_id', 'auteur']) || (PROFILES_DB[0] ? PROFILES_DB[0].id : 'p1');
+              const pubDate = pickField(rec, ['date', 'published_at', 'datum']) || new Date().toISOString();
+
+              ANSWERS_DB.push({
+                id: 'a_imp_' + Date.now().toString(36) + '_' + idx,
+                item_id: parentId,
+                author_id: authorRaw,
+                body: body,
+                published_at: pubDate
+              });
+              addedAnswers++;
+            }
+          });
+        }
+
+        await appendAuditLog('RX', 'IMPORT (' + sourceLabel + ', ' + selectedType + ', ' + mode + ')', trimmed);
+        refreshDataUI();
+        showImportSummary(
+          'Import voltooid (' + sourceLabel + '): ' +
+          addedProfiles + ' profielen, ' +
+          addedArticles + ' artikelen, ' +
+          addedMessages + ' berichten, ' +
+          addedAnswers + ' antwoorden geïmporteerd. ' +
+          'Overgeslagen rijen: ' + skipped + '.'
+        );
+      }
+
+      function downloadCsvTemplate(filename, content) {
+        const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setNotice('Template gedownload: ' + filename);
+      }
+
+      document.getElementById('input-import-file').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          processImportText(String(reader.result || ''), file.name);
+          e.target.value = '';
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      document.getElementById('btn-import-paste').addEventListener('click', function () {
+        processImportText(importPasteEl.value, 'geplakte tekst');
+      });
+
+      document.getElementById('btn-wipe-ram').addEventListener('click', function () {
+        PROFILES_DB.length = 0;
+        MESSAGES_DB.length = 0;
+        ANSWERS_DB.length = 0;
+        importPasteEl.value = '';
+        refreshDataUI();
+        showImportSummary('Alle profielen, berichten, artikelen en antwoorden zijn uit het vluchtige RAM-geheugen gewist.');
+      });
+
+      document.getElementById('btn-tpl-profiles').addEventListener('click', function () {
+        downloadCsvTemplate(
+          'template_profielen_connecties.csv',
+          'First Name,Last Name,Company,Position,Connected On,Headline,Bio,Skills,URL\n' +
+          'Jan,Jansen,Voorbeeld BV,Architect,2025-02-14,Lead Architect,"Werkt aan privacy-first software","WebRTC, Python, WCAG 2.2",https://example.local/janjansen\n'
+        );
+      });
+
+      document.getElementById('btn-tpl-messages').addEventListener('click', function () {
+        downloadCsvTemplate(
+          'template_berichten_artikelen.csv',
+          'Title,Body,Category,Tags,Date,Author\n' +
+          'Mijn eerste lokale artikel,"Volledige inhoud van het bericht of artikel in RFC-4180 CSV-formaat.",Technology,"webrtc, privacy, lokaal",2026-12-18T09:00:00Z,p1\n'
+        );
+      });
+
+      document.getElementById('btn-tpl-answers').addEventListener('click', function () {
+        downloadCsvTemplate(
+          'template_antwoorden.csv',
+          'Article ID,Author,Body,Date\n' +
+          'm1,p2,"Duidelijke uitleg over lokaal RAM-gebruik.",2026-12-18T10:15:00Z\n'
+        );
+      });
+
+      refreshDataUI();
+    })();
+  </script>
+</body>
+</html>

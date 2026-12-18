@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solid WebRTC DataChannel &amp; AX ID Studio</title>
+  <style>
+    /* =====================================================================
+       WCAG 2.2 AAA ONTWERPTOKENS — Helder wit, Diepzwart & Zeeuws Meekraprood
+       ===================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #F7F7F7;
+      --bg-surface-alt: #EFEFEF;
+      --text-primary: #111111;
+      --text-secondary: #2B2B2B;
+      --accent: #A31C1C;
+      --accent-hover: #7A1414;
+      --accent-contrast: #FFFFFF;
+      --solid-blue: #1E3A8A;
+      --solid-blue-bg: #F0F4FF;
+      --border-color: #BDBDBD;
+      --border-strong: #111111;
+      --ok-bg: #E8F5E9;
+      --ok-text: #1B5E20;
+      --ok-border: #1B5E20;
+      --radius: 10px;
+      --font-scale: 1;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: calc(16px * var(--font-scale)); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Toegankelijkheid: Skiplink & Focus */
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 1rem;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      padding: 0.7rem 1.2rem;
+      font-weight: 800;
+      text-decoration: none;
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      z-index: 1000;
+    }
+    .skip-link:focus { top: 1rem; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    .container {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 1.2rem;
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 4px solid var(--accent);
+      padding: 1.15rem 0;
+      background: var(--bg-page);
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.55rem; font-weight: 800; }
+    .brand p { margin: 0.2rem 0 0; font-size: 0.92rem; color: var(--text-secondary); }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    .status-badge {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .status-badge.is-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .a11y-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.25rem 0.45rem;
+    }
+    .size-btn {
+      min-width: 42px;
+      min-height: 42px;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .size-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    /* Hoofdlayout */
+    main {
+      flex: 1;
+      padding: 1.5rem 0 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+    .panel {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      background: var(--bg-page);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .panel-header h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .panel-sub { margin: 0.2rem 0 0; font-size: 0.88rem; color: var(--text-secondary); }
+
+    /* Knoppen */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+    .btn {
+      min-height: 44px;
+      padding: 0.55rem 1.05rem;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-surface-alt); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-solid {
+      background: var(--solid-blue-bg);
+      color: var(--solid-blue);
+      border-color: var(--solid-blue);
+    }
+
+    /* Formulieren & Inputs */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.8rem; }
+    .field label { font-weight: 800; font-size: 0.88rem; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: var(--bg-page);
+      color: var(--text-primary);
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+
+    /* Canvas */
+    .canvas-wrap {
+      width: 100%;
+      height: 360px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    #solid-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+    .inspector-box {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.85rem;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      word-break: break-word;
+    }
+
+    /* Kaarten */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+    .card {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.95rem;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .card h3 { margin: 0; font-size: 1.02rem; }
+    .card p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+    .solid-badge {
+      display: inline-block;
+      background: var(--solid-blue-bg);
+      color: var(--solid-blue);
+      border: 1px solid var(--solid-blue);
+      border-radius: 6px;
+      padding: 0.2rem 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      word-break: break-all;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.25rem; }
+    .tag {
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: var(--bg-page);
+      border-radius: 6px;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    /* JSON & Tabel */
+    .json-out {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+      margin: 0.4rem 0 0;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border-color); }
+    th { background: var(--bg-surface); border-bottom: 2px solid var(--border-strong); font-weight: 800; }
+    .dir-tx { font-weight: 800; color: var(--accent); }
+    .dir-rx { font-weight: 800; color: var(--ok-text); }
+    .mono { font-family: var(--font-mono); }
+    .feedback { font-weight: 700; font-size: 0.88rem; color: var(--accent); margin-top: 0.4rem; min-height: 1.2em; }
+
+    .site-footer {
+      border-top: 3px solid var(--border-strong);
+      background: var(--bg-surface);
+      padding: 1rem 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <a href="#hoofdcontent" class="skip-link">Naar hoofdcontent gaan</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Solid WebRTC DataChannel &amp; AX ID Studio</h1>
+        <p>Serverless P2P Browser API (<code>iceServers: []</code>) · Solid WebID Cards · Dubbele SHA-256 Verificatie</p>
+      </div>
+      <div class="header-controls">
+        <div id="conn-status" class="status-badge" role="status" aria-live="polite">Niet verbonden</div>
+        <div class="a11y-group" role="group" aria-label="Tekstgrootte aanpassen">
+          <button type="button" class="size-btn" data-scale="0.9" aria-pressed="false" aria-label="Kleinere tekst">A-</button>
+          <button type="button" class="size-btn" data-scale="1" aria-pressed="true" aria-label="Standaard tekst">A</button>
+          <button type="button" class="size-btn" data-scale="1.2" aria-pressed="false" aria-label="Grotere tekst">A+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="hoofdcontent" class="container" tabindex="-1">
+    <!-- SECTIE 1: WEBRTC DATACHANNEL & BROWSER API -->
+    <section class="panel" aria-labelledby="s1-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="s1-title">1. WebRTC DataChannel &amp; Browser API</h2>
+          <p class="panel-sub">Start een echte in-browser loopback tussen Peer A en Peer B en roep de API-endpoints aan.</p>
+        </div>
+        <button type="button" id="btn-loopback" class="btn btn-primary">1. Start WebRTC Loopback (Peer A ↔ Peer B)</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btn-get-profiles" class="btn" disabled>GET /api/v1/profiles</button>
+        <button type="button" id="btn-get-messages" class="btn" disabled>GET /api/v1/messages</button>
+        <button type="button" id="btn-get-solid" class="btn btn-solid" disabled>GET /solid/card/p1</button>
+        <label class="sr-only" for="filter-q">Zoekterm</label>
+        <input type="search" id="filter-q" placeholder="Filter op naam, Solid ID of tekst..." style="padding:0.55rem 0.75rem;border:2px solid #111;border-radius:8px;min-width:240px;">
+      </div>
+      <div id="api-feedback" class="feedback" aria-live="polite"></div>
+
+      <div id="cards-grid" class="cards-grid" aria-live="polite"></div>
+
+      <div class="field" style="margin-top:0.85rem;margin-bottom:0;">
+        <label for="json-out">Live JSON / JSON-LD respons (via RTCDataChannel)</label>
+        <pre id="json-out" class="json-out" tabindex="0">Klik op "1. Start WebRTC Loopback" om het DataChannel te openen.</pre>
+      </div>
+    </section>
+
+    <!-- SECTIE 2: SOLID CARDS ID & P2P NETWERK-CANVAS -->
+    <section class="panel" aria-labelledby="s2-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="s2-title">2. Solid Cards ID &amp; WebRTC Netwerk-Canvas</h2>
+          <p class="panel-sub">Klik op een profielknooppunt (rood) of berichtknooppunt (blauw) om het Solid Card ID of de inhoud te inspecteren.</p>
+        </div>
+        <button type="button" id="btn-redraw" class="btn">Canvas vernieuwen</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="solid-canvas" aria-label="Interactief netwerkdiagram van Solid Profielen en Berichten"></canvas>
+      </div>
+      <div id="canvas-inspector" class="inspector-box" aria-live="polite">
+        Klik op een knooppunt in het canvas om de Solid Card ID of berichtdetails te zien.
+      </div>
+    </section>
+
+    <!-- SECTIE 3: PROFIEL TOEVOEGEN & LOKALE CSV/JSON-IMPORT -->
+    <section class="panel" aria-labelledby="s3-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="s3-title">3. Profiel toevoegen &amp; Lokale CSV/JSON-Import (RAM)</h2>
+          <p class="panel-sub">Voeg handmatig een Solid Card ID toe of lees een eigen geëxporteerd CSV/JSON-bestand lokaal in (e-mailadressen worden automatisch genegeerd).</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <form id="form-profile">
+          <div class="grid-2">
+            <div class="field">
+              <label for="inp-name">Naam</label>
+              <input type="text" id="inp-name" required placeholder="Bijv. S. Vermeulen">
+            </div>
+            <div class="field">
+              <label for="inp-handle">Handle</label>
+              <input type="text" id="inp-handle" required placeholder="Bijv. s_vermeulen">
+            </div>
+          </div>
+          <div class="field">
+            <label for="inp-solid">Solid Card ID (WebID)</label>
+            <input type="url" id="inp-solid" placeholder="https://s-vermeulen.solid.local/profile/card#me">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="inp-headline">Functie / Rol</label>
+              <input type="text" id="inp-headline" placeholder="Bijv. Privacy Architect">
+            </div>
+            <div class="field">
+              <label for="inp-skills">Vaardigheden (kommagescheiden)</label>
+              <input type="text" id="inp-skills" placeholder="Solid, WebRTC, WCAG">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Profiel toevoegen aan RAM</button>
+        </form>
+
+        <div>
+          <div class="field">
+            <label for="inp-file">Eigen exportbestand inlezen (CSV of JSON)</label>
+            <input type="file" id="inp-file" accept=".csv,.json">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-export-json" class="btn">Exporteer RAM als JSON</button>
+            <button type="button" id="btn-clear-ram" class="btn">Wis al het vluchtige RAM</button>
+          </div>
+          <div id="import-feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTIE 4: AUDITLOG (DUBBELE SHA-256) -->
+    <section class="panel" aria-labelledby="s4-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="s4-title">4. Auditlog (TX/RX · Bytes · Transport &amp; Data SHA-256)</h2>
+          <p class="panel-sub">Verifieert zowel het volledige DataChannel-pakket als de stabiele payload-data.</p>
+        </div>
+        <button type="button" id="btn-clear-log" class="btn">Logboek wissen</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tijd</th>
+              <th scope="col">Richting</th>
+              <th scope="col">Pad / Status</th>
+              <th scope="col">Bytes</th>
+              <th scope="col">Transport SHA-256</th>
+              <th scope="col">Data SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="audit-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <strong>Privacy &amp; Toegankelijkheid (WCAG 2.2 AAA):</strong> Volledig offline, lokaal in vluchtig RAM, zonder cookies, tracking of externe servers.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. INITIËLE RAM-DATASET (Identiek aan colab_all_in_one.py) */
+      const db = {
+        profiles: [
+          {
+            id: 'p1',
+            handle: 'dev_alpha',
+            solid_card_id: 'https://dev-alpha.solid.local/profile/card#me',
+            name: 'R. de Vries',
+            headline: 'Architect & Data-analist',
+            location: 'Nederland',
+            skills: ['Python', 'JavaScript', 'WebRTC', 'WCAG 2.2', 'Solid']
+          },
+          {
+            id: 'p2',
+            handle: 'k_bakker',
+            solid_card_id: 'https://k-bakker.solid.local/profile/card#me',
+            name: 'K. Bakker',
+            headline: 'Teamlead Communicatie & Strategie',
+            location: 'Utrecht',
+            skills: ['Leiderschap', 'Communicatie', 'Projectmanagement']
+          },
+          {
+            id: 'p3',
+            handle: 'm_jansen',
+            solid_card_id: 'https://m-jansen.solid.local/profile/card#me',
+            name: 'M. Jansen',
+            headline: 'Onderzoeker & Innovatieadviseur',
+            location: 'Rotterdam',
+            skills: ['Innovatie', 'AI Trends', 'Data-analyse', 'Solid']
+          }
+        ],
+        messages: [
+          {
+            id: 'm1',
+            author_id: 'p1',
+            title: 'Waarom local-first architectuur de toekomst is',
+            body: 'Door applicaties zonder onnodige externe afhankelijkheden te bouwen, blijft de gebruiker eigenaar van de eigen data.',
+            category: 'Technology',
+            tags: ['privacy', 'local-first', 'solid'],
+            likes: 42,
+            published_at: '2026-12-10T10:00:00Z'
+          },
+          {
+            id: 'm2',
+            author_id: 'p2',
+            title: 'Open communicatie bij lastige keuzes',
+            body: 'Psychologische veiligheid ontstaat wanneer teamleden twijfels mogen uitspreken zonder direct afgerekend te worden.',
+            category: 'Communication',
+            tags: ['leiderschap', 'communicatie', 'teams'],
+            likes: 28,
+            published_at: '2026-12-12T15:30:00Z'
+          },
+          {
+            id: 'm3',
+            author_id: 'p3',
+            title: 'Decentrale profielen met Solid WebID',
+            body: 'Met een eigen Solid Card ID bepaal je zelf welke peers of applicaties jouw berichten en vaardigheden mogen lezen.',
+            category: 'Innovation',
+            tags: ['solid', 'webid', 'privacy'],
+            likes: 53,
+            published_at: '2026-12-15T08:45:00Z'
+          }
+        ]
+      };
+
+      /* 2. DOM-REFERENTIES */
+      const enc = new TextEncoder();
+      const statusEl = document.getElementById('conn-status');
+      const apiFeedback = document.getElementById('api-feedback');
+      const importFeedback = document.getElementById('import-feedback');
+      const cardsGrid = document.getElementById('cards-grid');
+      const jsonOut = document.getElementById('json-out');
+      const auditBody = document.getElementById('audit-body');
+      const canvasEl = document.getElementById('solid-canvas');
+      const inspectorEl = document.getElementById('canvas-inspector');
+      const filterQ = document.getElementById('filter-q');
+
+      const btnLoopback = document.getElementById('btn-loopback');
+      const btnGetProfiles = document.getElementById('btn-get-profiles');
+      const btnGetMessages = document.getElementById('btn-get-messages');
+      const btnGetSolid = document.getElementById('btn-get-solid');
+      const btnRedraw = document.getElementById('btn-redraw');
+      const btnClearLog = document.getElementById('btn-clear-log');
+      const btnExportJson = document.getElementById('btn-export-json');
+      const btnClearRam = document.getElementById('btn-clear-ram');
+      const formProfile = document.getElementById('form-profile');
+      const inpFile = document.getElementById('inp-file');
+
+      let pcA = null, pcB = null, dcA = null, dcB = null, reqCounter = 1;
+      let canvasNodes = [];
+
+      /* 3. CRYPTO & AUDITLOG */
+      async function sha256Hex(str) {
+        if (!window.crypto || !window.crypto.subtle) return 'n.v.t.';
+        const buf = await crypto.subtle.digest('SHA-256', enc.encode(str));
+        return Array.from(new Uint8Array(buf)).map(function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('');
+      }
+
+      async function addAudit(dir, label, transportRaw, dataObj) {
+        const tHash = await sha256Hex(transportRaw);
+        const dHash = dataObj !== undefined ? await sha256Hex(JSON.stringify(dataObj)) : '—';
+        const tr = document.createElement('tr');
+
+        const tdTime = document.createElement('td');
+        tdTime.className = 'mono';
+        tdTime.textContent = new Date().toLocaleTimeString('nl-NL');
+
+        const tdDir = document.createElement('td');
+        tdDir.textContent = dir;
+        tdDir.className = dir === 'TX' ? 'dir-tx' : 'dir-rx';
+
+        const tdLabel = document.createElement('td');
+        tdLabel.className = 'mono';
+        tdLabel.textContent = label;
+
+        const tdBytes = document.createElement('td');
+        tdBytes.className = 'mono';
+        tdBytes.textContent = enc.encode(transportRaw).byteLength + ' B';
+
+        const tdTHash = document.createElement('td');
+        tdTHash.className = 'mono';
+        tdTHash.textContent = tHash.slice(0, 16) + '…';
+        tdTHash.title = tHash;
+
+        const tdDHash = document.createElement('td');
+        tdDHash.className = 'mono';
+        tdDHash.textContent = dHash === '—' ? '—' : dHash.slice(0, 16) + '…';
+        tdDHash.title = dHash;
+
+        tr.append(tdTime, tdDir, tdLabel, tdBytes, tdTHash, tdDHash);
+        auditBody.insertBefore(tr, auditBody.firstChild);
+      }
+
+      /* 4. SOLID JSON-LD BUILDER & API-HANDLER */
+      function buildSolidCard(p) {
+        const base = String(p.solid_card_id || '').replace('#me', '');
+        return {
+          '@context': [
+            'https://www.w3.org/ns/activitystreams',
+            { foaf: 'http://xmlns.com/foaf/0.1/', solid: 'http://www.w3.org/ns/solid/terms#' }
+          ],
+          '@id': p.solid_card_id,
+          '@type': ['foaf:Person', 'solid:Profile'],
+          'foaf:name': p.name,
+          'foaf:nick': p.handle,
+          'solid:publicTypeIndex': base + '/publicTypeIndex.ttl',
+          skills: p.skills || [],
+          location: p.location || ''
+        };
+      }
+
+      function handleApiRequest(req) {
+        const q = String(req.q || '').trim().toLowerCase();
+        if (req.path === '/api/v1/profiles') {
+          const list = !q ? db.profiles : db.profiles.filter(function (p) {
+            return (p.name + ' ' + p.handle + ' ' + (p.solid_card_id || '') + ' ' + (p.headline || '') + ' ' + (p.skills || []).join(' ')).toLowerCase().includes(q);
+          });
+          return { status: 200, data: list };
+        }
+        if (req.path === '/api/v1/messages') {
+          const list = !q ? db.messages : db.messages.filter(function (m) {
+            return (m.title + ' ' + m.body + ' ' + (m.tags || []).join(' ')).toLowerCase().includes(q);
+          });
+          return { status: 200, data: list };
+        }
+        if (req.path.startsWith('/solid/card/')) {
+          const id = req.path.replace('/solid/card/', '').trim();
+          const p = db.profiles.find(function (x) { return x.id === id; }) || db.profiles[0];
+          if (!p) return { status: 404, data: { detail: 'Geen profiel beschikbaar' } };
+          return { status: 200, data: buildSolidCard(p) };
+        }
+        return { status: 404, data: { detail: 'Endpoint niet gevonden' } };
+      }
+
+      /* 5. VEILIGE DOM-RENDERING (Zonder innerHTML) */
+      function renderCards(data) {
+        const list = Array.isArray(data) ? data : [data];
+        const frag = document.createDocumentFragment();
+        list.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          const card = document.createElement('article');
+          card.className = 'card';
+
+          const h3 = document.createElement('h3');
+          h3.textContent = item.name || item.title || item['foaf:name'] || item['@id'] || 'Item';
+          card.appendChild(h3);
+
+          const sid = item.solid_card_id || item['@id'];
+          if (sid) {
+            const b = document.createElement('span');
+            b.className = 'solid-badge';
+            b.textContent = sid;
+            card.appendChild(b);
+          }
+
+          const p = document.createElement('p');
+          p.textContent = item.headline || item.body || (item.location ? 'Locatie: ' + item.location : '');
+          if (p.textContent) card.appendChild(p);
+
+          const tags = item.skills || item.tags || [];
+          if (tags.length) {
+            const row = document.createElement('div');
+            row.className = 'tag-row';
+            tags.forEach(function (t) {
+              const s = document.createElement('span');
+              s.className = 'tag';
+              s.textContent = t;
+              row.appendChild(s);
+            });
+            card.appendChild(row);
+          }
+          frag.appendChild(card);
+        });
+        cardsGrid.replaceChildren(frag);
+      }
+
+      /* 6. INTERACTIEF SOLID & WEBRTC NETWERK-CANVAS */
+      function drawCanvas() {
+        if (!canvasEl || !canvasEl.parentElement) return;
+        const rect = canvasEl.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(300, rect.width);
+        const h = Math.max(260, rect.height);
+        canvasEl.width = Math.floor(w * dpr);
+        canvasEl.height = Math.floor(h * dpr);
+
+        const ctx = canvasEl.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#F7F7F7';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = '#E2E2E2';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        const cx = w / 2, cy = h / 2;
+        canvasNodes = [{ id: 'hub', type: 'hub', x: cx, y: cy, r: 28 }];
+
+        const pRadius = Math.min(w, h) * 0.28;
+        const pPos = {};
+        db.profiles.forEach(function (p, i) {
+          const a = (i / Math.max(1, db.profiles.length)) * Math.PI * 2 - Math.PI / 2;
+          const n = { id: p.id, type: 'profile', x: cx + Math.cos(a) * pRadius, y: cy + Math.sin(a) * pRadius, r: 20, label: p.name, data: p };
+          canvasNodes.push(n);
+          pPos[p.id] = n;
+        });
+
+        const mRadius = Math.min(w, h) * 0.43;
+        db.messages.forEach(function (m, i) {
+          const a = (i / Math.max(1, db.messages.length)) * Math.PI * 2 - Math.PI / 4;
+          const mx = cx + Math.cos(a) * mRadius;
+          const my = cy + Math.sin(a) * mRadius;
+          canvasNodes.push({ id: m.id, type: 'message', x: mx, y: my, r: 15, data: m });
+          const pn = pPos[m.author_id];
+          if (pn) {
+            ctx.beginPath(); ctx.moveTo(pn.x, pn.y); ctx.lineTo(mx, my);
+            ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+          }
+        });
+
+        db.profiles.forEach(function (p) {
+          const pn = pPos[p.id];
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pn.x, pn.y);
+          ctx.strokeStyle = '#A31C1C'; ctx.lineWidth = 2.5; ctx.stroke();
+        });
+
+        canvasNodes.forEach(function (n) {
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          if (n.type === 'hub') { ctx.fillStyle = '#111'; ctx.strokeStyle = '#A31C1C'; ctx.lineWidth = 3; }
+          else if (n.type === 'profile') { ctx.fillStyle = '#A31C1C'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; }
+          else { ctx.fillStyle = '#F0F4FF'; ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2; }
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = n.type === 'message' ? '#1E3A8A' : '#fff';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(n.type === 'hub' ? 'P2P' : n.id, n.x, n.y);
+
+          if (n.type === 'profile') {
+            ctx.fillStyle = '#111'; ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.fillText(n.label, n.x, n.y + n.r + 12);
+          }
+        });
+      }
+
+      canvasEl.addEventListener('click', function (ev) {
+        const rect = canvasEl.getBoundingClientRect();
+        const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+        const hit = canvasNodes.find(function (n) { return Math.hypot(n.x - mx, n.y - my) <= n.r + 6; });
+        if (!hit) return;
+        if (hit.type === 'hub') {
+          inspectorEl.textContent = 'WebRTC Hub — Profielen: ' + db.profiles.length + ' · Berichten: ' + db.messages.length + ' (iceServers: [])';
+        } else if (hit.type === 'profile') {
+          inspectorEl.textContent = 'Profiel ' + hit.data.id + ' (' + hit.data.name + ') · Solid Card ID: ' + hit.data.solid_card_id;
+        } else {
+          inspectorEl.textContent = 'Bericht ' + hit.data.id + ' door ' + hit.data.author_id + ': "' + hit.data.title + '" (' + hit.data.likes + ' likes)';
+        }
+      });
+
+      /* 7. WEBRTC LOOPBACK (iceServers: []) */
+      function sendReq(path) {
+        if (!dcA || dcA.readyState !== 'open') return;
+        const q = filterQ.value.trim();
+        const label = q ? path + '?q=' + encodeURIComponent(q) : path;
+        const raw = JSON.stringify({ type: 'request', id: 'r' + (reqCounter++), path: path, q: q || undefined });
+        dcA.send(raw);
+        addAudit('TX', 'PEER → GET ' + label, raw);
+      }
+
+      btnLoopback.addEventListener('click', async function () {
+        if (pcA) pcA.close();
+        if (pcB) pcB.close();
+        pcA = new RTCPeerConnection({ iceServers: [] });
+        pcB = new RTCPeerConnection({ iceServers: [] });
+        pcA.onicecandidate = function (e) { if (e.candidate) pcB.addIceCandidate(e.candidate); };
+        pcB.onicecandidate = function (e) { if (e.candidate) pcA.addIceCandidate(e.candidate); };
+
+        pcB.ondatachannel = function (ev) {
+          dcB = ev.channel;
+          dcB.onmessage = function (msg) {
+            const req = JSON.parse(String(msg.data));
+            addAudit('RX', 'HOST ← GET ' + req.path, String(msg.data));
+            const res = handleApiRequest(req);
+            const respRaw = JSON.stringify({ type: 'response', path: req.path, status: res.status, data: res.data });
+            dcB.send(respRaw);
+            addAudit('TX', 'HOST → HTTP ' + res.status + ' ' + req.path, respRaw, res.data);
+          };
+        };
+
+        dcA = pcA.createDataChannel('solid-api', { ordered: true });
+        dcA.onopen = function () {
+          statusEl.textContent = 'Verbonden (Loopback)';
+          statusEl.classList.add('is-ok');
+          btnGetProfiles.disabled = false;
+          btnGetMessages.disabled = false;
+          btnGetSolid.disabled = false;
+          apiFeedback.textContent = 'RTCDataChannel is open. Kies een endpoint om data op te halen.';
+          drawCanvas();
+        };
+        dcA.onmessage = function (msg) {
+          const payload = JSON.parse(String(msg.data));
+          addAudit('RX', 'PEER ← HTTP ' + payload.status + ' ' + payload.path, String(msg.data), payload.data);
+          jsonOut.textContent = JSON.stringify(payload.data, null, 2);
+          renderCards(payload.data);
+          drawCanvas();
+        };
+
+        const offer = await pcA.createOffer();
+        await pcA.setLocalDescription(offer);
+        await pcB.setRemoteDescription(offer);
+        const answer = await pcB.createAnswer();
+        await pcB.setLocalDescription(answer);
+        await pcA.setRemoteDescription(answer);
+      });
+
+      /* 8. FORMULIER, LOKALE CSV/JSON-IMPORT & A11Y */
+      formProfile.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('inp-name').value.trim();
+        const handle = document.getElementById('inp-handle').value.trim();
+        const slug = handle.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'user';
+        const solidId = document.getElementById('inp-solid').value.trim() || ('https://' + slug + '.solid.local/profile/card#me');
+        const headline = document.getElementById('inp-headline').value.trim();
+        const skills = document.getElementById('inp-skills').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        const newProf = { id: 'p' + (db.profiles.length + 1), handle: handle, solid_card_id: solidId, name: name, headline: headline, location: 'Lokaal', skills: skills };
+        db.profiles.push(newProf);
+        formProfile.reset();
+        importFeedback.textContent = 'Profiel "' + name + '" toegevoegd met Solid Card ID.';
+        drawCanvas();
+      });
+
+      inpFile.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const text = String(reader.result || '');
+          let added = 0;
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            const list = Array.isArray(parsed) ? parsed : (parsed.profiles || []);
+            list.forEach(function (item, idx) {
+              if (item && item.name) {
+                db.profiles.push({
+                  id: item.id || 'p_imp_' + (db.profiles.length + 1),
+                  handle: item.handle || 'user_' + idx,
+                  solid_card_id: item.solid_card_id || 'https://user-' + idx + '.solid.local/profile/card#me',
+                  name: item.name,
+                  headline: item.headline || '',
+                  location: item.location || 'Lokaal',
+                  skills: item.skills || []
+                });
+                added++;
+              }
+            });
+          } else {
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            const headers = (lines[0] || '').split(',').map(function (h) { return h.trim().replace(/^"|"$/g, ''); });
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(',').map(function (c) { return c.trim().replace(/^"|"$/g, ''); });
+              const row = {};
+              headers.forEach(function (h, j) { if (h.toLowerCase() !== 'email address') row[h] = cols[j] || ''; });
+              const full = ((row['First Name'] || '') + ' ' + (row['Last Name'] || '')).trim() || row.name;
+              if (!full) continue;
+              const slug = full.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+              db.profiles.push({
+                id: 'p_csv_' + (db.profiles.length + 1),
+                handle: slug,
+                solid_card_id: 'https://' + slug + '.solid.local/profile/card#me',
+                name: full,
+                headline: row.Position || row.headline || '',
+                location: row.Company || row.location || 'Lokaal',
+                skills: ['Export']
+              });
+              added++;
+            }
+          }
+          importFeedback.textContent = added + ' profiel(en) lokaal geïmporteerd uit "' + file.name + '" (e-mailadressen genegeerd).';
+          drawCanvas();
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      btnExportJson.addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'solid-webrtc-export.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      btnClearRam.addEventListener('click', function () {
+        db.profiles = [];
+        db.messages = [];
+        cardsGrid.replaceChildren();
+        jsonOut.textContent = '{}';
+        importFeedback.textContent = 'Al het vluchtige RAM is gewist.';
+        drawCanvas();
+      });
+
+      btnGetProfiles.addEventListener('click', function () { sendReq('/api/v1/profiles'); });
+      btnGetMessages.addEventListener('click', function () { sendReq('/api/v1/messages'); });
+      btnGetSolid.addEventListener('click', function () { sendReq('/solid/card/p1'); });
+      btnRedraw.addEventListener('click', drawCanvas);
+      btnClearLog.addEventListener('click', function () { auditBody.replaceChildren(); });
+
+      document.querySelectorAll('.size-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.documentElement.style.setProperty('--font-scale', btn.getAttribute('data-scale'));
+          document.querySelectorAll('.size-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      window.addEventListener('resize', drawCanvas);
+      window.addEventListener('load', drawCanvas);
+    })();
+  </script>
+</body>
+</html>

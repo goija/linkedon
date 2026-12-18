@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedOn Knooppunt — Local-First, WebRTC &amp; Solid Canvas</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f4;
+      --surface-high: #e0e0e0;
+      --text: #161616;
+      --text-muted: #525252;
+      --border: #e0e0e0;
+      --border-strong: #8d8d8d;
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --primary-soft: #d0e2ff;
+      --accent: #a31c1c;
+      --ok: #198038;
+      --ok-soft: #defbe6;
+      --err: #da1e28;
+      --err-soft: #fff1f1;
+      --warn: #7d5100;
+      --warn-soft: #fcf4d6;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1rem;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: block;
+    }
+    h1 { margin: 0.15rem 0; font-size: clamp(1.5rem, 2.5vw, 2.1rem); font-weight: 300; }
+    h1 strong { font-weight: 700; }
+    h2 { margin: 0; font-size: 1.25rem; font-weight: 400; }
+    h2 strong { font-weight: 700; }
+    .sub { margin: 0; color: var(--text-muted); font-size: 0.92rem; max-width: 65ch; }
+
+    /* Mode Switch */
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+    }
+    .mode-btn.is-active {
+      background: var(--bg);
+      color: var(--text);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Notification Strip */
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border-left: 4px solid var(--ok);
+      font-size: 0.88rem;
+    }
+    .banner.is-linked { border-left-color: var(--primary); }
+    .banner.is-error { border-left-color: var(--err); background: var(--err-soft); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-left: 3px solid var(--ok);
+    }
+    .pill.is-info { background: var(--primary-soft); color: var(--text); border-left-color: var(--primary); }
+    .pill.is-warn { background: var(--warn-soft); color: var(--warn); border-left-color: var(--warn); }
+    .pill.is-err { background: var(--err-soft); color: var(--err); border-left-color: var(--err); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .kpi {
+      background: var(--surface);
+      padding: 1rem;
+      border-bottom: 3px solid transparent;
+    }
+    .kpi.primary { border-bottom-color: var(--primary); }
+    .kpi.ok { border-bottom-color: var(--ok); }
+    .kpi.err { border-bottom-color: var(--err); }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 300;
+      display: block;
+      margin: 0.15rem 0;
+    }
+    .kpi-sub { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Panels & Layouts */
+    .section {
+      display: grid;
+      gap: 1rem;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .layer {
+      background: var(--surface);
+      padding: 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    /* Buttons & Inputs */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .btn {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-high); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 0;
+      border-bottom: 2px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .textarea-mono {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    /* Canvas */
+    .canvas-box {
+      width: 100%;
+      height: 330px;
+      border: 2px solid var(--text);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    #solid-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+    /* Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.75rem;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      padding: 0.85rem;
+    }
+    .card.solid { border-left-color: var(--accent); }
+    .card h3 { margin: 0 0 0.25rem; font-size: 0.98rem; }
+    .card p { margin: 0; font-size: 0.84rem; color: var(--text-muted); }
+    .solid-id {
+      display: inline-block;
+      margin: 0.3rem 0;
+      padding: 0.15rem 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--primary-soft);
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* Code & Table */
+    .code {
+      margin: 0;
+      padding: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow: auto;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-high); font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; }
+    tr.is-selected { background: var(--primary-soft); }
+    .mono { font-family: var(--font-mono); }
+
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div>
+        <span class="eyebrow">Decentraal Knooppunt · WebRTC DataChannel &amp; Solid</span>
+        <h1>LinkedOn <strong>Local-First</strong> Knooppunt &amp; Canvas</h1>
+        <p class="sub">Serverless <code>RTCDataChannel</code> (<code>iceServers: []</code>), Solid WebID Cards, interactief netwerk-canvas en deterministische SHA-256 logverificatie.</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Koppelingsmodus">
+        <button type="button" id="btn-mode-local" class="mode-btn is-active">Zonder koppelingen</button>
+        <button type="button" id="btn-mode-linked" class="mode-btn">Met koppelingen (VTP)</button>
+      </div>
+    </header>
+
+    <div id="mode-banner" class="banner" role="status" aria-live="polite">
+      <span id="mode-banner-text"><strong>Zonder koppelingen (100% lokaal):</strong> Alle profielen en berichten draaien lokaal zonder externe verbindingen.</span>
+      <span id="mode-banner-pill" class="pill">ZONE 4 · AIR-GAPPED</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="Kernindicatoren">
+      <div class="kpi primary">
+        <span class="eyebrow">Peer-Host Profielen</span>
+        <span class="kpi-val" id="kpi-profiles">3</span>
+        <span class="kpi-sub">Met Solid WebID Card</span>
+      </div>
+      <div class="kpi">
+        <span class="eyebrow">Local-First Berichten</span>
+        <span class="kpi-val" id="kpi-messages">3</span>
+        <span class="kpi-sub">Gevalideerd schema (m1..m3)</span>
+      </div>
+      <div class="kpi ok" id="kpi-hash-box">
+        <span class="eyebrow">SHA-256 Ketenintegriteit</span>
+        <span class="kpi-val" id="kpi-integrity">100%</span>
+        <span class="kpi-sub" id="kpi-integrity-sub">Alle TX/RX-paren identiek</span>
+      </div>
+      <div class="kpi">
+        <span class="eyebrow">WebRTC DataChannel</span>
+        <span class="kpi-val" id="kpi-rtc">Uit</span>
+        <span class="kpi-sub">iceServers: [] (Loopback)</span>
+      </div>
+    </section>
+
+    <!-- SECTIE 1: WEBRTC DATACHANNEL + SOLID CARDS ID CANVAS -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>1. <strong>Solid Cards ID</strong> &amp; WebRTC Netwerk-Canvas</h2>
+          <p class="sub">Start de lokale Loopback (Peer A ↔ Peer B) en klik op knooppunten in het canvas.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-loopback" class="btn btn-accent">1. Start WebRTC Loopback</button>
+          <button type="button" id="btn-get-profiles" class="btn" disabled>GET /api/v1/profiles</button>
+          <button type="button" id="btn-get-messages" class="btn" disabled>GET /api/v1/messages</button>
+          <button type="button" id="btn-get-solid" class="btn btn-primary" disabled>GET /solid/card/p1</button>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="layer">
+          <div class="btn-row">
+            <input type="search" id="search-input" class="input" placeholder="Zoek persoon (naam, handle, skill, Solid ID)..." style="flex:1;min-width:220px;">
+            <button type="button" id="btn-search" class="btn" disabled>Zoek personen</button>
+            <button type="button" id="btn-redraw" class="btn">Vernieuw canvas</button>
+          </div>
+          <div class="canvas-box">
+            <canvas id="solid-canvas" aria-label="Interactief Solid en WebRTC netwerkdiagram"></canvas>
+          </div>
+          <div id="canvas-inspector" class="code">Klik op een profiel (rood) of bericht (blauw) in het canvas om de Solid Card ID of inhoud te inspecteren.</div>
+        </div>
+
+        <div class="layer">
+          <span class="eyebrow">Live DataChannel JSON-respons</span>
+          <pre id="json-out" class="code">Klik op '1. Start WebRTC Loopback' om het DataChannel te openen.</pre>
+          <span class="eyebrow">Gekoppelde kaarten</span>
+          <div id="cards-grid" class="cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTIE 2: SHA-256 VERIFICATIE & AUDITLOG -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>2. <strong>SHA-256</strong> Verkeerslog &amp; Payload-verificatie</h2>
+          <p class="sub">Klik op een regel om de payload te inspecteren of een 1-byte wijziging te simuleren.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-tamper" class="btn">Simuleer 1-byte wijziging (+ spatie)</button>
+          <button type="button" id="btn-restore" class="btn">Herstel payload</button>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tijd</th>
+                <th>Richting</th>
+                <th>Pad / Status</th>
+                <th>Bytes</th>
+                <th>SHA-256 Hash</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="layer">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="eyebrow">Live Payload Inspector</span>
+            <span id="match-pill" class="pill">✓ SHA-256 GELDIG</span>
+          </div>
+          <textarea id="payload-editor" class="textarea textarea-mono" aria-label="Ruwe payload bewerken"></textarea>
+          <div id="hash-compare" class="code"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const db = {
+        profiles: [
+          {
+            id: 'p1',
+            handle: 'dev_alpha',
+            solid_card_id: 'https://dev-alpha.solid.local/profile/card#me',
+            name: 'R. de Vries',
+            headline: 'Architect & Data-analist',
+            location: 'Nederland',
+            skills: ['Python', 'JavaScript', 'WebRTC', 'WCAG 2.2', 'Solid']
+          },
+          {
+            id: 'p2',
+            handle: 'k_bakker',
+            solid_card_id: 'https://k-bakker.solid.local/profile/card#me',
+            name: 'K. Bakker',
+            headline: 'Teamlead Communicatie & Strategie',
+            location: 'Utrecht',
+            skills: ['Leiderschap', 'Communicatie', 'Projectmanagement']
+          },
+          {
+            id: 'p3',
+            handle: 'm_jansen',
+            solid_card_id: 'https://m-jansen.solid.local/profile/card#me',
+            name: 'M. Jansen',
+            headline: 'Onderzoeker & Innovatieadviseur',
+            location: 'Rotterdam',
+            skills: ['Innovatie', 'AI Trends', 'Data-analyse', 'Solid']
+          }
+        ],
+        messages: [
+          {
+            id: 'm1',
+            author_id: 'p1',
+            title: 'Waarom local-first architectuur de toekomst is',
+            body: 'Door applicaties zonder onnodige externe afhankelijkheden te bouwen, blijft de gebruiker eigenaar van de eigen data.',
+            category: 'Technology',
+            tags: ['privacy', 'local-first', 'solid'],
+            likes: 42,
+            published_at: '2026-12-10T10:00:00Z'
+          },
+          {
+            id: 'm2',
+            author_id: 'p2',
+            title: 'Open communicatie bij lastige keuzes',
+            body: 'Psychologische veiligheid ontstaat wanneer teamleden twijfels mogen uitspreken zonder direct afgerekend te worden.',
+            category: 'Communication',
+            tags: ['leiderschap', 'communicatie', 'teams'],
+            likes: 28,
+            published_at: '2026-12-12T15:30:00Z'
+          },
+          {
+            id: 'm3',
+            author_id: 'p3',
+            title: 'Decentrale profielen met Solid WebID',
+            body: 'Met een eigen Solid Card ID bepaal je zelf welke peers of applicaties jouw berichten en vaardigheden mogen lezen.',
+            category: 'Innovation',
+            tags: ['solid', 'webid', 'privacy'],
+            likes: 53,
+            published_at: '2026-12-15T08:45:00Z'
+          }
+        ]
+      };
+
+      const enc = new TextEncoder();
+      let logs = [];
+      let selectedLogIndex = 0;
+      let canvasNodes = [];
+      let pcA = null, pcB = null, dcA = null, dcB = null, reqSeq = 1;
+
+      const canvasEl = document.getElementById('solid-canvas');
+      const inspectorEl = document.getElementById('canvas-inspector');
+      const jsonOut = document.getElementById('json-out');
+      const cardsGrid = document.getElementById('cards-grid');
+      const auditTbody = document.getElementById('audit-tbody');
+      const payloadEditor = document.getElementById('payload-editor');
+      const hashCompare = document.getElementById('hash-compare');
+      const matchPill = document.getElementById('match-pill');
+      const searchInput = document.getElementById('search-input');
+
+      const btnProfiles = document.getElementById('btn-get-profiles');
+      const btnMessages = document.getElementById('btn-get-messages');
+      const btnSolid = document.getElementById('btn-get-solid');
+      const btnSearch = document.getElementById('btn-search');
+
+      async function sha256(str) {
+        if (!window.crypto || !window.crypto.subtle) return 'n.v.t.';
+        const buf = await crypto.subtle.digest('SHA-256', enc.encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      async function addLog(dir, label, raw) {
+        const h = await sha256(raw);
+        logs.unshift({
+          time: new Date().toLocaleTimeString('nl-NL'),
+          dir,
+          label,
+          raw,
+          bytes: enc.encode(raw).byteLength,
+          expected: h,
+          computed: h,
+          valid: true
+        });
+        selectedLogIndex = 0;
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const frag = document.createDocumentFragment();
+        let validCount = 0;
+        logs.forEach((item, idx) => {
+          if (item.valid) validCount++;
+          const tr = document.createElement('tr');
+          if (idx === selectedLogIndex) tr.className = 'is-selected';
+          tr.style.cursor = 'pointer';
+          tr.addEventListener('click', () => {
+            selectedLogIndex = idx;
+            renderLogs();
+          });
+
+          const cells = [
+            item.time,
+            item.dir,
+            item.label,
+            item.bytes + ' B',
+            item.computed.slice(0, 16) + '…',
+            item.valid ? '✓ Geldig' : '✕ Afwijking'
+          ];
+          cells.forEach((txt, cIdx) => {
+            const td = document.createElement('td');
+            if (cIdx === 0 || cIdx === 2 || cIdx === 3 || cIdx === 4) td.className = 'mono';
+            td.textContent = txt;
+            tr.appendChild(td);
+          });
+          frag.appendChild(tr);
+        });
+        auditTbody.replaceChildren(frag);
+
+        const active = logs[selectedLogIndex];
+        if (active) {
+          payloadEditor.value = active.raw;
+          matchPill.textContent = active.valid ? '✓ SHA-256 GELDIG' : '✕ AFWIJKING';
+          matchPill.className = active.valid ? 'pill' : 'pill is-err';
+          hashCompare.textContent = 'Verwacht: ' + active.expected + '\nBerekend: ' + active.computed;
+        }
+        const pct = logs.length ? Math.round((validCount / logs.length) * 100) : 100;
+        document.getElementById('kpi-integrity').textContent = pct + '%';
+        document.getElementById('kpi-hash-box').className = pct === 100 ? 'kpi ok' : 'kpi err';
+      }
+
+      payloadEditor.addEventListener('input', async () => {
+        const active = logs[selectedLogIndex];
+        if (!active) return;
+        const val = payloadEditor.value;
+        active.computed = await sha256(val);
+        active.valid = active.computed === active.expected;
+        matchPill.textContent = active.valid ? '✓ SHA-256 GELDIG' : '✕ AFWIJKING';
+        matchPill.className = active.valid ? 'pill' : 'pill is-err';
+        hashCompare.textContent = 'Verwacht: ' + active.expected + '\nBerekend: ' + active.computed;
+        const validCount = logs.filter(l => l.valid).length;
+        const pct = logs.length ? Math.round((validCount / logs.length) * 100) : 100;
+        document.getElementById('kpi-integrity').textContent = pct + '%';
+        document.getElementById('kpi-hash-box').className = pct === 100 ? 'kpi ok' : 'kpi err';
+      });
+
+      document.getElementById('btn-tamper').addEventListener('click', () => {
+        if (!logs[selectedLogIndex]) return;
+        payloadEditor.value += ' ';
+        payloadEditor.dispatchEvent(new Event('input'));
+      });
+
+      document.getElementById('btn-restore').addEventListener('click', () => {
+        const active = logs[selectedLogIndex];
+        if (!active) return;
+        payloadEditor.value = active.raw;
+        payloadEditor.dispatchEvent(new Event('input'));
+      });
+
+      function renderCards(data) {
+        const list = Array.isArray(data) ? data : [data];
+        const frag = document.createDocumentFragment();
+        list.forEach(item => {
+          const c = document.createElement('div');
+          c.className = (item.solid_card_id || item['@id']) ? 'card solid' : 'card';
+          const h3 = document.createElement('h3');
+          h3.textContent = item.name || item.title || item['foaf:name'] || item['@id'] || 'Item';
+          c.appendChild(h3);
+          if (item.solid_card_id || item['@id']) {
+            const s = document.createElement('span');
+            s.className = 'solid-id';
+            s.textContent = item.solid_card_id || item['@id'];
+            c.appendChild(s);
+          }
+          const p = document.createElement('p');
+          p.textContent = item.headline || item.body || (item.skills || []).join(', ');
+          c.appendChild(p);
+          frag.appendChild(c);
+        });
+        cardsGrid.replaceChildren(frag);
+      }
+
+      function drawCanvas() {
+        if (!canvasEl || !canvasEl.parentElement) return;
+        const rect = canvasEl.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(300, rect.width);
+        const h = Math.max(240, rect.height);
+        canvasEl.width = Math.floor(w * dpr);
+        canvasEl.height = Math.floor(h * dpr);
+
+        const ctx = canvasEl.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        const cx = w / 2, cy = h / 2;
+        canvasNodes = [{ id: 'hub', type: 'hub', x: cx, y: cy, r: 28 }];
+
+        const pRadius = Math.min(w, h) * 0.28;
+        const profilePos = {};
+        db.profiles.forEach((p, i) => {
+          const angle = (i / Math.max(1, db.profiles.length)) * Math.PI * 2 - Math.PI / 2;
+          const x = cx + Math.cos(angle) * pRadius;
+          const y = cy + Math.sin(angle) * pRadius;
+          const n = { id: p.id, type: 'profile', x, y, r: 20, label: p.name, data: p };
+          canvasNodes.push(n);
+          profilePos[p.id] = n;
+        });
+
+        const mRadius = Math.min(w, h) * 0.43;
+        db.messages.forEach((m, i) => {
+          const angle = (i / Math.max(1, db.messages.length)) * Math.PI * 2 - Math.PI / 4;
+          const x = cx + Math.cos(angle) * mRadius;
+          const y = cy + Math.sin(angle) * mRadius;
+          canvasNodes.push({ id: m.id, type: 'message', x, y, r: 15, label: m.id, data: m });
+          const pn = profilePos[m.author_id];
+          if (pn) {
+            ctx.beginPath(); ctx.moveTo(pn.x, pn.y); ctx.lineTo(x, y);
+            ctx.strokeStyle = '#0f62fe'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+          }
+        });
+
+        db.profiles.forEach(p => {
+          const pn = profilePos[p.id];
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pn.x, pn.y);
+          ctx.strokeStyle = '#a31c1c'; ctx.lineWidth = 2.5; ctx.stroke();
+        });
+
+        canvasNodes.forEach(n => {
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          if (n.type === 'hub') { ctx.fillStyle = '#161616'; ctx.strokeStyle = '#a31c1c'; ctx.lineWidth = 3; }
+          else if (n.type === 'profile') { ctx.fillStyle = '#a31c1c'; ctx.strokeStyle = '#161616'; ctx.lineWidth = 2; }
+          else { ctx.fillStyle = '#d0e2ff'; ctx.strokeStyle = '#0f62fe'; ctx.lineWidth = 2; }
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = n.type === 'message' ? '#0f62fe' : '#fff';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(n.type === 'hub' ? 'P2P' : n.id, n.x, n.y);
+
+          if (n.type === 'profile') {
+            ctx.fillStyle = '#161616'; ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.fillText(n.label, n.x, n.y + n.r + 12);
+          }
+        });
+      }
+
+      canvasEl.addEventListener('click', ev => {
+        const rect = canvasEl.getBoundingClientRect();
+        const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+        const hit = canvasNodes.find(n => Math.hypot(n.x - mx, n.y - my) <= n.r + 6);
+        if (!hit) return;
+        if (hit.type === 'hub') {
+          inspectorEl.textContent = `WebRTC Hub — Profielen: ${db.profiles.length} · Berichten: ${db.messages.length} (iceServers: [])`;
+        } else if (hit.type === 'profile') {
+          inspectorEl.textContent = `Profiel ${hit.data.id} (${hit.data.name}) · Solid Card ID: ${hit.data.solid_card_id}`;
+        } else {
+          inspectorEl.textContent = `Bericht ${hit.data.id} door ${hit.data.author_id}: "${hit.data.title}" (${hit.data.likes} likes)`;
+        }
+      });
+
+      function handleRequest(req) {
+        if (req.path === '/api/v1/profiles') {
+          const q = String(req.q || '').trim().toLowerCase();
+          if (!q) return { status: 200, data: db.profiles };
+          return {
+            status: 200,
+            data: db.profiles.filter(p =>
+              [p.name, p.handle, p.solid_card_id, p.headline, p.location, (p.skills || []).join(' ')].join(' ').toLowerCase().includes(q)
+            )
+          };
+        }
+        if (req.path === '/api/v1/messages') return { status: 200, data: db.messages };
+        if (req.path === '/solid/card/p1') {
+          const p = db.profiles[0] || {};
+          return {
+            status: 200,
+            data: {
+              '@context': ['https://www.w3.org/ns/activitystreams', { foaf: 'http://xmlns.com/foaf/0.1/', solid: 'http://www.w3.org/ns/solid/terms#' }],
+              '@id': p.solid_card_id,
+              '@type': ['foaf:Person', 'solid:Profile'],
+              'foaf:name': p.name,
+              'foaf:nick': p.handle,
+              skills: p.skills
+            }
+          };
+        }
+        return { status: 404, data: { detail: 'Niet gevonden' } };
+      }
+
+      function sendReq(path, q) {
+        if (!dcA || dcA.readyState !== 'open') return;
+        const queryStr = q ? '?q=' + encodeURIComponent(q) : '';
+        const raw = JSON.stringify({ type: 'request', id: 'r' + (reqSeq++), method: 'GET', path, q: q || undefined });
+        dcA.send(raw);
+        addLog('TX', 'PEER → GET ' + path + queryStr, raw);
+      }
+
+      document.getElementById('btn-loopback').addEventListener('click', async () => {
+        if (pcA) pcA.close();
+        if (pcB) pcB.close();
+        pcA = new RTCPeerConnection({ iceServers: [] });
+        pcB = new RTCPeerConnection({ iceServers: [] });
+        pcA.onicecandidate = e => { if (e.candidate) pcB.addIceCandidate(e.candidate); };
+        pcB.onicecandidate = e => { if (e.candidate) pcA.addIceCandidate(e.candidate); };
+
+        pcB.ondatachannel = ev => {
+          dcB = ev.channel;
+          dcB.onmessage = msg => {
+            const req = JSON.parse(String(msg.data));
+            addLog('RX', 'HOST ← GET ' + req.path, String(msg.data));
+            const res = handleRequest(req);
+            const respRaw = JSON.stringify({ type: 'response', path: req.path, status: res.status, data: res.data });
+            dcB.send(respRaw);
+            addLog('TX', 'HOST → HTTP ' + res.status + ' ' + req.path, respRaw);
+          };
+        };
+
+        dcA = pcA.createDataChannel('solid-api', { ordered: true });
+        dcA.onopen = () => {
+          document.getElementById('kpi-rtc').textContent = 'Open';
+          btnProfiles.disabled = false;
+          btnMessages.disabled = false;
+          btnSolid.disabled = false;
+          btnSearch.disabled = false;
+          jsonOut.textContent = 'DataChannel is open! Kies een GET-knop of zoek naar personen.';
+          drawCanvas();
+        };
+        dcA.onmessage = msg => {
+          const payload = JSON.parse(String(msg.data));
+          addLog('RX', 'PEER ← HTTP ' + payload.status + ' ' + payload.path, String(msg.data));
+          jsonOut.textContent = JSON.stringify(payload.data, null, 2);
+          renderCards(payload.data);
+          drawCanvas();
+        };
+
+        const offer = await pcA.createOffer();
+        await pcA.setLocalDescription(offer);
+        await pcB.setRemoteDescription(offer);
+        const answer = await pcB.createAnswer();
+        await pcB.setLocalDescription(answer);
+        await pcA.setRemoteDescription(answer);
+      });
+
+      // Mode switch
+      const btnLocal = document.getElementById('btn-mode-local');
+      const btnLinked = document.getElementById('btn-mode-linked');
+      const banner = document.getElementById('mode-banner');
+      const bannerText = document.getElementById('mode-banner-text');
+      const bannerPill = document.getElementById('mode-banner-pill');
+
+      btnLocal.addEventListener('click', () => {
+        btnLocal.classList.add('is-active'); btnLinked.classList.remove('is-active');
+        banner.className = 'banner';
+        bannerText.innerHTML = '<strong>Zonder koppelingen (100% lokaal):</strong> Alle profielen en berichten draaien lokaal zonder externe verbindingen.';
+        bannerPill.textContent = 'ZONE 4 · AIR-GAPPED'; bannerPill.className = 'pill';
+      });
+      btnLinked.addEventListener('click', () => {
+        btnLinked.classList.add('is-active'); btnLocal.classList.remove('is-active');
+        banner.className = 'banner is-linked';
+        bannerText.innerHTML = '<strong>Met koppelingen (Gecontroleerd P2P):</strong> Tunnel p1 ↔ p2 actief via VTP (DTLS 1.3 + AES-256-GCM).';
+        bannerPill.textContent = 'VTP ACTIEF · P2P'; bannerPill.className = 'pill is-info';
+      });
+
+      btnProfiles.addEventListener('click', () => sendReq('/api/v1/profiles'));
+      btnMessages.addEventListener('click', () => sendReq('/api/v1/messages'));
+      btnSolid.addEventListener('click', () => sendReq('/solid/card/p1'));
+      btnSearch.addEventListener('click', () => sendReq('/api/v1/profiles', searchInput.value.trim()));
+      searchInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !btnSearch.disabled) sendReq('/api/v1/profiles', searchInput.value.trim());
+      });
+      document.getElementById('btn-redraw').addEventListener('click', drawCanvas);
+
+      window.addEventListener('resize', drawCanvas);
+      window.addEventListener('load', () => {
+        drawCanvas();
+        renderCards(db.profiles);
+        addLog('TX', 'BOOTSTRAP /api/v1/profiles', JSON.stringify(db.profiles));
+      });
+    })();
+  </script>
+</body>
+</html>
