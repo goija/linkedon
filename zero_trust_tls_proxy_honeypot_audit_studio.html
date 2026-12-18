@@ -1,1170 +1,531 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none';">
-  <title>Zero-Trust TLS Proxy &amp; Honeypot Audit Studio</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; form-action 'none';">
+  <title>Lokale TLS Proxy &amp; Auditlog (SHA-256)</title>
   <style>
     :root {
-      --bg: #FFFFFF;
-      --surface: #FAF6F6;
-      --surface-alt: #F3EAEA;
-      --ink: #111111;
-      --ink-muted: #4A3F3F;
-      --accent: #A31C1C; /* Zeeuws meekraprood */
-      --accent-dark: #7A1414;
-      --border: #CBBABA;
-      --ok: #14532D;
-      --ok-bg: #ECFDF5;
-      --warn: #7C2D12;
-      --warn-bg: #FFF7ED;
-      --font-base: 16px;
-      --radius: 8px;
-      --shadow: 0 2px 6px rgba(17, 17, 17, 0.06);
+      --bg: #ffffff;
+      --fg: #111111;
+      --accent: #a31c1c;
+      --accent-hover: #7a1414;
+      --border: #333333;
+      --surface: #f7f7f7;
+      --ok: #145a32;
+      --err: #a31c1c;
+      --font-size: 16px;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    html {
-      font-size: var(--font-base);
-    }
-
     body {
       margin: 0;
-      padding: 0;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
-      line-height: 1.5;
-    }
-
-    /* Duidelijke focus-outlines voor toetsenbordnavigatie */
-    :focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--accent);
-      color: #FFFFFF;
-      padding: 0.75rem 1rem;
-      z-index: 1000;
-      font-weight: 700;
-    }
-    .skip-link:focus {
-      left: 0.5rem;
-      top: 0.5rem;
+      padding: 1.5rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.55;
+      max-width: 1120px;
+      margin-inline: auto;
     }
 
     header {
-      border-bottom: 4px solid var(--accent);
-      background: var(--bg);
-      padding: 1rem 1.25rem;
-    }
-
-    .header-inner {
-      max-width: 1180px;
-      margin: 0 auto;
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      align-items: baseline;
+      gap: 0.75rem;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.5rem;
-      line-height: 1.2;
-      color: var(--ink);
+      font-size: 1.6rem;
+      color: var(--accent);
     }
 
-    .subtitle {
-      margin: 0.25rem 0 0;
-      font-size: 0.9rem;
-      color: var(--ink-muted);
+    h2 {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.15rem;
+      color: var(--fg);
+      border-left: 4px solid var(--accent);
+      padding-left: 0.5rem;
     }
 
-    .toolbar {
+    .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       align-items: center;
     }
 
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.55rem;
-      border-radius: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      background: var(--surface);
-    }
-
-    .badge-ok {
-      border-color: var(--ok);
-      color: var(--ok);
-      background: var(--ok-bg);
-    }
-
-    .badge-warn {
-      border-color: var(--warn);
-      color: var(--warn);
-      background: var(--warn-bg);
-    }
-
-    button, .file-label {
-      appearance: none;
-      border: 2px solid var(--accent);
-      background: #FFFFFF;
-      color: var(--accent);
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      padding: 0.45rem 0.85rem;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    button:hover, .file-label:hover {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    button.primary:hover {
-      background: var(--accent-dark);
-      border-color: var(--accent-dark);
-    }
-
-    button.small {
-      padding: 0.3rem 0.6rem;
-      font-size: 0.82rem;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    input[type="file"].visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-    }
-
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 1.25rem;
-    }
-
-    nav.tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 0.75rem;
-      margin-bottom: 1.25rem;
-    }
-
-    nav.tabs button[aria-selected="true"] {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    section.panel {
-      display: none;
-    }
-
-    section.panel.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.15rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      margin: 0 0 0.6rem;
-      font-size: 1.18rem;
-      color: var(--accent-dark);
-    }
-
-    .card h3 {
-      margin: 0.75rem 0 0.4rem;
-      font-size: 1rem;
-      color: var(--ink);
-    }
-
-    .grid-2 {
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
     }
 
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 0.5rem 0;
+    section {
+      border: 2px solid var(--border);
+      padding: 1rem;
+      background: var(--surface);
     }
 
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: flex-end;
-      margin-top: 0.5rem;
-    }
-
-    label.field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      font-size: 0.88rem;
+    label {
+      display: block;
       font-weight: 700;
-      color: var(--ink);
-      flex: 1 1 180px;
+      margin-top: 0.65rem;
+      margin-bottom: 0.25rem;
     }
 
-    input[type="text"], select, textarea {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9rem;
-      padding: 0.48rem 0.6rem;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      background: #FFFFFF;
-      color: var(--ink);
-      width: 100%;
-    }
-
+    input[type="text"],
+    select,
     textarea {
-      min-height: 150px;
-      resize: vertical;
-      line-height: 1.4;
+      width: 100%;
+      padding: 0.5rem;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95em;
     }
 
-    .status-banner {
-      padding: 0.65rem 0.9rem;
-      border-radius: var(--radius);
-      border: 2px solid var(--border);
-      background: #FFFFFF;
-      font-weight: 600;
-      margin-bottom: 1rem;
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: 2px solid var(--accent);
+      padding: 0.5rem 0.9rem;
+      font-weight: 700;
+      font-size: 0.95em;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--bg);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+    }
+
+    button.secondary:hover {
+      background: var(--surface);
+    }
+
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
       gap: 0.5rem;
+      margin-top: 0.85rem;
     }
 
-    .status-banner.ok {
-      border-color: var(--ok);
-      background: var(--ok-bg);
+    .status {
+      font-weight: 700;
+      padding: 0.4rem 0.6rem;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: inline-block;
+    }
+
+    .status.ok {
       color: var(--ok);
+      border-color: var(--ok);
     }
 
-    .status-banner.warn {
-      border-color: var(--warn);
-      background: var(--warn-bg);
-      color: var(--warn);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: #FFFFFF;
+    .status.err {
+      color: var(--err);
+      border-color: var(--err);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      background: var(--bg);
+      font-size: 0.9em;
     }
 
-    th, td {
-      text-align: left;
-      padding: 0.55rem 0.65rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-alt);
-      color: var(--ink);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    code, .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
-      word-break: break-all;
-    }
-
-    pre.code-box {
-      margin: 0.5rem 0 0;
-      padding: 0.85rem;
-      background: #FFFFFF;
+    th,
+    td {
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.83rem;
-      line-height: 1.45;
-      color: var(--ink);
-      white-space: pre-wrap;
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
       word-break: break-word;
     }
 
+    th {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      margin: 0.5rem 0 0 0;
+      white-space: pre-wrap;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+    }
+
     footer {
-      max-width: 1180px;
-      margin: 1rem auto 2rem;
-      padding: 0 1.25rem;
-      font-size: 0.85rem;
-      color: var(--ink-muted);
+      margin-top: 1.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85em;
     }
   </style>
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
-
   <header>
-    <div class="header-inner">
-      <div>
-        <h1>Zero-Trust TLS Proxy &amp; Honeypot Audit Studio</h1>
-        <p class="subtitle">Local-first &bull; Alleen vluchtig RAM-geheugen &bull; Solid RDF/Turtle &bull; Serverless WebRTC DataChannel</p>
-      </div>
-      <div class="toolbar" aria-label="Algemene bediening">
-        <span class="badge">RAM-modus actief</span>
-        <button type="button" class="small" id="btnFontDown" aria-label="Lettergrootte verkleinen">A-</button>
-        <button type="button" class="small" id="btnFontUp" aria-label="Lettergrootte vergroten">A+</button>
-        <button type="button" class="small" id="btnSpeechToggle" aria-pressed="false">Spraak: Uit</button>
-        <button type="button" class="small" id="btnResetRam">Reset RAM</button>
-      </div>
+    <div>
+      <h1>Lokale TLS Proxy &amp; Auditlog</h1>
+      <span class="mono">Zero-dependency • RAM-only • Web Crypto SHA-256 hash-keten</span>
+    </div>
+    <div class="controls" role="group" aria-label="Tekstgrootte">
+      <button type="button" class="secondary" id="fontDec">A-</button>
+      <button type="button" class="secondary" id="fontInc">A+</button>
     </div>
   </header>
 
-  <main id="main-content">
-    <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
-      <span id="statusText">Gereed. Geen opgeslagen gegevens buiten dit tabblad.</span>
-      <span id="chainBadge" class="badge">Hash-keten: 0 events</span>
+  <main>
+    <div class="grid">
+      <section aria-labelledby="sim-heading">
+        <h2 id="sim-heading">1. Verzoek door proxy sturen (simulatie)</h2>
+        <form id="proxyForm">
+          <label for="clientIp">Client IP</label>
+          <input type="text" id="clientIp" value="127.0.0.1" required>
+
+          <label for="tlsVersion">TLS-versie &amp; cipher</label>
+          <select id="tlsVersion">
+            <option value="TLSv1.3|TLS_AES_256_GCM_SHA384">TLSv1.3 — TLS_AES_256_GCM_SHA384</option>
+            <option value="TLSv1.3|TLS_CHACHA20_POLY1305_SHA256">TLSv1.3 — TLS_CHACHA20_POLY1305_SHA256</option>
+            <option value="TLSv1.2|ECDHE-RSA-AES256-GCM-SHA384">TLSv1.2 — ECDHE-RSA-AES256-GCM-SHA384</option>
+          </select>
+
+          <label for="method">HTTP-methode</label>
+          <select id="method">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="HEAD">HEAD</option>
+          </select>
+
+          <label for="reqPath">Pad</label>
+          <input type="text" id="reqPath" value="/" required>
+
+          <label for="userAgent">User-Agent</label>
+          <input type="text" id="userAgent" value="curl/8.5.0">
+
+          <div class="btn-row">
+            <button type="submit">Doorsturen &amp; loggen</button>
+            <button type="button" class="secondary" id="probeEnv">Probe /.env</button>
+            <button type="button" class="secondary" id="probeAdmin">Probe /admin</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="inspect-heading">
+        <h2 id="inspect-heading">2. Header-injectie &amp; backend-antwoord</h2>
+        <p class="mono" id="lastSummary">Nog geen verzoek verwerkt.</p>
+        <label for="rawHeaders">Doorgestuurd naar backend (<code>127.0.0.1:8080</code>)</label>
+        <pre id="rawHeaders">—</pre>
+        <label for="backendResp">Ontvangen van honeypot/backend</label>
+        <pre id="backendResp">—</pre>
+      </section>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="Hoofdonderdelen">
-      <button type="button" role="tab" id="tab-sim" aria-selected="true" aria-controls="panel-sim">1. TLS Proxy &amp; Honeypot</button>
-      <button type="button" role="tab" id="tab-rtc" aria-selected="false" aria-controls="panel-rtc">2. WebRTC DataChannel</button>
-      <button type="button" role="tab" id="tab-solid" aria-selected="false" aria-controls="panel-solid">3. Solid RDF/Turtle &amp; ACL</button>
-      <button type="button" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit">4. Integriteit &amp; Browser API's</button>
-    </nav>
-
-    <!-- PANEEL 1: TLS Proxy & Honeypot Simulator -->
-    <section id="panel-sim" class="panel active" role="tabpanel" aria-labelledby="tab-sim">
-      <div class="card">
-        <h2>Snelle simulatie van inkomende TLS-verzoeken</h2>
-        <p>Genereer realistische probes richting de lokale TLS-terminating proxy (<code>127.0.0.1:8443</code>) en honeypot (<code>127.0.0.1:8080</code>). Elk event wordt direct voorzien van een Web Crypto SHA-256 hash-keten.</p>
-        <div class="btn-group">
-          <button type="button" class="primary" data-sim-method="GET" data-sim-path="/.env" data-sim-ua="python-requests/2.32.3">GET /.env</button>
-          <button type="button" data-sim-method="GET" data-sim-path="/admin" data-sim-ua="Mozilla/5.0 (compatible; Scanner/1.0)">GET /admin</button>
-          <button type="button" data-sim-method="GET" data-sim-path="/wp-login.php" data-sim-ua="curl/8.7.1">GET /wp-login.php</button>
-          <button type="button" data-sim-method="GET" data-sim-path="/robots.txt" data-sim-ua="ChatGPT-User/1.0">GET /robots.txt</button>
-          <button type="button" data-sim-method="POST" data-sim-path="/api/login" data-sim-ua="Go-http-client/2.0">POST /api/login</button>
-        </div>
-
-        <h3>Eigen handmatig verzoek testen</h3>
-        <form id="customProbeForm" class="form-row">
-          <label class="field" style="flex: 0 1 130px;">
-            Methode
-            <select id="probeMethod">
-              <option value="GET">GET</option>
-              <option value="POST">POST</option>
-              <option value="HEAD">HEAD</option>
-              <option value="PUT">PUT</option>
-              <option value="DELETE">DELETE</option>
-            </select>
-          </label>
-          <label class="field">
-            HTTP-pad
-            <input type="text" id="probePath" value="/backup.sql" required>
-          </label>
-          <label class="field">
-            User-Agent
-            <input type="text" id="probeUa" value="LocalAuditProbe/1.0" required>
-          </label>
-          <label class="field" style="flex: 0 1 150px;">
-            TLS-versie
-            <select id="probeTls">
-              <option value="TLSv1.3">TLSv1.3</option>
-              <option value="TLSv1.2">TLSv1.2</option>
-            </select>
-          </label>
-          <button type="submit" class="primary">Verzoek loggen</button>
-        </form>
+    <section aria-labelledby="audit-heading">
+      <h2 id="audit-heading">3. Auditlog &amp; SHA-256 integriteitscontrole</h2>
+      <div class="controls">
+        <span id="chainStatus" class="status ok">Keten geldig (0 regels)</span>
+        <button type="button" id="verifyBtn">Controleer SHA-256 keten</button>
+        <button type="button" class="secondary" id="exportBtn">Exporteer .jsonl</button>
+        <button type="button" class="secondary" id="clearBtn">Wis RAM-log</button>
       </div>
 
-      <div class="card">
-        <h2>Live auditlog in RAM (<span id="eventCount">0</span> events)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Tijd (UTC)</th>
-                <th>Bron</th>
-                <th>TLS &amp; Cipher</th>
-                <th>Verzoek</th>
-                <th>Status</th>
-                <th>User-Agent</th>
-                <th>SHA-256 (kort)</th>
-              </tr>
-            </thead>
-            <tbody id="eventTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      <label for="importFile">Importeer <code>proxy_audit.jsonl</code> (lokaal bestand)</label>
+      <input type="file" id="importFile" accept=".jsonl,.json,.txt">
 
-    <!-- PANEEL 2: Serverless WebRTC DataChannel -->
-    <section id="panel-rtc" class="panel" role="tabpanel" aria-labelledby="tab-rtc">
-      <div class="card">
-        <h2>Serverless WebRTC DataChannel (<code>iceServers: []</code>)</h2>
-        <p>Volledig peer-to-peer tussen twee browsertabbladen of lokale peers, zonder externe STUN/TURN-servers. Wissel de SDP-teksten handmatig uit via kopiëren en plakken.</p>
-        <div class="btn-group">
-          <span id="rtcStateBadge" class="badge">Verbinding: nieuw</span>
-          <span id="iceStateBadge" class="badge">ICE-gathering: nieuw</span>
-          <span id="dcStateBadge" class="badge">DataChannel: gesloten</span>
-        </div>
-
-        <div class="grid-2" style="margin-top: 0.75rem;">
-          <div>
-            <h3>Peer A: Offer aanmaken</h3>
-            <div class="btn-group">
-              <button type="button" class="primary" id="btnRtcCreateOffer">Offer aanmaken</button>
-              <button type="button" id="btnRtcCopyLocal">Kopieer lokale SDP</button>
-            </div>
-            <label class="field">
-              Lokale SDP (Offer of Answer)
-              <textarea id="rtcLocalSdp" readonly placeholder="Klik op 'Offer aanmaken' of verwerk een ontvangen Offer..."></textarea>
-            </label>
-          </div>
-          <div>
-            <h3>Peer B / Antwoord verwerken</h3>
-            <div class="btn-group">
-              <button type="button" id="btnRtcHandleOffer">Offer verwerken &amp; Answer aanmaken</button>
-              <button type="button" id="btnRtcApplyAnswer">Answer toepassen</button>
-            </div>
-            <label class="field">
-              Ontvangen SDP (plak hier Offer of Answer)
-              <textarea id="rtcRemoteSdp" placeholder="Plak hier de SDP van de andere peer..."></textarea>
-            </label>
-          </div>
-        </div>
-
-        <div class="btn-group" style="margin-top: 0.9rem;">
-          <button type="button" class="primary" id="btnRtcSendLast" disabled>Laatste event versturen via DataChannel</button>
-          <button type="button" id="btnRtcSendAll" disabled>Alle events synchroniseren</button>
-          <button type="button" id="btnRtcClose">Verbinding sluiten</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANEEL 3: Solid RDF/Turtle & ACL -->
-    <section id="panel-solid" class="panel" role="tabpanel" aria-labelledby="tab-solid">
-      <div class="card">
-        <h2>Solid POD Export &amp; Import</h2>
-        <p>Exporteer de huidige auditlog als <code>.jsonl</code>, geldige W3C RDF/Turtle (<code>.ttl</code>) of strikt privé Web Access Control (<code>.acl</code>). Importeer een lokaal <code>.jsonl</code>-bestand met de FileReader API.</p>
-        <div class="btn-group">
-          <button type="button" class="primary" id="btnExportTtl">Download .ttl (RDF/Turtle)</button>
-          <button type="button" id="btnExportAcl">Download .acl (Privé WebACL)</button>
-          <button type="button" id="btnExportJsonl">Download .jsonl</button>
-          <label class="file-label" for="fileImport">Importeer lokaal .jsonl/.ttl</label>
-          <input type="file" id="fileImport" class="visually-hidden" accept=".jsonl,.json,.ttl,.txt">
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h2>Live RDF/Turtle weergave (<code>audit.ttl</code>)</h2>
-          <pre id="ttlPreview" class="code-box"></pre>
-        </div>
-        <div class="card">
-          <h2>Web Access Control sjabloon (<code>audit.ttl.acl</code>)</h2>
-          <pre id="aclPreview" class="code-box"></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANEEL 4: Integriteit & Browser API's -->
-    <section id="panel-audit" class="panel" role="tabpanel" aria-labelledby="tab-audit">
-      <div class="card">
-        <h2>Web Crypto API — SHA-256 hash-keten verificatie</h2>
-        <p>Elke logregel bevat de hash van de vorige regel (<code>prevHash</code>). Herbereken de volledige keten om vast te stellen of er niets gewijzigd of verwijderd is.</p>
-        <div class="btn-group">
-          <button type="button" class="primary" id="btnVerifyChain">Hash-keten verifiëren</button>
-          <button type="button" id="btnTamperTest">Simuleer manipulatie (test)</button>
-        </div>
-        <pre id="verifyReport" class="code-box">Nog geen verificatie uitgevoerd.</pre>
-      </div>
-
-      <div class="card">
-        <h2>Overzicht gebruikte native Browser API's</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>API</th>
-                <th>Status in deze browser</th>
-                <th>Gebruik in deze studio</th>
-              </tr>
-            </thead>
-            <tbody id="apiSupportBody"></tbody>
-          </table>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Timestamp (UTC)</th>
+              <th>Client</th>
+              <th>TLS / Cipher</th>
+              <th>Request</th>
+              <th>SHA-256 (eerste 16)</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Lokaal en offline-capable ontwerp. Geen externe scripts, geen trackers, geen opslag buiten het RAM-geheugen van dit tabblad.</p>
+    Architect-developer-dataanalyse: R. Goijarts • Lokaal privégebruik • Geen externe netwerkverzoeken.
   </footer>
 
   <script>
-    "use strict";
+    (function () {
+      "use strict";
 
-    // =========================================================================
-    // 1. State (uitsluitend vluchtig RAM-geheugen)
-    // =========================================================================
-    const GENESIS_HASH = "0".repeat(64);
-    const state = {
-      events: [],
-      fontSizePx: 16,
-      speechEnabled: false,
-      pc: null,
-      dc: null
-    };
-
-    const DECOY_MAP = {
-      "/.env": 200,
-      "/robots.txt": 200,
-      "/admin": 401,
-      "/wp-login.php": 403,
-      "/api/login": 401
-    };
-
-    const CIPHERS_TLS13 = [
-      "TLS_AES_256_GCM_SHA384",
-      "TLS_CHACHA20_POLY1305_SHA256",
-      "TLS_AES_128_GCM_SHA256"
-    ];
-
-    const CIPHERS_TLS12 = [
-      "ECDHE-RSA-AES256-GCM-SHA384",
-      "ECDHE-ECDSA-CHACHA20-POLY1305"
-    ];
-
-    // =========================================================================
-    // 2. Hulpfuncties (veilig DOM, status, spraak, Web Crypto)
-    // =========================================================================
-    function setStatus(message, tone = "neutral") {
-      const banner = document.getElementById("statusBanner");
-      const text = document.getElementById("statusText");
-      text.textContent = message;
-      banner.classList.remove("ok", "warn");
-      if (tone === "ok") banner.classList.add("ok");
-      if (tone === "warn") banner.classList.add("warn");
-
-      if (state.speechEnabled && "speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(message);
-          utter.lang = "nl-NL";
-          window.speechSynthesis.speak(utter);
-        } catch (_err) {
-          // Negeer spraakfouten stil
-        }
-      }
-    }
-
-    function escapeTurtleLiteral(value) {
-      return String(value ?? "")
-        .replace(/\\/g, "\\\\")
-        .replace(/"/g, '\\"')
-        .replace(/\r/g, "\\r")
-        .replace(/\n/g, "\\n");
-    }
-
-    async function sha256Hex(input) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(input);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function canonicalPayload(ev) {
-      return JSON.stringify({
-        id: ev.id,
-        timestamp: ev.timestamp,
-        source: ev.source,
-        port: ev.port,
-        tlsVersion: ev.tlsVersion,
-        cipher: ev.cipher,
-        method: ev.method,
-        path: ev.path,
-        status: ev.status,
-        userAgent: ev.userAgent,
-        prevHash: ev.prevHash
-      });
-    }
-
-    async function addEvent({ method, path, userAgent, tlsVersion, source = "local-proxy" }) {
-      const cleanPath = path.startsWith("/") ? path : "/" + path;
-      const version = tlsVersion || (Math.random() > 0.25 ? "TLSv1.3" : "TLSv1.2");
-      const cipherPool = version === "TLSv1.3" ? CIPHERS_TLS13 : CIPHERS_TLS12;
-      const cipher = cipherPool[Math.floor(Math.random() * cipherPool.length)];
-      const basePath = cleanPath.split("?")[0];
-      const status = Object.prototype.hasOwnProperty.call(DECOY_MAP, basePath)
-        ? DECOY_MAP[basePath]
-        : 404;
-
-      const prevHash = state.events.length > 0
-        ? state.events[state.events.length - 1].hash
-        : GENESIS_HASH;
-
-      const ev = {
-        id: state.events.length + 1,
-        timestamp: new Date().toISOString(),
-        source,
-        port: 8443,
-        tlsVersion: version,
-        cipher,
-        method: method.toUpperCase(),
-        path: cleanPath,
-        status,
-        userAgent: userAgent || "Unknown/0.0",
-        prevHash,
-        hash: ""
+      const ZERO_HASH = "0".repeat(64);
+      const DECOYS = {
+        "/.env": { status: "200 OK", type: "text/plain", body: "APP_ENV=local\nDB_HOST=127.0.0.1\nDB_USER=readonly\n" },
+        "/robots.txt": { status: "200 OK", type: "text/plain", body: "User-agent: *\nDisallow: /admin/\nDisallow: /backup/\n" },
+        "/admin": { status: "401 Unauthorized", type: "text/html", body: "<html><body><h1>401 Authorization Required</h1></body></html>" },
+        "/wp-login.php": { status: "403 Forbidden", type: "text/html", body: "<html><body><h1>403 Forbidden</h1></body></html>" },
+        "/": { status: "200 OK", type: "text/html", body: "<html><body><h1>Lokale test-backend actief</h1></body></html>" }
       };
-      ev.hash = await sha256Hex(canonicalPayload(ev));
-      state.events.push(ev);
 
-      renderAll();
-      setStatus(`Event #${ev.id} gelogd: ${ev.method} ${ev.path} (${ev.status}, ${ev.tlsVersion})`, "ok");
-      return ev;
-    }
+      const auditLog = [];
+      let currentFontSize = 16;
 
-    async function appendRemoteEvent(remoteEv) {
-      const prevHash = state.events.length > 0
-        ? state.events[state.events.length - 1].hash
-        : GENESIS_HASH;
-
-      const ev = {
-        id: state.events.length + 1,
-        timestamp: String(remoteEv.timestamp || new Date().toISOString()),
-        source: "webrtc-peer",
-        port: Number(remoteEv.port) || 8443,
-        tlsVersion: String(remoteEv.tlsVersion || "TLSv1.3"),
-        cipher: String(remoteEv.cipher || "TLS_AES_256_GCM_SHA384"),
-        method: String(remoteEv.method || "GET"),
-        path: String(remoteEv.path || "/"),
-        status: Number(remoteEv.status) || 404,
-        userAgent: String(remoteEv.userAgent || "Peer/1.0"),
-        prevHash,
-        hash: ""
+      const el = {
+        form: document.getElementById("proxyForm"),
+        clientIp: document.getElementById("clientIp"),
+        tlsVersion: document.getElementById("tlsVersion"),
+        method: document.getElementById("method"),
+        reqPath: document.getElementById("reqPath"),
+        userAgent: document.getElementById("userAgent"),
+        probeEnv: document.getElementById("probeEnv"),
+        probeAdmin: document.getElementById("probeAdmin"),
+        lastSummary: document.getElementById("lastSummary"),
+        rawHeaders: document.getElementById("rawHeaders"),
+        backendResp: document.getElementById("backendResp"),
+        chainStatus: document.getElementById("chainStatus"),
+        verifyBtn: document.getElementById("verifyBtn"),
+        exportBtn: document.getElementById("exportBtn"),
+        clearBtn: document.getElementById("clearBtn"),
+        importFile: document.getElementById("importFile"),
+        logBody: document.getElementById("logBody"),
+        fontDec: document.getElementById("fontDec"),
+        fontInc: document.getElementById("fontInc")
       };
-      ev.hash = await sha256Hex(canonicalPayload(ev));
-      state.events.push(ev);
-      renderAll();
-      setStatus(`Event ontvangen via WebRTC DataChannel: ${ev.method} ${ev.path}`, "ok");
-    }
 
-    // =========================================================================
-    // 3. Rendering (uitsluitend createElement, textContent, replaceChildren)
-    // =========================================================================
-    function renderEventTable() {
-      const tbody = document.getElementById("eventTableBody");
-      const countEl = document.getElementById("eventCount");
-      const chainBadge = document.getElementById("chainBadge");
-      countEl.textContent = String(state.events.length);
-      chainBadge.textContent = `Hash-keten: ${state.events.length} events`;
-
-      const rows = state.events.slice().reverse().map((ev) => {
-        const tr = document.createElement("tr");
-        const cells = [
-          String(ev.id),
-          ev.timestamp.replace("T", " ").slice(0, 19),
-          ev.source,
-          `${ev.tlsVersion} / ${ev.cipher}`,
-          `${ev.method} ${ev.path}`,
-          String(ev.status),
-          ev.userAgent,
-          ev.hash.slice(0, 16) + "…"
-        ];
-        cells.forEach((val, idx) => {
-          const td = document.createElement("td");
-          if (idx === 3 || idx === 4 || idx === 7) td.className = "mono";
-          td.textContent = val;
-          tr.appendChild(td);
-        });
-        return tr;
-      });
-
-      if (rows.length === 0) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 8;
-        td.textContent = "Nog geen events opgevangen. Gebruik de knoppen hierboven om een simulatie te starten.";
-        tr.appendChild(td);
-        tbody.replaceChildren(tr);
-        return;
+      async function sha256Hex(text) {
+        const data = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
       }
 
-      tbody.replaceChildren(...rows);
-    }
-
-    function generateTurtle() {
-      const lines = [
-        "@prefix ex: <https://example.local/audit#> .",
-        "@prefix prov: <http://www.w3.org/ns/prov#> .",
-        "@prefix schema: <https://schema.org/> .",
-        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
-        "",
-        "<#auditLog> a prov:Collection ;",
-        `    schema:name "Zero-Trust TLS Proxy & Honeypot Audit Log" ;`,
-        `    schema:dateModified "${new Date().toISOString()}"^^xsd:dateTime ;`,
-        `    ex:eventCount ${state.events.length} .`,
-        ""
-      ];
-
-      for (const ev of state.events) {
-        lines.push(`<#event-${ev.id}> a ex:HoneypotEvent, prov:Activity ;`);
-        lines.push(`    prov:startedAtTime "${escapeTurtleLiteral(ev.timestamp)}"^^xsd:dateTime ;`);
-        lines.push(`    ex:source "${escapeTurtleLiteral(ev.source)}" ;`);
-        lines.push(`    ex:tlsVersion "${escapeTurtleLiteral(ev.tlsVersion)}" ;`);
-        lines.push(`    ex:cipherSuite "${escapeTurtleLiteral(ev.cipher)}" ;`);
-        lines.push(`    schema:httpMethod "${escapeTurtleLiteral(ev.method)}" ;`);
-        lines.push(`    ex:requestPath "${escapeTurtleLiteral(ev.path)}" ;`);
-        lines.push(`    ex:statusCode ${ev.status} ;`);
-        lines.push(`    ex:userAgent "${escapeTurtleLiteral(ev.userAgent)}" ;`);
-        lines.push(`    ex:prevHash "${escapeTurtleLiteral(ev.prevHash)}" ;`);
-        lines.push(`    ex:sha256Hash "${escapeTurtleLiteral(ev.hash)}" .`);
-        lines.push("");
-      }
-      return lines.join("\n");
-    }
-
-    function generateAcl() {
-      return [
-        "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
-        "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
-        "",
-        "# Strikt privé toegang voor uitsluitend de eigenaar van de Solid POD",
-        "<#owner>",
-        "    a acl:Authorization ;",
-        "    acl:agent <https://jouw-pod.example/profile/card#me> ;",
-        "    acl:accessTo <./audit.ttl> ;",
-        "    acl:mode acl:Read, acl:Write, acl:Control .",
-        ""
-      ].join("\n");
-    }
-
-    function renderSolidPreviews() {
-      document.getElementById("ttlPreview").textContent = generateTurtle();
-      document.getElementById("aclPreview").textContent = generateAcl();
-    }
-
-    function renderApiSupport() {
-      const checks = [
-        ["Web Crypto API (subtle.digest)", Boolean(window.crypto && window.crypto.subtle), "SHA-256 hash-keten berekenen en verifiëren"],
-        ["WebRTC (RTCPeerConnection)", "RTCPeerConnection" in window, "Serverless peer-to-peer DataChannel"],
-        ["Clipboard API", Boolean(navigator.clipboard && navigator.clipboard.writeText), "SDP-teksten kopiëren"],
-        ["FileReader API", "FileReader" in window, "Lokaal .jsonl/.ttl bestand inlezen"],
-        ["Blob & Object URL API", "Blob" in window && "URL" in window, "Export naar .ttl, .acl en .jsonl"],
-        ["Web Speech API", "speechSynthesis" in window, "Optioneel voorlezen van statusmeldingen"]
-      ];
-      const tbody = document.getElementById("apiSupportBody");
-      const rows = checks.map(([name, ok, desc]) => {
-        const tr = document.createElement("tr");
-        const td1 = document.createElement("td");
-        td1.textContent = name;
-        const td2 = document.createElement("td");
-        const badge = document.createElement("span");
-        badge.className = ok ? "badge badge-ok" : "badge badge-warn";
-        badge.textContent = ok ? "Beschikbaar" : "Niet beschikbaar";
-        td2.appendChild(badge);
-        const td3 = document.createElement("td");
-        td3.textContent = desc;
-        tr.append(td1, td2, td3);
-        return tr;
-      });
-      tbody.replaceChildren(...rows);
-    }
-
-    function renderAll() {
-      renderEventTable();
-      renderSolidPreviews();
-    }
-
-    // =========================================================================
-    // 4. Tabbladen
-    // =========================================================================
-    function initTabs() {
-      const tabs = Array.from(document.querySelectorAll('nav.tabs button[role="tab"]'));
-      const panels = Array.from(document.querySelectorAll('section.panel[role="tabpanel"]'));
-
-      tabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
-          panels.forEach((p) => p.classList.remove("active"));
-          tab.setAttribute("aria-selected", "true");
-          const target = document.getElementById(tab.getAttribute("aria-controls"));
-          if (target) target.classList.add("active");
-        });
-      });
-    }
-
-    // =========================================================================
-    // 5. WebRTC DataChannel (volledig serverless, iceServers: [])
-    // =========================================================================
-    function updateRtcBadges() {
-      const pc = state.pc;
-      const dc = state.dc;
-      document.getElementById("rtcStateBadge").textContent = `Verbinding: ${pc ? pc.connectionState : "nieuw"}`;
-      document.getElementById("iceStateBadge").textContent = `ICE-gathering: ${pc ? pc.iceGatheringState : "nieuw"}`;
-      document.getElementById("dcStateBadge").textContent = `DataChannel: ${dc ? dc.readyState : "gesloten"}`;
-
-      const isOpen = Boolean(dc && dc.readyState === "open");
-      document.getElementById("btnRtcSendLast").disabled = !isOpen;
-      document.getElementById("btnRtcSendAll").disabled = !isOpen;
-    }
-
-    function bindDataChannel(dc) {
-      state.dc = dc;
-      dc.addEventListener("open", () => {
-        updateRtcBadges();
-        setStatus("WebRTC DataChannel is geopend. Je kunt nu events peer-to-peer versturen.", "ok");
-      });
-      dc.addEventListener("close", () => {
-        updateRtcBadges();
-        setStatus("WebRTC DataChannel is gesloten.");
-      });
-      dc.addEventListener("message", async (event) => {
-        try {
-          const parsed = JSON.parse(event.data);
-          if (parsed.type === "event" && parsed.payload) {
-            await appendRemoteEvent(parsed.payload);
-          } else if (parsed.type === "batch" && Array.isArray(parsed.payload)) {
-            for (const item of parsed.payload) {
-              await appendRemoteEvent(item);
-            }
-          }
-        } catch (_err) {
-          setStatus("Ongeldig JSON-bericht ontvangen via DataChannel.", "warn");
-        }
-      });
-      updateRtcBadges();
-    }
-
-    function createPeerConnection() {
-      if (state.pc) {
-        state.pc.close();
-      }
-      const pc = new RTCPeerConnection({ iceServers: [] });
-      state.pc = pc;
-      pc.addEventListener("connectionstatechange", updateRtcBadges);
-      pc.addEventListener("icegatheringstatechange", updateRtcBadges);
-      pc.addEventListener("datachannel", (e) => bindDataChannel(e.channel));
-      updateRtcBadges();
-      return pc;
-    }
-
-    function waitForIceComplete(pc) {
-      return new Promise((resolve) => {
-        if (pc.iceGatheringState === "complete") {
-          resolve();
-          return;
-        }
-        const check = () => {
-          if (pc.iceGatheringState === "complete") {
-            pc.removeEventListener("icegatheringstatechange", check);
-            resolve();
-          }
+      function canonicalPayload(entry) {
+        const copy = {
+          cipher: entry.cipher,
+          client_ip: entry.client_ip,
+          client_port: entry.client_port,
+          prev_hash: entry.prev_hash,
+          request_line: entry.request_line,
+          timestamp: entry.timestamp,
+          tls_version: entry.tls_version
         };
-        pc.addEventListener("icegatheringstatechange", check);
-        setTimeout(resolve, 1500);
-      });
-    }
-
-    async function rtcCreateOffer() {
-      const pc = createPeerConnection();
-      const dc = pc.createDataChannel("honeypot-audit");
-      bindDataChannel(dc);
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await waitForIceComplete(pc);
-      document.getElementById("rtcLocalSdp").value = JSON.stringify(pc.localDescription);
-      setStatus("Offer aangemaakt. Kopieer de lokale SDP naar het andere tabblad.", "ok");
-    }
-
-    async function rtcHandleOffer() {
-      const raw = document.getElementById("rtcRemoteSdp").value.trim();
-      if (!raw) {
-        setStatus("Plak eerst een ontvangen Offer in het rechterveld.", "warn");
-        return;
+        return JSON.stringify(copy);
       }
-      const pc = createPeerConnection();
-      const desc = JSON.parse(raw);
-      await pc.setRemoteDescription(desc);
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await waitForIceComplete(pc);
-      document.getElementById("rtcLocalSdp").value = JSON.stringify(pc.localDescription);
-      setStatus("Offer verwerkt en Answer aangemaakt. Kopieer de lokale SDP terug naar Peer A.", "ok");
-    }
 
-    async function rtcApplyAnswer() {
-      const raw = document.getElementById("rtcRemoteSdp").value.trim();
-      if (!state.pc || !raw) {
-        setStatus("Maak eerst een Offer aan en plak het ontvangen Answer.", "warn");
-        return;
+      function setStatus(text, isOk) {
+        el.chainStatus.textContent = text;
+        el.chainStatus.className = isOk ? "status ok" : "status err";
       }
-      const desc = JSON.parse(raw);
-      await state.pc.setRemoteDescription(desc);
-      setStatus("Answer toegepast. DataChannel wordt geopend…", "ok");
-    }
 
-    function rtcClose() {
-      if (state.dc) {
-        state.dc.close();
-        state.dc = null;
-      }
-      if (state.pc) {
-        state.pc.close();
-        state.pc = null;
-      }
-      document.getElementById("rtcLocalSdp").value = "";
-      updateRtcBadges();
-      setStatus("WebRTC-verbinding gesloten.");
-    }
-
-    // =========================================================================
-    // 6. Export, Import & Verificatie
-    // =========================================================================
-    function downloadTextFile(filename, content, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus(`Bestand geëxporteerd: ${filename}`, "ok");
-    }
-
-    async function verifyHashChain() {
-      const reportEl = document.getElementById("verifyReport");
-      if (state.events.length === 0) {
-        reportEl.textContent = "Geen events om te verifiëren.";
-        return;
-      }
-      let expectedPrev = GENESIS_HASH;
-      const lines = [];
-      let valid = true;
-
-      for (const ev of state.events) {
-        const prevOk = ev.prevHash === expectedPrev;
-        const recomputed = await sha256Hex(canonicalPayload(ev));
-        const hashOk = ev.hash === recomputed;
-        if (!prevOk || !hashOk) {
-          valid = false;
-          lines.push(`[FOUT] Event #${ev.id}: prevOk=${prevOk}, hashOk=${hashOk}`);
-        } else {
-          lines.push(`[OK]   Event #${ev.id}: ${ev.hash.slice(0, 20)}…`);
+      function renderTable() {
+        while (el.logBody.firstChild) {
+          el.logBody.removeChild(el.logBody.firstChild);
         }
-        expectedPrev = ev.hash;
-      }
-
-      lines.unshift(valid
-        ? `Resultaat: INTEGRE KETEN (${state.events.length} events geverifieerd)`
-        : "Resultaat: MANIPULATIE GEDETECTEERD in de SHA-256 hash-keten!"
-      );
-      reportEl.textContent = lines.join("\n");
-      setStatus(valid ? "Hash-keten is volledig integer." : "Waarschuwing: manipulatie gedetecteerd!", valid ? "ok" : "warn");
-    }
-
-    // =========================================================================
-    // 7. Initialisatie & Event listeners
-    // =========================================================================
-    document.addEventListener("DOMContentLoaded", () => {
-      initTabs();
-      renderApiSupport();
-      renderAll();
-
-      // Lettergrootte A- / A+
-      document.getElementById("btnFontDown").addEventListener("click", () => {
-        state.fontSizePx = Math.max(13, state.fontSizePx - 1);
-        document.documentElement.style.setProperty("--font-base", `${state.fontSizePx}px`);
-      });
-      document.getElementById("btnFontUp").addEventListener("click", () => {
-        state.fontSizePx = Math.min(22, state.fontSizePx + 1);
-        document.documentElement.style.setProperty("--font-base", `${state.fontSizePx}px`);
-      });
-
-      // Spraak aan/uit
-      document.getElementById("btnSpeechToggle").addEventListener("click", (e) => {
-        state.speechEnabled = !state.speechEnabled;
-        e.currentTarget.setAttribute("aria-pressed", String(state.speechEnabled));
-        e.currentTarget.textContent = state.speechEnabled ? "Spraak: Aan" : "Spraak: Uit";
-        setStatus(state.speechEnabled ? "Spraakmeldingen ingeschakeld." : "Spraakmeldingen uitgeschakeld.");
-      });
-
-      // Reset RAM
-      document.getElementById("btnResetRam").addEventListener("click", () => {
-        state.events = [];
-        document.getElementById("verifyReport").textContent = "RAM gewist. Nog geen verificatie uitgevoerd.";
-        renderAll();
-        setStatus("Alle RAM-gegevens zijn gewist.");
-      });
-
-      // Snelle simulatieknoppen
-      document.querySelectorAll("button[data-sim-path]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          addEvent({
-            method: btn.dataset.simMethod,
-            path: btn.dataset.simPath,
-            userAgent: btn.dataset.simUa
+        auditLog.forEach((entry, idx) => {
+          const tr = document.createElement("tr");
+          const cells = [
+            String(idx + 1),
+            entry.timestamp,
+            `${entry.client_ip}:${entry.client_port}`,
+            `${entry.tls_version} / ${entry.cipher}`,
+            entry.request_line,
+            (entry.hash || "").slice(0, 16)
+          ];
+          cells.forEach((val) => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
           });
+          el.logBody.appendChild(tr);
         });
-      });
+      }
 
-      // Handmatig formulier
-      document.getElementById("customProbeForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        addEvent({
-          method: document.getElementById("probeMethod").value,
-          path: document.getElementById("probePath").value.trim(),
-          userAgent: document.getElementById("probeUa").value.trim(),
-          tlsVersion: document.getElementById("probeTls").value
-        });
-      });
-
-      // WebRTC knoppen
-      document.getElementById("btnRtcCreateOffer").addEventListener("click", () => {
-        rtcCreateOffer().catch((err) => setStatus(`WebRTC fout: ${err.message}`, "warn"));
-      });
-      document.getElementById("btnRtcHandleOffer").addEventListener("click", () => {
-        rtcHandleOffer().catch((err) => setStatus(`WebRTC fout: ${err.message}`, "warn"));
-      });
-      document.getElementById("btnRtcApplyAnswer").addEventListener("click", () => {
-        rtcApplyAnswer().catch((err) => setStatus(`WebRTC fout: ${err.message}`, "warn"));
-      });
-      document.getElementById("btnRtcClose").addEventListener("click", rtcClose);
-
-      document.getElementById("btnRtcCopyLocal").addEventListener("click", async () => {
-        const text = document.getElementById("rtcLocalSdp").value;
-        if (!text) return;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.getElementById("rtcLocalSdp");
-            ta.select();
-            document.execCommand("copy");
+      async function verifyChain() {
+        let expectedPrev = ZERO_HASH;
+        for (let i = 0; i < auditLog.length; i++) {
+          const entry = auditLog[i];
+          if (entry.prev_hash !== expectedPrev) {
+            setStatus(`Fout op regel ${i + 1}: prev_hash klopt niet`, false);
+            return false;
           }
-          setStatus("Lokale SDP gekopieerd naar klembord.", "ok");
-        } catch (_err) {
-          setStatus("Kopiëren mislukt; selecteer en kopieer handmatig.", "warn");
+          const computed = await sha256Hex(canonicalPayload(entry));
+          if (computed !== entry.hash) {
+            setStatus(`Fout op regel ${i + 1}: SHA-256 hash gewijzigd`, false);
+            return false;
+          }
+          expectedPrev = entry.hash;
         }
+        setStatus(`Keten geldig (${auditLog.length} regels)`, true);
+        return true;
+      }
+
+      async function processRequest(method, path) {
+        const clientIp = el.clientIp.value.trim() || "127.0.0.1";
+        const [tlsVersion, cipher] = el.tlsVersion.value.split("|");
+        const cleanPath = path.startsWith("/") ? path : `/${path}`;
+        const userAgent = el.userAgent.value.trim() || "-";
+        const requestLine = `${method} ${cleanPath} HTTP/1.1`;
+        const prevHash = auditLog.length > 0 ? auditLog[auditLog.length - 1].hash : ZERO_HASH;
+
+        const entry = {
+          timestamp: new Date().toISOString(),
+          client_ip: clientIp,
+          client_port: 40000 + Math.floor(Math.random() * 20000),
+          tls_version: tlsVersion,
+          cipher: cipher,
+          request_line: requestLine,
+          prev_hash: prevHash
+        };
+        entry.hash = await sha256Hex(canonicalPayload(entry));
+        auditLog.push(entry);
+
+        const injectedHeaders = [
+          requestLine,
+          "Host: 127.0.0.1:8080",
+          `User-Agent: ${userAgent}`,
+          `X-Real-IP: ${clientIp}`,
+          `X-Forwarded-For: ${clientIp}`,
+          "Connection: close",
+          ""
+        ].join("\r\n");
+
+        const pathKey = cleanPath.split("?")[0];
+        const resp = DECOYS[pathKey] || {
+          status: "404 Not Found",
+          type: "text/html",
+          body: "<html><body><h1>404 Not Found</h1></body></html>"
+        };
+
+        el.lastSummary.textContent = `${entry.timestamp} | ${tlsVersion} | ${requestLine} -> ${resp.status}`;
+        el.rawHeaders.textContent = injectedHeaders;
+        el.backendResp.textContent = `HTTP/1.1 ${resp.status}\r\nContent-Type: ${resp.type}\r\n\r\n${resp.body}`;
+
+        renderTable();
+        await verifyChain();
+      }
+
+      el.form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        processRequest(el.method.value, el.reqPath.value.trim() || "/");
       });
 
-      document.getElementById("btnRtcSendLast").addEventListener("click", () => {
-        if (!state.dc || state.dc.readyState !== "open" || state.events.length === 0) return;
-        const last = state.events[state.events.length - 1];
-        state.dc.send(JSON.stringify({ type: "event", payload: last }));
-        setStatus(`Event #${last.id} verzonden via DataChannel.`, "ok");
+      el.probeEnv.addEventListener("click", () => {
+        el.method.value = "GET";
+        el.reqPath.value = "/.env";
+        processRequest("GET", "/.env");
       });
 
-      document.getElementById("btnRtcSendAll").addEventListener("click", () => {
-        if (!state.dc || state.dc.readyState !== "open" || state.events.length === 0) return;
-        state.dc.send(JSON.stringify({ type: "batch", payload: state.events }));
-        setStatus(`${state.events.length} events gesynchroniseerd via DataChannel.`, "ok");
+      el.probeAdmin.addEventListener("click", () => {
+        el.method.value = "GET";
+        el.reqPath.value = "/admin";
+        processRequest("GET", "/admin");
       });
 
-      // Solid export/import
-      document.getElementById("btnExportTtl").addEventListener("click", () => {
-        downloadTextFile("audit.ttl", generateTurtle(), "text/turtle;charset=utf-8");
-      });
-      document.getElementById("btnExportAcl").addEventListener("click", () => {
-        downloadTextFile("audit.ttl.acl", generateAcl(), "text/turtle;charset=utf-8");
-      });
-      document.getElementById("btnExportJsonl").addEventListener("click", () => {
-        const content = state.events.map((ev) => JSON.stringify(ev)).join("\n");
-        downloadTextFile("audit.jsonl", content, "application/x-ndjson;charset=utf-8");
+      el.verifyBtn.addEventListener("click", () => {
+        verifyChain();
       });
 
-      document.getElementById("fileImport").addEventListener("change", (e) => {
+      el.exportBtn.addEventListener("click", () => {
+        const jsonl = auditLog.map((row) => JSON.stringify(row)).join("\n") + (auditLog.length ? "\n" : "");
+        const blob = new Blob([jsonl], { type: "application/x-ndjson;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "proxy_audit.jsonl";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      el.clearBtn.addEventListener("click", () => {
+        auditLog.length = 0;
+        renderTable();
+        el.lastSummary.textContent = "RAM-log gewist.";
+        el.rawHeaders.textContent = "—";
+        el.backendResp.textContent = "—";
+        setStatus("Keten geldig (0 regels)", true);
+      });
+
+      el.importFile.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = async () => {
-          const text = String(reader.result || "").trim();
-          const lines = text.split(/\r?\n/).filter(Boolean);
-          let imported = 0;
+          const lines = String(reader.result || "")
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          auditLog.length = 0;
           for (const line of lines) {
             try {
-              const obj = JSON.parse(line);
-              await appendRemoteEvent(obj);
-              imported++;
-            } catch (_err) {
-              // Sla niet-JSON regels over
+              auditLog.push(JSON.parse(line));
+            } catch {
+              setStatus("Ongeldige JSON-regel in bestand", false);
+              return;
             }
           }
-          if (imported > 0) {
-            setStatus(`${imported} event(s) geïmporteerd uit ${file.name}.`, "ok");
-          } else {
-            setStatus(`Geen geldige JSONL-regels gevonden in ${file.name}.`, "warn");
-          }
+          renderTable();
+          await verifyChain();
         };
         reader.readAsText(file, "utf-8");
-        e.target.value = "";
       });
 
-      // Verificatie & manipulatietest
-      document.getElementById("btnVerifyChain").addEventListener("click", verifyHashChain);
-      document.getElementById("btnTamperTest").addEventListener("click", () => {
-        if (state.events.length === 0) {
-          setStatus("Log eerst minimaal één event om manipulatie te testen.", "warn");
-          return;
-        }
-        state.events[0].path = "/aangepast-pad";
-        renderAll();
-        setStatus("Event #1 lokaal gemanipuleerd. Klik op 'Hash-keten verifiëren' om het effect te zien.", "warn");
+      el.fontDec.addEventListener("click", () => {
+        currentFontSize = Math.max(12, currentFontSize - 2);
+        document.documentElement.style.setProperty("--font-size", `${currentFontSize}px`);
       });
-    });
+
+      el.fontInc.addEventListener("click", () => {
+        currentFontSize = Math.min(24, currentFontSize + 2);
+        document.documentElement.style.setProperty("--font-size", `${currentFontSize}px`);
+      });
+    })();
   </script>
 </body>
 </html>
