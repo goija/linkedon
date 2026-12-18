@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; form-action 'none';">
-  <title>Lokale TLS Proxy &amp; Auditlog (SHA-256)</title>
+  <title>Lokale TLS Proxy, HAProxy Config &amp; Auditlog (SHA-256)</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -77,6 +77,11 @@
       border: 2px solid var(--border);
       padding: 1rem;
       background: var(--surface);
+      margin-bottom: 1.25rem;
+    }
+
+    .grid section {
+      margin-bottom: 0;
     }
 
     label {
@@ -84,6 +89,15 @@
       font-weight: 700;
       margin-top: 0.65rem;
       margin-bottom: 0.25rem;
+    }
+
+    label.inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+      margin-right: 1rem;
+      font-weight: 600;
     }
 
     input[type="text"],
@@ -209,7 +223,7 @@
 <body>
   <header>
     <div>
-      <h1>Lokale TLS Proxy &amp; Auditlog</h1>
+      <h1>Lokale TLS Proxy, HAProxy &amp; Auditlog</h1>
       <span class="mono">Zero-dependency • RAM-only • Web Crypto SHA-256 hash-keten</span>
     </div>
     <div class="controls" role="group" aria-label="Tekstgrootte">
@@ -230,7 +244,7 @@
           <select id="tlsVersion">
             <option value="TLSv1.3|TLS_AES_256_GCM_SHA384">TLSv1.3 — TLS_AES_256_GCM_SHA384</option>
             <option value="TLSv1.3|TLS_CHACHA20_POLY1305_SHA256">TLSv1.3 — TLS_CHACHA20_POLY1305_SHA256</option>
-            <option value="TLSv1.2|ECDHE-RSA-AES256-GCM-SHA384">TLSv1.2 — ECDHE-RSA-AES256-GCM-SHA384</option>
+            <option value="TLSv1.2|ECDHE-RSA-AES256-GCM-SHA384" selected>TLSv1.2 — ECDHE-RSA-AES256-GCM-SHA384</option>
           </select>
 
           <label for="method">HTTP-methode</label>
@@ -264,8 +278,23 @@
       </section>
     </div>
 
+    <section aria-labelledby="haproxy-heading">
+      <h2 id="haproxy-heading">3. HAProxy configuratie (<code>haproxy.cfg</code>)</h2>
+      <div class="controls">
+        <label class="inline"><input type="checkbox" id="hpMinTls13"> Forceer <code>ssl-min-ver TLSv1.3</code></label>
+        <label class="inline"><input type="checkbox" id="hpForwardFor" checked> <code>option forwardfor</code> (X-Forwarded-For)</label>
+        <label class="inline"><input type="checkbox" id="hpJsonLog" checked> JSONL <code>log-format</code></label>
+        <label class="inline"><input type="checkbox" id="hpNoExtra" checked> <code>ssl-load-extra-files none</code></label>
+        <label class="inline"><input type="checkbox" id="hpNoVerify"> <code>ssl-server-verify none</code></label>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="downloadCfgBtn">Download haproxy.cfg</button>
+      </div>
+      <pre id="haproxyPreview"></pre>
+    </section>
+
     <section aria-labelledby="audit-heading">
-      <h2 id="audit-heading">3. Auditlog &amp; SHA-256 integriteitscontrole</h2>
+      <h2 id="audit-heading">4. Auditlog &amp; SHA-256 integriteitscontrole</h2>
       <div class="controls">
         <span id="chainStatus" class="status ok">Keten geldig (0 regels)</span>
         <button type="button" id="verifyBtn">Controleer SHA-256 keten</button>
@@ -303,6 +332,9 @@
       "use strict";
 
       const ZERO_HASH = "0".repeat(64);
+      const TLS12_CIPHERS = "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384";
+      const TLS13_SUITES = "TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256";
+
       const DECOYS = {
         "/.env": { status: "200 OK", type: "text/plain", body: "APP_ENV=local\nDB_HOST=127.0.0.1\nDB_USER=readonly\n" },
         "/robots.txt": { status: "200 OK", type: "text/plain", body: "User-agent: *\nDisallow: /admin/\nDisallow: /backup/\n" },
@@ -326,6 +358,13 @@
         lastSummary: document.getElementById("lastSummary"),
         rawHeaders: document.getElementById("rawHeaders"),
         backendResp: document.getElementById("backendResp"),
+        hpMinTls13: document.getElementById("hpMinTls13"),
+        hpForwardFor: document.getElementById("hpForwardFor"),
+        hpJsonLog: document.getElementById("hpJsonLog"),
+        hpNoExtra: document.getElementById("hpNoExtra"),
+        hpNoVerify: document.getElementById("hpNoVerify"),
+        haproxyPreview: document.getElementById("haproxyPreview"),
+        downloadCfgBtn: document.getElementById("downloadCfgBtn"),
         chainStatus: document.getElementById("chainStatus"),
         verifyBtn: document.getElementById("verifyBtn"),
         exportBtn: document.getElementById("exportBtn"),
@@ -336,6 +375,68 @@
         fontInc: document.getElementById("fontInc")
       };
 
+      function buildHaproxyConfig() {
+        const minVer = el.hpMinTls13.checked ? "TLSv1.3" : "TLSv1.2";
+        const globalLines = [
+          "global",
+          `    ssl-default-bind-options ssl-min-ver ${minVer}`
+        ];
+        if (!el.hpMinTls13.checked) {
+          globalLines.push(`    ssl-default-bind-ciphers ${TLS12_CIPHERS}`);
+        }
+        globalLines.push(`    ssl-default-bind-ciphersuites ${TLS13_SUITES}`);
+        if (el.hpNoExtra.checked) {
+          globalLines.push("    ssl-load-extra-files none");
+        }
+        if (el.hpNoVerify.checked) {
+          globalLines.push("    ssl-server-verify none");
+        }
+
+        const frontendLines = [
+          "",
+          "defaults",
+          "    mode http",
+          "    timeout connect 5s",
+          "    timeout client 30s",
+          "    timeout server 30s",
+          "",
+          "frontend local_tls_in",
+          "    bind 127.0.0.1:8443 ssl crt /etc/haproxy/certs/local.pem"
+        ];
+        if (el.hpForwardFor.checked) {
+          frontendLines.push("    option forwardfor");
+        }
+        if (el.hpJsonLog.checked) {
+          frontendLines.push("    log-format '{\"timestamp\":\"%tr\",\"client_ip\":\"%ci\",\"client_port\":%cp,\"tls_version\":\"%sslv\",\"cipher\":\"%sslc\",\"request_line\":\"%r\",\"status\":%ST}'");
+        } else {
+          frontendLines.push("    option httplog");
+        }
+        frontendLines.push(
+          "    default_backend honeypot_back",
+          "",
+          "backend honeypot_back",
+          "    server local_hp 127.0.0.1:8080"
+        );
+
+        return globalLines.concat(frontendLines).join("\n");
+      }
+
+      function renderHaproxyConfig() {
+        el.haproxyPreview.textContent = buildHaproxyConfig();
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
       async function sha256Hex(text) {
         const data = new TextEncoder().encode(text);
         const digest = await crypto.subtle.digest("SHA-256", data);
@@ -345,7 +446,7 @@
       }
 
       function canonicalPayload(entry) {
-        const copy = {
+        return JSON.stringify({
           cipher: entry.cipher,
           client_ip: entry.client_ip,
           client_port: entry.client_port,
@@ -353,8 +454,7 @@
           request_line: entry.request_line,
           timestamp: entry.timestamp,
           tls_version: entry.tls_version
-        };
-        return JSON.stringify(copy);
+        });
       }
 
       function setStatus(text, isOk) {
@@ -424,15 +524,16 @@
         entry.hash = await sha256Hex(canonicalPayload(entry));
         auditLog.push(entry);
 
-        const injectedHeaders = [
+        const injectedLines = [
           requestLine,
           "Host: 127.0.0.1:8080",
           `User-Agent: ${userAgent}`,
-          `X-Real-IP: ${clientIp}`,
-          `X-Forwarded-For: ${clientIp}`,
-          "Connection: close",
-          ""
-        ].join("\r\n");
+          `X-Real-IP: ${clientIp}`
+        ];
+        if (el.hpForwardFor.checked) {
+          injectedLines.push(`X-Forwarded-For: ${clientIp}`);
+        }
+        injectedLines.push("Connection: close", "");
 
         const pathKey = cleanPath.split("?")[0];
         const resp = DECOYS[pathKey] || {
@@ -442,12 +543,20 @@
         };
 
         el.lastSummary.textContent = `${entry.timestamp} | ${tlsVersion} | ${requestLine} -> ${resp.status}`;
-        el.rawHeaders.textContent = injectedHeaders;
+        el.rawHeaders.textContent = injectedLines.join("\r\n");
         el.backendResp.textContent = `HTTP/1.1 ${resp.status}\r\nContent-Type: ${resp.type}\r\n\r\n${resp.body}`;
 
         renderTable();
         await verifyChain();
       }
+
+      [el.hpMinTls13, el.hpForwardFor, el.hpJsonLog, el.hpNoExtra, el.hpNoVerify].forEach((cb) => {
+        cb.addEventListener("change", renderHaproxyConfig);
+      });
+
+      el.downloadCfgBtn.addEventListener("click", () => {
+        downloadFile("haproxy.cfg", buildHaproxyConfig() + "\n", "text/plain;charset=utf-8");
+      });
 
       el.form.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -472,15 +581,7 @@
 
       el.exportBtn.addEventListener("click", () => {
         const jsonl = auditLog.map((row) => JSON.stringify(row)).join("\n") + (auditLog.length ? "\n" : "");
-        const blob = new Blob([jsonl], { type: "application/x-ndjson;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "proxy_audit.jsonl";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        downloadFile("proxy_audit.jsonl", jsonl, "application/x-ndjson;charset=utf-8");
       });
 
       el.clearBtn.addEventListener("click", () => {
@@ -525,6 +626,8 @@
         currentFontSize = Math.min(24, currentFontSize + 2);
         document.documentElement.style.setProperty("--font-size", `${currentFontSize}px`);
       });
+
+      renderHaproxyConfig();
     })();
   </script>
 </body>
